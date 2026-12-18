@@ -80,9 +80,9 @@
       border-radius: 22px;
     }
 
-    /* Tactile Neo Buttons */
+    /* Tactile Neo Buttons (48px thumb-friendly target) */
     .neo-btn {
-      min-height: 44px;
+      min-height: 48px;
       touch-action: manipulation;
       transition: transform 140ms var(--ease-neo), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
     }
@@ -90,14 +90,14 @@
     .neo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .neo-btn-sm {
-      min-height: 36px;
+      min-height: 40px;
       touch-action: manipulation;
       transition: transform 140ms var(--ease-neo), background-color 180ms ease, color 180ms ease;
     }
     .neo-btn-sm:active { transform: scale(0.96); }
 
     .neo-input {
-      min-height: 44px;
+      min-height: 48px;
       background: #FFFFFF;
       border: 1.5px solid var(--ink);
       border-radius: 14px;
@@ -131,33 +131,32 @@
     }
     .hand-arrow.is-drawn path { stroke-dashoffset: 0; }
 
-    /* Staggered Editorial Reveal (<0.5s total) */
+    /* Staggered Editorial Reveal (<0.5s total) — NEVER leaves base opacity:0 so subsequent animations cannot hide the card */
     @keyframes revealUp {
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .stagger-in {
-      opacity: 0;
-      animation: revealUp 360ms var(--ease-neo) forwards;
+      animation: revealUp 360ms var(--ease-neo) both;
       animation-delay: calc(var(--stagger, 0) * 50ms);
     }
 
-    /* Question Swap Transition (180ms) */
+    /* Question Swap Transition (180ms) — base opacity stays 1 */
     @keyframes stageSwap {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .stage-swap { animation: stageSwap 180ms var(--ease-neo); }
+    .stage-swap { animation: stageSwap 180ms var(--ease-neo) both; }
 
-    /* Wrong Answer Shake */
+    /* Wrong Answer Shake — always preserves opacity:1 */
     @keyframes neoShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(3px); }
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      20% { opacity: 1; transform: translateX(-7px); }
+      40% { opacity: 1; transform: translateX(6px); }
+      60% { opacity: 1; transform: translateX(-5px); }
+      80% { opacity: 1; transform: translateX(3px); }
     }
-    .animate-shake { animation: neoShake 320ms ease-in-out; }
+    .animate-shake { opacity: 1 !important; animation: neoShake 320ms ease-in-out both; }
 
     /* Choice / Tick Bounce */
     @keyframes neoBounce {
@@ -280,11 +279,11 @@
     }
   </style>
 </head>
-<body class="min-h-dvh px-2.5 sm:px-5 py-3 sm:py-5 flex flex-col justify-between gap-4">
-  <div class="no-print max-w-5xl w-full mx-auto space-y-3.5 sm:space-y-4">
+<body class="min-h-dvh px-2.5 sm:px-5 pt-2.5 sm:pt-5 pb-[92px] sm:pb-5 flex flex-col justify-between gap-4">
+  <div class="no-print max-w-5xl w-full mx-auto space-y-3 sm:space-y-4">
     <!-- BOLD NEO-EDITORIAL COBALT HERO HEADER -->
-    <header class="hero-grid stagger-in relative rounded-[24px] sm:rounded-[28px] border-[1.5px] border-[#131313] p-4 sm:p-6 text-white" style="--stagger:0">
-      <!-- Spinning Lime Circular Stamp (hidden on narrow mobile, pointer-events-none on SVGs) -->
+    <header class="hero-grid stagger-in relative rounded-[22px] sm:rounded-[28px] border-[1.5px] border-[#131313] p-3.5 sm:p-6 text-white" style="--stagger:0">
+      <!-- Spinning Lime Circular Stamp (hidden on mobile, pointer-events-none on SVGs) -->
       <div class="stamp-wrap hidden md:flex pointer-events-none absolute top-4 right-5 w-[82px] h-[82px] items-center justify-center select-none" aria-hidden="true">
         <svg viewBox="0 0 100 100" class="w-full h-full animate-stamp pointer-events-none">
           <circle cx="50" cy="50" r="46" fill="#D2FF52" stroke="#131313" stroke-width="2" />
@@ -295,7 +294,7 @@
             <textPath href="#lvupStampPath" startOffset="0%">LVUP! · ENGLISH LAB · SRS GOLDEN ·</textPath>
           </text>
         </svg>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="absolute pointer-events-none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#131313" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="absolute pointer-events-none">
           <path d="m18 15-6-6-6 6"/>
         </svg>
       </div>
@@ -306,16 +305,69 @@
         <path pathLength="1" d="M53 29 L63 36 L68 25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
 
-      <!-- Top Row: Brand Identity + Core Utility Actions -->
-      <div class="relative z-10 flex flex-wrap items-start justify-between gap-3 md:pr-24">
+      <!-- MOBILE COMPACT 1-ROW HEADER (< sm): Logo + Streak + Tim + (+) + Avatar -->
+      <div class="relative z-10 flex sm:hidden items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex flex-col items-center justify-center leading-none shrink-0">
+            <span class="font-mono text-[8.5px] font-bold">LV</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#131313] text-[#D2FF52] font-mono text-[10.5px] font-bold tabular-nums shrink-0">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
+            <span id="m-streak-txt">0D</span>
+          </span>
+          <button type="button" onclick="quickToggleHearts()" aria-label="Bật tắt chế độ Tim"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/15 border border-white/25 text-white font-mono text-[10.5px] font-bold tabular-nums shrink-0 cursor-pointer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D2FF52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span id="m-hearts-txt">5</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openDrawer(true)" aria-label="Thêm từ mới"
+            class="w-10 h-10 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </button>
+          <button id="btn-profile-mobile" type="button" onclick="toggleProfilePopover()" aria-label="Hồ sơ cá nhân LV"
+            class="w-10 h-10 rounded-full bg-[#131313] border-[1.5px] border-white/30 text-[#D2FF52] flex items-center justify-center cursor-pointer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thin Daily Goal Bar right underneath Mobile 1-row Header -->
+      <div class="relative z-10 sm:hidden mt-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2 micro-label text-white/90 tabular-nums">
+          <span id="m-rank-txt" class="truncate font-bold text-[#D2FF52]">LV.01 Rookie</span>
+          <span id="m-daily-txt" class="shrink-0">GOAL 0/20</span>
+        </div>
+        <div class="h-1.5 bg-[#131313]/45 rounded-full overflow-hidden">
+          <div id="m-daily-bar" class="h-full bg-[#D2FF52] rounded-full progress-fill-smooth" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between gap-1.5 pt-0.5">
+          <button type="button" onclick="startDueSession()"
+            class="neo-btn-sm flex-1 inline-flex items-center justify-center gap-1.5 px-3 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="m-due-label" class="tabular-nums truncate">Ôn ngay (0)</span>
+          </button>
+          <button type="button" onclick="openDrawer(false)"
+            class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white/15 border border-white/30 text-white text-xs font-bold cursor-pointer shrink-0">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="tabular-nums">Kho (<span id="m-vocab-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- DESKTOP / TABLET HERO TOP ROW (>= sm) -->
+      <div class="relative z-10 hidden sm:flex flex-wrap items-start justify-between gap-3 md:pr-24">
         <div class="flex items-start gap-3 min-w-0">
           <div class="w-11 h-11 rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex flex-col items-center justify-center leading-none shrink-0">
             <span class="font-mono text-[9px] font-bold tracking-wider">LV</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="neo-display text-[26px] sm:text-[34px] text-white uppercase tracking-tight">LVUP!</h1>
+              <h1 class="neo-display text-[32px] text-white uppercase tracking-tight">LVUP!</h1>
               <span id="lv-rank-badge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">
                 LV.01 Rookie
               </span>
@@ -323,52 +375,52 @@
             <p class="micro-label text-white/85 mt-1 truncate tabular-nums">
               <span id="pf-name">Lâm Vũ</span>'S LAB · <span id="q-counter">1/20</span> · <span id="clock-txt">--:--</span>
             </p>
-            <p id="pf-quote-bar" class="text-xs font-medium text-[#D2FF52] italic truncate max-w-[260px] sm:max-w-md mt-0.5">
+            <p id="pf-quote-bar" class="text-xs font-medium text-[#D2FF52] italic truncate max-w-md mt-0.5">
               "Everyday is a chance to try again"
             </p>
           </div>
         </div>
 
-        <!-- Top Right Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Top Right Controls (Desktop) -->
+        <div class="flex items-center gap-2 flex-wrap">
           <button id="btn-review-due" type="button" onclick="startDueSession()"
-            class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:brightness-95">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:brightness-95">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             <span id="due-btn-label" class="tabular-nums">Ôn ngay (0)</span>
           </button>
 
           <button type="button" onclick="openDrawer(true)"
-            class="neo-btn inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#F7F7F7]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            <span class="hidden sm:inline">Thêm từ</span>
+            class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#F7F7F7]">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Thêm từ</span>
           </button>
 
           <button id="btn-profile" type="button" onclick="toggleProfilePopover()" aria-label="Hồ sơ cá nhân LV" title="Hồ sơ cá nhân LV"
-            class="neo-btn w-11 rounded-full bg-[#131313] border-[1.5px] border-white/25 text-[#D2FF52] flex items-center justify-center cursor-pointer hover:bg-black">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            class="neo-btn w-12 rounded-full bg-[#131313] border-[1.5px] border-white/25 text-[#D2FF52] flex items-center justify-center cursor-pointer hover:bg-black">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
           </button>
 
           <button type="button" onclick="openDrawer(false)"
-            class="neo-btn inline-flex items-center gap-1.5 px-3 rounded-full bg-white/15 border border-white/30 text-white text-xs font-bold cursor-pointer hover:bg-white/25">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white/15 border border-white/30 text-white text-xs font-bold cursor-pointer hover:bg-white/25">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
             <span>Kho (<span id="vocab-count" class="tabular-nums">0</span>)</span>
           </button>
         </div>
       </div>
 
-      <!-- Second Row: Streak + Daily Goal + Hearts + Score/Timer + Progress Bar -->
-      <div class="relative z-10 mt-4 pt-3.5 border-t border-white/15 space-y-2.5 md:pr-24">
+      <!-- Second Row: Streak + Daily Goal + Hearts (Desktop) + Session Score / Total XP / Timer + Progress Bar -->
+      <div class="relative z-10 mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-white/15 space-y-2 md:pr-24">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="hidden sm:flex flex-wrap items-center gap-2">
             <!-- Streak -->
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums" title="Chuỗi ngày học liên tiếp">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
               <span id="streak-txt">0D STREAK</span>
             </span>
 
             <!-- Daily Goal -->
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white micro-label font-bold tabular-nums" title="Mục tiêu hàng ngày">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
               <span id="daily-goal-txt">GOAL 0/20</span>
             </span>
 
@@ -379,22 +431,33 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span id="combo-badge" class="hidden items-center px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">
-              COMBO x3
+          <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-2 flex-wrap">
+            <span id="combo-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span id="combo-txt">COMBO x3</span>
             </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#131313] text-white micro-label font-bold tabular-nums">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#D2FF52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span id="score-txt">0</span>
+
+            <!-- Total XP Pill (synced directly with lvup_profile_v1 + SRS Rank) -->
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums" title="Tổng XP tích lũy (tính Rank LV)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span id="total-xp-pill">0 XP</span>
             </span>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white micro-label font-bold tabular-nums">
+
+            <!-- Session Correct Count Pill (clearly labeled ĐÚNG) -->
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white micro-label font-bold tabular-nums" title="Số câu đúng trong phiên hiện tại">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D2FF52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>ĐÚNG <span id="score-txt">0</span></span>
+            </span>
+
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white micro-label font-bold tabular-nums">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <span id="timer-txt">10:00</span>
             </span>
           </div>
         </div>
 
         <!-- Session Progress Bar -->
-        <div class="h-3 bg-[#131313]/45 border border-white/25 rounded-full overflow-hidden p-0.5">
+        <div class="h-2.5 sm:h-3 bg-[#131313]/45 border border-white/25 rounded-full overflow-hidden p-0.5">
           <div id="progress-fill" class="h-full bg-[#D2FF52] rounded-full progress-fill-smooth" style="width: 0%"></div>
         </div>
       </div>
@@ -475,29 +538,33 @@
     </header>
 
     <!-- MAIN QUIZ STAGE BENTO CARD -->
-    <main id="stage-card" class="neo-card stagger-in p-4 sm:p-6 md:p-7 min-h-[470px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1">
+    <main id="stage-card" class="neo-card stagger-in p-4 sm:p-6 md:p-7 min-h-[430px] sm:min-h-[470px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1">
       <!-- Top Mode & Filter Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 border-b border-[#E5E5E5]">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
           <span id="mod-badge" class="px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">MOD 01</span>
           <span id="srs-badge" class="px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">S1</span>
+          <span id="leech-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C46F5] text-white micro-label font-bold">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span>LEECH</span>
+          </span>
           <span id="tag-badge" class="hidden px-2.5 py-1 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] micro-label font-bold"></span>
           <h2 id="mod-title" class="neo-display text-[17px] sm:text-[21px] text-[#131313] uppercase">NGHE & CHỌN NGHĨA</h2>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
           <select id="level-filter" aria-label="Lọc cấp độ" onchange="startSession()"
-            class="min-h-[38px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+            class="min-h-[40px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
             <option value="ALL">Tất cả cấp</option>
             <option value="KIDS">Kids L1</option>
             <option value="ADULT">Adult / Uni</option>
           </select>
           <select id="tag-filter" aria-label="Lọc theo Tag" onchange="startSession()"
-            class="min-h-[38px] max-w-[140px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+            class="min-h-[40px] max-w-[130px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
             <option value="ALL">Mọi Tag</option>
           </select>
           <select id="mod-filter" aria-label="Chọn dạng bài" onchange="startSession()"
-            class="min-h-[38px] max-w-[175px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+            class="min-h-[40px] max-w-[165px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
             <option value="ALL">Trộn 11 dạng</option>
             <option value="1">1. Nghe & chọn nghĩa</option>
             <option value="2">2. Ghép chữ</option>
@@ -519,14 +586,14 @@
       </div>
 
       <!-- Dynamic Quiz Stage -->
-      <div id="stage" class="my-auto py-5 sm:py-7 flex flex-col items-center justify-center w-full stage-swap"></div>
+      <div id="stage" class="my-auto py-4 sm:py-7 flex flex-col items-center justify-center w-full"></div>
 
-      <!-- Bottom Control Bar -->
-      <div class="pt-3.5 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- Bottom Control Bar: Fixed thumb-friendly dock on Mobile (< sm), inline footer on Desktop (>= sm) -->
+      <div class="fixed bottom-0 inset-x-0 z-20 sm:static bg-white/95 backdrop-blur-sm sm:bg-transparent border-t-[1.5px] border-[#131313] sm:border-[#E5E5E5] px-3 py-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-0 sm:pt-3.5 sm:pb-0 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
           <button type="button" onclick="replayAudio()"
             class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             <span>Nghe</span>
             <kbd class="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-[#131313] text-[#D2FF52] font-mono text-[9.5px]">Space</kbd>
           </button>
@@ -535,15 +602,15 @@
             1x
           </button>
           <button type="button" onclick="openDrawer(true)"
-            class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:brightness-95">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            <span>Thêm từ mới</span>
+            class="hidden sm:inline-flex neo-btn items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:brightness-95">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Thêm từ</span>
           </button>
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button type="button" onclick="skipQ()"
-            class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#E5E5E5] hover:border-[#131313] text-xs font-bold text-[#525252] hover:text-[#131313] cursor-pointer">
+            class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/30 hover:border-[#131313] text-xs font-bold text-[#131313] cursor-pointer">
             Bỏ qua
           </button>
           <button type="button" onclick="finishSession()"
@@ -553,9 +620,9 @@
         </div>
       </div>
 
-      <!-- FEEDBACK BANNER (with bold keyword example + Listen Sentence button) -->
-      <div id="feedback" class="hidden absolute inset-x-0 bottom-0 p-4 sm:px-6 sm:py-5 border-t-[2px] border-[#131313] z-20 stage-swap">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- FEEDBACK BANNER (fixed above mobile dock on < sm, absolute inside stage on >= sm) -->
+      <div id="feedback" class="hidden fixed sm:absolute inset-x-0 bottom-0 p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-6 sm:py-5 border-t-[2px] border-[#131313] z-30 stage-swap">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 max-w-5xl mx-auto">
           <div class="flex items-start gap-3 min-w-0 flex-1">
             <div id="fb-icon" class="w-10 h-10 rounded-full border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5"></div>
             <div class="min-w-0 flex-1 space-y-1">
@@ -568,15 +635,15 @@
                 <p id="fb-example" class="text-xs leading-relaxed opacity-95"></p>
                 <button id="fb-speak-ex" type="button"
                   class="neo-btn-sm inline-flex items-center gap-1 px-2.5 rounded-full bg-white text-[#131313] border border-[#131313] micro-label font-bold cursor-pointer shrink-0">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                   <span>Nghe câu</span>
                 </button>
               </div>
             </div>
           </div>
           <button id="fb-next" type="button" onclick="nextQ()"
-            class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
-            Tiếp (Enter)
+            class="neo-btn w-full sm:w-auto px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
+            Tiếp <span class="hidden sm:inline">(Enter)</span>
           </button>
         </div>
       </div>
@@ -804,13 +871,26 @@
     ];
     const KEYS = ['Q', 'W', 'E', 'R'];
 
-    // Golden-time SRS intervals (ms)
+    // Golden-time SRS intervals (ms): S1=10m, S2=1d, S3=3d, S4=7d, S5=14d (30d when mastering S5 again)
     const SRS_INTERVALS_MS = {
-      1: 10 * 60 * 1000,          // S1: 10 phút
-      2: 1 * 24 * 60 * 60 * 1000, // S2: 1 ngày
-      3: 3 * 24 * 60 * 60 * 1000, // S3: 3 ngày
-      4: 7 * 24 * 60 * 60 * 1000, // S4: 7 ngày
-      5: 14 * 24 * 60 * 60 * 1000 // S5: 14 ngày
+      1: 10 * 60 * 1000,
+      2: 1 * 24 * 60 * 60 * 1000,
+      3: 3 * 24 * 60 * 60 * 1000,
+      4: 7 * 24 * 60 * 60 * 1000,
+      5: 14 * 24 * 60 * 60 * 1000,
+      6: 30 * 24 * 60 * 60 * 1000
+    };
+
+    // Unified Editorial Inline SVG Icons (viewBox="0 0 24 24", stroke-width="2.2")
+    const SVG_ICONS = {
+      fallbackWord: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 9h6"/><path d="M9 13h4"/></svg>`,
+      speaker: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      mic: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`,
+      stop: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+      check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`,
+      cross: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+      spark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>`,
+      alert: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`
     };
 
     const DEFAULT_PROFILE = {
@@ -945,11 +1025,12 @@
       }, 3600);
     }
 
-    function renderItemIcon(icon, sizeClass = 'text-xl') {
+    function renderItemIcon(icon, sizeClass = 'text-xl', showFallback = false) {
       const val = String(icon || '').trim();
-      if (!val) return '';
+      const fallbackHtml = `<span class="w-8 h-8 rounded-xl bg-white border border-[#131313]/30 text-[#131313] inline-flex items-center justify-center shrink-0" aria-hidden="true">${SVG_ICONS.fallbackWord}</span>`;
+      if (!val) return showFallback ? fallbackHtml : '';
       if (/^https?:\/\//i.test(val)) {
-        return `<img src="${escHtml(val)}" alt="" loading="lazy" class="w-8 h-8 rounded-lg object-cover border border-[#131313]/20 shrink-0" onerror="this.style.display='none'" />`;
+        return `<span class="inline-flex items-center justify-center shrink-0"><img src="${escHtml(val)}" alt="" loading="lazy" class="w-8 h-8 rounded-lg object-cover border border-[#131313]/25" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" /><span style="display:none" class="w-8 h-8 rounded-xl bg-white border border-[#131313]/30 text-[#131313] items-center justify-center" aria-hidden="true">${SVG_ICONS.fallbackWord}</span></span>`;
       }
       return `<span class="${sizeClass} leading-none shrink-0" aria-hidden="true">${escHtml(val.slice(0, 6))}</span>`;
     }
@@ -986,12 +1067,12 @@
     const sfxOk = () => [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => beep(f, f * 1.02, 0.14, 'triangle', 0.22), i * 75));
     const sfxErr = () => beep(220, 110, 0.2, 'sawtooth', 0.16);
 
-    function speak(txt) {
+    function speak(txt, customRate = null) {
       if (!('speechSynthesis' in window) || !txt) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(txt);
       u.lang = 'en-US';
-      u.rate = speechRate;
+      u.rate = customRate !== null ? customRate : speechRate;
       window.speechSynthesis.speak(u);
     }
 
@@ -1023,6 +1104,7 @@
         level,
         srs: srsNum,
         nextReview: Number.isFinite(nr) && nr >= 0 ? nr : 0,
+        wrongStreak: Math.max(0, Number(raw.wrongStreak) || 0),
         tag: String(raw.tag || '').trim().slice(0, 32),
         icon: String(raw.icon || '').trim().slice(0, 220)
       };
@@ -1080,18 +1162,24 @@
     function getDueWords(levelFilter = 'ALL', tagFilter = 'ALL') {
       const now = Date.now();
       return vocab
-        .filter(v => (Number(v.nextReview) || 0) <= now)
+        .filter(v => (Number(v.nextReview) || 0) <= now || (Number(v.wrongStreak) || 0) >= 2)
         .filter(v => levelFilter === 'ALL' || v.level === levelFilter)
         .filter(v => tagFilter === 'ALL' || (v.tag || '') === tagFilter)
-        .sort((a, b) => (a.nextReview || 0) - (b.nextReview || 0) || (a.srs || 1) - (b.srs || 1));
+        .sort((a, b) => {
+          const aLeech = (a.wrongStreak || 0) >= 2 ? 1 : 0;
+          const bLeech = (b.wrongStreak || 0) >= 2 ? 1 : 0;
+          if (bLeech !== aLeech) return bLeech - aLeech;
+          return (a.nextReview || 0) - (b.nextReview || 0) || (a.srs || 1) - (b.srs || 1);
+        });
     }
 
     function renderHearts() {
       const wrap = document.getElementById('hearts-wrap');
-      const pill = document.getElementById('hearts-pill');
-      if (!wrap || !pill) return;
+      const mHearts = document.getElementById('m-hearts-txt');
+      if (mHearts) mHearts.textContent = profile.heartsMode ? String(hearts) : 'OFF';
+      if (!wrap) return;
       if (!profile.heartsMode) {
-        wrap.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>TIM: TẮT</span>`;
+        wrap.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>TIM: TẮT</span>`;
         return;
       }
       wrap.innerHTML = Array.from({ length: 5 }, (_, i) => {
@@ -1132,10 +1220,27 @@
 
       document.getElementById('streak-txt').textContent = `${profile.streakCount || 0}D STREAK`;
       const unitLabel = profile.dailyGoalMode === 'xp' ? 'XP' : '';
-      document.getElementById('daily-goal-txt').textContent = `GOAL ${profile.dailyDone || 0}/${profile.dailyGoal || 20}${unitLabel}`;
+      const goalVal = Math.max(1, Number(profile.dailyGoal) || 20);
+      const doneVal = Number(profile.dailyDone) || 0;
+      const goalPct = Math.min(100, Math.round((doneVal / goalVal) * 100));
+      document.getElementById('daily-goal-txt').textContent = `GOAL ${doneVal}/${goalVal}${unitLabel}`;
+
+      const totalXpEl = document.getElementById('total-xp-pill');
+      if (totalXpEl) totalXpEl.textContent = `${totalPoints} XP`;
+
+      const mStreak = document.getElementById('m-streak-txt');
+      if (mStreak) mStreak.textContent = `${profile.streakCount || 0}D`;
+      const mRank = document.getElementById('m-rank-txt');
+      if (mRank) mRank.textContent = label;
+      const mDaily = document.getElementById('m-daily-txt');
+      if (mDaily) mDaily.textContent = `GOAL ${doneVal}/${goalVal}${unitLabel}`;
+      const mDailyBar = document.getElementById('m-daily-bar');
+      if (mDailyBar) mDailyBar.style.width = `${goalPct}%`;
 
       const dueCount = getDueWords().length;
       document.getElementById('due-btn-label').textContent = `Ôn ngay (${dueCount} đến hạn)`;
+      const mDue = document.getElementById('m-due-label');
+      if (mDue) mDue.textContent = `Ôn ngay (${dueCount})`;
       renderHearts();
     }
 
@@ -1212,6 +1317,8 @@
         vocabDirtyInDrawer = true;
       }
       document.getElementById('vocab-count').textContent = vocab.length;
+      const mVc = document.getElementById('m-vocab-count');
+      if (mVc) mVc.textContent = vocab.length;
       renderTagFilterDropdown();
       renderSrsChart();
       renderTagChips();
@@ -1637,6 +1744,7 @@
                   <span class="font-extrabold text-sm text-[#131313]">${escHtml(v.word)}</span>
                   <span class="font-mono text-[11px] text-[#525252]">${escHtml(v.ipa)}</span>
                   <span class="px-1.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] font-mono text-[10px] font-bold">S${v.srs || 1}</span>
+                  ${(v.wrongStreak || 0) >= 2 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5] text-white font-mono text-[10px] font-bold">LEECH</span>` : ''}
                   <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${dueInfo.due ? 'bg-[#D2FF52] text-[#131313] border border-[#131313]' : 'bg-[#F7F7F7] text-[#525252]'}">${dueInfo.text}</span>
                   <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${v.level === 'KIDS' ? 'bg-[#1C46F5] text-white' : 'bg-[#F7F7F7] text-[#131313] border border-[#131313]/30'}">${v.level}</span>
                   ${v.tag ? `<span class="px-1.5 py-0.5 rounded-full bg-[#F7F7F7] border border-[#131313]/25 font-mono text-[10px] font-semibold text-[#131313]">#${escHtml(v.tag)}</span>` : ''}
@@ -1761,7 +1869,7 @@
           activeMediaStream = null;
         }
         if (btn) {
-          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Ghi âm lại</span>`;
+          btn.innerHTML = `${SVG_ICONS.mic}<span class="font-mono text-[10.5px] mt-0.5">3. Thu lại</span>`;
           btn.classList.remove('ring-4', 'ring-[#D2FF52]');
         }
         return;
@@ -1797,7 +1905,7 @@
         };
         recorder.start();
         if (btn) {
-          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Dừng ghi âm</span>`;
+          btn.innerHTML = `${SVG_ICONS.stop}<span class="font-mono text-[10.5px] mt-0.5">Dừng</span>`;
           btn.classList.add('ring-4', 'ring-[#D2FF52]');
         }
       } catch (_) {
@@ -1834,24 +1942,72 @@
     }
 
     function buildSessionList(customItems = null) {
-      const lvl = document.getElementById('level-filter').value;
-      const tag = document.getElementById('tag-filter').value;
-      const mod = document.getElementById('mod-filter').value;
-      const pool = customItems?.length
+      const lvl = document.getElementById('level-filter')?.value || 'ALL';
+      const tag = document.getElementById('tag-filter')?.value || 'ALL';
+      const mod = document.getElementById('mod-filter')?.value || 'ALL';
+      const rawPool = customItems?.length
         ? customItems
         : vocab
             .filter(v => lvl === 'ALL' || v.level === lvl)
             .filter(v => tag === 'ALL' || (v.tag || '') === tag);
+      const pool = rawPool.filter(Boolean);
       if (!pool.length) return [];
+
+      // Prioritize Leech words (>=2 consecutive misses) & Due words when not using a custom list
+      const orderedPool = customItems?.length
+        ? [...pool]
+        : [...pool].sort((a, b) => {
+            const aPri = ((a.wrongStreak || 0) >= 2 ? 2 : 0) + ((a.nextReview || 0) <= Date.now() ? 1 : 0);
+            const bPri = ((b.wrongStreak || 0) >= 2 ? 2 : 0) + ((b.nextReview || 0) <= Date.now() ? 1 : 0);
+            return bPri - aPri;
+          });
+
       const count = customItems?.length
-        ? Math.max(pool.length, Math.min(20, pool.length * 2))
+        ? Math.max(orderedPool.length, Math.min(20, orderedPool.length * 2))
         : 20;
-      const modCount = 11;
-      return Array.from({ length: count }, (_, i) => ({
-        num: i + 1,
-        mod: mod === 'ALL' ? (i % modCount) + 1 : Number(mod),
-        item: customItems?.length ? pool[i % pool.length] : pool[Math.floor(Math.random() * pool.length)]
-      }));
+
+      // Interleaving: guarantee no 2 consecutive questions repeat the same mod (when mod==='ALL') and avoid same word back-to-back
+      const list = [];
+      let prevMod = -1;
+      let prevWordId = null;
+      const allMods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      let modBag = [];
+
+      for (let i = 0; i < count; i++) {
+        let chosenMod;
+        if (mod !== 'ALL') {
+          chosenMod = Number(mod) || 1;
+        } else {
+          if (!modBag.length) {
+            modBag = [...allMods].sort(() => Math.random() - 0.5);
+            if (modBag[0] === prevMod && modBag.length > 1) {
+              [modBag[0], modBag[1]] = [modBag[1], modBag[0]];
+            }
+          }
+          chosenMod = modBag.shift();
+          if (chosenMod === prevMod) {
+            chosenMod = (chosenMod % 11) + 1;
+          }
+        }
+        prevMod = chosenMod;
+
+        let chosenItem;
+        if (customItems?.length) {
+          chosenItem = orderedPool[i % orderedPool.length];
+        } else {
+          const candidates = orderedPool.length > 1
+            ? orderedPool.filter(x => x.id !== prevWordId)
+            : orderedPool;
+          // Weighted pick toward front (leech/due words)
+          const idx = Math.random() < 0.65
+            ? Math.floor(Math.random() * Math.min(candidates.length, Math.max(3, Math.ceil(candidates.length * 0.5))))
+            : Math.floor(Math.random() * candidates.length);
+          chosenItem = candidates[idx] || orderedPool[0];
+        }
+        prevWordId = chosenItem.id;
+        list.push({ num: i + 1, mod: chosenMod, item: chosenItem });
+      }
+      return list;
     }
 
     function startDueSession() {
@@ -1900,9 +2056,10 @@
 
     function updateComboUI(animate = true) {
       const badge = document.getElementById('combo-badge');
+      const txt = document.getElementById('combo-txt');
       if (!badge) return;
       if (combo >= 3) {
-        badge.textContent = `COMBO x${combo}`;
+        if (txt) txt.textContent = `COMBO x${combo}`;
         badge.classList.remove('hidden');
         badge.classList.add('inline-flex');
         if (animate) {
@@ -1916,6 +2073,25 @@
       }
     }
 
+    function renderStageErrorCard(message) {
+      const stage = document.getElementById('stage');
+      if (!stage) return;
+      stage.style.opacity = '1';
+      stage.style.visibility = 'visible';
+      stage.innerHTML = `
+        <div class="w-full max-w-md bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 text-center space-y-3">
+          <div class="w-11 h-11 mx-auto rounded-2xl bg-[#1C46F5] text-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center">
+            ${SVG_ICONS.alert}
+          </div>
+          <div class="neo-display text-lg text-[#131313]">KHÔNG THỂ HIỂN THỊ CÂU NÀY</div>
+          <p class="text-xs font-medium text-[#525252]">${escHtml(message || 'Dữ liệu câu hỏi bị thiếu hoặc không hợp lệ.')}</p>
+          <button type="button" onclick="skipQ()"
+            class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] text-xs font-extrabold cursor-pointer">
+            Bỏ qua sang câu tiếp
+          </button>
+        </div>`;
+    }
+
     function renderQ() {
       stopRecordingCleanup();
       usedHintThisQ = false;
@@ -1923,283 +2099,350 @@
       hasRecordedThisQ = false;
       speakWarnedThisQ = false;
 
-      document.getElementById('feedback').classList.add('hidden');
-      const total = questions.length || 20;
-      document.getElementById('score-txt').textContent = score;
-      document.getElementById('q-counter').textContent = `${Math.min(qIdx + 1, total)}/${total}`;
-      document.getElementById('progress-fill').style.width = `${(qIdx / total) * 100}%`;
+      // Guarantee stage-card & stage can never be stuck invisible after animations
+      const stageCard = document.getElementById('stage-card');
+      if (stageCard) {
+        stageCard.classList.remove('stagger-in', 'animate-shake');
+        stageCard.style.opacity = '1';
+      }
+
+      document.getElementById('feedback')?.classList.add('hidden');
+
+      if (!Array.isArray(questions) || !questions.length) {
+        return startSession();
+      }
+      if (qIdx < 0) qIdx = 0;
+
+      const total = questions.length;
+      const scoreEl = document.getElementById('score-txt');
+      const counterEl = document.getElementById('q-counter');
+      const progEl = document.getElementById('progress-fill');
+      if (scoreEl) scoreEl.textContent = score;
+      if (counterEl) counterEl.textContent = `${Math.min(qIdx + 1, total)}/${total}`;
+      if (progEl) progEl.style.width = `${Math.min(100, Math.round((qIdx / total) * 100))}%`;
 
       if (qIdx >= questions.length || (profile.heartsMode && hearts <= 0)) {
         return finishSession();
       }
 
-      const { mod, item } = questions[qIdx];
-      document.getElementById('mod-badge').textContent = `MOD ${String(mod).padStart(2, '0')} · ${item.level}`;
-      document.getElementById('srs-badge').textContent = `S${item.srs || 1}`;
-      const tagBadge = document.getElementById('tag-badge');
-      if (item.tag) {
-        tagBadge.textContent = `#${item.tag}`;
-        tagBadge.classList.remove('hidden');
-      } else {
-        tagBadge.classList.add('hidden');
-      }
-
       const stage = document.getElementById('stage');
-      stage.classList.remove('stage-swap');
-      void stage.offsetWidth;
-      stage.classList.add('stage-swap');
+      if (!stage) return;
 
-      if ([1, 2, 6, 8, 9, 11].includes(mod)) {
-        setTimeout(() => speak(mod === 6 ? item.example : item.word), 180);
-      }
-
-      const titles = {
-        1: 'Nghe & chọn nghĩa',
-        2: 'Ghép chữ',
-        3: 'Chọn từ đúng',
-        4: 'Điền từ vào câu',
-        5: 'Ghép câu',
-        6: 'Nghe & ghép câu',
-        7: 'Nối cặp từ - nghĩa',
-        8: 'Luyện nói',
-        9: 'Nghe chép từ',
-        10: 'Đọc ngữ cảnh',
-        11: 'Lật mở từ (Flashcard)'
-      };
-      document.getElementById('mod-title').textContent = titles[mod];
-
-      if (mod === 1 || mod === 3 || mod === 10) {
-        const isWord = mod === 3;
-        const ans = isWord ? item.word : item.meaning;
-        const opts = opts4(item, isWord ? 'word' : 'meaning');
-        const head = mod === 1
-          ? `<button type="button" onclick="speak('${escAttr(item.word)}')" aria-label="Nghe phát âm"
-              class="neo-btn w-20 h-20 rounded-3xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer hover:brightness-110">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            </button>`
-          : mod === 3
-          ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-6 py-4 text-center">
-              <div class="neo-display text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
-              <div class="font-mono text-xs sm:text-sm text-[#525252] mt-1">${escHtml(item.ipa)}</div>
-            </div>`
-          : `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left max-w-xl w-full">
-              <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">NGỮ CẢNH</span>
-              <p class="font-bold text-base sm:text-xl text-[#131313] mt-2.5 leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
-            </div>`;
-
-        stage.innerHTML = `
-          <div class="w-full max-w-2xl space-y-5 text-center">
-            <div class="flex justify-center">${head}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${opts.map((o, idx) => `
-                <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(ans)}')"
-                  class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
-                  <span class="w-8 h-8 rounded-xl bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold flex items-center justify-center shrink-0">${KEYS[idx]}</span>
-                  <span class="leading-snug text-[#131313]">${escHtml(o)}</span>
-                </button>`).join('')}
-            </div>
-            <p class="micro-label text-[#525252]">PHÍM NHANH: Q · W · E · R</p>
-          </div>`;
-      } else if (mod === 2) {
-        spellPick = []; spellHist = [];
-        const letters = item.word.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().split('');
-        const pool = [...letters].sort(() => Math.random() - 0.5);
-        stage.innerHTML = `
-          <div class="w-full max-w-xl space-y-4 text-center">
-            <div>
-              <div class="neo-display text-xl sm:text-2xl text-[#131313]">"${escHtml(item.meaning)}"</div>
-              <div class="font-mono text-xs sm:text-sm text-[#525252] mt-1">${escHtml(item.ipa)}</div>
-            </div>
-            <div id="spell-slots" class="min-h-[60px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-1.5"></div>
-            <div id="spell-pool" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
-              ${pool.map((c, i) => `<button type="button" id="sp-${i}" onclick="pickLetter('${c}','sp-${i}')"
-                class="neo-btn w-11 h-12 rounded-xl bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] font-mono font-bold text-lg cursor-pointer">${c}</button>`).join('')}
-            </div>
-            <div class="flex flex-wrap justify-center gap-2 pt-1">
-              <button type="button" onclick="hintMod2()"
-                class="neo-btn px-3.5 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
-                Gợi ý 1 chữ cái (-5 XP)
-              </button>
-              <button type="button" onclick="popLetter()"
-                class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
-                Xóa (Backspace)
-              </button>
-              <button type="button" onclick="submitAns(spellPick.join(''),'${letters.join('')}','letters')"
-                class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
-                Kiểm tra (Enter)
-              </button>
-            </div>
-          </div>`;
-      } else if (mod === 4) {
-        const blankHtml = blankWordInSentence(item.example, item.word);
-        const opts = opts4(item, 'word');
-        stage.innerHTML = `
-          <div class="w-full max-w-2xl space-y-4 text-center">
-            <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left">
-              <p class="font-bold text-base sm:text-xl text-[#131313] leading-relaxed">"${blankHtml}"</p>
-              <p class="text-xs sm:text-sm font-bold text-[#1C46F5] mt-2">Gợi ý nghĩa: ${escHtml(item.meaning)}</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${opts.map((o, idx) => `
-                <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(item.word)}')"
-                  class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
-                  <span class="w-8 h-8 rounded-xl bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold flex items-center justify-center shrink-0">${KEYS[idx]}</span>
-                  <span class="text-[#131313]">${escHtml(o)}</span>
-                </button>`).join('')}
-            </div>
-          </div>`;
-      } else if (mod === 5 || mod === 6) {
-        sentPick = [];
-        const words = item.example.trim().split(/\s+/);
-        const shuf = [...words].sort(() => Math.random() - 0.5);
-        stage.innerHTML = `
-          <div class="w-full max-w-2xl space-y-4 text-center">
-            <div class="flex items-center justify-center gap-2 flex-wrap text-sm font-bold text-[#525252]">
-              ${mod === 6
-                ? `<button type="button" onclick="speak('${escAttr(item.example)}')" class="neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#1C46F5] text-white border border-[#131313] text-xs font-extrabold cursor-pointer">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    <span>Nghe cả câu</span>
-                  </button>`
-                : ''}
-              <span>Từ khóa: <span class="px-2.5 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] font-extrabold">${escHtml(item.word)}</span> · ${escHtml(item.meaning)}</span>
-            </div>
-            <div id="sent-slots" class="min-h-[64px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-3 flex flex-wrap gap-2 items-center"></div>
-            <div class="flex flex-wrap justify-center gap-2">
-              ${shuf.map((w, i) => `<button type="button" id="sc-${i}" onclick="pickChip('${escAttr(w)}','sc-${i}')"
-                class="neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] px-3.5 rounded-xl text-sm font-bold cursor-pointer">${escHtml(w)}</button>`).join('')}
-            </div>
-            <div class="flex flex-wrap justify-center gap-2 pt-1">
-              <button type="button" onclick="undoChip()"
-                class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
-                Xóa từ cuối (Backspace)
-              </button>
-              <button type="button" onclick="submitAns(sentPick.map(x => x.w).join(' '),'${escAttr(item.example)}','sentence')"
-                class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
-                Kiểm tra (Enter)
-              </button>
-            </div>
-            <p class="micro-label text-[#525252]">Bấm vào từ đã ghép ở khung trên để tháo ra</p>
-          </div>`;
-      } else if (mod === 7) {
-        gridPick = null; gridMatched = 0;
-        const set = [item];
-        for (const v of [...vocab].sort(() => Math.random() - 0.5)) {
-          if (set.length >= 4) break;
-          if (!set.some(x => x.id === v.id)) set.push(v);
+      try {
+        const qEntry = questions[qIdx];
+        if (!qEntry || !qEntry.item) {
+          throw new Error('Câu hỏi không có dữ liệu từ vựng.');
         }
-        gridTargetCount = set.length;
-        const left = [...set].sort(() => Math.random() - 0.5);
-        const right = [...set].sort(() => Math.random() - 0.5);
-        stage.innerHTML = `
-          <div class="w-full max-w-xl grid grid-cols-2 gap-3">
-            <div class="space-y-2.5">${left.map(v => `
-              <button type="button" id="gl-${v.id}" onclick="tapGrid('L',${v.id})"
-                class="neo-btn w-full bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
-                ${renderItemIcon(v.icon, 'text-lg')}
-                <span class="truncate">${escHtml(v.word)}</span>
-              </button>`).join('')}
-            </div>
-            <div class="space-y-2.5">${right.map(v => `
-              <button type="button" id="gr-${v.id}" onclick="tapGrid('R',${v.id})"
-                class="neo-btn w-full bg-[#F7F7F7] border-[1.5px] border-[#131313] hover:bg-[#D2FF52] rounded-2xl p-3 font-bold text-sm truncate cursor-pointer">
-                ${escHtml(v.meaning)}
-              </button>`).join('')}
-            </div>
-          </div>`;
-      } else if (mod === 8) {
-        stage.innerHTML = `
-          <div class="w-full max-w-md space-y-4 text-center">
-            <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 space-y-1.5">
-              <div class="flex items-center justify-center gap-2">
-                ${renderItemIcon(item.icon, 'text-2xl')}
-                <div class="neo-display text-3xl text-[#131313]">${escHtml(item.word)}</div>
+
+        const mod = Number(qEntry.mod) || 1;
+        const rawItem = qEntry.item;
+        const item = {
+          id: rawItem.id || qIdx + 1,
+          word: String(rawItem.word || '').trim() || 'Word',
+          ipa: String(rawItem.ipa || '').trim() || `/${String(rawItem.word || 'word').toLowerCase()}/`,
+          meaning: String(rawItem.meaning || '').trim() || 'Chưa có nghĩa',
+          example: String(rawItem.example || '').trim() || fallbackEx(rawItem.word || 'word', rawItem.level || 'ADULT'),
+          level: rawItem.level === 'KIDS' ? 'KIDS' : 'ADULT',
+          srs: Math.min(5, Math.max(1, Number(rawItem.srs) || 1)),
+          wrongStreak: Math.max(0, Number(rawItem.wrongStreak) || 0),
+          tag: String(rawItem.tag || '').trim(),
+          icon: String(rawItem.icon || '').trim()
+        };
+
+        const modBadge = document.getElementById('mod-badge');
+        const srsBadge = document.getElementById('srs-badge');
+        const leechBadge = document.getElementById('leech-badge');
+        const tagBadge = document.getElementById('tag-badge');
+        if (modBadge) modBadge.textContent = `MOD ${String(mod).padStart(2, '0')} · ${item.level}`;
+        if (srsBadge) srsBadge.textContent = `S${item.srs}`;
+        if (leechBadge) leechBadge.classList.toggle('hidden', item.wrongStreak < 2);
+        if (tagBadge) {
+          if (item.tag) {
+            tagBadge.textContent = `#${item.tag}`;
+            tagBadge.classList.remove('hidden');
+          } else {
+            tagBadge.classList.add('hidden');
+          }
+        }
+
+        const titles = {
+          1: 'Nghe & chọn nghĩa',
+          2: 'Ghép chữ',
+          3: 'Chọn từ đúng',
+          4: 'Điền từ vào câu',
+          5: 'Ghép câu',
+          6: 'Nghe & ghép câu',
+          7: 'Nối cặp từ - nghĩa',
+          8: 'Luyện nói · Shadowing',
+          9: 'Nghe chép từ',
+          10: 'Đọc ngữ cảnh',
+          11: 'Lật mở từ (Flashcard)'
+        };
+        const titleEl = document.getElementById('mod-title');
+        if (titleEl) titleEl.textContent = titles[mod] || titles[1];
+
+        let nextHtml = '';
+
+        if (mod === 1 || mod === 3 || mod === 10) {
+          const isWord = mod === 3;
+          const ans = isWord ? item.word : item.meaning;
+          const opts = opts4(item, isWord ? 'word' : 'meaning');
+          const head = mod === 1
+            ? `<button type="button" onclick="speak('${escAttr(item.word)}')" aria-label="Nghe phát âm"
+                class="neo-btn w-20 h-20 rounded-3xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer hover:brightness-110">
+                ${SVG_ICONS.speaker(32)}
+              </button>`
+            : mod === 3
+            ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-6 py-4 text-center">
+                <div class="neo-display text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
+                <div class="font-mono text-xs sm:text-sm text-[#525252] mt-1">${escHtml(item.ipa)}</div>
+              </div>`
+            : `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left max-w-xl w-full">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">NGỮ CẢNH</span>
+                <p class="font-bold text-base sm:text-xl text-[#131313] mt-2.5 leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
+              </div>`;
+
+          nextHtml = `
+            <div class="w-full max-w-2xl space-y-4 sm:space-y-5 text-center">
+              <div class="flex justify-center">${head}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${opts.map((o, idx) => `
+                  <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(ans)}')"
+                    class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
+                    <span class="hidden sm:flex w-8 h-8 rounded-xl bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold items-center justify-center shrink-0">${KEYS[idx]}</span>
+                    <span class="leading-snug text-[#131313]">${escHtml(o)}</span>
+                  </button>`).join('')}
               </div>
-              <div class="font-mono text-xs sm:text-sm text-[#525252]">${escHtml(item.ipa)} · ${escHtml(item.meaning)}</div>
-            </div>
-            <div class="flex justify-center gap-2 flex-wrap">
-              <button type="button" onclick="speak('${escAttr(item.word)}')"
-                class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-white border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#F7F7F7]">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                <span>Nghe mẫu</span>
+              <p class="hidden sm:block micro-label text-[#525252]">PHÍM NHANH: Q · W · E · R</p>
+            </div>`;
+        } else if (mod === 2) {
+          spellPick = []; spellHist = [];
+          const letters = item.word.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().split('');
+          if (!letters.length) throw new Error('Từ vựng không có ký tự chữ cái để ghép.');
+          const pool = [...letters].sort(() => Math.random() - 0.5);
+          nextHtml = `
+            <div class="w-full max-w-xl space-y-4 text-center">
+              <div>
+                <div class="neo-display text-xl sm:text-2xl text-[#131313]">"${escHtml(item.meaning)}"</div>
+                <div class="font-mono text-xs sm:text-sm text-[#525252] mt-1">${escHtml(item.ipa)}</div>
+              </div>
+              <div id="spell-slots" class="min-h-[60px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-1.5"></div>
+              <div id="spell-pool" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+                ${pool.map((c, i) => `<button type="button" id="sp-${i}" onclick="pickLetter('${c}','sp-${i}')"
+                  class="neo-btn w-12 h-12 rounded-xl bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] font-mono font-bold text-lg cursor-pointer">${c}</button>`).join('')}
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button type="button" onclick="hintMod2()"
+                  class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
+                  ${SVG_ICONS.spark}
+                  <span>Gợi ý (-5 XP)</span>
+                </button>
+                <button type="button" onclick="popLetter()"
+                  class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                  Xóa <span class="hidden sm:inline">(Backspace)</span>
+                </button>
+                <button type="button" onclick="submitAns(spellPick.join(''),'${letters.join('')}','letters')"
+                  class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                  Kiểm tra <span class="hidden sm:inline">(Enter)</span>
+                </button>
+              </div>
+            </div>`;
+        } else if (mod === 4) {
+          const blankHtml = blankWordInSentence(item.example, item.word);
+          const opts = opts4(item, 'word');
+          nextHtml = `
+            <div class="w-full max-w-2xl space-y-4 text-center">
+              <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left">
+                <p class="font-bold text-base sm:text-xl text-[#131313] leading-relaxed">"${blankHtml}"</p>
+                <p class="text-xs sm:text-sm font-bold text-[#1C46F5] mt-2">Gợi ý: ${escHtml(item.meaning)}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${opts.map((o, idx) => `
+                  <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(item.word)}')"
+                    class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
+                    <span class="hidden sm:flex w-8 h-8 rounded-xl bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold items-center justify-center shrink-0">${KEYS[idx]}</span>
+                    <span class="text-[#131313]">${escHtml(o)}</span>
+                  </button>`).join('')}
+              </div>
+            </div>`;
+        } else if (mod === 5 || mod === 6) {
+          sentPick = [];
+          const words = item.example.trim().split(/\s+/).filter(Boolean);
+          const shuf = [...words].sort(() => Math.random() - 0.5);
+          nextHtml = `
+            <div class="w-full max-w-2xl space-y-4 text-center">
+              <div class="flex items-center justify-center gap-2 flex-wrap text-sm font-bold text-[#525252]">
+                ${mod === 6
+                  ? `<button type="button" onclick="speak('${escAttr(item.example)}')" class="neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#1C46F5] text-white border border-[#131313] text-xs font-extrabold cursor-pointer">
+                      ${SVG_ICONS.speaker(14)}
+                      <span>Nghe câu</span>
+                    </button>`
+                  : ''}
+                <span><span class="px-2.5 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] font-extrabold">${escHtml(item.word)}</span> · ${escHtml(item.meaning)}</span>
+              </div>
+              <div id="sent-slots" class="min-h-[64px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-3 flex flex-wrap gap-2 items-center"></div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${shuf.map((w, i) => `<button type="button" id="sc-${i}" onclick="pickChip('${escAttr(w)}','sc-${i}')"
+                  class="neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] px-3.5 rounded-xl text-sm font-bold cursor-pointer">${escHtml(w)}</button>`).join('')}
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button type="button" onclick="undoChip()"
+                  class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                  Xóa từ <span class="hidden sm:inline">(Backspace)</span>
+                </button>
+                <button type="button" onclick="submitAns(sentPick.map(x => x.w).join(' '),'${escAttr(item.example)}','sentence')"
+                  class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                  Kiểm tra <span class="hidden sm:inline">(Enter)</span>
+                </button>
+              </div>
+            </div>`;
+        } else if (mod === 7) {
+          gridPick = null; gridMatched = 0;
+          const set = [item];
+          for (const v of [...vocab].sort(() => Math.random() - 0.5)) {
+            if (set.length >= 4) break;
+            if (v && !set.some(x => x.id === v.id)) set.push(v);
+          }
+          gridTargetCount = set.length;
+          const left = [...set].sort(() => Math.random() - 0.5);
+          const right = [...set].sort(() => Math.random() - 0.5);
+          nextHtml = `
+            <div class="w-full max-w-xl grid grid-cols-2 gap-2.5 sm:gap-3">
+              <div class="space-y-2.5">${left.map(v => `
+                <button type="button" id="gl-${v.id}" onclick="tapGrid('L',${v.id})"
+                  class="neo-btn w-full bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                  ${renderItemIcon(v.icon, 'text-lg', true)}
+                  <span class="truncate">${escHtml(v.word)}</span>
+                </button>`).join('')}
+              </div>
+              <div class="space-y-2.5">${right.map(v => `
+                <button type="button" id="gr-${v.id}" onclick="tapGrid('R',${v.id})"
+                  class="neo-btn w-full bg-[#F7F7F7] border-[1.5px] border-[#131313] hover:bg-[#D2FF52] rounded-2xl p-3 font-bold text-sm truncate cursor-pointer">
+                  ${escHtml(v.meaning)}
+                </button>`).join('')}
+              </div>
+            </div>`;
+        } else if (mod === 8) {
+          nextHtml = `
+            <div class="w-full max-w-md space-y-4 text-center">
+              <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 space-y-1.5">
+                <div class="flex items-center justify-center gap-2.5">
+                  ${renderItemIcon(item.icon, 'text-2xl', true)}
+                  <div class="neo-display text-3xl text-[#131313]">${escHtml(item.word)}</div>
+                </div>
+                <div class="font-mono text-xs sm:text-sm text-[#525252]">${escHtml(item.ipa)} · ${escHtml(item.meaning)}</div>
+              </div>
+              <!-- 3-Step Shadowing Flow: 0.75x -> 1x -> Record -->
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="speak('${escAttr(item.word)}', 0.75)"
+                  class="neo-btn inline-flex flex-col items-center justify-center px-2 py-2 rounded-2xl bg-white border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+                  ${SVG_ICONS.speaker(15)}
+                  <span class="font-mono text-[10.5px] mt-0.5">1. 0.75x</span>
+                </button>
+                <button type="button" onclick="speak('${escAttr(item.word)}', 1)"
+                  class="neo-btn inline-flex flex-col items-center justify-center px-2 py-2 rounded-2xl bg-white border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+                  ${SVG_ICONS.speaker(15)}
+                  <span class="font-mono text-[10.5px] mt-0.5">2. 1.0x</span>
+                </button>
+                <button id="rec-btn" type="button" onclick="toggleRec()"
+                  class="neo-btn inline-flex flex-col items-center justify-center px-2 py-2 rounded-2xl bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer">
+                  ${SVG_ICONS.mic}
+                  <span class="font-mono text-[10.5px] mt-0.5">3. Ghi âm</span>
+                </button>
+              </div>
+              <p id="rec-note" class="text-xs font-medium text-[#525252]">Shadowing: nghe 0.75x → 1.0x → tự thu âm.</p>
+              <audio id="rec-audio" controls class="hidden w-full h-10"></audio>
+              <button type="button" onclick="completeSpeakQ()"
+                class="neo-btn w-full sm:w-auto px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
+                Hoàn tất <span class="hidden sm:inline">(Enter)</span>
               </button>
-              <button id="rec-btn" type="button" onclick="toggleRec()"
-                class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-                <span>Ghi âm</span>
+            </div>`;
+        } else if (mod === 9) {
+          nextHtml = `
+            <div class="w-full max-w-md space-y-4 text-center">
+              <button type="button" onclick="speak('${escAttr(item.word)}')" aria-label="Nghe lại từ"
+                class="neo-btn w-16 h-16 mx-auto rounded-2xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer">
+                ${SVG_ICONS.speaker(26)}
               </button>
-            </div>
-            <p id="rec-note" class="text-xs font-medium text-[#525252]">Bấm Ghi âm, đọc to từ trên rồi nghe lại giọng mình.</p>
-            <audio id="rec-audio" controls class="hidden w-full h-10"></audio>
-            <button type="button" onclick="completeSpeakQ()"
-              class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
-              Hoàn tất (Enter)
-            </button>
-          </div>`;
-      } else if (mod === 9) {
-        stage.innerHTML = `
-          <div class="w-full max-w-md space-y-4 text-center">
-            <button type="button" onclick="speak('${escAttr(item.word)}')" aria-label="Nghe lại từ"
-              class="neo-btn w-16 h-16 mx-auto rounded-2xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-            </button>
-            <p class="text-xs font-semibold text-[#525252]">Nghĩa: <strong class="text-[#131313]">${escHtml(item.meaning)}</strong></p>
-            <input id="dict-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Gõ từ bạn nghe được..."
-              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitAns(this.value,'${escAttr(item.word)}','word'); }"
-              class="neo-input w-full px-4 py-3 text-center font-extrabold text-lg" />
-            <div class="flex flex-wrap justify-center gap-2">
-              <button type="button" onclick="hintMod9()"
-                class="neo-btn px-4 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
-                Gợi ý 1 chữ cái (-5 XP)
-              </button>
-              <button type="button" onclick="submitAns(document.getElementById('dict-inp').value,'${escAttr(item.word)}','word')"
-                class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
-                Kiểm tra (Enter)
-              </button>
-            </div>
-          </div>`;
-        setTimeout(() => document.getElementById('dict-inp')?.focus(), 160);
-      } else if (mod === 11) {
-        cardFlipped = false;
-        stage.innerHTML = `
-          <div class="w-full max-w-md space-y-4 text-center">
-            <div class="flip-scene w-full h-60 sm:h-64 cursor-pointer" onclick="flipCard()">
-              <div id="flash-card" class="flip-card relative w-full h-full">
-                <div class="flip-face absolute inset-0 bg-[#F7F7F7] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">MẶT TRƯỚC · BẤM HOẶC ENTER ĐỂ LẬT</span>
-                  <div class="flex items-center justify-center gap-2.5 mt-1">
-                    ${renderItemIcon(item.icon, 'text-3xl')}
-                    <div class="neo-display text-3xl sm:text-4xl text-[#131313]">${escHtml(item.word)}</div>
+              <p class="text-xs font-semibold text-[#525252]">Nghĩa: <strong class="text-[#131313]">${escHtml(item.meaning)}</strong></p>
+              <input id="dict-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Gõ từ bạn nghe được..."
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitAns(this.value,'${escAttr(item.word)}','word'); }"
+                class="neo-input w-full px-4 py-3 text-center font-extrabold text-lg" />
+              <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" onclick="hintMod9()"
+                  class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
+                  ${SVG_ICONS.spark}
+                  <span>Gợi ý (-5 XP)</span>
+                </button>
+                <button type="button" onclick="submitAns(document.getElementById('dict-inp').value,'${escAttr(item.word)}','word')"
+                  class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                  Kiểm tra <span class="hidden sm:inline">(Enter)</span>
+                </button>
+              </div>
+            </div>`;
+        } else if (mod === 11) {
+          cardFlipped = false;
+          nextHtml = `
+            <div class="w-full max-w-md space-y-4 text-center">
+              <div class="flip-scene w-full h-60 sm:h-64 cursor-pointer" onclick="flipCard()">
+                <div id="flash-card" class="flip-card relative w-full h-full">
+                  <div class="flip-face absolute inset-0 bg-[#F7F7F7] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">CHẠM ĐỂ LẬT</span>
+                    <div class="flex items-center justify-center gap-2.5 mt-1">
+                      ${renderItemIcon(item.icon, 'text-3xl', true)}
+                      <div class="neo-display text-3xl sm:text-4xl text-[#131313]">${escHtml(item.word)}</div>
+                    </div>
+                    <div class="font-mono text-sm text-[#525252]">${escHtml(item.ipa)}</div>
+                    <button type="button" onclick="event.stopPropagation(); speak('${escAttr(item.word)}')"
+                      class="neo-btn-sm mt-1 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+                      ${SVG_ICONS.speaker(14)}
+                      <span>Nghe từ</span>
+                    </button>
                   </div>
-                  <div class="font-mono text-sm text-[#525252]">${escHtml(item.ipa)}</div>
-                  <button type="button" onclick="event.stopPropagation(); speak('${escAttr(item.word)}')"
-                    class="neo-btn-sm mt-1 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    <span>Nghe phát âm</span>
-                  </button>
-                </div>
-                <div class="flip-face flip-back absolute inset-0 bg-[#D2FF52] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-white micro-label font-bold">MẶT SAU · NGHĨA & VÍ DỤ</span>
-                  <div class="neo-display text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
-                  <p class="text-xs sm:text-sm font-semibold text-[#131313] leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
-                  <button type="button" onclick="event.stopPropagation(); speak('${escAttr(item.example)}')"
-                    class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border border-[#131313] micro-label font-bold text-[#131313] cursor-pointer">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    <span>Nghe cả câu</span>
-                  </button>
+                  <div class="flip-face flip-back absolute inset-0 bg-[#D2FF52] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-white micro-label font-bold">NGHĨA & VÍ DỤ</span>
+                    <div class="neo-display text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
+                    <p class="text-xs sm:text-sm font-semibold text-[#131313] leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
+                    <button type="button" onclick="event.stopPropagation(); speak('${escAttr(item.example)}')"
+                      class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border border-[#131313] micro-label font-bold text-[#131313] cursor-pointer">
+                      ${SVG_ICONS.speaker(13)}
+                      <span>Nghe câu</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="flex gap-2.5 justify-center">
-              <button type="button" onclick="rateCard(false)"
-                class="neo-btn flex-1 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
-                Cần ôn lại
-              </button>
-              <button type="button" onclick="rateCard(true)"
-                class="neo-btn flex-1 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
-                Đã nhớ (+10 XP)
-              </button>
-            </div>
-          </div>`;
+              <div class="flex gap-2.5 justify-center">
+                <button type="button" onclick="rateCard(false)"
+                  class="neo-btn flex-1 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                  Chưa nhớ
+                </button>
+                <button type="button" onclick="rateCard(true)"
+                  class="neo-btn flex-1 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
+                  Đã nhớ (+10 XP)
+                </button>
+              </div>
+            </div>`;
+        } else {
+          throw new Error(`Dạng bài không hợp lệ: Mod ${mod}`);
+        }
+
+        // Only replace stage.innerHTML once nextHtml is safely built
+        stage.style.opacity = '1';
+        stage.style.visibility = 'visible';
+        stage.innerHTML = nextHtml;
+        stage.classList.remove('stage-swap', 'animate-shake');
+        void stage.offsetWidth;
+        stage.classList.add('stage-swap');
+
+        if ([1, 2, 6, 8, 9, 11].includes(mod)) {
+          setTimeout(() => speak(mod === 6 ? item.example : item.word), 180);
+        }
+        if (mod === 9) {
+          setTimeout(() => document.getElementById('dict-inp')?.focus(), 160);
+        }
+      } catch (err) {
+        console.error('[LVUP renderQ error]', err);
+        renderStageErrorCard(err && err.message ? err.message : 'Lỗi hiển thị câu hỏi.');
       }
     }
 
@@ -2271,13 +2514,13 @@
       if (ok) {
         fb.classList.add('bg-[#D2FF52]', 'text-[#131313]');
         icon.className = 'w-10 h-10 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5 animate-bounce-tick';
-        icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
-        next.className = 'neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+        icon.innerHTML = SVG_ICONS.check;
+        next.className = 'neo-btn w-full sm:w-auto px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
       } else {
         fb.classList.add('bg-[#1C46F5]', 'text-white');
         icon.className = 'w-10 h-10 rounded-full bg-white text-[#1C46F5] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5';
-        icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
-        next.className = 'neo-btn px-5 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+        icon.innerHTML = SVG_ICONS.cross;
+        next.className = 'neo-btn w-full sm:w-auto px-5 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
       }
 
       document.getElementById('fb-title').textContent = title;
@@ -2298,15 +2541,19 @@
         exRow.classList.add('hidden');
       }
 
-      next.textContent = (profile.heartsMode && hearts <= 0) ? 'Xem tổng kết (Enter)' : 'Tiếp (Enter)';
+      next.innerHTML = (profile.heartsMode && hearts <= 0)
+        ? `Xem tổng kết <span class="hidden sm:inline">(Enter)</span>`
+        : `Tiếp <span class="hidden sm:inline">(Enter)</span>`;
     }
 
     function triggerWrongShake() {
-      const card = document.getElementById('stage-card');
-      if (!card) return;
-      card.classList.remove('animate-shake');
-      void card.offsetWidth;
-      card.classList.add('animate-shake');
+      // Shake inner #stage (never #stage-card with stagger-in) and clean up immediately after animation
+      const target = document.getElementById('stage');
+      if (!target) return;
+      target.classList.remove('stage-swap', 'animate-shake');
+      void target.offsetWidth;
+      target.classList.add('animate-shake');
+      setTimeout(() => target.classList.remove('animate-shake'), 360);
     }
 
     function applyAnswerOutcome(q, ok, userVal, ansVal) {
@@ -2321,8 +2568,11 @@
         earnedXp = 10 + comboBonus;
         profile.xp = (Number(profile.xp) || 0) + earnedXp;
 
-        q.item.srs = Math.min(5, (q.item.srs || 1) + 1);
-        q.item.nextReview = Date.now() + (SRS_INTERVALS_MS[q.item.srs] || SRS_INTERVALS_MS[1]);
+        const prevSrs = Number(q.item.srs) || 1;
+        q.item.wrongStreak = 0;
+        q.item.srs = Math.min(5, prevSrs + 1);
+        const intervalKey = prevSrs >= 5 ? 6 : q.item.srs;
+        q.item.nextReview = Date.now() + (SRS_INTERVALS_MS[intervalKey] || SRS_INTERVALS_MS[1]);
         recordStudyActivity(earnedXp);
         sfxOk();
         updateComboUI(true);
@@ -2337,6 +2587,7 @@
       } else {
         combo = 0;
         updateComboUI(false);
+        q.item.wrongStreak = (Number(q.item.wrongStreak) || 0) + 1;
         q.item.srs = Math.max(1, (q.item.srs || 1) - 1);
         q.item.nextReview = Date.now() + SRS_INTERVALS_MS[1];
         if (profile.heartsMode) {
@@ -2347,18 +2598,20 @@
         sfxErr();
         triggerWrongShake();
 
+        const leechNote = q.item.wrongStreak >= 2 ? ' · Đánh dấu Leech' : '';
         const heartSuffix = profile.heartsMode && hearts === 0 ? ' (Hết tim phiên này!)' : '';
         showFeedbackBanner({
           ok: false,
           title: q.mod === 11 ? `Đưa vào ôn lại!${heartSuffix}` : `Chưa đúng rồi!${heartSuffix}`,
-          xpText: `SRS → S${q.item.srs}`,
+          xpText: `SRS → S${q.item.srs}${leechNote}`,
           sub: `Đáp án: ${ansVal} — ${q.item.meaning}`,
           item: q.item
         });
       }
 
       saveVocab(false);
-      document.getElementById('score-txt').textContent = score;
+      const scoreEl = document.getElementById('score-txt');
+      if (scoreEl) scoreEl.textContent = score;
     }
 
     function rateCard(remembered) {
@@ -2736,15 +2989,21 @@
       if (e.target.id === 'import-modal') closeImportModal();
     });
 
-    // Close profile popover when clicking outside
+    // Close profile popover when clicking outside (supports both desktop & mobile profile buttons)
     document.addEventListener('click', e => {
       const pop = document.getElementById('profile-popover');
-      const btn = document.getElementById('btn-profile');
+      const btnD = document.getElementById('btn-profile');
+      const btnM = document.getElementById('btn-profile-mobile');
       if (!pop || pop.classList.contains('hidden')) return;
-      if (!pop.contains(e.target) && !btn.contains(e.target)) {
+      if (!pop.contains(e.target) && !(btnD && btnD.contains(e.target)) && !(btnM && btnM.contains(e.target))) {
         pop.classList.add('hidden');
       }
     });
+
+    // Clean up stagger-in classes after initial reveal so elements never risk re-triggering or opacity lock
+    setTimeout(() => {
+      document.querySelectorAll('.stagger-in').forEach(el => el.classList.remove('stagger-in'));
+    }, 650);
 
     // Animate hand-drawn arrow after load
     requestAnimationFrame(() => {
