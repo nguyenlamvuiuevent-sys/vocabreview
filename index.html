@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1C46F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LVUP!" />
   <title>LVUP! — Lam Vu's English Lab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%23D2FF52' stroke='%23131313' stroke-width='5'/%3E%3Cpath d='M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z' fill='%231C46F5' stroke='%23131313' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='28' r='3.4' fill='%23131313'/%3E%3Ccircle cx='39' cy='28' r='3.4' fill='%23131313'/%3E%3Cpath d='M25 38 Q32 41.5 39 38' fill='none' stroke='%23131313' stroke-width='3.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%23D2FF52' stroke='%23131313' stroke-width='5'/%3E%3Cpath d='M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z' fill='%231C46F5' stroke='%23131313' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='28' r='3.4' fill='%23131313'/%3E%3Ccircle cx='39' cy='28' r='3.4' fill='%23131313'/%3E%3Cpath d='M25 38 Q32 41.5 39 38' fill='none' stroke='%23131313' stroke-width='3.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -126,6 +131,20 @@
       outline: none;
       border-color: var(--cobalt);
       box-shadow: 0 0 0 3px rgba(28, 70, 245, 0.14);
+    }
+
+    /* Brand Blue Frog Logo Hover (60fps) */
+    .brand-frog-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 200ms var(--ease-spring);
+      will-change: transform;
+    }
+    .brand-frog-logo:hover {
+      transform: rotate(-6deg) scale(1.06);
     }
 
     /* Spinning Stamp */
@@ -657,13 +676,19 @@
         <path pathLength="1" d="M53 29 L63 36 L68 25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
 
-      <!-- MOBILE COMPACT 1-ROW HEADER (< sm): Logo + Streak + Tim + (+) + Avatar -->
+      <!-- MOBILE COMPACT 1-ROW HEADER (< sm): Logo + LVUP! + Streak + Tim + (+) + Avatar -->
       <div class="relative z-10 flex sm:hidden items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex flex-col items-center justify-center leading-none shrink-0">
-            <span class="font-mono text-[8.5px] font-bold">LV</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
-          </div>
+          <span class="brand-frog-logo w-8 h-8" title="LVUP! — Lam Vu's English Lab">
+            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo chú ếch xanh dương LVUP!">
+              <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="5" />
+              <path d="M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z" fill="#1C46F5" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="25" cy="28" r="3.4" fill="#131313" />
+              <circle cx="39" cy="28" r="3.4" fill="#131313" />
+              <path d="M25 38 Q32 41.5 39 38" stroke="#131313" stroke-width="3.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="neo-display text-[16px] text-white uppercase tracking-tight shrink-0">LVUP!</span>
           <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#131313] text-[#D2FF52] font-mono text-[10.5px] font-bold tabular-nums shrink-0">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
             <span id="m-streak-txt">0D</span>
@@ -713,12 +738,17 @@
       <!-- DESKTOP / TABLET HERO TOP ROW (>= sm) -->
       <div class="relative z-10 hidden sm:flex flex-wrap items-start justify-between gap-3 md:pr-24">
         <div class="flex items-start gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex flex-col items-center justify-center leading-none shrink-0">
-            <span class="font-mono text-[9px] font-bold tracking-wider">LV</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
-          </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="brand-frog-logo w-9 h-9" title="LVUP! — Lam Vu's English Lab">
+                <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo chú ếch xanh dương LVUP!">
+                  <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="5" />
+                  <path d="M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z" fill="#1C46F5" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="25" cy="28" r="3.4" fill="#131313" />
+                  <circle cx="39" cy="28" r="3.4" fill="#131313" />
+                  <path d="M25 38 Q32 41.5 39 38" stroke="#131313" stroke-width="3.8" stroke-linecap="round" />
+                </svg>
+              </span>
               <h1 class="neo-display text-[32px] text-white uppercase tracking-tight">LVUP!</h1>
               <span id="lv-rank-badge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">
                 LV.01 Rookie
@@ -3647,7 +3677,29 @@
       setTimeout(() => document.getElementById('hero-arrow')?.classList.add('is-drawn'), 240);
     });
 
+    // Upgrade apple-touch-icon to crisp 180x180 PNG data URI for iOS Home Screen
+    function upgradeAppleTouchIcon() {
+      try {
+        const link = document.getElementById('apple-touch-icon-link');
+        if (!link || !link.href || !link.href.startsWith('data:image/svg+xml')) return;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 180;
+            c.height = 180;
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+            ctx.drawImage(img, 0, 0, 180, 180);
+            link.href = c.toDataURL('image/png');
+          } catch (_) {}
+        };
+        img.src = link.href;
+      } catch (_) {}
+    }
+
     setInterval(updateClock, 1000);
+    upgradeAppleTouchIcon();
     initFrogMascots();
     loadState();
     startSession();
