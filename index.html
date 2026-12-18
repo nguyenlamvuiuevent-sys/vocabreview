@@ -256,6 +256,183 @@
     .thin-scroll::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 999px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
 
+    /* ---- Frog Mascot 60fps Pure-CSS Animations (transform & opacity only) ---- */
+    .frog-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 140ms var(--ease-neo);
+    }
+    .frog-btn:active { transform: scale(0.9); }
+
+    .frog-svg { width: 100%; height: 100%; overflow: visible; display: block; }
+    .frog-svg .frog-body { transform-origin: 60px 92px; will-change: transform; }
+    .frog-svg .frog-pad { transform-origin: 60px 98px; will-change: transform; }
+    .frog-svg .frog-eyes-open { transform-origin: 60px 42px; will-change: transform; }
+    .frog-svg .frog-eyes-happy { transform-origin: 60px 44px; will-change: transform; }
+    .frog-svg .frog-cheek { transform-origin: center; transform-box: fill-box; will-change: transform, opacity; }
+    .frog-svg .frog-crown { transform-origin: 60px 31px; will-change: transform; }
+    .frog-svg .frog-star { transform-origin: center; transform-box: fill-box; will-change: transform, opacity; }
+    .frog-svg .frog-spark { transform-origin: center; transform-box: fill-box; will-change: transform, opacity; }
+    .frog-svg .frog-sweat { transform-origin: 86px 46px; will-change: transform, opacity; }
+    .frog-svg .frog-zzz { transform-origin: center; transform-box: fill-box; will-change: transform, opacity; }
+    .frog-svg .frog-ripple { transform-origin: 60px 99px; opacity: 0; will-change: transform, opacity; }
+
+    /* Visibility by data-state */
+    .frog-svg .state-el { display: none; }
+    .frog-svg[data-state="idle"] .for-idle,
+    .frog-svg[data-state="happy"] .for-happy,
+    .frog-svg[data-state="wrong"] .for-wrong,
+    .frog-svg[data-state="sleep"] .for-sleep,
+    .frog-svg[data-state="crown"] .for-crown { display: inline; }
+
+    /* 1. IDLE: gentle bob + delayed pad sway + quick eye blink every ~4s */
+    @keyframes frogIdleBody {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.02); }
+    }
+    @keyframes frogIdlePad {
+      0%, 100% { transform: translateY(0) scaleX(1); }
+      50% { transform: translateY(1.4px) scaleX(1.02); }
+    }
+    @keyframes frogBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .frog-svg[data-state="idle"] .frog-body {
+      animation: frogIdleBody 2.8s var(--ease-neo) infinite;
+    }
+    .frog-svg[data-state="idle"] .frog-pad {
+      animation: frogIdlePad 2.8s var(--ease-neo) 0.25s infinite;
+    }
+    .frog-svg[data-state="idle"] .frog-eyes-open {
+      animation: frogBlink 4s ease-in-out infinite;
+    }
+
+    /* 2. HAPPY: squash & stretch jump + smiling eyes bounce + cheek blush + 2 spark bursts */
+    @keyframes frogHappyJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      18% { transform: translateY(2px) scale(1.08, 0.92); }
+      48% { transform: translateY(-14px) scale(0.95, 1.06); }
+      76% { transform: translateY(1px) scale(1.05, 0.95); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes frogHappyEyes {
+      0%, 100% { transform: translateY(0); }
+      48% { transform: translateY(-2.5px); }
+    }
+    @keyframes frogCheekPulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      48% { opacity: 1; transform: scale(1.18); }
+    }
+    @keyframes frogSparkPop {
+      0% { opacity: 0; transform: scale(0.4) translateY(4px); }
+      40% { opacity: 1; transform: scale(1.15) translateY(-3px); }
+      100% { opacity: 0; transform: scale(0.6) translateY(-9px); }
+    }
+    .frog-svg[data-state="happy"] .frog-body {
+      animation: frogHappyJump 720ms var(--ease-neo) 2;
+    }
+    .frog-svg[data-state="happy"] .frog-eyes-happy {
+      animation: frogHappyEyes 720ms var(--ease-neo) 2;
+    }
+    .frog-svg[data-state="happy"] .frog-cheek {
+      animation: frogCheekPulse 720ms var(--ease-neo) 2;
+    }
+    .frog-svg[data-state="happy"] .frog-spark {
+      animation: frogSparkPop 720ms var(--ease-neo) 2;
+    }
+    .frog-svg[data-state="happy"] .frog-spark-2 { animation-delay: 110ms; }
+
+    /* 3. WRONG: horizontal shake + sliding sweat drop + slightly tilted pad */
+    @keyframes frogWrongShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-5px); }
+      38% { transform: translateX(5px); }
+      58% { transform: translateX(-4px); }
+      78% { transform: translateX(3px); }
+    }
+    @keyframes frogPadTilt {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-3.5deg); }
+      70% { transform: rotate(2.5deg); }
+    }
+    @keyframes frogSweatDrop {
+      0% { opacity: 0; transform: translateY(0); }
+      22% { opacity: 1; transform: translateY(3px); }
+      85% { opacity: 0.95; transform: translateY(12px); }
+      100% { opacity: 0; transform: translateY(14px); }
+    }
+    .frog-svg[data-state="wrong"] .frog-body {
+      animation: frogWrongShake 450ms var(--ease-neo) 1;
+    }
+    .frog-svg[data-state="wrong"] .frog-pad {
+      animation: frogPadTilt 520ms var(--ease-neo) 1;
+    }
+    .frog-svg[data-state="wrong"] .frog-sweat {
+      animation: frogSweatDrop 1.2s var(--ease-neo) infinite;
+    }
+
+    /* 4. SLEEP: slow breathing swell + staggered drifting Zzz */
+    @keyframes frogSleepBreath {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.04, 0.97); }
+    }
+    @keyframes frogZzzFloat {
+      0% { opacity: 0; transform: translate(0px, 0px) scale(0.75); }
+      25% { opacity: 1; transform: translate(3px, -5px) scale(1); }
+      85% { opacity: 0.85; transform: translate(9px, -15px) scale(1.05); }
+      100% { opacity: 0; transform: translate(10px, -18px) scale(0.95); }
+    }
+    .frog-svg[data-state="sleep"] .frog-body {
+      animation: frogSleepBreath 3.2s ease-in-out infinite;
+    }
+    .frog-svg[data-state="sleep"] .frog-zzz-1 { animation: frogZzzFloat 2.6s ease-out 0s infinite; }
+    .frog-svg[data-state="sleep"] .frog-zzz-2 { animation: frogZzzFloat 2.6s ease-out 0.85s infinite; }
+    .frog-svg[data-state="sleep"] .frog-zzz-3 { animation: frogZzzFloat 2.6s ease-out 1.7s infinite; }
+
+    /* 5. CROWN: proud bounce + playful crown tilt + 3 out-of-phase twinkling stars */
+    @keyframes frogCrownBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      45% { transform: translateY(-5px) scale(0.98, 1.03); }
+    }
+    @keyframes frogCrownTilt {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50% { transform: rotate(4deg) translateY(-2px); }
+    }
+    @keyframes frogStarTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .frog-svg[data-state="crown"] .frog-body {
+      animation: frogCrownBounce 1.8s var(--ease-neo) infinite;
+    }
+    .frog-svg[data-state="crown"] .frog-eyes-open {
+      animation: frogBlink 4.2s ease-in-out infinite;
+    }
+    .frog-svg[data-state="crown"] .frog-crown {
+      animation: frogCrownTilt 1.9s var(--ease-neo) infinite;
+    }
+    .frog-svg[data-state="crown"] .frog-star-1 { animation: frogStarTwinkle 1.5s ease-in-out 0s infinite; }
+    .frog-svg[data-state="crown"] .frog-star-2 { animation: frogStarTwinkle 1.5s ease-in-out 0.5s infinite; }
+    .frog-svg[data-state="crown"] .frog-star-3 { animation: frogStarTwinkle 1.5s ease-in-out 1.0s infinite; }
+
+    /* Tap Easter Egg Ripple under Lily Pad */
+    @keyframes frogTapRipple {
+      0% { opacity: 0.6; transform: scale(0.9); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+    .frog-svg.is-rippling .frog-ripple {
+      animation: frogTapRipple 520ms var(--ease-neo) forwards;
+    }
+
     /* Print A4 Clean Study Sheet */
     #print-sheet { display: none; }
     @media print {
@@ -539,17 +716,23 @@
 
     <!-- MAIN QUIZ STAGE BENTO CARD -->
     <main id="stage-card" class="neo-card stagger-in p-4 sm:p-6 md:p-7 min-h-[430px] sm:min-h-[470px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1">
-      <!-- Top Mode & Filter Bar -->
+      <!-- Top Mode & Filter Bar (with Frog Mascot: 56px Mobile, 76px Desktop) -->
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
-          <span id="mod-badge" class="px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">MOD 01</span>
-          <span id="srs-badge" class="px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">S1</span>
-          <span id="leech-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C46F5] text-white micro-label font-bold">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-            <span>LEECH</span>
-          </span>
-          <span id="tag-badge" class="hidden px-2.5 py-1 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] micro-label font-bold"></span>
-          <h2 id="mod-title" class="neo-display text-[17px] sm:text-[21px] text-[#131313] uppercase">NGHE & CHỌN NGHĨA</h2>
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button id="mascot-main-btn" type="button" onclick="tapMascot(this)" title="Chạm vào chú ếch LVUP!" aria-label="Linh vật chú ếch LVUP"
+            class="frog-btn w-[56px] h-[56px] sm:w-[76px] sm:h-[76px] shrink-0">
+            <span id="mascot-main-slot" class="w-full h-full block"></span>
+          </button>
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
+            <span id="mod-badge" class="px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">MOD 01</span>
+            <span id="srs-badge" class="px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">S1</span>
+            <span id="leech-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C46F5] text-white micro-label font-bold">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              <span>LEECH</span>
+            </span>
+            <span id="tag-badge" class="hidden px-2.5 py-1 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] micro-label font-bold"></span>
+            <h2 id="mod-title" class="neo-display text-[17px] sm:text-[21px] text-[#131313] uppercase">NGHE & CHỌN NGHĨA</h2>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
@@ -800,9 +983,10 @@
       <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden z-10" aria-hidden="true"></div>
 
       <div class="relative z-20 text-center space-y-1.5">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        </div>
+        <button id="report-mascot-btn" type="button" onclick="tapMascot(this)" aria-label="Linh vật chú ếch tổng kết"
+          class="frog-btn w-24 h-24 mx-auto">
+          <span id="report-mascot-slot" class="w-full h-full block"></span>
+        </button>
         <h3 id="report-modal-title" class="neo-display text-[22px] sm:text-[24px] text-[#131313]">TỔNG KẾT · <span id="rep-name">LÂM VŨ</span></h3>
         <p id="rep-quote" class="text-xs font-semibold text-[#525252] italic">"Everyday is a chance to try again"</p>
         <div class="flex items-center justify-center gap-1.5 flex-wrap pt-0.5">
@@ -1066,6 +1250,199 @@
     const sfxPop = () => beep(740, 320, 0.07, 'sine', 0.18);
     const sfxOk = () => [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => beep(f, f * 1.02, 0.14, 'triangle', 0.22), i * 75));
     const sfxErr = () => beep(220, 110, 0.2, 'sawtooth', 0.16);
+    const sfxRibbit = () => {
+      beep(380, 620, 0.09, 'sine', 0.16);
+      setTimeout(() => beep(460, 760, 0.11, 'triangle', 0.18), 85);
+    };
+
+    // ---- Green Frog Mascot (100% Inline Sticker SVG + 5 States) ----
+    const VALID_MASCOT_STATES = ['idle', 'happy', 'wrong', 'sleep', 'crown'];
+    let mascotCurrentState = 'idle';
+    let mascotResetTimer = null;
+
+    function renderFrogMascot(state = 'idle') {
+      const safeState = VALID_MASCOT_STATES.includes(state) ? state : 'idle';
+      return `
+        <svg class="frog-svg" data-state="${safeState}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chú ếch xanh LVUP (${safeState})">
+          <!-- Tap Ripple Ring under Lily Pad -->
+          <ellipse class="frog-ripple" cx="60" cy="99" rx="46" ry="13" stroke="#D2FF52" stroke-width="3" fill="none" />
+
+          <!-- Lily Pad with signature notch -->
+          <g class="frog-pad">
+            <path d="M101 97 C99 107 80 112 58 112 C33 112 15 105 15 96 C15 87 34 81 60 81 C78 81 94 84 100 90 L82 95 L101 97 Z"
+              fill="#1E7F3E" stroke="#131313" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M30 96 Q48 93 64 95" stroke="#36B35C" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M40 103 Q55 101 68 103" stroke="#36B35C" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+          <!-- Main Frog Body Group -->
+          <g class="frog-body">
+            <!-- Plump Seated Body & Head -->
+            <path d="M27 72 C25 56 32 45 42 42 C44 31 53 31 56 38 C59 37 61 37 64 38 C67 31 76 31 78 42 C88 45 95 56 93 72 C92 86 81 94 60 94 C39 94 28 86 27 72 Z"
+              fill="#8CEB34" stroke="#131313" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Lime Top Highlight & Belly Patch -->
+            <ellipse cx="60" cy="80" rx="20" ry="11" fill="#D2FF52" />
+            <path d="M35 55 Q42 47 52 46" stroke="#D2FF52" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+
+            <!-- Eye Bumps (White sclera circles) -->
+            <circle cx="46" cy="41" r="9.5" fill="#FFFFFF" stroke="#131313" stroke-width="2.8" />
+            <circle cx="74" cy="41" r="9.5" fill="#FFFFFF" stroke="#131313" stroke-width="2.8" />
+
+            <!-- Rosy Cheeks -->
+            <ellipse class="frog-cheek" cx="37" cy="64" rx="5.5" ry="3.4" fill="#FF9EB5" opacity="0.85" />
+            <ellipse class="frog-cheek" cx="83" cy="64" rx="5.5" ry="3.4" fill="#FF9EB5" opacity="0.85" />
+
+            <!-- Cute Front Paws resting on Lily Pad -->
+            <path d="M38 89 C37 84 44 83 47 87 C49 90 48 94 43 94 C39 94 38 92 38 89 Z"
+              fill="#8CEB34" stroke="#131313" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M82 89 C83 84 76 83 73 87 C71 90 72 94 77 94 C81 94 82 92 82 89 Z"
+              fill="#8CEB34" stroke="#131313" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- EYES & MOUTH: IDLE & CROWN -->
+            <g class="state-el for-idle for-crown">
+              <g class="frog-eyes-open">
+                <circle cx="46" cy="41" r="4.3" fill="#131313" />
+                <circle cx="44.5" cy="39.3" r="1.6" fill="#FFFFFF" />
+                <circle cx="74" cy="41" r="4.3" fill="#131313" />
+                <circle cx="72.5" cy="39.3" r="1.6" fill="#FFFFFF" />
+              </g>
+              <path d="M49 65 Q60 73 71 65" stroke="#131313" stroke-width="2.8" stroke-linecap="round" fill="none" />
+            </g>
+
+            <!-- EYES & MOUTH: HAPPY -->
+            <g class="state-el for-happy">
+              <g class="frog-eyes-happy">
+                <path d="M41.5 42.5 Q46 36.5 50.5 42.5" stroke="#131313" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                <path d="M69.5 42.5 Q74 36.5 78.5 42.5" stroke="#131313" stroke-width="2.8" stroke-linecap="round" fill="none" />
+              </g>
+              <path d="M48 63 Q60 77 72 63 Z" fill="#FF9EB5" stroke="#131313" stroke-width="2.6" stroke-linejoin="round" />
+            </g>
+
+            <!-- EYES & MOUTH: WRONG -->
+            <g class="state-el for-wrong">
+              <path d="M43 38 L49 41.5 L43 44.5" stroke="#131313" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <path d="M77 38 L71 41.5 L77 44.5" stroke="#131313" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <path d="M49 68 Q54.5 64 60 68 Q65.5 72 71 68" stroke="#131313" stroke-width="2.7" stroke-linecap="round" fill="none" />
+              <!-- Sliding Blue Sweat Drop -->
+              <path class="frog-sweat" d="M89 44 C89 44 94.5 51 94.5 54.5 C94.5 57.5 92 59.5 89 59.5 C86 59.5 83.5 57.5 83.5 54.5 C83.5 51 89 44 89 44 Z"
+                fill="#60A5FA" stroke="#131313" stroke-width="2.2" stroke-linejoin="round" />
+            </g>
+
+            <!-- EYES & MOUTH: SLEEP -->
+            <g class="state-el for-sleep">
+              <path d="M41.5 41.5 Q46 46 50.5 41.5" stroke="#131313" stroke-width="2.6" stroke-linecap="round" fill="none" />
+              <path d="M69.5 41.5 Q74 46 78.5 41.5" stroke="#131313" stroke-width="2.6" stroke-linecap="round" fill="none" />
+              <circle cx="60" cy="67" r="3.4" fill="#FF9EB5" stroke="#131313" stroke-width="2.4" />
+            </g>
+
+            <!-- CROWN: Golden Crown perched between eyes -->
+            <g class="state-el for-crown">
+              <g class="frog-crown">
+                <path d="M47 32 L45 18 L54 24 L60 14 L66 24 L75 18 L73 32 Z"
+                  fill="#FFD84D" stroke="#131313" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="60" cy="25" r="2.2" fill="#1C46F5" />
+                <circle cx="52" cy="27" r="1.6" fill="#FF9EB5" />
+                <circle cx="68" cy="27" r="1.6" fill="#FF9EB5" />
+              </g>
+            </g>
+          </g>
+
+          <!-- HAPPY: 2 Spark Bursts around head -->
+          <g class="state-el for-happy">
+            <g class="frog-spark frog-spark-1">
+              <path d="M18 34 L24 34 M21 31 L21 37" stroke="#D2FF52" stroke-width="3" stroke-linecap="round" />
+              <path d="M18 34 L24 34 M21 31 L21 37" stroke="#131313" stroke-width="1.4" stroke-linecap="round" />
+            </g>
+            <g class="frog-spark frog-spark-2">
+              <path d="M96 30 L104 30 M100 26 L100 34" stroke="#D2FF52" stroke-width="3" stroke-linecap="round" />
+              <path d="M96 30 L104 30 M100 26 L100 34" stroke="#131313" stroke-width="1.4" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- SLEEP: 3 Floating Zzz -->
+          <g class="state-el for-sleep">
+            <text class="frog-zzz frog-zzz-1" x="85" y="42" fill="#131313" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">z</text>
+            <text class="frog-zzz frog-zzz-2" x="93" y="34" fill="#1C46F5" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700">Z</text>
+            <text class="frog-zzz frog-zzz-3" x="101" y="25" fill="#131313" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">z</text>
+          </g>
+
+          <!-- CROWN: 3 Out-of-Phase Twinkling Stars -->
+          <g class="state-el for-crown">
+            <path class="frog-star frog-star-1" d="M27 22 L29 27 L34 29 L29 31 L27 36 L25 31 L20 29 L25 27 Z"
+              fill="#FFD84D" stroke="#131313" stroke-width="1.6" stroke-linejoin="round" />
+            <path class="frog-star frog-star-2" d="M93 20 L95 25 L100 27 L95 29 L93 34 L91 29 L86 27 L91 25 Z"
+              fill="#D2FF52" stroke="#131313" stroke-width="1.6" stroke-linejoin="round" />
+            <path class="frog-star frog-star-3" d="M60 4 L61.5 7.5 L65 9 L61.5 10.5 L60 14 L58.5 10.5 L55 9 L58.5 7.5 Z"
+              fill="#FFD84D" stroke="#131313" stroke-width="1.4" stroke-linejoin="round" />
+          </g>
+        </svg>`;
+    }
+
+    function initFrogMascots() {
+      const mainSlot = document.getElementById('mascot-main-slot');
+      if (mainSlot && !mainSlot.querySelector('.frog-svg')) {
+        mainSlot.innerHTML = renderFrogMascot('idle');
+      }
+      const repSlot = document.getElementById('report-mascot-slot');
+      if (repSlot && !repSlot.querySelector('.frog-svg')) {
+        repSlot.innerHTML = renderFrogMascot('idle');
+      }
+    }
+
+    function setMascotState(state = 'idle', resetAfterMs = 0) {
+      const safeState = VALID_MASCOT_STATES.includes(state) ? state : 'idle';
+      mascotCurrentState = safeState;
+      clearTimeout(mascotResetTimer);
+      mascotResetTimer = null;
+
+      const mainSlot = document.getElementById('mascot-main-slot');
+      if (mainSlot) {
+        let svg = mainSlot.querySelector('.frog-svg');
+        if (!svg) {
+          mainSlot.innerHTML = renderFrogMascot(safeState);
+          svg = mainSlot.querySelector('.frog-svg');
+        } else {
+          if (svg.getAttribute('data-state') === safeState && (safeState === 'happy' || safeState === 'wrong')) {
+            svg.setAttribute('data-state', 'idle');
+            void svg.getBoundingClientRect();
+          }
+          svg.setAttribute('data-state', safeState);
+        }
+      }
+
+      if (Number(resetAfterMs) > 0) {
+        mascotResetTimer = setTimeout(() => {
+          mascotResetTimer = null;
+          const fallback = (!Array.isArray(questions) || !questions.length) ? 'sleep' : 'idle';
+          setMascotState(fallback, 0);
+        }, Number(resetAfterMs));
+      }
+    }
+
+    function tapMascot(btnEl) {
+      if (!btnEl) return;
+      const svg = btnEl.querySelector('.frog-svg');
+      if (!svg) return;
+      sfxRibbit();
+      svg.classList.remove('is-rippling');
+      void svg.getBoundingClientRect();
+      svg.classList.add('is-rippling');
+      setTimeout(() => svg.classList.remove('is-rippling'), 560);
+
+      if (btnEl.id === 'mascot-main-btn') {
+        const prev = mascotCurrentState === 'crown' ? 'crown' : ((!questions || !questions.length) ? 'sleep' : 'idle');
+        setMascotState('happy', 0);
+        clearTimeout(mascotResetTimer);
+        mascotResetTimer = setTimeout(() => setMascotState(prev, 0), 1400);
+      } else {
+        const prevAttr = svg.getAttribute('data-state') || 'idle';
+        svg.setAttribute('data-state', 'happy');
+        setTimeout(() => {
+          if (svg && document.body.contains(svg)) svg.setAttribute('data-state', prevAttr);
+        }, 1300);
+      }
+    }
 
     function speak(txt, customRate = null) {
       if (!('speechSynthesis' in window) || !txt) return;
@@ -2029,6 +2406,7 @@
       sfxPop();
       questions = buildSessionList(customItems);
       if (!questions.length) {
+        setMascotState('sleep', 0);
         document.getElementById('stage').innerHTML = `
           <div class="text-center space-y-3 py-8">
             <p class="neo-display text-lg text-[#131313]">CHƯA CÓ TỪ TRONG BỘ LỌC NÀY</p>
@@ -2037,6 +2415,7 @@
           </div>`;
         return;
       }
+      setMascotState('idle', 0);
       qIdx = 0; score = 0; elapsed = 0; records = [];
       combo = 0; maxCombo = 0; hearts = 5;
       sessionStartRankLv = getLevelInfo().lv;
@@ -2566,6 +2945,7 @@
         if (combo > maxCombo) maxCombo = combo;
         const comboBonus = (!usedHintThisQ && combo >= 5) ? 10 : (!usedHintThisQ && combo >= 3) ? 5 : 0;
         earnedXp = 10 + comboBonus;
+        const prevLvBeforeAns = getLevelInfo().lv;
         profile.xp = (Number(profile.xp) || 0) + earnedXp;
 
         const prevSrs = Number(q.item.srs) || 1;
@@ -2576,6 +2956,13 @@
         recordStudyActivity(earnedXp);
         sfxOk();
         updateComboUI(true);
+
+        const nextLvAfterAns = getLevelInfo().lv;
+        if (nextLvAfterAns > prevLvBeforeAns) {
+          setMascotState('crown', 2400);
+        } else {
+          setMascotState('happy', 1600);
+        }
 
         showFeedbackBanner({
           ok: true,
@@ -2597,6 +2984,7 @@
         recordStudyActivity(0);
         sfxErr();
         triggerWrongShake();
+        setMascotState('wrong', 1600);
 
         const leechNote = q.item.wrongStreak >= 2 ? ' · Đánh dấu Leech' : '';
         const heartSuffix = profile.heartsMode && hearts === 0 ? ' (Hết tim phiên này!)' : '';
@@ -2706,6 +3094,7 @@
       } else {
         sfxErr();
         triggerWrongShake();
+        setMascotState('wrong', 1000);
         gridPick.el.classList.remove('bg-[#D2FF52]', 'ring-2', 'ring-[#131313]');
         gridPick = null;
       }
@@ -2825,6 +3214,13 @@
       }
 
       document.getElementById('confetti-layer').innerHTML = '';
+      const reportMascotState = ((records.length > 0 && acc === 100) || leveledUp)
+        ? 'crown'
+        : (acc >= 70 ? 'happy' : 'idle');
+      const repSlot = document.getElementById('report-mascot-slot');
+      if (repSlot) repSlot.innerHTML = renderFrogMascot(reportMascotState);
+      if (reportMascotState === 'crown') setMascotState('crown', 0);
+
       openAnimatedModal('report-modal');
       if ((records.length > 0 && acc === 100) || leveledUp) {
         setTimeout(launchConfetti, 140);
@@ -3011,6 +3407,7 @@
     });
 
     setInterval(updateClock, 1000);
+    initFrogMascots();
     loadState();
     startSession();
   </script>
