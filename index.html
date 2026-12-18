@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LVUP! — Lam Vu's English Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            neo: {
+              ink: '#131313',
+              lime: '#D2FF52',
+              cobalt: '#1C46F5',
+              bg: '#F7F7F7'
+            }
+          },
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', 'sans-serif'],
+            body: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --ink: #131313;
+      --lime: #D2FF52;
+      --cobalt: #1C46F5;
+      --bg: #F7F7F7;
+      --ease-neo: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .neo-display {
+      font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+    }
+
+    .micro-label {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Hero Cobalt architectural grid */
+    .hero-grid {
+      background-color: var(--cobalt);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Bento Card */
+    .neo-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      border-radius: 22px;
+    }
+
+    /* Tactile Neo Buttons */
+    .neo-btn {
+      min-height: 44px;
+      touch-action: manipulation;
+      transition: transform 140ms var(--ease-neo), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .neo-btn:active, .neo-btn.is-pressed { transform: scale(0.96); }
+    .neo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .neo-btn-sm {
+      min-height: 36px;
+      touch-action: manipulation;
+      transition: transform 140ms var(--ease-neo), background-color 180ms ease, color 180ms ease;
+    }
+    .neo-btn-sm:active { transform: scale(0.96); }
+
+    .neo-input {
+      min-height: 44px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .neo-input:focus {
+      outline: none;
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(28, 70, 245, 0.14);
+    }
+
+    /* Spinning Stamp */
+    @keyframes stampSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-stamp {
+      animation: stampSpin 14s linear infinite;
+      will-change: transform;
+    }
+    .stamp-wrap {
+      transition: transform 220ms var(--ease-neo);
+    }
+    .stamp-wrap:hover { transform: scale(1.06); }
+
+    /* Hand-drawn SVG arrow stroke draw */
+    .hand-arrow path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 680ms var(--ease-neo);
+    }
+    .hand-arrow.is-drawn path { stroke-dashoffset: 0; }
+
+    /* Staggered Editorial Reveal (<0.5s total) */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-in {
+      opacity: 0;
+      animation: revealUp 360ms var(--ease-neo) forwards;
+      animation-delay: calc(var(--stagger, 0) * 50ms);
+    }
+
+    /* Question Swap Transition (180ms) */
+    @keyframes stageSwap {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-swap { animation: stageSwap 180ms var(--ease-neo); }
+
+    /* Wrong Answer Shake */
+    @keyframes neoShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(3px); }
+    }
+    .animate-shake { animation: neoShake 320ms ease-in-out; }
+
+    /* Choice / Tick Bounce */
+    @keyframes neoBounce {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .animate-bounce-tick { animation: neoBounce 260ms var(--ease-neo); }
+
+    /* Combo Pop */
+    @keyframes comboPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(4px); }
+      60% { opacity: 1; transform: scale(1.12) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .combo-pop { animation: comboPop 280ms var(--ease-neo); }
+
+    /* Progress bar smooth slide */
+    .progress-fill-smooth {
+      transition: width 500ms var(--ease-neo);
+      will-change: width;
+    }
+
+    /* Modal / Bottom Sheet Elastic Motion */
+    .neo-backdrop {
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .neo-backdrop.is-open { opacity: 1; }
+    .neo-sheet {
+      transform: translateY(20px) scale(0.985);
+      opacity: 0;
+      transition: transform 240ms var(--ease-neo), opacity 180ms ease;
+    }
+    .neo-backdrop.is-open .neo-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Flashcard 3D Flip */
+    .flip-scene { perspective: 1100px; }
+    .flip-card {
+      transform-style: preserve-3d;
+      transition: transform 420ms var(--ease-neo);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Confetti SVG fall */
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate3d(0, -16px, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate3d(var(--dx, 0px), 240px, 0) rotate(var(--rot, 240deg)); }
+    }
+    .confetti-piece {
+      animation: confettiFall var(--dur, 1100ms) var(--ease-neo) forwards;
+      will-change: transform, opacity;
+    }
+
+    /* Toggle Switch */
+    .neo-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .neo-switch input { opacity: 0; width: 0; height: 0; }
+    .neo-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #E5E5E5;
+      border: 1.5px solid var(--ink);
+      transition: background-color 180ms ease;
+      cursor: pointer;
+    }
+    .neo-switch-track::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: transform 180ms var(--ease-neo);
+    }
+    .neo-switch input:checked + .neo-switch-track { background: var(--lime); }
+    .neo-switch input:checked + .neo-switch-track::after { transform: translateX(20px); }
+
+    /* Thin scrollbar */
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 999px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    /* Print A4 Clean Study Sheet */
+    #print-sheet { display: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; padding: 0 !important; color: #131313 !important; }
+      #print-sheet { display: block !important; padding: 12mm; }
+      #print-sheet table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      #print-sheet th, #print-sheet td { border: 1px solid #131313; padding: 6px 8px; text-align: left; vertical-align: top; }
+      #print-sheet th { background: #F7F7F7; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .hand-arrow path { stroke-dashoffset: 0 !important; }
+      .stagger-in { opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-dvh px-2.5 sm:px-5 py-3 sm:py-5 flex flex-col justify-between gap-4">
+  <div class="no-print max-w-5xl w-full mx-auto space-y-3.5 sm:space-y-4">
+    <!-- BOLD NEO-EDITORIAL COBALT HERO HEADER -->
+    <header class="hero-grid stagger-in relative rounded-[24px] sm:rounded-[28px] border-[1.5px] border-[#131313] p-4 sm:p-6 text-white" style="--stagger:0">
+      <!-- Spinning Lime Circular Stamp (hidden on narrow mobile, pointer-events-none on SVGs) -->
+      <div class="stamp-wrap hidden md:flex pointer-events-none absolute top-4 right-5 w-[82px] h-[82px] items-center justify-center select-none" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="w-full h-full animate-stamp pointer-events-none">
+          <circle cx="50" cy="50" r="46" fill="#D2FF52" stroke="#131313" stroke-width="2" />
+          <defs>
+            <path id="lvupStampPath" d="M 50,50 m -34,0 a 34,34 0 1,1 68,0 a 34,34 0 1,1 -68,0" />
+          </defs>
+          <text fill="#131313" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="700" letter-spacing="1.45">
+            <textPath href="#lvupStampPath" startOffset="0%">LVUP! · ENGLISH LAB · SRS GOLDEN ·</textPath>
+          </text>
+        </svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="absolute pointer-events-none">
+          <path d="m18 15-6-6-6 6"/>
+        </svg>
+      </div>
+
+      <!-- Hand-drawn curved lime arrow (pointer-events-none) -->
+      <svg id="hero-arrow" class="hand-arrow hidden lg:block pointer-events-none absolute bottom-3 right-[114px] w-[68px] h-[38px] text-[#D2FF52]" viewBox="0 0 80 44" fill="none" aria-hidden="true">
+        <path pathLength="1" d="M4 10 C 26 4, 52 12, 62 34" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path pathLength="1" d="M53 29 L63 36 L68 25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+
+      <!-- Top Row: Brand Identity + Core Utility Actions -->
+      <div class="relative z-10 flex flex-wrap items-start justify-between gap-3 md:pr-24">
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex flex-col items-center justify-center leading-none shrink-0">
+            <span class="font-mono text-[9px] font-bold tracking-wider">LV</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="neo-display text-[26px] sm:text-[34px] text-white uppercase tracking-tight">LVUP!</h1>
+              <span id="lv-rank-badge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">
+                LV.01 Rookie
+              </span>
+            </div>
+            <p class="micro-label text-white/85 mt-1 truncate tabular-nums">
+              <span id="pf-name">Lâm Vũ</span>'S LAB · <span id="q-counter">1/20</span> · <span id="clock-txt">--:--</span>
+            </p>
+            <p id="pf-quote-bar" class="text-xs font-medium text-[#D2FF52] italic truncate max-w-[260px] sm:max-w-md mt-0.5">
+              "Everyday is a chance to try again"
+            </p>
+          </div>
+        </div>
+
+        <!-- Top Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button id="btn-review-due" type="button" onclick="startDueSession()"
+            class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:brightness-95">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="due-btn-label" class="tabular-nums">Ôn ngay (0)</span>
+          </button>
+
+          <button type="button" onclick="openDrawer(true)"
+            class="neo-btn inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#F7F7F7]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span class="hidden sm:inline">Thêm từ</span>
+          </button>
+
+          <button id="btn-profile" type="button" onclick="toggleProfilePopover()" aria-label="Hồ sơ cá nhân LV" title="Hồ sơ cá nhân LV"
+            class="neo-btn w-11 rounded-full bg-[#131313] border-[1.5px] border-white/25 text-[#D2FF52] flex items-center justify-center cursor-pointer hover:bg-black">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+          </button>
+
+          <button type="button" onclick="openDrawer(false)"
+            class="neo-btn inline-flex items-center gap-1.5 px-3 rounded-full bg-white/15 border border-white/30 text-white text-xs font-bold cursor-pointer hover:bg-white/25">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>Kho (<span id="vocab-count" class="tabular-nums">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: Streak + Daily Goal + Hearts + Score/Timer + Progress Bar -->
+      <div class="relative z-10 mt-4 pt-3.5 border-t border-white/15 space-y-2.5 md:pr-24">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- Streak -->
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums" title="Chuỗi ngày học liên tiếp">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
+              <span id="streak-txt">0D STREAK</span>
+            </span>
+
+            <!-- Daily Goal -->
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white micro-label font-bold tabular-nums" title="Mục tiêu hàng ngày">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+              <span id="daily-goal-txt">GOAL 0/20</span>
+            </span>
+
+            <!-- Optional Hearts Pill -->
+            <button id="hearts-pill" type="button" onclick="quickToggleHearts()" title="Bấm để bật/tắt chế độ Tim thử thách"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white micro-label font-bold cursor-pointer hover:bg-white/25">
+              <span id="hearts-wrap" class="inline-flex items-center gap-0.5"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span id="combo-badge" class="hidden items-center px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">
+              COMBO x3
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#131313] text-white micro-label font-bold tabular-nums">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#D2FF52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span id="score-txt">0</span>
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white micro-label font-bold tabular-nums">
+              <span id="timer-txt">10:00</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Session Progress Bar -->
+        <div class="h-3 bg-[#131313]/45 border border-white/25 rounded-full overflow-hidden p-0.5">
+          <div id="progress-fill" class="h-full bg-[#D2FF52] rounded-full progress-fill-smooth" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- LV PERSONAL CORNER POPOVER -->
+      <div id="profile-popover" class="hidden absolute right-3 sm:right-5 top-full mt-2.5 w-[320px] max-w-[calc(100vw-1.5rem)] bg-white text-[#131313] border-[1.5px] border-[#131313] rounded-[22px] p-4 space-y-3.5 z-30 stage-swap shadow-xl">
+        <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-2.5">
+          <div>
+            <span class="micro-label font-bold text-[#1C46F5]">LV PERSONAL CORNER</span>
+            <div id="pf-pop-rank" class="neo-display text-[17px] text-[#131313] mt-0.5">LV.01 ROOKIE</div>
+          </div>
+          <button type="button" onclick="toggleProfilePopover()" aria-label="Đóng hồ sơ"
+            class="w-9 h-9 rounded-full border border-[#E5E5E5] flex items-center justify-center text-[#131313] hover:bg-[#F7F7F7] cursor-pointer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Rank XP Progress Bar -->
+        <div class="rounded-2xl bg-[#F7F7F7] border border-[#E5E5E5] p-3 space-y-1.5">
+          <div class="flex items-center justify-between micro-label font-bold">
+            <span class="text-[#131313]">TỔNG XP / SRS</span>
+            <span id="pf-xp-info" class="text-[#1C46F5] tabular-nums">0 XP</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-white border border-[#131313] overflow-hidden">
+            <div id="pf-rank-bar" class="h-full bg-[#D2FF52] progress-fill-smooth" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[#525252] tabular-nums">
+            <span id="pf-rank-next-txt">Còn 50 XP lên LV.02</span>
+            <span id="pf-streak-info" class="font-mono font-bold text-[#131313]">0 ngày</span>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="pf-name-input" class="block micro-label font-bold text-[#131313] mb-1">TÊN HIỂN THỊ</label>
+            <input id="pf-name-input" type="text" maxlength="24" class="neo-input w-full px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="pf-quote-select" class="block micro-label font-bold text-[#131313] mb-1">QUOTE ĐỘNG LỰC</label>
+            <select id="pf-quote-select" class="neo-input w-full px-3 py-2 text-xs font-bold cursor-pointer">
+              <option value="Everyday is a chance to try again">Everyday is a chance to try again</option>
+              <option value="Small steps, big pace">Small steps, big pace</option>
+              <option value="One more word, one level up">One more word, one level up</option>
+              <option value="Stay curious, keep moving">Stay curious, keep moving</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="pf-daily-goal-input" class="block micro-label font-bold text-[#131313] mb-1">DAILY GOAL</label>
+              <input id="pf-daily-goal-input" type="number" min="5" max="500" step="5" class="neo-input w-full px-3 py-2 text-xs font-mono font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="pf-daily-mode-select" class="block micro-label font-bold text-[#131313] mb-1">ĐƠN VỊ</label>
+              <select id="pf-daily-mode-select" class="neo-input w-full px-2.5 py-2 text-xs font-bold cursor-pointer">
+                <option value="questions">Câu / ngày</option>
+                <option value="xp">XP / ngày</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 rounded-2xl bg-[#F7F7F7] border border-[#E5E5E5] px-3 py-2.5">
+            <div>
+              <div class="text-xs font-extrabold text-[#131313]">Chế độ Tim (5 tim/phiên)</div>
+              <div class="text-[11px] font-medium text-[#525252]">Tắt khi dạy thêm hoặc ôn nhẹ</div>
+            </div>
+            <label class="neo-switch shrink-0">
+              <input id="pf-hearts-toggle" type="checkbox" />
+              <span class="neo-switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <button type="button" onclick="saveProfile()"
+          class="neo-btn w-full rounded-full bg-[#131313] text-[#D2FF52] text-xs font-extrabold cursor-pointer hover:bg-black">
+          Lưu hồ sơ
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN QUIZ STAGE BENTO CARD -->
+    <main id="stage-card" class="neo-card stagger-in p-4 sm:p-6 md:p-7 min-h-[470px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1">
+      <!-- Top Mode & Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 border-b border-[#E5E5E5]">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
+          <span id="mod-badge" class="px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">MOD 01</span>
+          <span id="srs-badge" class="px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">S1</span>
+          <span id="tag-badge" class="hidden px-2.5 py-1 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] micro-label font-bold"></span>
+          <h2 id="mod-title" class="neo-display text-[17px] sm:text-[21px] text-[#131313] uppercase">NGHE & CHỌN NGHĨA</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <select id="level-filter" aria-label="Lọc cấp độ" onchange="startSession()"
+            class="min-h-[38px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+            <option value="ALL">Tất cả cấp</option>
+            <option value="KIDS">Kids L1</option>
+            <option value="ADULT">Adult / Uni</option>
+          </select>
+          <select id="tag-filter" aria-label="Lọc theo Tag" onchange="startSession()"
+            class="min-h-[38px] max-w-[140px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+            <option value="ALL">Mọi Tag</option>
+          </select>
+          <select id="mod-filter" aria-label="Chọn dạng bài" onchange="startSession()"
+            class="min-h-[38px] max-w-[175px] bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+            <option value="ALL">Trộn 11 dạng</option>
+            <option value="1">1. Nghe & chọn nghĩa</option>
+            <option value="2">2. Ghép chữ</option>
+            <option value="3">3. Chọn từ đúng</option>
+            <option value="4">4. Điền từ vào câu</option>
+            <option value="5">5. Ghép câu</option>
+            <option value="6">6. Nghe & ghép câu</option>
+            <option value="7">7. Nối cặp từ - nghĩa</option>
+            <option value="8">8. Luyện nói</option>
+            <option value="9">9. Nghe chép từ</option>
+            <option value="10">10. Đọc ngữ cảnh</option>
+            <option value="11">11. Flashcard</option>
+          </select>
+          <button type="button" onclick="startSession()" title="Bắt đầu lại phiên" aria-label="Bắt đầu lại phiên"
+            class="neo-btn-sm w-10 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Quiz Stage -->
+      <div id="stage" class="my-auto py-5 sm:py-7 flex flex-col items-center justify-center w-full stage-swap"></div>
+
+      <!-- Bottom Control Bar -->
+      <div class="pt-3.5 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button type="button" onclick="replayAudio()"
+            class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Nghe</span>
+            <kbd class="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-[#131313] text-[#D2FF52] font-mono text-[9.5px]">Space</kbd>
+          </button>
+          <button id="rate-btn" type="button" onclick="toggleRate()" title="Đổi tốc độ đọc"
+            class="neo-btn px-3 rounded-full bg-white border-[1.5px] border-[#131313] font-mono text-xs font-bold tabular-nums cursor-pointer hover:bg-[#F7F7F7]">
+            1x
+          </button>
+          <button type="button" onclick="openDrawer(true)"
+            class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:brightness-95">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Thêm từ mới</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" onclick="skipQ()"
+            class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#E5E5E5] hover:border-[#131313] text-xs font-bold text-[#525252] hover:text-[#131313] cursor-pointer">
+            Bỏ qua
+          </button>
+          <button type="button" onclick="finishSession()"
+            class="neo-btn px-4 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer hover:brightness-110">
+            Nộp bài
+          </button>
+        </div>
+      </div>
+
+      <!-- FEEDBACK BANNER (with bold keyword example + Listen Sentence button) -->
+      <div id="feedback" class="hidden absolute inset-x-0 bottom-0 p-4 sm:px-6 sm:py-5 border-t-[2px] border-[#131313] z-20 stage-swap">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div id="fb-icon" class="w-10 h-10 rounded-full border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5"></div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <div id="fb-title" class="neo-display text-[17px] sm:text-[19px] leading-tight"></div>
+                <span id="fb-xp-pill" class="hidden px-2 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums"></span>
+              </div>
+              <div id="fb-sub" class="text-xs sm:text-sm font-bold leading-snug"></div>
+              <div id="fb-example-row" class="hidden flex items-center gap-2 flex-wrap pt-0.5">
+                <p id="fb-example" class="text-xs leading-relaxed opacity-95"></p>
+                <button id="fb-speak-ex" type="button"
+                  class="neo-btn-sm inline-flex items-center gap-1 px-2.5 rounded-full bg-white text-[#131313] border border-[#131313] micro-label font-bold cursor-pointer shrink-0">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <span>Nghe câu</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <button id="fb-next" type="button" onclick="nextQ()"
+            class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
+            Tiếp (Enter)
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="no-print max-w-5xl w-full mx-auto text-center micro-label text-[#525252] py-1 stagger-in" style="--stagger:2">
+    LVUP! ENGLISH LAB · CRAFTED FOR <span id="ft-name" class="text-[#131313] font-bold">LÂM VŨ</span>
+  </footer>
+
+  <!-- VOCAB MODAL (#vocab-modal: Bottom Sheet on Mobile, Centered Modal on Desktop) -->
+  <div id="vocab-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/55 z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title"
+      class="neo-sheet bg-[#F7F7F7] border-t-[2px] sm:border-[1.5px] border-[#131313] rounded-t-[24px] sm:rounded-[24px] max-w-3xl w-full p-4 sm:p-6 max-h-[92dvh] pb-[max(16px,env(safe-area-inset-bottom))] flex flex-col gap-3">
+      <div class="sm:hidden flex justify-center -mt-1">
+        <span class="w-10 h-1 rounded-full bg-[#131313]/25"></span>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="micro-label font-bold text-[#1C46F5]">VOCABULARY VAULT · SRS</span>
+          <h3 id="vocab-modal-title" class="neo-display text-[22px] text-[#131313]">KHO TỪ VỰNG</h3>
+        </div>
+        <button type="button" onclick="closeDrawer()"
+          class="neo-btn px-4 rounded-full bg-[#131313] text-[#D2FF52] text-xs font-extrabold cursor-pointer">
+          Xong
+        </button>
+      </div>
+
+      <!-- Mini Chart 5 Columns S1-S5 + Level Tabs -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+        <div class="md:col-span-5 flex flex-col justify-between gap-2 bg-white border-[1.5px] border-[#131313] rounded-2xl p-3">
+          <div class="micro-label font-bold text-[#525252]">CẤP ĐỘ KHI THÊM TỪ MỚI</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="tab-KIDS" type="button" onclick="setTab('KIDS')"
+              class="neo-btn-sm rounded-xl text-xs font-extrabold cursor-pointer bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313]">
+              Kids L1
+            </button>
+            <button id="tab-ADULT" type="button" onclick="setTab('ADULT')"
+              class="neo-btn-sm rounded-xl text-xs font-extrabold cursor-pointer bg-white text-[#131313] border-[1.5px] border-[#131313]">
+              Adult / Uni
+            </button>
+          </div>
+          <input id="import-tag-input" type="text" maxlength="28" placeholder="Tag mặc định (vd: TOEIC, Bé lớp 3)..."
+            class="w-full min-h-[36px] px-3 py-1 rounded-xl bg-[#F7F7F7] border border-[#131313]/30 text-xs font-semibold focus:outline-none focus:border-[#1C46F5]" />
+        </div>
+
+        <!-- 5-Column SRS Bar Chart -->
+        <div class="md:col-span-7 bg-white border-[1.5px] border-[#131313] rounded-2xl p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="micro-label font-bold text-[#525252]">PHÂN BỔ SRS (S1 → S5)</span>
+            <span id="srs-due-summary" class="px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] micro-label font-bold text-[#131313] tabular-nums">0 ĐẾN HẠN</span>
+          </div>
+          <div id="srs-mini-chart" class="grid grid-cols-5 gap-2 items-end h-[54px] pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Add Single / Bulk Words -->
+      <div class="bg-white border-[1.5px] border-[#131313] rounded-2xl p-3 space-y-2">
+        <textarea id="bulk-words" rows="2"
+          placeholder="Dán nhiều từ (phẩy hoặc xuống dòng), hoặc cặp 'từ: nghĩa' / 'từ - nghĩa' (vd: deadline: hạn chót, well-known, give up)..."
+          class="w-full p-2.5 rounded-xl bg-[#F7F7F7] border border-[#131313]/30 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#1C46F5] resize-none"></textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-gen" type="button" onclick="bulkAdd()"
+            class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+            <span>Tạo nghĩa & ví dụ</span>
+          </button>
+          <input id="quick-word" type="text" placeholder="Gõ 1 từ hoặc 'từ: nghĩa' rồi Enter..."
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); quickAdd(); }"
+            class="flex-1 min-w-[150px] min-h-[44px] px-3.5 py-2 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-bold focus:outline-none focus:border-[#1C46F5]" />
+          <button id="btn-quick-add" type="button" onclick="quickAdd()"
+            class="neo-btn px-4 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer">
+            + Thêm
+          </button>
+          <button type="button" onclick="clearVocab()"
+            class="neo-btn px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] hover:bg-[#131313] hover:text-white text-xs font-bold cursor-pointer">
+            Xóa hết
+          </button>
+        </div>
+      </div>
+
+      <!-- Search + Level + Import/Export/Print + 1-Click Tag Chips -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input id="search-vocab" type="search" oninput="renderVocabList()" placeholder="Tìm từ, nghĩa, tag..."
+            class="flex-1 min-w-[140px] min-h-[38px] px-3 py-1.5 rounded-full bg-white border-[1.5px] border-[#131313] text-xs font-semibold focus:outline-none focus:border-[#1C46F5]" />
+          <div class="flex gap-1">
+            <button id="flt-ALL" type="button" onclick="setDrawerFilter('ALL')" class="neo-btn-sm px-3 rounded-full micro-label font-bold bg-[#131313] text-[#D2FF52] cursor-pointer">All</button>
+            <button id="flt-KIDS" type="button" onclick="setDrawerFilter('KIDS')" class="neo-btn-sm px-3 rounded-full micro-label font-bold bg-white border border-[#131313] cursor-pointer">Kids</button>
+            <button id="flt-ADULT" type="button" onclick="setDrawerFilter('ADULT')" class="neo-btn-sm px-3 rounded-full micro-label font-bold bg-white border border-[#131313] cursor-pointer">Adult</button>
+          </div>
+          <button type="button" onclick="exportJSON()" title="Export lvup_vocab.json" aria-label="Export JSON"
+            class="neo-btn-sm w-9 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          </button>
+          <label title="Import JSON (Gộp hoặc Ghi đè)" aria-label="Import JSON"
+            class="neo-btn-sm w-9 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <input id="import-json-file" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="printVocabA4()" title="In danh sách A4" aria-label="In A4"
+            class="neo-btn-sm w-9 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:brightness-95">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          </button>
+        </div>
+
+        <!-- 1-Click Tag Filter Chips -->
+        <div id="tag-chips-bar" class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-0.5"></div>
+      </div>
+
+      <!-- Vocab Items List -->
+      <div id="vocab-list" class="overflow-y-auto thin-scroll space-y-2 pr-1 flex-1 min-h-[160px]"></div>
+    </div>
+  </div>
+
+  <!-- IMPORT JSON CHOICE MODAL (Merge vs Replace) -->
+  <div id="import-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="import-modal-title"
+      class="neo-sheet bg-white border-t-[2px] sm:border-[1.5px] border-[#131313] rounded-t-[24px] sm:rounded-[24px] max-w-md w-full p-5 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4">
+      <div class="sm:hidden flex justify-center -mt-1">
+        <span class="w-10 h-1 rounded-full bg-[#131313]/25"></span>
+      </div>
+      <div>
+        <span class="micro-label font-bold text-[#1C46F5]">IMPORT JSON</span>
+        <h3 id="import-modal-title" class="neo-display text-[22px] text-[#131313] mt-0.5">CHỌN CÁCH NHẬP DỮ LIỆU</h3>
+        <p id="import-modal-desc" class="text-xs font-medium text-[#525252] mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="space-y-2">
+        <button type="button" onclick="confirmImportJSON('merge')"
+          class="neo-btn w-full px-4 rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
+          <span>Gộp thêm (Merge — tự lọc trùng từ)</span>
+          <span class="micro-label font-bold">KHUYÊN DÙNG</span>
+        </button>
+        <button type="button" onclick="confirmImportJSON('replace')"
+          class="neo-btn w-full px-4 rounded-2xl bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
+          <span>Ghi đè toàn bộ kho hiện tại (Replace)</span>
+          <span class="micro-label font-bold">THAY THẾ</span>
+        </button>
+        <button type="button" onclick="closeImportModal()"
+          class="neo-btn w-full px-4 rounded-2xl bg-[#F7F7F7] border border-[#E5E5E5] text-[#131313] text-xs font-bold cursor-pointer">
+          Hủy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT MODAL (#report-modal with SVG Confetti) -->
+  <div id="report-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="report-modal-title"
+      class="neo-sheet relative overflow-hidden bg-white border-t-[2px] sm:border-[1.5px] border-[#131313] rounded-t-[24px] sm:rounded-[24px] max-w-lg w-full p-5 sm:p-6 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[90dvh] flex flex-col">
+      <!-- Confetti Layer (pointer-events-none) -->
+      <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden z-10" aria-hidden="true"></div>
+
+      <div class="relative z-20 text-center space-y-1.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <h3 id="report-modal-title" class="neo-display text-[22px] sm:text-[24px] text-[#131313]">TỔNG KẾT · <span id="rep-name">LÂM VŨ</span></h3>
+        <p id="rep-quote" class="text-xs font-semibold text-[#525252] italic">"Everyday is a chance to try again"</p>
+        <div class="flex items-center justify-center gap-1.5 flex-wrap pt-0.5">
+          <span id="rep-rank" class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">LV.01 Rookie</span>
+          <span id="rep-rankup-badge" class="hidden px-2.5 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">LÊN HẠNG MỚI!</span>
+        </div>
+      </div>
+
+      <!-- 4 KPI Bento Strip -->
+      <div class="relative z-20 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
+          <div class="micro-label text-[#525252]">ĐIỂM</div>
+          <div id="rep-score" class="neo-display text-[20px] text-[#131313] tabular-nums mt-0.5">0/20</div>
+        </div>
+        <div class="bg-[#D2FF52] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
+          <div class="micro-label text-[#131313]">CHÍNH XÁC</div>
+          <div id="rep-acc" class="neo-display text-[20px] text-[#131313] tabular-nums mt-0.5">0%</div>
+        </div>
+        <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
+          <div class="micro-label text-[#525252]">THỜI GIAN</div>
+          <div id="rep-time" class="neo-display text-[20px] text-[#131313] tabular-nums mt-0.5">00:00</div>
+        </div>
+        <div class="bg-[#1C46F5] border-[1.5px] border-[#131313] rounded-2xl p-2.5 text-white">
+          <div class="micro-label text-white/80">COMBO MAX</div>
+          <div id="rep-combo" class="neo-display text-[20px] text-[#D2FF52] tabular-nums mt-0.5">x0</div>
+        </div>
+      </div>
+
+      <div id="rep-list" class="relative z-20 overflow-y-auto thin-scroll space-y-1.5 flex-1 pr-1 min-h-[120px]"></div>
+
+      <div class="relative z-20 flex flex-col sm:flex-row gap-2">
+        <button id="btn-retry-wrong" type="button" onclick="retryWrongWords()"
+          class="hidden neo-btn flex-1 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+          Ôn lại từ sai (<span id="wrong-cnt" class="tabular-nums">0</span>)
+        </button>
+        <button type="button" onclick="closeReport()"
+          class="neo-btn flex-1 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
+          Phiên mới
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-region" aria-live="polite" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[calc(100vw-32px)] sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Dedicated A4 Print Container -->
+  <section id="print-sheet" aria-hidden="true"></section>
+
+  <script>
+    // ---- Seed Data (100% preserved original words + default SRS/tag/icon fields) ----
+    const SEED = [
+      { id: 1, word: 'Vacancy', ipa: '/ˈveɪkənsi/', meaning: 'vị trí trống', example: 'There is an open vacancy in our design team.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '💼' },
+      { id: 2, word: 'Applicant', ipa: '/ˈæplɪkənt/', meaning: 'người nộp đơn', example: 'Every applicant must submit a portfolio by Friday.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '📝' },
+      { id: 3, word: 'Eligible', ipa: '/ˈelɪdʒəbl/', meaning: 'đủ điều kiện', example: 'Students with full attendance are eligible for the bonus.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '✅' },
+      { id: 4, word: 'Qualified', ipa: '/ˈkwɒlɪfaɪd/', meaning: 'đủ năng lực', example: 'She is well qualified for the project lead role.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '🎓' },
+      { id: 5, word: 'Achievement', ipa: '/əˈtʃiːvmənt/', meaning: 'thành tựu', example: 'Finishing the marathon was a proud achievement.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '🏆' },
+      { id: 6, word: 'Puppy', ipa: '/ˈpʌpi/', meaning: 'chú cún con', example: 'A tiny puppy wags its tail.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '🐶' },
+      { id: 7, word: 'Rainbow', ipa: '/ˈreɪnbəʊ/', meaning: 'cầu vồng', example: 'A bright rainbow shines after the rain.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '🌈' },
+      { id: 8, word: 'Cookie', ipa: '/ˈkʊki/', meaning: 'bánh quy', example: 'I share a sweet cookie with my friend.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '🍪' }
+    ];
+
+    const RANKS = [
+      'Rookie', 'Sprout', 'Explorer', 'Word Hopper', 'Vocab Builder',
+      'Lexicon Scout', 'Phrase Crafter', 'Fluent Runner', 'Syntax Ace', 'Word Master'
+    ];
+    const KEYS = ['Q', 'W', 'E', 'R'];
+
+    // Golden-time SRS intervals (ms)
+    const SRS_INTERVALS_MS = {
+      1: 10 * 60 * 1000,          // S1: 10 phút
+      2: 1 * 24 * 60 * 60 * 1000, // S2: 1 ngày
+      3: 3 * 24 * 60 * 60 * 1000, // S3: 3 ngày
+      4: 7 * 24 * 60 * 60 * 1000, // S4: 7 ngày
+      5: 14 * 24 * 60 * 60 * 1000 // S5: 14 ngày
+    };
+
+    const DEFAULT_PROFILE = {
+      name: 'Lâm Vũ',
+      quote: 'Everyday is a chance to try again',
+      xp: 0,
+      streakCount: 0,
+      lastStudyDate: '',
+      dailyGoal: 20,
+      dailyGoalMode: 'questions',
+      dailyDone: 0,
+      dailyDoneDate: '',
+      heartsMode: true
+    };
+
+    let vocab = [];
+    let profile = { ...DEFAULT_PROFILE };
+    let importLevel = 'KIDS';
+    let drawerFilter = 'ALL';
+    let drawerTagFilter = 'ALL';
+    let editingWordId = null;
+    let vocabDirtyInDrawer = false;
+    let pendingImportItems = null;
+
+    let questions = [], qIdx = 0, score = 0, elapsed = 0, timerId = null, records = [];
+    let combo = 0, maxCombo = 0, hearts = 5, sessionStartRankLv = 1;
+    let usedHintThisQ = false, hintRevealCount = 0;
+    let speechRate = 1, audioCtx = null, recorder = null, activeMediaStream = null, chunks = [];
+    let hasRecordedThisQ = false, speakWarnedThisQ = false;
+    let spellPick = [], spellHist = [], sentPick = [], gridPick = null, gridMatched = 0, gridTargetCount = 4, cardFlipped = false;
+
+    // ---- Helpers & Escaping ----
+    const escAttr = (s = '') => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    const escHtml = (s = '') => String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    function escapeRegExp(s = '') {
+      return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Flexible boundary regex supporting hyphens & apostrophes (well-known, o'clock, phrasal verbs)
+    function buildWordBoundaryRegex(word, flags = 'gi') {
+      const clean = String(word || '').trim();
+      if (!clean) return null;
+      const escaped = escapeRegExp(clean);
+      return new RegExp(`(^|[^A-Za-z0-9'’\\-])(${escaped})(?=$|[^A-Za-z0-9'’\\-])`, flags);
+    }
+
+    function transformSentenceWithWord(sentence, word, renderMatch) {
+      const raw = String(sentence || '');
+      const re = buildWordBoundaryRegex(word, 'gi');
+      if (!re) return { html: escHtml(raw), matched: false };
+      let matched = false;
+      let out = '';
+      let lastIdx = 0;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        matched = true;
+        const prefix = m[1] || '';
+        const found = m[2] || '';
+        const matchStart = m.index + prefix.length;
+        out += escHtml(raw.slice(lastIdx, matchStart));
+        out += renderMatch(found);
+        lastIdx = matchStart + found.length;
+      }
+      out += escHtml(raw.slice(lastIdx));
+      return { html: out, matched };
+    }
+
+    function highlightWordHTML(sentence, word) {
+      return transformSentenceWithWord(
+        sentence,
+        word,
+        found => `<mark class="px-1.5 py-0.5 rounded-md bg-[#D2FF52] text-[#131313] font-extrabold not-italic border border-[#131313]/30">${escHtml(found)}</mark>`
+      ).html;
+    }
+
+    function blankWordInSentence(sentence, word) {
+      const res = transformSentenceWithWord(
+        sentence,
+        word,
+        () => `<span class="inline-block px-3 py-0.5 mx-0.5 rounded-lg bg-[#D2FF52] border border-[#131313] font-mono font-bold text-[#131313]">_____</span>`
+      );
+      return res.matched
+        ? res.html
+        : `${res.html} <span class="inline-block px-3 py-0.5 rounded-lg bg-[#D2FF52] border border-[#131313] font-mono font-bold text-[#131313]">_____</span>`;
+    }
+
+    // Fixed normalization helpers (Bug Fix #3: never strip spaces/word-order on sentences!)
+    const normLetters = (s = '') => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const normWord = (s = '') => String(s)
+      .toLowerCase()
+      .replace(/[’‘`]/g, "'")
+      .replace(/[^a-z0-9\s'-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const normSentence = (s = '') => String(s)
+      .toLowerCase()
+      .replace(/[’‘`]/g, "'")
+      .replace(/[^a-z0-9\s'-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    function getLocalDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function updateClock() {
+      const el = document.getElementById('clock-txt');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+
+    function showToast(msg) {
+      const region = document.getElementById('toast-region');
+      if (!region) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto rounded-2xl bg-[#131313] text-white border-[1.5px] border-[#D2FF52] px-4 py-2.5 text-xs font-bold leading-snug shadow-lg stage-swap';
+      el.textContent = msg;
+      region.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 180ms ease';
+        setTimeout(() => el.remove(), 200);
+      }, 3600);
+    }
+
+    function renderItemIcon(icon, sizeClass = 'text-xl') {
+      const val = String(icon || '').trim();
+      if (!val) return '';
+      if (/^https?:\/\//i.test(val)) {
+        return `<img src="${escHtml(val)}" alt="" loading="lazy" class="w-8 h-8 rounded-lg object-cover border border-[#131313]/20 shrink-0" onerror="this.style.display='none'" />`;
+      }
+      return `<span class="${sizeClass} leading-none shrink-0" aria-hidden="true">${escHtml(val.slice(0, 6))}</span>`;
+    }
+
+    function formatDueLabel(nextReview) {
+      const nr = Number(nextReview) || 0;
+      const diff = nr - Date.now();
+      if (diff <= 0) return { due: true, text: 'Đến hạn' };
+      const mins = Math.ceil(diff / 60000);
+      if (mins < 60) return { due: false, text: `${mins}p nữa` };
+      const hrs = Math.ceil(diff / 3600000);
+      if (hrs < 24) return { due: false, text: `${hrs}h nữa` };
+      const days = Math.ceil(diff / 86400000);
+      return { due: false, text: `${days} ngày` };
+    }
+
+    // ---- Web Audio SFX (preserved sfxOk / sfxErr / sfxPop) ----
+    function beep(f0, f1, dur, type = 'sine', vol = 0.2) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f0, audioCtx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(60, f1), audioCtx.currentTime + dur);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    const sfxPop = () => beep(740, 320, 0.07, 'sine', 0.18);
+    const sfxOk = () => [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => beep(f, f * 1.02, 0.14, 'triangle', 0.22), i * 75));
+    const sfxErr = () => beep(220, 110, 0.2, 'sawtooth', 0.16);
+
+    function speak(txt) {
+      if (!('speechSynthesis' in window) || !txt) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'en-US';
+      u.rate = speechRate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function toggleRate() {
+      sfxPop();
+      speechRate = speechRate === 1 ? 0.75 : 1;
+      document.getElementById('rate-btn').textContent = `${speechRate}x`;
+      replayAudio();
+    }
+
+    // ---- Normalization & Persistence (localStorage keys 100% preserved) ----
+    function normalizeVocabItem(raw, fallbackIdx = 0) {
+      if (!raw || typeof raw !== 'object') return null;
+      const word = cleanRawWord(raw.word);
+      if (!word) return null;
+      const level = String(raw.level || '').toUpperCase() === 'KIDS' ? 'KIDS' : 'ADULT';
+      const srsNum = Math.min(5, Math.max(1, Number(raw.srs) || 1));
+      const nr = Number(raw.nextReview);
+      const numId = Number(raw.id);
+      const safeId = Number.isFinite(numId) && numId > 0
+        ? numId
+        : (Date.now() + fallbackIdx * 31 + Math.floor(Math.random() * 9999));
+      return {
+        id: safeId,
+        word,
+        ipa: String(raw.ipa || `/${word.toLowerCase()}/`).trim() || `/${word.toLowerCase()}/`,
+        meaning: String(raw.meaning || 'Chưa có nghĩa tự động (bấm để sửa)').trim() || 'Chưa có nghĩa tự động (bấm để sửa)',
+        example: String(raw.example || fallbackEx(word, level)).trim() || fallbackEx(word, level),
+        level,
+        srs: srsNum,
+        nextReview: Number.isFinite(nr) && nr >= 0 ? nr : 0,
+        tag: String(raw.tag || '').trim().slice(0, 32),
+        icon: String(raw.icon || '').trim().slice(0, 220)
+      };
+    }
+
+    function saveProfileStorage() {
+      try { localStorage.setItem('lvup_profile_v1', JSON.stringify(profile)); } catch (_) {}
+    }
+
+    function ensureDailyRollover() {
+      const today = getLocalDateKey(0);
+      if (profile.dailyDoneDate !== today) {
+        profile.dailyDone = 0;
+        profile.dailyDoneDate = today;
+      }
+      // If user missed yesterday and hasn't studied today, streak resets to 0 on display
+      const yesterday = getLocalDateKey(-1);
+      if (profile.lastStudyDate && profile.lastStudyDate !== today && profile.lastStudyDate !== yesterday) {
+        profile.streakCount = 0;
+      }
+    }
+
+    function recordStudyActivity(xpEarned = 0) {
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      ensureDailyRollover();
+
+      if (profile.lastStudyDate !== today) {
+        if (profile.lastStudyDate === yesterday) {
+          profile.streakCount = (Number(profile.streakCount) || 0) + 1;
+        } else {
+          profile.streakCount = 1;
+        }
+        profile.lastStudyDate = today;
+      }
+
+      const inc = profile.dailyGoalMode === 'xp' ? Math.max(0, xpEarned) : 1;
+      profile.dailyDone = (Number(profile.dailyDone) || 0) + inc;
+      profile.dailyDoneDate = today;
+      saveProfileStorage();
+    }
+
+    function getLevelInfo() {
+      const srsSum = vocab.reduce((acc, v) => acc + (v.srs || 1), 0);
+      const totalPoints = (Number(profile.xp) || 0) + srsSum * 10;
+      const lv = Math.min(10, Math.max(1, Math.floor(totalPoints / 50) + 1));
+      const label = `LV.${String(lv).padStart(2, '0')} ${RANKS[lv - 1]}`;
+      const curFloor = (lv - 1) * 50;
+      const nextCeil = lv * 50;
+      const pct = lv >= 10 ? 100 : Math.min(100, Math.max(0, Math.round(((totalPoints - curFloor) / 50) * 100)));
+      const remaining = lv >= 10 ? 0 : Math.max(0, nextCeil - totalPoints);
+      return { lv, label, totalPoints, pct, remaining };
+    }
+
+    function getDueWords(levelFilter = 'ALL', tagFilter = 'ALL') {
+      const now = Date.now();
+      return vocab
+        .filter(v => (Number(v.nextReview) || 0) <= now)
+        .filter(v => levelFilter === 'ALL' || v.level === levelFilter)
+        .filter(v => tagFilter === 'ALL' || (v.tag || '') === tagFilter)
+        .sort((a, b) => (a.nextReview || 0) - (b.nextReview || 0) || (a.srs || 1) - (b.srs || 1));
+    }
+
+    function renderHearts() {
+      const wrap = document.getElementById('hearts-wrap');
+      const pill = document.getElementById('hearts-pill');
+      if (!wrap || !pill) return;
+      if (!profile.heartsMode) {
+        wrap.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>TIM: TẮT</span>`;
+        return;
+      }
+      wrap.innerHTML = Array.from({ length: 5 }, (_, i) => {
+        const active = i < hearts;
+        return `<svg width="13" height="13" viewBox="0 0 24 24" fill="${active ? '#D2FF52' : 'none'}" stroke="${active ? '#D2FF52' : 'rgba(255,255,255,0.45)'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+      }).join('');
+    }
+
+    function quickToggleHearts() {
+      sfxPop();
+      profile.heartsMode = !profile.heartsMode;
+      if (profile.heartsMode) hearts = 5;
+      saveProfileStorage();
+      renderHearts();
+      showToast(profile.heartsMode ? 'Đã bật chế độ Thử thách (5 tim/phiên).' : 'Đã tắt chế độ Tim (chế độ ôn nhẹ).');
+    }
+
+    function renderProfile() {
+      ensureDailyRollover();
+      const name = (profile.name || 'Lâm Vũ').trim() || 'Lâm Vũ';
+      const quote = profile.quote || 'Everyday is a chance to try again';
+      const { lv, label, totalPoints, pct, remaining } = getLevelInfo();
+
+      document.getElementById('pf-name').textContent = name;
+      document.getElementById('ft-name').textContent = name.toUpperCase();
+      document.getElementById('rep-name').textContent = name.toUpperCase();
+      document.getElementById('pf-quote-bar').textContent = `"${quote}"`;
+      document.getElementById('rep-quote').textContent = `"${quote}"`;
+      document.getElementById('lv-rank-badge').textContent = label;
+      document.getElementById('pf-pop-rank').textContent = label.toUpperCase();
+      document.getElementById('rep-rank').textContent = label;
+      document.getElementById('pf-xp-info').textContent = `${totalPoints} XP`;
+      document.getElementById('pf-rank-bar').style.width = `${pct}%`;
+      document.getElementById('pf-rank-next-txt').textContent = lv >= 10
+        ? 'Đã đạt Rank tối đa!'
+        : `Còn ${remaining} XP lên LV.${String(lv + 1).padStart(2, '0')} ${RANKS[lv]}`;
+      document.getElementById('pf-streak-info').textContent = `${profile.streakCount || 0} ngày streak`;
+
+      document.getElementById('streak-txt').textContent = `${profile.streakCount || 0}D STREAK`;
+      const unitLabel = profile.dailyGoalMode === 'xp' ? 'XP' : '';
+      document.getElementById('daily-goal-txt').textContent = `GOAL ${profile.dailyDone || 0}/${profile.dailyGoal || 20}${unitLabel}`;
+
+      const dueCount = getDueWords().length;
+      document.getElementById('due-btn-label').textContent = `Ôn ngay (${dueCount} đến hạn)`;
+      renderHearts();
+    }
+
+    function renderTagFilterDropdown() {
+      const sel = document.getElementById('tag-filter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const tags = [...new Set(vocab.map(v => v.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = `<option value="ALL">Mọi Tag</option>` + tags.map(t =>
+        `<option value="${escHtml(t)}" ${t === prev ? 'selected' : ''}>${escHtml(t)}</option>`
+      ).join('');
+      if (prev !== 'ALL' && !tags.includes(prev)) sel.value = 'ALL';
+    }
+
+    function toggleProfilePopover() {
+      sfxPop();
+      const pop = document.getElementById('profile-popover');
+      const isHidden = pop.classList.contains('hidden');
+      if (isHidden) {
+        document.getElementById('pf-name-input').value = profile.name || 'Lâm Vũ';
+        document.getElementById('pf-quote-select').value = profile.quote || 'Everyday is a chance to try again';
+        document.getElementById('pf-daily-goal-input').value = profile.dailyGoal || 20;
+        document.getElementById('pf-daily-mode-select').value = profile.dailyGoalMode || 'questions';
+        document.getElementById('pf-hearts-toggle').checked = Boolean(profile.heartsMode);
+        renderProfile();
+      }
+      pop.classList.toggle('hidden');
+    }
+
+    function saveProfile() {
+      sfxPop();
+      profile.name = (document.getElementById('pf-name-input').value || 'Lâm Vũ').trim() || 'Lâm Vũ';
+      profile.quote = document.getElementById('pf-quote-select').value;
+      const gVal = Math.max(5, Math.min(500, Number(document.getElementById('pf-daily-goal-input').value) || 20));
+      profile.dailyGoal = gVal;
+      profile.dailyGoalMode = document.getElementById('pf-daily-mode-select').value === 'xp' ? 'xp' : 'questions';
+      profile.heartsMode = Boolean(document.getElementById('pf-hearts-toggle').checked);
+      if (profile.heartsMode && hearts <= 0) hearts = 5;
+      saveProfileStorage();
+      renderProfile();
+      document.getElementById('profile-popover').classList.add('hidden');
+      sfxOk();
+      showToast('Đã lưu hồ sơ học tập.');
+    }
+
+    function loadState() {
+      // Bug Fix #4: update clock immediately on load so it never flashes --:--
+      updateClock();
+      try {
+        const pRaw = localStorage.getItem('lvup_profile_v1');
+        if (pRaw) profile = { ...DEFAULT_PROFILE, ...JSON.parse(pRaw) };
+      } catch (_) {
+        profile = { ...DEFAULT_PROFILE };
+      }
+      ensureDailyRollover();
+
+      try {
+        const raw = localStorage.getItem('mochinook_vocab_v2');
+        const parsed = raw ? JSON.parse(raw) : SEED;
+        vocab = Array.isArray(parsed)
+          ? parsed.map((item, idx) => normalizeVocabItem(item, idx)).filter(Boolean)
+          : SEED.map((item, idx) => normalizeVocabItem(item, idx));
+      } catch (_) {
+        vocab = SEED.map((item, idx) => normalizeVocabItem(item, idx));
+      }
+
+      saveVocab(false);
+      renderProfile();
+    }
+
+    function saveVocab(markDirty = true) {
+      try { localStorage.setItem('mochinook_vocab_v2', JSON.stringify(vocab)); } catch (_) {}
+      if (markDirty && !document.getElementById('vocab-modal').classList.contains('hidden')) {
+        vocabDirtyInDrawer = true;
+      }
+      document.getElementById('vocab-count').textContent = vocab.length;
+      renderTagFilterDropdown();
+      renderSrsChart();
+      renderTagChips();
+      renderVocabList();
+      renderProfile();
+    }
+
+    // ---- SRS Mini Chart & Tag Chips in Vocab Modal ----
+    function renderSrsChart() {
+      const box = document.getElementById('srs-mini-chart');
+      const dueEl = document.getElementById('srs-due-summary');
+      if (!box) return;
+      const counts = [0, 0, 0, 0, 0];
+      vocab.forEach(v => {
+        const s = Math.min(5, Math.max(1, Number(v.srs) || 1));
+        counts[s - 1]++;
+      });
+      const maxC = Math.max(1, ...counts);
+      const dueCount = getDueWords().length;
+      if (dueEl) dueEl.textContent = `${dueCount} ĐẾN HẠN`;
+
+      box.innerHTML = counts.map((cnt, i) => {
+        const hPct = cnt === 0 ? 10 : Math.max(18, Math.round((cnt / maxC) * 100));
+        const fill = i === 4 ? 'bg-[#D2FF52] border-[#131313]' : i >= 2 ? 'bg-[#1C46F5] border-[#131313]' : 'bg-[#131313] border-[#131313]';
+        return `
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <span class="font-mono text-[10px] font-bold text-[#131313] tabular-nums leading-none">${cnt}</span>
+            <div class="w-full rounded-t-lg border ${fill} transition-all duration-300" style="height:${Math.round(hPct * 0.32)}px"></div>
+            <span class="font-mono text-[9.5px] font-bold text-[#525252] leading-none">S${i + 1}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTagChips() {
+      const bar = document.getElementById('tag-chips-bar');
+      if (!bar) return;
+      const tags = [...new Set(vocab.map(v => v.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const dueCount = getDueWords().length;
+      const chips = [
+        { key: 'ALL', label: `Tất cả (${vocab.length})` },
+        { key: '__DUE__', label: `Đến hạn (${dueCount})` },
+        ...tags.map(t => ({ key: t, label: t }))
+      ];
+      if (drawerTagFilter !== 'ALL' && drawerTagFilter !== '__DUE__' && !tags.includes(drawerTagFilter)) {
+        drawerTagFilter = 'ALL';
+      }
+      bar.innerHTML = chips.map(ch => {
+        const active = drawerTagFilter === ch.key;
+        return `<button type="button" onclick="setDrawerTagFilter('${escAttr(ch.key)}')"
+          class="neo-btn-sm px-3 rounded-full micro-label font-bold whitespace-nowrap cursor-pointer ${
+            active
+              ? 'bg-[#1C46F5] text-white border border-[#131313]'
+              : 'bg-white text-[#131313] border border-[#131313]/35 hover:border-[#131313]'
+          }">${escHtml(ch.label)}</button>`;
+      }).join('');
+    }
+
+    function setDrawerTagFilter(tag) {
+      sfxPop();
+      drawerTagFilter = tag;
+      renderTagChips();
+      renderVocabList();
+    }
+
+    function setTab(lvl) {
+      sfxPop();
+      importLevel = lvl;
+      const on = 'neo-btn-sm rounded-xl text-xs font-extrabold cursor-pointer bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313]';
+      const off = 'neo-btn-sm rounded-xl text-xs font-extrabold cursor-pointer bg-white text-[#131313] border-[1.5px] border-[#131313]';
+      document.getElementById('tab-KIDS').className = lvl === 'KIDS' ? on : off;
+      document.getElementById('tab-ADULT').className = lvl === 'ADULT' ? on : off;
+    }
+
+    function setDrawerFilter(f) {
+      sfxPop();
+      drawerFilter = f;
+      ['ALL', 'KIDS', 'ADULT'].forEach(k => {
+        document.getElementById(`flt-${k}`).className = k === f
+          ? 'neo-btn-sm px-3 rounded-full micro-label font-bold bg-[#131313] text-[#D2FF52] cursor-pointer'
+          : 'neo-btn-sm px-3 rounded-full micro-label font-bold bg-white border border-[#131313] cursor-pointer';
+      });
+      renderVocabList();
+    }
+
+    // ---- Edge-Case-Proof Word Cleaning, Pair Parsing & Resilient API Lookup (Phần 3) ----
+    function cleanRawWord(raw) {
+      return String(raw || '')
+        .replace(/^\s*(?:\d+[\.\)\-:\s]+|[-•*–—]+\s+)/, '')
+        .replace(/[’‘`]/g, "'")
+        .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '')
+        .replace(/[^A-Za-z0-9\s'-]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function parseRawEntry(rawLine) {
+      const trimmed = String(rawLine || '').trim();
+      if (!trimmed) return null;
+      // Strip leading bullet/numbering like "1. " or "- "
+      const noNum = trimmed.replace(/^\s*(?:\d+[\.\)]\s*|[-•*–—]+\s+)/, '').trim();
+      if (!noNum) return null;
+
+      let wordPart = noNum;
+      let manualMeaning = '';
+
+      // Support "word: meaning" or "word - meaning" (require whitespace around dash so "well-known" stays intact)
+      const colonIdx = noNum.indexOf(':');
+      const dashMatch = noNum.match(/\s+[–—-]\s+/);
+      if (colonIdx > 0) {
+        wordPart = noNum.slice(0, colonIdx);
+        manualMeaning = noNum.slice(colonIdx + 1).trim();
+      } else if (dashMatch && dashMatch.index > 0) {
+        wordPart = noNum.slice(0, dashMatch.index);
+        manualMeaning = noNum.slice(dashMatch.index + dashMatch[0].length).trim();
+      }
+
+      const word = cleanRawWord(wordPart);
+      if (!word) return null;
+      return { word, manualMeaning };
+    }
+
+    function fallbackEx(word, level) {
+      const w = String(word || '').trim();
+      const low = w.toLowerCase();
+      if (level === 'KIDS') {
+        if (/^(run|jump|sing|dance|swim|fly|read|play)$/.test(low)) return `Kids like to ${low} together.`;
+        if (/^(happy|sad|big|small|fast|slow|cute|kind)$/.test(low)) return `This little friend is ${low}.`;
+        return `Look at the ${low} today.`;
+      }
+      return `We practiced using ${w} in a real conversation.`;
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(tid);
+      }
+    }
+
+    async function buildItem(parsedEntry, level, tag = '') {
+      if (!parsedEntry || !parsedEntry.word) return null;
+      const word = parsedEntry.word;
+      let meaning = parsedEntry.manualMeaning || '';
+      let ipa = `/${word.toLowerCase()}/`;
+      let example = '';
+
+      if (!meaning) {
+        const d = await fetchJsonWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|vi`, 4500);
+        const translated = String(d?.responseData?.translatedText || '').trim();
+        if (translated && !/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(translated) && translated.toLowerCase() !== word.toLowerCase()) {
+          meaning = translated.toLowerCase();
+        } else {
+          meaning = 'Chưa có nghĩa tự động (bấm để sửa)';
+        }
+      }
+
+      const dictLookup = word.includes(' ') ? word.split(/\s+/)[0] : word;
+      const dictData = await fetchJsonWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(dictLookup)}`, 4500);
+      if (Array.isArray(dictData) && dictData[0]) {
+        ipa = dictData[0].phonetic || dictData[0].phonetics?.find(p => p.text)?.text || ipa;
+        if (level === 'ADULT' && !word.includes(' ')) {
+          for (const m of dictData[0].meanings || []) {
+            const ex = m.definitions?.find(x => x.example)?.example;
+            if (ex) { example = ex; break; }
+          }
+        }
+      }
+
+      return normalizeVocabItem({
+        id: Date.now() + Math.floor(Math.random() * 99999),
+        word,
+        ipa,
+        meaning,
+        example: example || fallbackEx(word, level),
+        level,
+        srs: 1,
+        nextReview: 0,
+        tag: tag || (level === 'KIDS' ? 'Kids L1' : ''),
+        icon: ''
+      });
+    }
+
+    async function addWordEntries(entries, onProgress = null) {
+      const tag = (document.getElementById('import-tag-input')?.value || '').trim();
+      let added = 0;
+      let duplicates = 0;
+
+      for (let i = 0; i < entries.length; i++) {
+        if (onProgress) onProgress(i + 1, entries.length);
+        const entry = entries[i];
+        if (vocab.some(v => v.word.toLowerCase() === entry.word.toLowerCase())) {
+          duplicates++;
+          continue;
+        }
+        const item = await buildItem(entry, importLevel, tag);
+        if (item && !vocab.some(v => v.word.toLowerCase() === item.word.toLowerCase())) {
+          vocab.unshift(item);
+          added++;
+        }
+      }
+      if (added > 0) {
+        saveVocab(true);
+        sfxOk();
+      }
+      return { added, duplicates };
+    }
+
+    function splitBulkInput(rawText) {
+      // Split by newlines first; if a line doesn't look like "word: meaning, extra", allow comma splitting
+      const lines = String(rawText || '').split(/\r?\n/);
+      const rawTokens = [];
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) continue;
+        if (t.includes(':') || /\s+[–—-]\s+/.test(t)) {
+          rawTokens.push(t);
+        } else {
+          t.split(',').forEach(part => {
+            if (part.trim()) rawTokens.push(part.trim());
+          });
+        }
+      }
+      const parsed = [];
+      const seenInBatch = new Set();
+      for (const tok of rawTokens) {
+        const entry = parseRawEntry(tok);
+        if (!entry) continue;
+        const key = entry.word.toLowerCase();
+        if (seenInBatch.has(key)) continue;
+        seenInBatch.add(key);
+        parsed.push(entry);
+      }
+      return parsed;
+    }
+
+    let isAddingWords = false;
+
+    async function bulkAdd() {
+      if (isAddingWords) return;
+      sfxPop();
+      const ta = document.getElementById('bulk-words');
+      const entries = splitBulkInput(ta.value);
+      if (!entries.length) {
+        showToast('Chưa có từ hợp lệ để thêm.');
+        return;
+      }
+
+      isAddingWords = true;
+      const btn = document.getElementById('btn-gen');
+      const qBtn = document.getElementById('btn-quick-add');
+      const qInp = document.getElementById('quick-word');
+      btn.disabled = true;
+      if (qBtn) qBtn.disabled = true;
+      if (qInp) qInp.disabled = true;
+
+      try {
+        const { added, duplicates } = await addWordEntries(entries, (cur, tot) => {
+          btn.textContent = `Đang tạo ${cur}/${tot} từ...`;
+        });
+        ta.value = '';
+        if (added > 0 && duplicates > 0) showToast(`Đã thêm ${added} từ (${importLevel}) · Bỏ qua ${duplicates} từ trùng.`);
+        else if (added > 0) showToast(`Đã thêm ${added} từ mới vào mục ${importLevel}.`);
+        else if (duplicates > 0) showToast(`Tất cả ${duplicates} từ đều đã có trong kho.`);
+      } finally {
+        isAddingWords = false;
+        btn.disabled = false;
+        if (qBtn) qBtn.disabled = false;
+        if (qInp) qInp.disabled = false;
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg><span>Tạo nghĩa & ví dụ</span>`;
+      }
+    }
+
+    async function quickAdd() {
+      if (isAddingWords) return;
+      const inp = document.getElementById('quick-word');
+      const entry = parseRawEntry(inp.value);
+      if (!entry) {
+        showToast('Nhập từ hợp lệ trước khi thêm.');
+        return;
+      }
+      if (vocab.some(v => v.word.toLowerCase() === entry.word.toLowerCase())) {
+        sfxErr();
+        showToast(`Từ "${entry.word}" đã tồn tại trong kho!`);
+        return;
+      }
+      sfxPop();
+      isAddingWords = true;
+      const qBtn = document.getElementById('btn-quick-add');
+      const genBtn = document.getElementById('btn-gen');
+      inp.disabled = true;
+      if (qBtn) { qBtn.disabled = true; qBtn.textContent = 'Đang thêm...'; }
+      if (genBtn) genBtn.disabled = true;
+      try {
+        const { added } = await addWordEntries([entry]);
+        inp.value = '';
+        if (added > 0) showToast(`Đã thêm "${entry.word}" (${importLevel}).`);
+      } finally {
+        isAddingWords = false;
+        inp.disabled = false;
+        if (qBtn) { qBtn.disabled = false; qBtn.textContent = '+ Thêm'; }
+        if (genBtn) genBtn.disabled = false;
+        inp.focus();
+      }
+    }
+
+    function startEditWord(id) {
+      sfxPop();
+      editingWordId = editingWordId === id ? null : id;
+      renderVocabList();
+    }
+
+    function saveEditWord(id) {
+      const idx = vocab.findIndex(v => v.id === id);
+      if (idx < 0) return;
+      const newWord = cleanRawWord(document.getElementById(`ed-word-${id}`)?.value);
+      const newIpa = (document.getElementById(`ed-ipa-${id}`)?.value || '').trim();
+      const newMeaning = (document.getElementById(`ed-meaning-${id}`)?.value || '').trim();
+      const newExample = (document.getElementById(`ed-example-${id}`)?.value || '').trim();
+      const newLevel = document.getElementById(`ed-level-${id}`)?.value === 'KIDS' ? 'KIDS' : 'ADULT';
+      const newTag = (document.getElementById(`ed-tag-${id}`)?.value || '').trim().slice(0, 32);
+      const newIcon = (document.getElementById(`ed-icon-${id}`)?.value || '').trim().slice(0, 220);
+
+      if (!newWord) {
+        showToast('Từ vựng không được để trống.');
+        return;
+      }
+      if (vocab.some(v => v.id !== id && v.word.toLowerCase() === newWord.toLowerCase())) {
+        showToast(`Từ "${newWord}" đã bị trùng với từ khác.`);
+        return;
+      }
+      vocab[idx] = {
+        ...vocab[idx],
+        word: newWord,
+        ipa: newIpa || `/${newWord.toLowerCase()}/`,
+        meaning: newMeaning || 'Chưa có nghĩa tự động (bấm để sửa)',
+        example: newExample || fallbackEx(newWord, newLevel),
+        level: newLevel,
+        tag: newTag,
+        icon: newIcon
+      };
+      editingWordId = null;
+      saveVocab(true);
+      sfxOk();
+      showToast(`Đã cập nhật "${newWord}".`);
+    }
+
+    function deleteWord(id) {
+      sfxPop();
+      vocab = vocab.filter(v => v.id !== id);
+      if (editingWordId === id) editingWordId = null;
+      saveVocab(true);
+    }
+
+    function clearVocab() {
+      sfxPop();
+      if (!confirm('Xóa toàn bộ kho từ vựng hiện tại?')) return;
+      vocab = [];
+      editingWordId = null;
+      saveVocab(true);
+      sfxErr();
+      showToast('Đã xóa sạch kho từ vựng.');
+    }
+
+    function renderVocabList() {
+      const box = document.getElementById('vocab-list');
+      if (!box) return;
+      const q = (document.getElementById('search-vocab')?.value || '').toLowerCase().trim();
+      const now = Date.now();
+      const list = vocab.filter(v => {
+        if (drawerFilter !== 'ALL' && v.level !== drawerFilter) return false;
+        if (drawerTagFilter === '__DUE__' && (v.nextReview || 0) > now) return false;
+        if (drawerTagFilter !== 'ALL' && drawerTagFilter !== '__DUE__' && (v.tag || '') !== drawerTagFilter) return false;
+        if (q && !(v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q) || (v.tag || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white border border-dashed border-[#131313]/30 rounded-2xl py-8 text-center micro-label text-[#525252]">Không tìm thấy từ phù hợp</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(v => {
+        const dueInfo = formatDueLabel(v.nextReview);
+        const isEditing = editingWordId === v.id;
+
+        if (isEditing) {
+          return `
+            <div class="bg-white border-[2px] border-[#1C46F5] rounded-2xl p-3 space-y-2 stage-swap">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="ed-word-${v.id}" type="text" value="${escHtml(v.word)}" placeholder="Từ vựng" class="neo-input px-3 py-1.5 text-xs font-bold" />
+                <input id="ed-ipa-${v.id}" type="text" value="${escHtml(v.ipa)}" placeholder="Phiên âm IPA" class="neo-input px-3 py-1.5 text-xs font-mono" />
+              </div>
+              <input id="ed-meaning-${v.id}" type="text" value="${escHtml(v.meaning)}" placeholder="Nghĩa tiếng Việt" class="neo-input w-full px-3 py-1.5 text-xs font-semibold" />
+              <input id="ed-example-${v.id}" type="text" value="${escHtml(v.example)}" placeholder="Câu ví dụ" class="neo-input w-full px-3 py-1.5 text-xs" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="ed-level-${v.id}" class="neo-input px-2.5 py-1.5 text-xs font-bold">
+                  <option value="KIDS" ${v.level === 'KIDS' ? 'selected' : ''}>Kids L1</option>
+                  <option value="ADULT" ${v.level === 'ADULT' ? 'selected' : ''}>Adult / Uni</option>
+                </select>
+                <input id="ed-tag-${v.id}" type="text" value="${escHtml(v.tag || '')}" placeholder="Tag (vd: TOEIC)" class="neo-input px-3 py-1.5 text-xs font-semibold" />
+                <input id="ed-icon-${v.id}" type="text" value="${escHtml(v.icon || '')}" placeholder="Emoji hoặc URL ảnh" class="neo-input px-3 py-1.5 text-xs" />
+              </div>
+              <div class="flex justify-end gap-1.5 pt-1">
+                <button type="button" onclick="startEditWord(${v.id})" class="neo-btn-sm px-3 rounded-full bg-[#F7F7F7] border border-[#131313] text-xs font-bold cursor-pointer">Hủy</button>
+                <button type="button" onclick="saveEditWord(${v.id})" class="neo-btn-sm px-4 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer">Lưu từ</button>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="bg-white border-[1.5px] border-[#131313] rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${renderItemIcon(v.icon, 'text-xl')}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-sm text-[#131313]">${escHtml(v.word)}</span>
+                  <span class="font-mono text-[11px] text-[#525252]">${escHtml(v.ipa)}</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] font-mono text-[10px] font-bold">S${v.srs || 1}</span>
+                  <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${dueInfo.due ? 'bg-[#D2FF52] text-[#131313] border border-[#131313]' : 'bg-[#F7F7F7] text-[#525252]'}">${dueInfo.text}</span>
+                  <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${v.level === 'KIDS' ? 'bg-[#1C46F5] text-white' : 'bg-[#F7F7F7] text-[#131313] border border-[#131313]/30'}">${v.level}</span>
+                  ${v.tag ? `<span class="px-1.5 py-0.5 rounded-full bg-[#F7F7F7] border border-[#131313]/25 font-mono text-[10px] font-semibold text-[#131313]">#${escHtml(v.tag)}</span>` : ''}
+                </div>
+                <p class="text-xs font-semibold text-[#525252] truncate mt-0.5">${escHtml(v.meaning)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="speak('${escAttr(v.word)}')" title="Nghe" aria-label="Nghe ${escHtml(v.word)}"
+                class="neo-btn-sm w-9 rounded-full bg-[#F7F7F7] border border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+              <button type="button" onclick="startEditWord(${v.id})" title="Sửa từ" aria-label="Sửa ${escHtml(v.word)}"
+                class="neo-btn-sm w-9 rounded-full bg-[#F7F7F7] border border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#1C46F5] hover:text-white">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button type="button" onclick="deleteWord(${v.id})" title="Xóa" aria-label="Xóa ${escHtml(v.word)}"
+                class="neo-btn-sm w-9 rounded-full bg-white border border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#131313] hover:text-[#D2FF52]">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ---- Modal Helpers (Bug Fix #6: closeDrawer only restarts if vocab changed or no questions) ----
+    function openAnimatedModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => el.classList.add('is-open'));
+    }
+
+    function closeAnimatedModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('is-open');
+      setTimeout(() => {
+        if (!el.classList.contains('is-open')) el.classList.add('hidden');
+      }, 190);
+    }
+
+    function openDrawer(focusQuick = false) {
+      sfxPop();
+      vocabDirtyInDrawer = false;
+      editingWordId = null;
+      document.getElementById('profile-popover').classList.add('hidden');
+      renderSrsChart();
+      renderTagChips();
+      renderVocabList();
+      openAnimatedModal('vocab-modal');
+      if (focusQuick) setTimeout(() => document.getElementById('quick-word')?.focus(), 140);
+    }
+
+    function closeDrawer() {
+      sfxPop();
+      editingWordId = null;
+      closeAnimatedModal('vocab-modal');
+      // Bug Fix #6: Only call startSession() when vocab actually changed or current session has no questions
+      if (vocabDirtyInDrawer || !questions.length) {
+        vocabDirtyInDrawer = false;
+        startSession();
+      }
+    }
+
+    // ---- Print A4 Vocab Sheet ----
+    function printVocabA4() {
+      const sheet = document.getElementById('print-sheet');
+      const nowStr = new Date().toLocaleDateString('vi-VN');
+      sheet.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #131313;padding-bottom:8px;margin-bottom:12px;">
+          <div>
+            <h1 style="margin:0;font-size:20px;font-weight:800;">LVUP! — KHO TỪ VỰNG (${vocab.length} TỪ)</h1>
+            <p style="margin:2px 0 0;font-size:11px;">Học viên: ${escHtml(profile.name || 'Lâm Vũ')} · Ngày in: ${nowStr}</p>
+          </div>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;">${escHtml(getLevelInfo().label)}</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px">#</th>
+              <th style="width:130px">Từ vựng / IPA</th>
+              <th style="width:140px">Nghĩa</th>
+              <th>Câu ví dụ</th>
+              <th style="width:85px">Cấp / SRS / Tag</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${vocab.map((v, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td><b>${escHtml(v.word)}</b><br/><span style="font-family:monospace;font-size:10px">${escHtml(v.ipa)}</span></td>
+                <td>${escHtml(v.meaning)}</td>
+                <td>${escHtml(v.example)}</td>
+                <td>${v.level} · S${v.srs || 1}${v.tag ? `<br/>#${escHtml(v.tag)}` : ''}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+      window.print();
+    }
+
+    // ---- Media Recording Cleanup (Bug Fix #2) ----
+    function stopRecordingCleanup() {
+      try {
+        if (recorder && recorder.state === 'recording') {
+          recorder.stop();
+        }
+      } catch (_) {}
+      if (activeMediaStream) {
+        try { activeMediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        activeMediaStream = null;
+      }
+      recorder = null;
+    }
+
+    async function toggleRec() {
+      const btn = document.getElementById('rec-btn');
+      if (recorder && recorder.state === 'recording') {
+        try { recorder.stop(); } catch (_) {}
+        if (activeMediaStream) {
+          activeMediaStream.getTracks().forEach(t => t.stop());
+          activeMediaStream = null;
+        }
+        if (btn) {
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Ghi âm lại</span>`;
+          btn.classList.remove('ring-4', 'ring-[#D2FF52]');
+        }
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Trình duyệt không hỗ trợ ghi âm micro.');
+        return;
+      }
+      try {
+        stopRecordingCleanup();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeMediaStream = stream;
+        recorder = new MediaRecorder(stream);
+        chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          // Ensure hardware mic light ALWAYS turns off immediately
+          if (activeMediaStream) {
+            activeMediaStream.getTracks().forEach(t => t.stop());
+            activeMediaStream = null;
+          }
+          if (chunks.length) {
+            hasRecordedThisQ = true;
+            const p = document.getElementById('rec-audio');
+            if (p) {
+              p.src = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+              p.classList.remove('hidden');
+            }
+            const note = document.getElementById('rec-note');
+            if (note) note.textContent = 'Đã lưu bản thu âm — nghe lại hoặc bấm Hoàn tất!';
+          }
+        };
+        recorder.start();
+        if (btn) {
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Dừng ghi âm</span>`;
+          btn.classList.add('ring-4', 'ring-[#D2FF52]');
+        }
+      } catch (_) {
+        stopRecordingCleanup();
+        showToast('Cần cấp quyền micro để sử dụng chế độ Luyện nói.');
+      }
+    }
+
+    function completeSpeakQ() {
+      stopRecordingCleanup();
+      if (!hasRecordedThisQ && !speakWarnedThisQ) {
+        speakWarnedThisQ = true;
+        const note = document.getElementById('rec-note');
+        if (note) {
+          note.textContent = 'Bạn chưa ghi âm — bấm "Ghi âm" để luyện nói, hoặc bấm "Hoàn tất" lần nữa để qua câu.';
+          note.className = 'text-xs font-bold text-[#1C46F5]';
+        }
+        showToast('Nhắc nhẹ: Bạn chưa thu âm phát âm câu này.');
+        return;
+      }
+      submitAns('ok', 'ok', 'exact');
+    }
+
+    // ---- Session & Quiz Engine (All 11 Modes Preserved) ----
+    function opts4(target, key) {
+      const pool = [...new Set(vocab.map(v => v[key]).filter(Boolean))];
+      const set = new Set([target[key]]);
+      let guard = 0;
+      while (set.size < Math.min(4, pool.length) && guard < 100) {
+        set.add(pool[Math.floor(Math.random() * pool.length)]);
+        guard++;
+      }
+      return [...set].sort(() => Math.random() - 0.5).slice(0, 4);
+    }
+
+    function buildSessionList(customItems = null) {
+      const lvl = document.getElementById('level-filter').value;
+      const tag = document.getElementById('tag-filter').value;
+      const mod = document.getElementById('mod-filter').value;
+      const pool = customItems?.length
+        ? customItems
+        : vocab
+            .filter(v => lvl === 'ALL' || v.level === lvl)
+            .filter(v => tag === 'ALL' || (v.tag || '') === tag);
+      if (!pool.length) return [];
+      const count = customItems?.length
+        ? Math.max(pool.length, Math.min(20, pool.length * 2))
+        : 20;
+      const modCount = 11;
+      return Array.from({ length: count }, (_, i) => ({
+        num: i + 1,
+        mod: mod === 'ALL' ? (i % modCount) + 1 : Number(mod),
+        item: customItems?.length ? pool[i % pool.length] : pool[Math.floor(Math.random() * pool.length)]
+      }));
+    }
+
+    function startDueSession() {
+      sfxPop();
+      const lvl = document.getElementById('level-filter').value;
+      const tag = document.getElementById('tag-filter').value;
+      let due = getDueWords(lvl, tag);
+      if (!due.length) due = getDueWords('ALL', 'ALL');
+      if (!due.length) {
+        showToast('Tuyệt vời! Chưa có từ nào đến hạn ôn SRS.');
+        return;
+      }
+      showToast(`Bắt đầu phiên Thời điểm vàng (${due.length} từ đến hạn).`);
+      startSession(due);
+    }
+
+    function startSession(customItems = null) {
+      stopRecordingCleanup();
+      sfxPop();
+      questions = buildSessionList(customItems);
+      if (!questions.length) {
+        document.getElementById('stage').innerHTML = `
+          <div class="text-center space-y-3 py-8">
+            <p class="neo-display text-lg text-[#131313]">CHƯA CÓ TỪ TRONG BỘ LỌC NÀY</p>
+            <p class="text-xs font-semibold text-[#525252]">Đổi bộ lọc cấp độ/Tag hoặc bấm "Thêm từ mới".</p>
+            <button type="button" onclick="openDrawer(true)" class="neo-btn px-5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer">+ Thêm từ ngay</button>
+          </div>`;
+        return;
+      }
+      qIdx = 0; score = 0; elapsed = 0; records = [];
+      combo = 0; maxCombo = 0; hearts = 5;
+      sessionStartRankLv = getLevelInfo().lv;
+      updateComboUI(false);
+      renderHearts();
+
+      clearInterval(timerId);
+      let rem = 600;
+      document.getElementById('timer-txt').textContent = '10:00';
+      timerId = setInterval(() => {
+        elapsed++; rem = Math.max(0, rem - 1);
+        document.getElementById('timer-txt').textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+        if (rem === 0) finishSession();
+      }, 1000);
+      renderQ();
+    }
+
+    function updateComboUI(animate = true) {
+      const badge = document.getElementById('combo-badge');
+      if (!badge) return;
+      if (combo >= 3) {
+        badge.textContent = `COMBO x${combo}`;
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+        if (animate) {
+          badge.classList.remove('combo-pop');
+          void badge.offsetWidth;
+          badge.classList.add('combo-pop');
+        }
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('inline-flex');
+      }
+    }
+
+    function renderQ() {
+      stopRecordingCleanup();
+      usedHintThisQ = false;
+      hintRevealCount = 0;
+      hasRecordedThisQ = false;
+      speakWarnedThisQ = false;
+
+      document.getElementById('feedback').classList.add('hidden');
+      const total = questions.length || 20;
+      document.getElementById('score-txt').textContent = score;
+      document.getElementById('q-counter').textContent = `${Math.min(qIdx + 1, total)}/${total}`;
+      document.getElementById('progress-fill').style.width = `${(qIdx / total) * 100}%`;
+
+      if (qIdx >= questions.length || (profile.heartsMode && hearts <= 0)) {
+        return finishSession();
+      }
+
+      const { mod, item } = questions[qIdx];
+      document.getElementById('mod-badge').textContent = `MOD ${String(mod).padStart(2, '0')} · ${item.level}`;
+      document.getElementById('srs-badge').textContent = `S${item.srs || 1}`;
+      const tagBadge = document.getElementById('tag-badge');
+      if (item.tag) {
+        tagBadge.textContent = `#${item.tag}`;
+        tagBadge.classList.remove('hidden');
+      } else {
+        tagBadge.classList.add('hidden');
+      }
+
+      const stage = document.getElementById('stage');
+      stage.classList.remove('stage-swap');
+      void stage.offsetWidth;
+      stage.classList.add('stage-swap');
+
+      if ([1, 2, 6, 8, 9, 11].includes(mod)) {
+        setTimeout(() => speak(mod === 6 ? item.example : item.word), 180);
+      }
+
+      const titles = {
+        1: 'Nghe & chọn nghĩa',
+        2: 'Ghép chữ',
+        3: 'Chọn từ đúng',
+        4: 'Điền từ vào câu',
+        5: 'Ghép câu',
+        6: 'Nghe & ghép câu',
+        7: 'Nối cặp từ - nghĩa',
+        8: 'Luyện nói',
+        9: 'Nghe chép từ',
+        10: 'Đọc ngữ cảnh',
+        11: 'Lật mở từ (Flashcard)'
+      };
+      document.getElementById('mod-title').textContent = titles[mod];
+
+      if (mod === 1 || mod === 3 || mod === 10) {
+        const isWord = mod === 3;
+        const ans = isWord ? item.word : item.meaning;
+        const opts = opts4(item, isWord ? 'word' : 'meaning');
+        const head = mod === 1
+          ? `<button type="button" onclick="speak('${escAttr(item.word)}')" aria-label="Nghe phát âm"
+              class="neo-btn w-20 h-20 rounded-3xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer hover:brightness-110">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>`
+          : mod === 3
+          ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-6 py-4 text-center">
+              <div class="neo-display text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
+              <div class="font-mono text-xs sm:text-sm text-[#525252] mt-1">${escHtml(item.ipa)}</div>
+            </div>`
+          : `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left max-w-xl w-full">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">NGỮ CẢNH</span>
+              <p class="font-bold text-base sm:text-xl text-[#131313] mt-2.5 leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
+            </div>`;
+
+        stage.innerHTML = `
+          <div class="w-full max-w-2xl space-y-5 text-center">
+            <div class="flex justify-center">${head}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${opts.map((o, idx) => `
+                <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(ans)}')"
+                  class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
+                  <span class="w-8 h-8 rounded-xl bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold flex items-center justify-center shrink-0">${KEYS[idx]}</span>
+                  <span class="leading-snug text-[#131313]">${escHtml(o)}</span>
+                </button>`).join('')}
+            </div>
+            <p class="micro-label text-[#525252]">PHÍM NHANH: Q · W · E · R</p>
+          </div>`;
+      } else if (mod === 2) {
+        spellPick = []; spellHist = [];
+        const letters = item.word.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().split('');
+        const pool = [...letters].sort(() => Math.random() - 0.5);
+        stage.innerHTML = `
+          <div class="w-full max-w-xl space-y-4 text-center">
+            <div>
+              <div class="neo-display text-xl sm:text-2xl text-[#131313]">"${escHtml(item.meaning)}"</div>
+              <div class="font-mono text-xs sm:text-sm text-[#525252] mt-1">${escHtml(item.ipa)}</div>
+            </div>
+            <div id="spell-slots" class="min-h-[60px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-1.5"></div>
+            <div id="spell-pool" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+              ${pool.map((c, i) => `<button type="button" id="sp-${i}" onclick="pickLetter('${c}','sp-${i}')"
+                class="neo-btn w-11 h-12 rounded-xl bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] font-mono font-bold text-lg cursor-pointer">${c}</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button type="button" onclick="hintMod2()"
+                class="neo-btn px-3.5 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
+                Gợi ý 1 chữ cái (-5 XP)
+              </button>
+              <button type="button" onclick="popLetter()"
+                class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                Xóa (Backspace)
+              </button>
+              <button type="button" onclick="submitAns(spellPick.join(''),'${letters.join('')}','letters')"
+                class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                Kiểm tra (Enter)
+              </button>
+            </div>
+          </div>`;
+      } else if (mod === 4) {
+        const blankHtml = blankWordInSentence(item.example, item.word);
+        const opts = opts4(item, 'word');
+        stage.innerHTML = `
+          <div class="w-full max-w-2xl space-y-4 text-center">
+            <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left">
+              <p class="font-bold text-base sm:text-xl text-[#131313] leading-relaxed">"${blankHtml}"</p>
+              <p class="text-xs sm:text-sm font-bold text-[#1C46F5] mt-2">Gợi ý nghĩa: ${escHtml(item.meaning)}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${opts.map((o, idx) => `
+                <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(item.word)}')"
+                  class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
+                  <span class="w-8 h-8 rounded-xl bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold flex items-center justify-center shrink-0">${KEYS[idx]}</span>
+                  <span class="text-[#131313]">${escHtml(o)}</span>
+                </button>`).join('')}
+            </div>
+          </div>`;
+      } else if (mod === 5 || mod === 6) {
+        sentPick = [];
+        const words = item.example.trim().split(/\s+/);
+        const shuf = [...words].sort(() => Math.random() - 0.5);
+        stage.innerHTML = `
+          <div class="w-full max-w-2xl space-y-4 text-center">
+            <div class="flex items-center justify-center gap-2 flex-wrap text-sm font-bold text-[#525252]">
+              ${mod === 6
+                ? `<button type="button" onclick="speak('${escAttr(item.example)}')" class="neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#1C46F5] text-white border border-[#131313] text-xs font-extrabold cursor-pointer">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>Nghe cả câu</span>
+                  </button>`
+                : ''}
+              <span>Từ khóa: <span class="px-2.5 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] font-extrabold">${escHtml(item.word)}</span> · ${escHtml(item.meaning)}</span>
+            </div>
+            <div id="sent-slots" class="min-h-[64px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-3 flex flex-wrap gap-2 items-center"></div>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${shuf.map((w, i) => `<button type="button" id="sc-${i}" onclick="pickChip('${escAttr(w)}','sc-${i}')"
+                class="neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] px-3.5 rounded-xl text-sm font-bold cursor-pointer">${escHtml(w)}</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button type="button" onclick="undoChip()"
+                class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                Xóa từ cuối (Backspace)
+              </button>
+              <button type="button" onclick="submitAns(sentPick.map(x => x.w).join(' '),'${escAttr(item.example)}','sentence')"
+                class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                Kiểm tra (Enter)
+              </button>
+            </div>
+            <p class="micro-label text-[#525252]">Bấm vào từ đã ghép ở khung trên để tháo ra</p>
+          </div>`;
+      } else if (mod === 7) {
+        gridPick = null; gridMatched = 0;
+        const set = [item];
+        for (const v of [...vocab].sort(() => Math.random() - 0.5)) {
+          if (set.length >= 4) break;
+          if (!set.some(x => x.id === v.id)) set.push(v);
+        }
+        gridTargetCount = set.length;
+        const left = [...set].sort(() => Math.random() - 0.5);
+        const right = [...set].sort(() => Math.random() - 0.5);
+        stage.innerHTML = `
+          <div class="w-full max-w-xl grid grid-cols-2 gap-3">
+            <div class="space-y-2.5">${left.map(v => `
+              <button type="button" id="gl-${v.id}" onclick="tapGrid('L',${v.id})"
+                class="neo-btn w-full bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                ${renderItemIcon(v.icon, 'text-lg')}
+                <span class="truncate">${escHtml(v.word)}</span>
+              </button>`).join('')}
+            </div>
+            <div class="space-y-2.5">${right.map(v => `
+              <button type="button" id="gr-${v.id}" onclick="tapGrid('R',${v.id})"
+                class="neo-btn w-full bg-[#F7F7F7] border-[1.5px] border-[#131313] hover:bg-[#D2FF52] rounded-2xl p-3 font-bold text-sm truncate cursor-pointer">
+                ${escHtml(v.meaning)}
+              </button>`).join('')}
+            </div>
+          </div>`;
+      } else if (mod === 8) {
+        stage.innerHTML = `
+          <div class="w-full max-w-md space-y-4 text-center">
+            <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 space-y-1.5">
+              <div class="flex items-center justify-center gap-2">
+                ${renderItemIcon(item.icon, 'text-2xl')}
+                <div class="neo-display text-3xl text-[#131313]">${escHtml(item.word)}</div>
+              </div>
+              <div class="font-mono text-xs sm:text-sm text-[#525252]">${escHtml(item.ipa)} · ${escHtml(item.meaning)}</div>
+            </div>
+            <div class="flex justify-center gap-2 flex-wrap">
+              <button type="button" onclick="speak('${escAttr(item.word)}')"
+                class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-white border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#F7F7F7]">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>Nghe mẫu</span>
+              </button>
+              <button id="rec-btn" type="button" onclick="toggleRec()"
+                class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                <span>Ghi âm</span>
+              </button>
+            </div>
+            <p id="rec-note" class="text-xs font-medium text-[#525252]">Bấm Ghi âm, đọc to từ trên rồi nghe lại giọng mình.</p>
+            <audio id="rec-audio" controls class="hidden w-full h-10"></audio>
+            <button type="button" onclick="completeSpeakQ()"
+              class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
+              Hoàn tất (Enter)
+            </button>
+          </div>`;
+      } else if (mod === 9) {
+        stage.innerHTML = `
+          <div class="w-full max-w-md space-y-4 text-center">
+            <button type="button" onclick="speak('${escAttr(item.word)}')" aria-label="Nghe lại từ"
+              class="neo-btn w-16 h-16 mx-auto rounded-2xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <p class="text-xs font-semibold text-[#525252]">Nghĩa: <strong class="text-[#131313]">${escHtml(item.meaning)}</strong></p>
+            <input id="dict-inp" type="text" autocomplete="off" spellcheck="false" placeholder="Gõ từ bạn nghe được..."
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitAns(this.value,'${escAttr(item.word)}','word'); }"
+              class="neo-input w-full px-4 py-3 text-center font-extrabold text-lg" />
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="hintMod9()"
+                class="neo-btn px-4 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
+                Gợi ý 1 chữ cái (-5 XP)
+              </button>
+              <button type="button" onclick="submitAns(document.getElementById('dict-inp').value,'${escAttr(item.word)}','word')"
+                class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                Kiểm tra (Enter)
+              </button>
+            </div>
+          </div>`;
+        setTimeout(() => document.getElementById('dict-inp')?.focus(), 160);
+      } else if (mod === 11) {
+        cardFlipped = false;
+        stage.innerHTML = `
+          <div class="w-full max-w-md space-y-4 text-center">
+            <div class="flip-scene w-full h-60 sm:h-64 cursor-pointer" onclick="flipCard()">
+              <div id="flash-card" class="flip-card relative w-full h-full">
+                <div class="flip-face absolute inset-0 bg-[#F7F7F7] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">MẶT TRƯỚC · BẤM HOẶC ENTER ĐỂ LẬT</span>
+                  <div class="flex items-center justify-center gap-2.5 mt-1">
+                    ${renderItemIcon(item.icon, 'text-3xl')}
+                    <div class="neo-display text-3xl sm:text-4xl text-[#131313]">${escHtml(item.word)}</div>
+                  </div>
+                  <div class="font-mono text-sm text-[#525252]">${escHtml(item.ipa)}</div>
+                  <button type="button" onclick="event.stopPropagation(); speak('${escAttr(item.word)}')"
+                    class="neo-btn-sm mt-1 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>Nghe phát âm</span>
+                  </button>
+                </div>
+                <div class="flip-face flip-back absolute inset-0 bg-[#D2FF52] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#131313] text-white micro-label font-bold">MẶT SAU · NGHĨA & VÍ DỤ</span>
+                  <div class="neo-display text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
+                  <p class="text-xs sm:text-sm font-semibold text-[#131313] leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
+                  <button type="button" onclick="event.stopPropagation(); speak('${escAttr(item.example)}')"
+                    class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border border-[#131313] micro-label font-bold text-[#131313] cursor-pointer">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>Nghe cả câu</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-2.5 justify-center">
+              <button type="button" onclick="rateCard(false)"
+                class="neo-btn flex-1 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                Cần ôn lại
+              </button>
+              <button type="button" onclick="rateCard(true)"
+                class="neo-btn flex-1 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
+                Đã nhớ (+10 XP)
+              </button>
+            </div>
+          </div>`;
+      }
+    }
+
+    // ---- Hint Helpers for Mod 2 & Mod 9 (-5 XP, no combo bonus) ----
+    function applyHintPenalty() {
+      if (!usedHintThisQ) {
+        usedHintThisQ = true;
+        profile.xp = Math.max(0, (Number(profile.xp) || 0) - 5);
+        saveProfileStorage();
+        renderProfile();
+        showToast('Đã dùng gợi ý 1 chữ cái (-5 XP, không tính bonus câu này).');
+      }
+    }
+
+    function hintMod2() {
+      const q = questions[qIdx];
+      if (!q || q.mod !== 2) return;
+      const target = q.item.word.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().split('');
+      // Pop mismatched trailing letters if user picked wrong ones
+      while (spellPick.length > 0 && spellPick[spellPick.length - 1] !== target[spellPick.length - 1]) {
+        popLetter();
+      }
+      const nextIdx = spellPick.length;
+      if (nextIdx >= target.length) return;
+      const neededChar = target[nextIdx];
+      const poolBtn = [...document.querySelectorAll('#spell-pool button')]
+        .find(b => b.textContent.trim() === neededChar && b.style.visibility !== 'hidden');
+      if (poolBtn) {
+        applyHintPenalty();
+        pickLetter(neededChar, poolBtn.id);
+      }
+    }
+
+    function hintMod9() {
+      const q = questions[qIdx];
+      const inp = document.getElementById('dict-inp');
+      if (!q || q.mod !== 9 || !inp) return;
+      const word = q.item.word;
+      const current = inp.value;
+      // Find first index where current differs from word (case-insensitive)
+      let matchLen = 0;
+      while (matchLen < current.length && matchLen < word.length && current[matchLen].toLowerCase() === word[matchLen].toLowerCase()) {
+        matchLen++;
+      }
+      const nextLen = Math.min(word.length, Math.max(matchLen, hintRevealCount) + 1);
+      hintRevealCount = nextLen;
+      applyHintPenalty();
+      inp.value = word.slice(0, nextLen);
+      inp.focus();
+    }
+
+    function flipCard() {
+      sfxPop();
+      cardFlipped = !cardFlipped;
+      document.getElementById('flash-card')?.classList.toggle('is-flipped', cardFlipped);
+    }
+
+    // ---- Feedback Banner Renderer (with bold keyword example & Listen Sentence button) ----
+    function showFeedbackBanner({ ok, title, xpText, sub, item }) {
+      const fb = document.getElementById('feedback');
+      const icon = document.getElementById('fb-icon');
+      const next = document.getElementById('fb-next');
+      const xpPill = document.getElementById('fb-xp-pill');
+      const exRow = document.getElementById('fb-example-row');
+      const exEl = document.getElementById('fb-example');
+      const exBtn = document.getElementById('fb-speak-ex');
+
+      fb.classList.remove('hidden', 'bg-[#D2FF52]', 'text-[#131313]', 'bg-[#1C46F5]', 'text-white');
+      if (ok) {
+        fb.classList.add('bg-[#D2FF52]', 'text-[#131313]');
+        icon.className = 'w-10 h-10 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5 animate-bounce-tick';
+        icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+        next.className = 'neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+      } else {
+        fb.classList.add('bg-[#1C46F5]', 'text-white');
+        icon.className = 'w-10 h-10 rounded-full bg-white text-[#1C46F5] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+        next.className = 'neo-btn px-5 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+      }
+
+      document.getElementById('fb-title').textContent = title;
+      document.getElementById('fb-sub').textContent = sub;
+
+      if (xpText) {
+        xpPill.textContent = xpText;
+        xpPill.classList.remove('hidden');
+      } else {
+        xpPill.classList.add('hidden');
+      }
+
+      if (item && item.example) {
+        exEl.innerHTML = `"${highlightWordHTML(item.example, item.word)}"`;
+        exBtn.onclick = () => speak(item.example);
+        exRow.classList.remove('hidden');
+      } else {
+        exRow.classList.add('hidden');
+      }
+
+      next.textContent = (profile.heartsMode && hearts <= 0) ? 'Xem tổng kết (Enter)' : 'Tiếp (Enter)';
+    }
+
+    function triggerWrongShake() {
+      const card = document.getElementById('stage-card');
+      if (!card) return;
+      card.classList.remove('animate-shake');
+      void card.offsetWidth;
+      card.classList.add('animate-shake');
+    }
+
+    function applyAnswerOutcome(q, ok, userVal, ansVal) {
+      records.push({ num: q.num, item: q.item, userVal: userVal || '(trống)', ansVal, ok });
+
+      let earnedXp = 0;
+      if (ok) {
+        score++;
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        const comboBonus = (!usedHintThisQ && combo >= 5) ? 10 : (!usedHintThisQ && combo >= 3) ? 5 : 0;
+        earnedXp = 10 + comboBonus;
+        profile.xp = (Number(profile.xp) || 0) + earnedXp;
+
+        q.item.srs = Math.min(5, (q.item.srs || 1) + 1);
+        q.item.nextReview = Date.now() + (SRS_INTERVALS_MS[q.item.srs] || SRS_INTERVALS_MS[1]);
+        recordStudyActivity(earnedXp);
+        sfxOk();
+        updateComboUI(true);
+
+        showFeedbackBanner({
+          ok: true,
+          title: q.mod === 11 ? 'Đã ghi nhớ!' : (combo >= 3 ? `Chính xác! Combo x${combo}` : 'Chính xác!'),
+          xpText: `+${earnedXp} XP · S${q.item.srs}`,
+          sub: `${q.item.word} (${q.item.ipa}): ${q.item.meaning}`,
+          item: q.item
+        });
+      } else {
+        combo = 0;
+        updateComboUI(false);
+        q.item.srs = Math.max(1, (q.item.srs || 1) - 1);
+        q.item.nextReview = Date.now() + SRS_INTERVALS_MS[1];
+        if (profile.heartsMode) {
+          hearts = Math.max(0, hearts - 1);
+          renderHearts();
+        }
+        recordStudyActivity(0);
+        sfxErr();
+        triggerWrongShake();
+
+        const heartSuffix = profile.heartsMode && hearts === 0 ? ' (Hết tim phiên này!)' : '';
+        showFeedbackBanner({
+          ok: false,
+          title: q.mod === 11 ? `Đưa vào ôn lại!${heartSuffix}` : `Chưa đúng rồi!${heartSuffix}`,
+          xpText: `SRS → S${q.item.srs}`,
+          sub: `Đáp án: ${ansVal} — ${q.item.meaning}`,
+          item: q.item
+        });
+      }
+
+      saveVocab(false);
+      document.getElementById('score-txt').textContent = score;
+    }
+
+    function rateCard(remembered) {
+      const q = questions[qIdx];
+      if (!q || !document.getElementById('feedback').classList.contains('hidden')) return;
+      applyAnswerOutcome(q, remembered, remembered ? 'Đã nhớ' : 'Cần ôn lại', q.item.meaning);
+    }
+
+    function pressChoice(btn, val, ans) {
+      if (!btn || !document.getElementById('feedback').classList.contains('hidden')) return;
+      btn.classList.add('is-pressed', 'animate-bounce-tick');
+      setTimeout(() => {
+        btn.classList.remove('is-pressed', 'animate-bounce-tick');
+        submitAns(val, ans, 'choice');
+      }, 95);
+    }
+
+    function pickLetter(ch, id) {
+      sfxPop();
+      spellPick.push(ch); spellHist.push(id);
+      const btn = document.getElementById(id);
+      if (btn) btn.style.visibility = 'hidden';
+      document.getElementById('spell-slots').innerHTML = spellPick.map(x =>
+        `<span class="w-10 h-11 rounded-xl bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono font-bold text-base flex items-center justify-center animate-bounce-tick">${x}</span>`
+      ).join('');
+    }
+
+    function popLetter() {
+      if (!spellPick.length) return;
+      sfxPop();
+      spellPick.pop();
+      const last = spellHist.pop();
+      if (last) {
+        const b = document.getElementById(last);
+        if (b) b.style.visibility = 'visible';
+      }
+      document.getElementById('spell-slots').innerHTML = spellPick.map(x =>
+        `<span class="w-10 h-11 rounded-xl bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono font-bold text-base flex items-center justify-center">${x}</span>`
+      ).join('');
+    }
+
+    function renderSentSlots() {
+      const box = document.getElementById('sent-slots');
+      if (!box) return;
+      box.innerHTML = sentPick.map((item, idx) => `
+        <button type="button" onclick="removeChipAt(${idx})" title="Bấm để tháo từ này"
+          class="neo-btn-sm bg-[#D2FF52] border-[1.5px] border-[#131313] hover:bg-[#131313] hover:text-[#D2FF52] px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+          <span>${escHtml(item.w)}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>`).join('');
+    }
+
+    function pickChip(w, id) {
+      sfxPop();
+      sentPick.push({ w, id });
+      const b = document.getElementById(id);
+      if (b) b.style.visibility = 'hidden';
+      renderSentSlots();
+    }
+
+    function removeChipAt(idx) {
+      const removed = sentPick.splice(idx, 1)[0];
+      if (!removed) return;
+      sfxPop();
+      const chipBtn = document.getElementById(removed.id);
+      if (chipBtn) chipBtn.style.visibility = 'visible';
+      renderSentSlots();
+    }
+
+    function undoChip() {
+      if (!sentPick.length) return;
+      removeChipAt(sentPick.length - 1);
+    }
+
+    function tapGrid(side, id) {
+      sfxPop();
+      const el = document.getElementById(`${side === 'L' ? 'gl' : 'gr'}-${id}`);
+      if (!el || el.style.visibility === 'hidden') return;
+      if (!gridPick) {
+        gridPick = { side, id, el };
+        el.classList.add('bg-[#D2FF52]', 'ring-2', 'ring-[#131313]');
+      } else if (gridPick.side !== side && gridPick.id === id) {
+        el.classList.add('animate-bounce-tick');
+        gridPick.el.classList.add('animate-bounce-tick');
+        const prevEl = gridPick.el;
+        gridPick = null;
+        setTimeout(() => {
+          el.style.visibility = 'hidden';
+          prevEl.style.visibility = 'hidden';
+          if (++gridMatched >= gridTargetCount) submitAns('ok', 'ok', 'exact');
+        }, 120);
+      } else {
+        sfxErr();
+        triggerWrongShake();
+        gridPick.el.classList.remove('bg-[#D2FF52]', 'ring-2', 'ring-[#131313]');
+        gridPick = null;
+      }
+    }
+
+    function submitAns(userVal, ansVal, modeType = 'auto') {
+      const q = questions[qIdx];
+      if (!q || !document.getElementById('feedback').classList.contains('hidden')) return;
+      stopRecordingCleanup();
+
+      let ok = false;
+      if (modeType === 'exact') {
+        ok = String(userVal) === String(ansVal);
+      } else if (modeType === 'letters' || q.mod === 2) {
+        ok = normLetters(userVal) === normLetters(ansVal);
+      } else if (modeType === 'sentence' || q.mod === 5 || q.mod === 6) {
+        ok = normSentence(userVal) === normSentence(ansVal);
+      } else if (modeType === 'word' || q.mod === 9) {
+        ok = normWord(userVal) === normWord(ansVal);
+      } else {
+        // MCQ exact trimmed case-insensitive match
+        ok = String(userVal || '').trim().toLowerCase() === String(ansVal || '').trim().toLowerCase();
+      }
+
+      applyAnswerOutcome(q, ok, userVal, ansVal);
+    }
+
+    function nextQ() {
+      sfxPop();
+      qIdx++;
+      renderQ();
+    }
+
+    function skipQ() {
+      stopRecordingCleanup();
+      sfxPop();
+      const q = questions[qIdx];
+      if (q) {
+        combo = 0;
+        updateComboUI(false);
+        records.push({ num: q.num, item: q.item, userVal: '(bỏ qua)', ansVal: q.item.meaning, ok: false });
+      }
+      qIdx++;
+      renderQ();
+    }
+
+    function replayAudio() {
+      const q = questions[qIdx];
+      if (!q) return;
+      speak(q.mod === 6 ? q.item.example : q.item.word);
+    }
+
+    // ---- SVG Confetti (lightweight, strict 4-color palette) ----
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['#D2FF52', '#1C46F5', '#131313', '#FFFFFF'];
+      const shapes = Array.from({ length: 28 }, (_, i) => {
+        const x = Math.round(6 + Math.random() * 88);
+        const dx = Math.round((Math.random() - 0.5) * 110);
+        const rot = Math.round((Math.random() - 0.5) * 520);
+        const dur = Math.round(900 + Math.random() * 550);
+        const delay = Math.round(Math.random() * 240);
+        const fill = colors[i % colors.length];
+        const isCircle = i % 3 === 0;
+        return `<svg class="confetti-piece absolute top-0" style="left:${x}%;--dx:${dx}px;--rot:${rot}deg;--dur:${dur}ms;animation-delay:${delay}ms" width="12" height="12" viewBox="0 0 12 12">
+          ${isCircle
+            ? `<circle cx="6" cy="6" r="4.5" fill="${fill}" stroke="#131313" stroke-width="1"/>`
+            : `<rect x="1.5" y="2.5" width="9" height="6" rx="1.5" fill="${fill}" stroke="#131313" stroke-width="1"/>`}
+        </svg>`;
+      }).join('');
+      layer.innerHTML = shapes;
+    }
+
+    function getWrongItems() {
+      const map = new Map();
+      records.filter(r => !r.ok && r.item).forEach(r => map.set(r.item.id, r.item));
+      return [...map.values()];
+    }
+
+    function finishSession() {
+      stopRecordingCleanup();
+      clearInterval(timerId);
+      sfxOk();
+      renderProfile();
+
+      const total = Math.max(1, records.length || questions.length || 1);
+      const acc = Math.round((score / total) * 100);
+      const wrong = getWrongItems();
+      const endRankLv = getLevelInfo().lv;
+      const leveledUp = endRankLv > sessionStartRankLv;
+
+      document.getElementById('rep-score').textContent = `${score}/${total}`;
+      document.getElementById('rep-acc').textContent = `${acc}%`;
+      document.getElementById('rep-time').textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+      document.getElementById('rep-combo').textContent = `x${maxCombo}`;
+      document.getElementById('rep-rankup-badge').classList.toggle('hidden', !leveledUp);
+
+      document.getElementById('rep-list').innerHTML = records.length
+        ? records.map(r => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-bold ${
+              r.ok ? 'bg-[#F7F7F7] border-[#131313]' : 'bg-white border-[#1C46F5]'
+            }">
+              <span class="truncate">Q${r.num}. <b>${escHtml(r.item.word)}</b> <span class="text-[#525252] font-medium">(${escHtml(r.userVal)})</span></span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full micro-label font-bold ${r.ok ? 'bg-[#D2FF52] text-[#131313]' : 'bg-[#1C46F5] text-white'}">${r.ok ? 'ĐÚNG' : escHtml(r.ansVal)}</span>
+            </div>`).join('')
+        : `<p class="text-center micro-label text-[#525252] py-4">Chưa có câu trả lời nào trong phiên này.</p>`;
+
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (wrong.length) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('wrong-cnt').textContent = wrong.length;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      document.getElementById('confetti-layer').innerHTML = '';
+      openAnimatedModal('report-modal');
+      if ((records.length > 0 && acc === 100) || leveledUp) {
+        setTimeout(launchConfetti, 140);
+      }
+    }
+
+    function retryWrongWords() {
+      const wrong = getWrongItems();
+      closeAnimatedModal('report-modal');
+      startSession(wrong);
+    }
+
+    function closeReport() {
+      closeAnimatedModal('report-modal');
+      startSession();
+    }
+
+    // ---- Export & Safe Import JSON (Bug Fix #5: Merge vs Replace modal) ----
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(vocab, null, 2)], { type: 'application/json' }));
+      a.download = 'lvup_vocab.json';
+      a.click();
+      showToast(`Đã xuất ${vocab.length} từ ra lvup_vocab.json.`);
+    }
+
+    function importJSON(e) {
+      const input = e.target;
+      const f = input.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result || ''));
+          if (!Array.isArray(parsed)) {
+            throw new Error('File JSON phải là danh sách mảng từ vựng [...].');
+          }
+          const normalized = parsed.map((item, idx) => normalizeVocabItem(item, idx)).filter(Boolean);
+          if (!normalized.length) {
+            throw new Error('Không tìm thấy từ vựng hợp lệ nào trong file.');
+          }
+          pendingImportItems = normalized;
+          const dupCount = normalized.filter(it => vocab.some(v => v.word.toLowerCase() === it.word.toLowerCase())).length;
+          document.getElementById('import-modal-desc').textContent =
+            `Tìm thấy ${normalized.length} từ hợp lệ trong "${f.name}" (trong đó ${dupCount} từ trùng với kho hiện tại). Các trường mới thiếu như nextReview/tag/icon đã được tự điền mặc định.`;
+          openAnimatedModal('import-modal');
+        } catch (err) {
+          sfxErr();
+          showToast(`Import lỗi: ${err.message || 'File JSON không hợp lệ.'}`);
+        } finally {
+          input.value = '';
+        }
+      };
+      r.readAsText(f);
+    }
+
+    function confirmImportJSON(mode) {
+      if (!Array.isArray(pendingImportItems) || !pendingImportItems.length) {
+        closeImportModal();
+        return;
+      }
+      if (mode === 'replace') {
+        const seen = new Set();
+        vocab = pendingImportItems.filter(it => {
+          const k = it.word.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+        saveVocab(true);
+        sfxOk();
+        showToast(`Đã ghi đè kho bằng ${vocab.length} từ từ file JSON.`);
+      } else {
+        let added = 0, skipped = 0;
+        for (const it of pendingImportItems) {
+          if (vocab.some(v => v.word.toLowerCase() === it.word.toLowerCase())) {
+            skipped++;
+          } else {
+            vocab.unshift(it);
+            added++;
+          }
+        }
+        saveVocab(true);
+        sfxOk();
+        showToast(`Đã gộp thêm ${added} từ · Bỏ qua ${skipped} từ trùng.`);
+      }
+      closeImportModal();
+    }
+
+    function closeImportModal() {
+      pendingImportItems = null;
+      closeAnimatedModal('import-modal');
+    }
+
+    // ---- Keyboard Shortcuts (Bug Fix #3: fully disabled inside inputs, with modifiers, or when modals are open) ----
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('import-modal').classList.contains('hidden')) { closeImportModal(); return; }
+        if (!document.getElementById('vocab-modal').classList.contains('hidden')) { closeDrawer(); return; }
+        if (!document.getElementById('report-modal').classList.contains('hidden')) { closeReport(); return; }
+        document.getElementById('profile-popover').classList.add('hidden');
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (e.target && e.target.isContentEditable)) return;
+
+      // Block ALL shortcuts whenever any modal is open
+      const modalOpen =
+        !document.getElementById('vocab-modal').classList.contains('hidden') ||
+        !document.getElementById('report-modal').classList.contains('hidden') ||
+        !document.getElementById('import-modal').classList.contains('hidden');
+      if (modalOpen) return;
+
+      const fbOpen = !document.getElementById('feedback').classList.contains('hidden');
+      if (fbOpen) {
+        if (e.key === 'Enter') { e.preventDefault(); nextQ(); }
+        return;
+      }
+
+      if (e.code === 'Space') { e.preventDefault(); replayAudio(); return; }
+
+      const k = e.key.toUpperCase();
+      if (['Q', 'W', 'E', 'R'].includes(k)) {
+        const btn = document.querySelector(`.mcq-btn[data-qkey="${k}"]`);
+        if (btn) { e.preventDefault(); btn.click(); return; }
+      }
+
+      const q = questions[qIdx];
+      if (!q) return;
+
+      if (q.mod === 2) {
+        if (/^[a-zA-Z0-9]$/.test(e.key)) {
+          const ch = e.key.toUpperCase();
+          const btn = [...document.querySelectorAll('#spell-pool button')]
+            .find(b => b.textContent.trim() === ch && b.style.visibility !== 'hidden');
+          if (btn) pickLetter(ch, btn.id);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault(); popLetter();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const target = q.item.word.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+          submitAns(spellPick.join(''), target, 'letters');
+        }
+      } else if (q.mod === 5 || q.mod === 6) {
+        if (e.key === 'Backspace') { e.preventDefault(); undoChip(); }
+        else if (e.key === 'Enter') { e.preventDefault(); submitAns(sentPick.map(x => x.w).join(' '), q.item.example, 'sentence'); }
+      } else if (q.mod === 8) {
+        if (e.key === 'Enter') { e.preventDefault(); completeSpeakQ(); }
+      } else if (q.mod === 11) {
+        if (e.key === 'Enter') { e.preventDefault(); flipCard(); }
+      }
+    });
+
+    // Close modals when clicking backdrop
+    document.getElementById('vocab-modal').addEventListener('click', e => {
+      if (e.target.id === 'vocab-modal') closeDrawer();
+    });
+    document.getElementById('import-modal').addEventListener('click', e => {
+      if (e.target.id === 'import-modal') closeImportModal();
+    });
+
+    // Close profile popover when clicking outside
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('profile-popover');
+      const btn = document.getElementById('btn-profile');
+      if (!pop || pop.classList.contains('hidden')) return;
+      if (!pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    // Animate hand-drawn arrow after load
+    requestAnimationFrame(() => {
+      setTimeout(() => document.getElementById('hero-arrow')?.classList.add('is-drawn'), 240);
+    });
+
+    setInterval(updateClock, 1000);
+    loadState();
+    startSession();
+  </script>
+</body>
+</html>
