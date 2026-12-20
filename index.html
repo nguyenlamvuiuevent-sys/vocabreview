@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#131313" />
+  <meta name="theme-color" content="#1C46F5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LVUP!" />
-  <link rel="manifest" href="manifest.json?v=2" />
+  <link rel="manifest" href="manifest.json?v=3" />
   <title>LVUP! — Lam Vu's English Lab</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3" />
+  <script>
+    try { if (sessionStorage.getItem('lvup_splash_seen') !== '1') document.documentElement.classList.add('splash-pending'); } catch (_) {}
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -445,14 +448,20 @@
       transform: translate3d(var(--bubble-shift-x, 0px), 0, 0) scale(1);
     }
 
-    /* ---- Cinematic 4-Beat Duolingo-style Splash Intro (1.8s-1.95s, 60fps GPU transform & opacity only) ---- */
+    /* ---- Studio-Grade 5-Beat Splash Intro: "Quản gia Ếch Đón VIP" (~3.05s, 60-30-10 LVUP! Cobalt Brand, 60fps GPU only) ---- */
+    html.splash-pending #splash-intro.is-hidden {
+      display: flex !important;
+      pointer-events: auto !important;
+    }
     .splash-overlay {
       position: fixed;
       inset: 0;
-      z-index: 90;
+      height: 100dvh;
+      z-index: 99999;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
@@ -464,17 +473,34 @@
     .splash-bg {
       position: absolute;
       inset: 0;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 50% 45%, rgba(204, 255, 0, 0.28), rgba(28, 70, 245, 0.06) 44%, transparent 66%),
-        linear-gradient(to right, rgba(19, 19, 19, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(19, 19, 19, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 28px 28px, 28px 28px;
+      background-color: var(--cobalt);
+      overflow: hidden;
       opacity: 1;
-      transition: opacity 440ms var(--ease-out-ui);
+      transition: opacity 420ms var(--ease-neo);
       will-change: opacity;
     }
+    .splash-bg-grid {
+      position: absolute;
+      inset: -56px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+      background-size: 28px 28px;
+      animation: splashGridDrift 9s linear infinite;
+      will-change: transform;
+    }
+    @keyframes splashGridDrift {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(28px, 28px, 0); }
+    }
+    .splash-bg-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(204, 255, 0, 0.2), rgba(28, 70, 245, 0) 56%);
+      pointer-events: none;
+    }
     .splash-overlay.is-fading .splash-bg { opacity: 0; }
+
     .splash-stage {
       position: relative;
       z-index: 2;
@@ -483,100 +509,338 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      gap: 12px;
+      gap: 10px;
       pointer-events: none;
+      width: 100%;
+    }
+
+    /* Neo-Editorial Speech Bubble with Hard Shadow & Bottom Tail */
+    .splash-bubble-wrap {
+      position: relative;
+      z-index: 10;
+      min-height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
     }
     .splash-bubble {
+      position: relative;
       opacity: 0;
-      transform: translate3d(0, 12px, 0) scale(0.9);
-      transition: transform 300ms var(--ease-mascot-spring), opacity 220ms var(--ease-out-ui);
+      transform: translate3d(0, 14px, 0) scale(0.84);
+      transition: transform 320ms var(--ease-mascot-spring), opacity 220ms var(--ease-neo);
       background: #FFFFFF;
-      color: #131313;
-      border: 1.5px solid #131313;
+      color: #111111;
+      border: 2.5px solid #111111;
       border-radius: 18px;
-      box-shadow: 3px 3px 0 #131313;
-      padding: 10px 16px;
-      max-width: min(280px, 84vw);
+      box-shadow: 4px 4px 0 #111111;
+      padding: 12px 16px;
+      max-width: min(300px, 84vw);
       text-align: center;
       font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
       font-size: 13.5px;
       line-height: 1.5;
-      font-weight: 700;
+      font-weight: 800;
       white-space: normal;
       word-break: break-word;
       overflow: visible;
       will-change: transform, opacity;
     }
-    .splash-overlay.is-greet .splash-bubble {
+    .splash-bubble::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -11px;
+      width: 16px;
+      height: 16px;
+      background: #FFFFFF;
+      border-right: 2.5px solid #111111;
+      border-bottom: 2.5px solid #111111;
+      box-shadow: 3px 3px 0 #111111;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .splash-bubble-txt {
+      position: relative;
+      z-index: 1;
+      display: block;
+    }
+    .splash-overlay.is-b4 .splash-bubble,
+    .splash-overlay.is-b5 .splash-bubble {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
     }
     .splash-overlay.is-fading .splash-bubble {
       opacity: 0;
-      transform: translate3d(0, -10px, 0) scale(0.94);
+      transform: translate3d(0, -10px, 0) scale(0.92);
     }
 
-    /* Splash Beat 1 (0.00s -> 0.35s): Lotus pop + water ripple ring */
-    @keyframes splashLotusEnter {
-      0%   { transform: scale(0); opacity: 0; }
-      68%  { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes splashWaterRipple {
-      0%   { transform: scale(0.45); opacity: 0.85; }
-      100% { transform: scale(1.38); opacity: 0; }
-    }
-    /* Splash Beat 2 (0.30s -> 0.75s): Frog curved fly-in + gravity squash-stretch landing + lotus dip */
-    @keyframes splashFrogArcLand {
-      0%   { opacity: 0; transform: translate3d(-120px, 180px, 0) rotate(-18deg) scale(0.7, 0.7); }
-      18%  { opacity: 1; }
-      56%  { opacity: 1; transform: translate3d(0, -24px, 0) rotate(6deg) scale(1.05, 1.05); }
-      74%  { opacity: 1; transform: translate3d(0, 3px, 0) rotate(0deg) scale(1.14, 0.86); }
-      90%  { opacity: 1; transform: translate3d(0, -4px, 0) rotate(0deg) scale(0.97, 1.04); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1); }
-    }
-    @keyframes splashLotusImpact {
-      0%   { transform: translate3d(0, 0, 0) scaleX(1); }
-      38%  { transform: translate3d(0, 5px, 0) scaleX(1.06); }
-      75%  { transform: translate3d(0, -2px, 0) scaleX(0.98); }
-      100% { transform: translate3d(0, 0, 0) scaleX(1); }
-    }
-
+    /* Splash Frog Stage + VIP ! Shock Badge + Red Carpet Neon Beam + 16-piece Confetti */
     .splash-frog-wrap {
-      width: 156px;
-      height: 156px;
+      width: 168px;
+      height: 168px;
       position: relative;
       transform-origin: center center;
       will-change: transform, opacity;
     }
-    .splash-overlay.is-beat1 .splash-frog-wrap .g-lotus-leaf {
-      animation: splashLotusEnter 350ms var(--ease-mascot-spring) both !important;
-    }
-    .splash-overlay.is-beat1 .splash-frog-wrap .splash-ripple-ring {
-      animation: splashWaterRipple 460ms var(--ease-out-ui) 80ms both !important;
-    }
-    .splash-overlay.is-beat1 .splash-frog-wrap .g-frog-body {
-      opacity: 0;
-      transform: translate3d(-120px, 180px, 0) rotate(-18deg) scale(0.7);
-    }
-    .splash-overlay.is-beat2 .splash-frog-wrap .g-frog-body {
-      animation: splashFrogArcLand 450ms var(--ease-mascot-spring) both !important;
-    }
-    .splash-overlay.is-beat2 .splash-frog-wrap .g-lotus-leaf {
-      animation: splashLotusImpact 280ms var(--ease-mascot-spring) 280ms both !important;
-    }
     .splash-overlay.is-flipping .splash-frog-wrap {
-      transition: transform 480ms var(--ease-mascot-spring), opacity 220ms var(--ease-out-ui);
+      transition: transform 420ms var(--ease-neo), opacity 220ms var(--ease-neo);
     }
 
+    .splash-bang-wrap {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      z-index: 4;
+      opacity: 0;
+      transform: translate3d(-50%, 10px, 0) scale(0.3);
+      transition: transform 240ms var(--ease-mascot-spring), opacity 160ms var(--ease-neo);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .splash-bang-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #CCFF00;
+      color: #111111;
+      border: 2.5px solid #111111;
+      box-shadow: 4px 4px 0 #111111;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .splash-bang-rays {
+      position: absolute;
+      inset: -14px;
+      pointer-events: none;
+    }
+    .splash-overlay.is-b2 .splash-bang-wrap {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    /* VIP Red-Carpet Light Beam under Lotus Leaf (Beat 3) */
+    .splash-carpet-clip {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 240px;
+      height: 14px;
+      transform: translateX(-50%);
+      overflow: hidden;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .splash-carpet-beam {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, #CCFF00 35%, #FFFFFF 50%, #CCFF00 65%, transparent 100%);
+      opacity: 0;
+      transform: translate3d(-110%, 0, 0) scaleY(0.6);
+      will-change: transform, opacity;
+    }
+    @keyframes splashCarpetSweep {
+      0%   { opacity: 0; transform: translate3d(-110%, 0, 0) scaleY(0.6); }
+      20%  { opacity: 0.95; transform: translate3d(-40%, 0, 0) scaleY(1); }
+      75%  { opacity: 0.9; transform: translate3d(55%, 0, 0) scaleY(1); }
+      100% { opacity: 0; transform: translate3d(115%, 0, 0) scaleY(0.5); }
+    }
+    .splash-overlay.is-b3-bow .splash-carpet-beam {
+      animation: splashCarpetSweep 520ms var(--ease-neo) both;
+    }
+
+    /* 16-piece Neo-Editorial Confetti Burst (Beat 4, 4 brand colors) */
+    .splash-confetti-layer {
+      position: absolute;
+      inset: -44px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 3;
+    }
+    @keyframes splashConfBurst {
+      0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.4) rotate(0deg); }
+      16%  { opacity: 1; }
+      52%  { opacity: 1; transform: translate3d(var(--cx, 0px), var(--cy, -65px), 0) scale(1.06) rotate(calc(var(--cr, 180deg) * 0.6)); }
+      100% { opacity: 0; transform: translate3d(calc(var(--cx, 0px) * 1.28), calc(var(--cy, -65px) + 74px), 0) scale(0.82) rotate(var(--cr, 280deg)); }
+    }
+    .splash-conf-piece {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      border: 1.5px solid #111111;
+      animation: splashConfBurst var(--cdur, 960ms) var(--ease-neo) var(--cdel, 0ms) both;
+      will-change: transform, opacity;
+    }
+
+    /* Splash Beat Keyframes on the 9-layer SVG inside #splash-frog-slot */
+    @keyframes splashLotusPopIn {
+      0%   { opacity: 0; transform: scale(0); }
+      68%  { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes splashWaterRipple {
+      0%   { transform: scale(0.45); opacity: 0.9; }
+      100% { transform: scale(1.52); opacity: 0; }
+    }
+    @keyframes splashPeekGlance {
+      0%   { transform: translate3d(0, 0, 0); }
+      28%  { transform: translate3d(-3.5px, 0, 0); }
+      68%  { transform: translate3d(3.5px, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+    @keyframes splashVipShock {
+      0%   { transform: translate3d(0, 22px, 0) scale(1, 1); }
+      18%  { transform: translate3d(0, 22px, 0) scale(1, 1); }
+      58%  { transform: translate3d(0, 9px, 0) scale(1.05, 1.05); }
+      100% { transform: translate3d(0, 12px, 0) scale(1.04, 1.04); }
+    }
+    @keyframes splashButlerLeapBow {
+      0%   { transform: translate3d(0, 12px, 0) rotate(0deg) scale(1.04, 1.04); }
+      12%  { transform: translate3d(0, 19px, 0) rotate(0deg) scale(1.14, 0.86); }
+      37%  { transform: translate3d(0, -50px, 0) rotate(-9deg) scale(0.92, 1.12); }
+      54%  { transform: translate3d(0, 5px, 0) rotate(0deg) scale(1.22, 0.78); }
+      68%  { transform: translate3d(0, -3px, 0) rotate(0deg) scale(0.96, 1.04); }
+      86%  { transform: translate3d(0, 2px, 0) rotate(15deg) scale(1.04, 0.96); }
+      100% { transform: translate3d(0, 1px, 0) rotate(14deg) scale(1.02, 0.98); }
+    }
+    @keyframes splashLotusGravityDip {
+      0%   { transform: translate3d(0, 0, 0) scaleX(1); }
+      36%  { transform: translate3d(0, 7px, 0) scaleX(1.08); }
+      72%  { transform: translate3d(0, -2px, 0) scaleX(0.98); }
+      100% { transform: translate3d(0, 0, 0) scaleX(1); }
+    }
+    @keyframes splashButlerArmInviteL {
+      0%   { transform: rotate(36deg) translate3d(6px, 4px, 0); }
+      50%  { transform: rotate(36deg) translate3d(6px, 4px, 0); }
+      100% { transform: rotate(-42deg) translate3d(-4px, -4px, 0); }
+    }
+    @keyframes splashButlerArmInviteR {
+      0%   { transform: rotate(-36deg) translate3d(-6px, 4px, 0); }
+      50%  { transform: rotate(-36deg) translate3d(-6px, 4px, 0); }
+      100% { transform: rotate(42deg) translate3d(4px, -4px, 0); }
+    }
+    @keyframes splashBeat4Groove {
+      0%, 100% { transform: rotate(-6deg) translate3d(0, 0, 0) scale(1, 1); }
+      50%      { transform: rotate(6deg) translate3d(0, -5px, 0) scale(0.98, 1.03); }
+    }
+    @keyframes splashBeat4WaveR {
+      0%, 100% { transform: rotate(-24deg); }
+      50%      { transform: rotate(34deg); }
+    }
+    @keyframes splashBeat5PrepDip {
+      0%   { transform: scale(1, 1); }
+      55%  { transform: scale(1.08, 0.92) translate3d(0, 3px, 0); }
+      100% { transform: scale(0.96, 1.05) translate3d(0, -4px, 0); }
+    }
+
+    /* Beat 1: Peek behind lotus leaf, bored squint, ~ mouth, darting eyes */
+    .splash-overlay.is-b1 .splash-frog-wrap .g-lotus-leaf {
+      animation: splashLotusPopIn 380ms var(--ease-mascot-spring) both !important;
+    }
+    .splash-overlay.is-b1 .splash-frog-wrap .splash-ripple-ring {
+      animation: splashWaterRipple 480ms var(--ease-neo) 60ms both !important;
+    }
+    .splash-overlay.is-b1 .splash-frog-wrap .splash-ripple-ring-2 {
+      animation: splashWaterRipple 480ms var(--ease-neo) 170ms both !important;
+    }
+    .splash-overlay.is-b1 .splash-frog-wrap .g-frog-body {
+      transform: translate3d(0, 22px, 0) !important;
+      animation: none !important;
+    }
+    .splash-overlay.is-b1 .splash-frog-wrap .lotus-front-rim,
+    .splash-overlay.is-b2 .splash-frog-wrap .lotus-front-rim {
+      opacity: 1 !important;
+    }
+    .splash-overlay.is-b1 .splash-frog-wrap .eyelid-blink {
+      transform: scaleY(0.34) !important;
+    }
+    .splash-overlay.is-b1 .splash-frog-wrap .eye-pupils {
+      animation: splashPeekGlance 440ms var(--ease-neo) 60ms both !important;
+    }
+
+    /* Beat 2: Micro-freeze stare -> VIP shock jolt, wide eyes scale(1.18) */
+    .splash-overlay.is-b2 .splash-frog-wrap .g-frog-body {
+      animation: splashVipShock 380ms var(--ease-mascot-spring) both !important;
+    }
+    .splash-overlay.is-b2 .splash-frog-wrap .eyelid-blink {
+      transform: scaleY(0) !important;
+    }
+    .splash-overlay.is-b2 .splash-frog-wrap .eye-pupils {
+      transform: scale(1.18) !important;
+      animation: none !important;
+    }
+    .splash-overlay.is-b2 .splash-frog-wrap .eye-spec-group {
+      animation: stStartSpecJitter 260ms ease-in-out infinite !important;
+    }
+
+    /* Beat 3: Anticipation -> High Arc Jump -> Pudding Touchdown -> Deep Butler Bow */
+    .splash-overlay.is-b3 .splash-frog-wrap .g-frog-body {
+      animation: splashButlerLeapBow 600ms var(--ease-mascot-spring) both !important;
+    }
+    .splash-overlay.is-b3 .splash-frog-wrap .g-lotus-leaf {
+      animation: splashLotusGravityDip 300ms var(--ease-mascot-spring) 280ms both !important;
+    }
+    .splash-overlay.is-b3-bow .splash-frog-wrap .eye-var { opacity: 0 !important; }
+    .splash-overlay.is-b3-bow .splash-frog-wrap .eye-arc { opacity: 1 !important; }
+    .splash-overlay.is-b3-bow .splash-frog-wrap .g-blush { opacity: 0.95 !important; transform: scale(1.12); }
+    .splash-overlay.is-b3-bow .splash-frog-wrap .g-arm-left {
+      animation: splashButlerArmInviteL 280ms var(--ease-mascot-spring) both !important;
+    }
+    .splash-overlay.is-b3-bow .splash-frog-wrap .g-arm-right {
+      animation: splashButlerArmInviteR 280ms var(--ease-mascot-spring) both !important;
+    }
+
+    /* Beat 4: Star eyes, high-speed wave, ±6deg groove, slow halo, 3 #CCFF00 stars */
+    .splash-overlay.is-b4 .splash-frog-wrap .g-frog-body {
+      animation: splashBeat4Groove 420ms var(--ease-mascot-spring) infinite !important;
+    }
+    .splash-overlay.is-b4 .splash-frog-wrap .eye-var { opacity: 0 !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .eye-star { opacity: 1 !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .g-blush { opacity: 1 !important; transform: scale(1.18); }
+    .splash-overlay.is-b4 .splash-frog-wrap .g-arm-right {
+      animation: splashBeat4WaveR 150ms var(--ease-mascot-spring) infinite !important;
+    }
+    .splash-overlay.is-b4 .splash-frog-wrap .g-arm-left {
+      transform: rotate(-28deg);
+      animation: none !important;
+    }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-sunrays {
+      opacity: 0.18 !important;
+      animation: fxSunSpin 8s linear infinite !important;
+    }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-stars { opacity: 1 !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-1 { animation: fxStarTwinkle 760ms var(--ease-mascot-spring) 0ms infinite !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-2 { animation: fxStarTwinkle 760ms var(--ease-mascot-spring) 180ms infinite !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-3 { animation: fxStarTwinkle 760ms var(--ease-mascot-spring) 360ms infinite !important; }
+
+    /* Beat 5: Cheeky 1-eye wink + prep dip before FLIP */
+    .splash-overlay.is-b5 .splash-frog-wrap .g-frog-body {
+      animation: splashBeat5PrepDip 220ms var(--ease-mascot-spring) both !important;
+    }
+    .splash-overlay.is-b5 .splash-frog-wrap .eye-var { opacity: 0 !important; }
+    .splash-overlay.is-b5 .splash-frog-wrap .eye-normal { opacity: 1 !important; }
+    .splash-overlay.is-b5 .splash-frog-wrap .eyelid-wink-r {
+      transform: scaleY(1) !important;
+    }
+
+    /* Bold Neo-Editorial LVUP! Logo Lockup + Diagonal #CCFF00 Shimmer */
     .splash-logo-wrap {
       position: relative;
+      z-index: 10;
       overflow: hidden;
-      padding: 4px 12px;
-      border-radius: 16px;
+      padding: 8px 18px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 2.5px solid #111111;
+      box-shadow: 4px 4px 0 #111111;
       opacity: 0;
-      transform: translate3d(0, 14px, 0) scale(0.94);
-      transition: transform 340ms var(--ease-mascot-spring), opacity 240ms var(--ease-out-ui);
+      transform: translate3d(0, 22px, 0) scale(0.92);
+      transition: transform 340ms var(--ease-mascot-spring), opacity 240ms var(--ease-neo);
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -584,36 +848,55 @@
     }
     .splash-logo-shimmer {
       position: absolute;
-      inset: 0;
+      inset: -4px;
       pointer-events: none;
-      background: linear-gradient(108deg, transparent 25%, rgba(255, 255, 255, 0.72) 50%, transparent 75%);
-      transform: translate3d(-130%, 0, 0);
+      background: linear-gradient(112deg, transparent 28%, rgba(204, 255, 0, 0.85) 48%, rgba(255, 255, 255, 0.9) 54%, transparent 72%);
+      transform: translate3d(-135%, 0, 0);
       will-change: transform;
     }
     @keyframes splashLogoSweep {
-      0%   { transform: translate3d(-130%, 0, 0); }
+      0%   { transform: translate3d(-135%, 0, 0); }
       100% { transform: translate3d(220%, 0, 0); }
     }
-    .splash-overlay.is-greet .splash-logo-wrap {
+    .splash-overlay.is-b4 .splash-logo-wrap,
+    .splash-overlay.is-b5 .splash-logo-wrap {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
     }
-    .splash-overlay.is-greet .splash-logo-shimmer {
-      animation: splashLogoSweep 620ms var(--ease-out-ui) 140ms 1 both;
+    .splash-overlay.is-b4 .splash-logo-shimmer {
+      animation: splashLogoSweep 680ms var(--ease-neo) 180ms 1 both;
     }
     .splash-overlay.is-fading .splash-logo-wrap {
       opacity: 0;
-      transform: translate3d(0, 8px, 0) scale(0.95);
+      transform: translate3d(0, 12px, 0) scale(0.94);
     }
 
-    /* Staggered App Reveal after Splash Handoff (55ms cadence, 12px lift) */
+    .splash-skip-hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 3;
+      color: rgba(255, 255, 255, 0.72);
+      font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      line-height: 1.5;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-neo);
+    }
+    .splash-overlay.is-fading .splash-skip-hint { opacity: 0; }
+
+    /* Staggered App Reveal after Splash Handoff (50ms cadence, 14px lift) */
     @keyframes appStaggerReveal {
-      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
       to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     .app-reveal-item.is-stagger-reveal {
       animation: appStaggerReveal 340ms var(--ease-mascot-spring) both;
-      animation-delay: calc(var(--reveal-idx, 0) * 55ms);
+      animation-delay: calc(var(--reveal-idx, 0) * 50ms);
     }
 
     .frog-btn {
@@ -632,13 +915,16 @@
     .frog-svg { width: 100%; height: 100%; overflow: visible; display: block; }
     .frog-svg .g-lotus-leaf { transform-box: fill-box; transform-origin: 50% 100%; will-change: transform; }
     .frog-svg .frog-shadow { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform, opacity; }
-    .frog-svg .splash-ripple-ring { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; will-change: transform, opacity; }
+    .frog-svg .splash-ripple-ring,
+    .frog-svg .splash-ripple-ring-2 { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; will-change: transform, opacity; }
+    .frog-svg .lotus-front-rim { opacity: 0; pointer-events: none; transition: opacity 100ms var(--ease-neo); }
     .frog-svg .g-frog-body { transform-box: fill-box; transform-origin: 50% 100%; will-change: transform, opacity; }
     .frog-svg .g-eyes { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
     .frog-svg .eye-pupils { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
     .frog-svg .eye-spec-group { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
     .frog-svg .g-eyelids { transform-box: fill-box; transform-origin: 50% 0%; will-change: transform, opacity; }
     .frog-svg .eyelid-blink { transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0); transition: transform 110ms var(--ease-out-ui); will-change: transform; }
+    .frog-svg .eyelid-wink-r { transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0); transition: transform 95ms var(--ease-out-ui); will-change: transform; }
     .frog-svg .eyelid-squint { opacity: 0; transition: opacity 180ms var(--ease-out-ui); }
     .frog-svg .g-mouth { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
     .frog-svg .g-blush { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0.68; transition: opacity 220ms var(--ease-out-ui), transform 260ms var(--ease-mascot-spring); will-change: transform, opacity; }
@@ -1082,21 +1368,46 @@
   </style>
 </head>
 <body class="min-h-dvh px-2.5 sm:px-5 pt-2.5 sm:pt-4 pb-[88px] sm:pb-5 flex flex-col justify-between gap-3">
-  <!-- DUOLINGO-STYLE 3-BEAT SPLASH INTRO OVERLAY (Runs once/session, tap or Space/Enter to skip) -->
+  <!-- STUDIO-GRADE 5-BEAT SPLASH INTRO: "QUẢN GIA ẾCH ĐÓN VIP" (~3.05s, 60-30-10 LVUP! Cobalt Brand) -->
   <div id="splash-intro" class="no-print splash-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Chào mừng đến LVUP!" onclick="skipSplashIntro()">
-    <div id="splash-bg" class="splash-bg" aria-hidden="true"></div>
+    <div id="splash-bg" class="splash-bg" aria-hidden="true">
+      <div class="splash-bg-grid"></div>
+      <div class="splash-bg-glow"></div>
+    </div>
     <div class="splash-stage">
-      <div id="splash-bubble" class="splash-bubble">
-        <span id="splash-bubble-txt">Dạ em ếch chào thiên tài! Vào việc nè~</span>
+      <div class="splash-bubble-wrap">
+        <div id="splash-bubble" class="splash-bubble">
+          <span id="splash-bubble-txt" class="splash-bubble-txt">Dạ em ếch chào thiên tài! Vào việc nè~</span>
+        </div>
       </div>
+
       <div id="splash-frog-wrap" class="splash-frog-wrap">
-        <div id="splash-frog-slot" class="w-full h-full"></div>
+        <!-- Beat 2 VIP Shock Badge (!) + 3 Comic Impact Rays -->
+        <div id="splash-bang-wrap" class="splash-bang-wrap" aria-hidden="true">
+          <svg class="splash-bang-rays" viewBox="0 0 66 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="33" y1="2" x2="33" y2="11" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="9" y1="12" x2="16" y2="19" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="57" y1="12" x2="50" y2="19" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+          <span class="splash-bang-badge">!</span>
+        </div>
+
+        <!-- Beat 4 16-piece Neo-Editorial Brand Confetti Layer -->
+        <div id="splash-confetti-layer" class="splash-confetti-layer" aria-hidden="true"></div>
+
+        <!-- Beat 3 VIP Red-Carpet Neon Light Beam under Lotus Leaf -->
+        <div class="splash-carpet-clip" aria-hidden="true">
+          <div class="splash-carpet-beam"></div>
+        </div>
+
+        <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
       </div>
+
       <div id="splash-logo-wrap" class="splash-logo-wrap">
         <span class="splash-logo-shimmer" aria-hidden="true"></span>
         <span class="brand-frog-logo w-10 h-10" aria-hidden="true">
           <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="22%" fill="#131313" />
+            <rect width="64" height="64" rx="22%" fill="#1C46F5" />
             <g fill="#92EE3B">
               <circle cx="21.5" cy="23.5" r="9.5" />
               <circle cx="42.5" cy="23.5" r="9.5" />
@@ -1109,9 +1420,10 @@
             <path d="M25.5 38.5 Q32 43 38.5 38.5" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" />
           </svg>
         </span>
-        <span class="neo-display text-[32px] sm:text-[38px] text-[#131313] uppercase tracking-tight">LVUP!</span>
+        <span class="neo-display text-[32px] sm:text-[38px] text-[#111111] uppercase tracking-tight">LVUP!</span>
       </div>
     </div>
+    <div class="splash-skip-hint">Chạm hoặc bấm Space để bỏ qua</div>
   </div>
 
   <div class="no-print max-w-4xl w-full mx-auto space-y-2.5 sm:space-y-3.5">
@@ -2130,6 +2442,16 @@
       playOrganicNote({ freq: 520, endFreq: 710, startOffset: 0.062, dur: 0.085, attack: 0.006, peakGain: 0.11, lpfFreq: 2350, type: 'sine' });
     }
 
+    // Ultra-soft water-drop plop (Splash Beat 1)
+    function sfxWaterPlop() {
+      playOrganicNote({ freq: 245, endFreq: 490, startOffset: 0, dur: 0.068, attack: 0.006, peakGain: 0.11, lpfFreq: 1650, type: 'sine' });
+    }
+
+    // Crisp upbeat VIP surprise pop (Splash Beat 2)
+    function sfxShockPop() {
+      playOrganicNote({ freq: 430, endFreq: 860, startOffset: 0, dur: 0.072, attack: 0.005, peakGain: 0.15, lpfFreq: 2600, type: 'sine', overtoneRatio: 2, overtoneGain: 0.16 });
+    }
+
     // Kid Mode lightweight CSS Confetti burst inside #stage-card (60fps GPU only)
     function launchKidStageConfetti() {
       const layer = document.getElementById('stage-confetti-layer');
@@ -2217,10 +2539,10 @@
     }
 
     function pickMascotLine(group = 'start', opts = {}) {
-      const blendLateNight = Boolean(opts.blendLateNight);
+      const allowLateBlend = opts.blendLateNight !== false;
       let pool = MASCOT_LINES[group] ? [...MASCOT_LINES[group]] : [...MASCOT_LINES.start];
-      if (group === 'start' && (blendLateNight || isLateNightHour())) {
-        // Prioritize lateNight group when studying between 22:00-04:59
+      if (group === 'start' && allowLateBlend && isLateNightHour()) {
+        // Prioritize lateNight group during normal late-night study (22:00-04:59)
         pool = Math.random() < 0.65 ? [...MASCOT_LINES.lateNight] : [...MASCOT_LINES.start, ...MASCOT_LINES.lateNight];
       }
       const candidates = pool.filter(line => line !== lastMascotLine);
@@ -2265,9 +2587,10 @@
       const p = idPrefix || '';
       return `
         <svg class="frog-svg" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chú ếch xanh LVUP (${safeState})">
-          <!-- 1. #lotus-leaf: Lily pad + soft dynamic body shadow + splash water ripple -->
+          <!-- 1. #lotus-leaf: Lily pad + soft dynamic body shadow + 2 concentric splash water ripples -->
           <g id="${p}lotus-leaf" class="g-lotus-leaf">
-            <ellipse class="splash-ripple-ring" cx="70" cy="116" rx="52" ry="14" stroke="#CCFF00" stroke-width="3.6" fill="none" />
+            <ellipse class="splash-ripple-ring" cx="70" cy="116" rx="52" ry="14" stroke="rgba(255,255,255,0.78)" stroke-width="1.8" fill="none" />
+            <ellipse class="splash-ripple-ring-2" cx="70" cy="116" rx="52" ry="14" stroke="#CCFF00" stroke-width="1.6" fill="none" />
             <ellipse class="frog-shadow" cx="70" cy="126" rx="44" ry="8.5" fill="#131313" opacity="0.24" />
             <path d="M117 115 C114 125 94 130 68 130 C40 130 21 123 21 114 C21 105 42 99 70 99 C91 99 108 102 115 108 L96 113 L117 115 Z"
               fill="#1E8242" stroke="#131313" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -2357,11 +2680,15 @@
               </g>
             </g>
 
-            <!-- 4. #eyelids: Blink lids, sleepy droopy lids, and defending squint lids -->
+            <!-- 4. #eyelids: Blink lids, sleepy droopy lids, defending squint lids, and 1-eye cheeky wink lid -->
             <g id="${p}eyelids" class="g-eyelids">
               <g class="eyelid-blink">
                 <rect x="48.5" y="44.2" width="15" height="14.6" rx="5" fill="#8CEB34" stroke="#131313" stroke-width="2.4" />
                 <rect x="76.5" y="44.2" width="15" height="14.6" rx="5" fill="#8CEB34" stroke="#131313" stroke-width="2.4" />
+              </g>
+              <g class="eyelid-wink-r">
+                <rect x="76.5" y="44.2" width="15" height="14.6" rx="5" fill="#8CEB34" stroke="#131313" stroke-width="2.4" />
+                <path d="M78.5 52.5 Q84 49 89.5 52.5" stroke="#131313" stroke-width="2.8" stroke-linecap="round" fill="none" />
               </g>
               <g class="eyelid-squint">
                 <path d="M49 46.5 L62.5 49.5" stroke="#131313" stroke-width="3.2" stroke-linecap="round" />
@@ -2386,6 +2713,10 @@
                 fill="#FF8DA1" stroke="#131313" stroke-width="2.8" />
             </g>
           </g>
+
+          <!-- Front lotus rim occlusion used ONLY during Splash Beat 1-2 behind-leaf peek -->
+          <path class="lotus-front-rim" d="M117 115 C114 125 94 130 68 130 C40 130 21 123 21 114 C21 107 40 101 69 101 C90 101 107 104 115 108 L96 113 L117 115 Z"
+            fill="#1E8242" stroke="#131313" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
 
           <!-- 9. #fx-layer: All expressive FX (stars, 3-color confetti, dashed halo, sweat, ?!, dots/bulb, crown, sunrays, Zzz & crescent moon) -->
           <g id="${p}fx-layer" class="g-fx-layer">
@@ -2480,15 +2811,14 @@
       return document.querySelector('#global-mascot-slot .frog-svg');
     }
 
-    // ---- MICRO-INTERACTION 1: Lip-sync (mouth toggles open/closed 3-4 beats at 120ms/beat) ----
-    function triggerMascotLipSync(targetSvg = null, beats = 4) {
+    // ---- MICRO-INTERACTION 1: Lip-sync (mouth toggles open/closed 3-5 beats) ----
+    function triggerMascotLipSync(targetSvg = null, beats = 4, stepMs = 120) {
       const svg = targetSvg || getGlobalMascotSvg();
       if (!svg) return;
       mascotLipSyncTimers.forEach(id => clearTimeout(id));
       mascotLipSyncTimers = [];
       svg.classList.remove('is-talking');
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const stepMs = 120;
       for (let i = 0; i < beats * 2; i++) {
         const open = i % 2 === 0;
         mascotLipSyncTimers.push(setTimeout(() => {
@@ -2881,18 +3211,49 @@
       setMascotState(tapState, 1450, tapVariant);
     }
 
-    // ---- Cinematic 4-Beat Duolingo-Style Splash Intro (1.8s-1.95s + FLIP Handoff + 55ms Staggered Reveal) ----
+    // ---- Studio-Grade 5-Beat Splash Intro: "Quản gia Ếch Đón VIP" (~3.05s, Unified Single Scene, 60fps FLIP Handoff) ----
     let splashActive = false;
     let splashTimers = [];
+    let splashRafIds = [];
     let splashKeyHandler = null;
+    const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-b3', 'is-b3-bow', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
 
     function clearSplashTimers() {
       splashTimers.forEach(id => clearTimeout(id));
       splashTimers = [];
+      splashRafIds.forEach(id => cancelAnimationFrame(id));
+      splashRafIds = [];
+      mascotLipSyncTimers.forEach(id => clearTimeout(id));
+      mascotLipSyncTimers = [];
       if (splashKeyHandler) {
         window.removeEventListener('keydown', splashKeyHandler, true);
         splashKeyHandler = null;
       }
+    }
+
+    function launchSplashConfetti() {
+      const layer = document.getElementById('splash-confetti-layer');
+      if (!layer) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // 16 Neo-Editorial geometric confetti pieces in strict 4 brand colors (Deep Cobalt, #CCFF00, White, #111111)
+      const colors = ['#CCFF00', '#FFFFFF', '#102B9E', '#111111'];
+      layer.innerHTML = Array.from({ length: 16 }, (_, i) => {
+        const angle = (-Math.PI * 0.92) + (Math.PI * 0.84 * (i / 15)) + (Math.random() - 0.5) * 0.14;
+        const speed = 78 + (i % 4) * 22;
+        const cx = Math.round(Math.cos(angle) * speed);
+        const cy = Math.round(Math.sin(angle) * speed - 18);
+        const cr = Math.round((i % 2 === 0 ? 1 : -1) * (160 + (i % 5) * 45));
+        const dur = 860 + (i % 4) * 90;
+        const del = (i % 5) * 32;
+        const bg = colors[i % colors.length];
+        const shape = i % 3;
+        const sizeStyle = shape === 0
+          ? 'width:11px;height:6px;border-radius:2px;'
+          : shape === 1
+          ? 'width:8px;height:8px;border-radius:999px;'
+          : 'width:8px;height:8px;border-radius:1px;';
+        return `<span class="splash-conf-piece" style="${sizeStyle}background:${bg};--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"></span>`;
+      }).join('');
     }
 
     function runAppStaggerReveal() {
@@ -2912,9 +3273,12 @@
     function finishSplashOverlay(triggerReveal = false) {
       clearSplashTimers();
       splashActive = false;
+      document.documentElement.classList.remove('splash-pending');
+
       const overlay = document.getElementById('splash-intro');
       const frogWrap = document.getElementById('splash-frog-wrap');
       const frogSlot = document.getElementById('splash-frog-slot');
+      const confLayer = document.getElementById('splash-confetti-layer');
       const dock = document.getElementById('global-mascot-dock');
 
       if (dock) {
@@ -2924,12 +3288,15 @@
       if (frogWrap) {
         frogWrap.style.transform = '';
         frogWrap.style.opacity = '';
+        frogWrap.style.willChange = 'auto';
       }
       if (overlay) {
-        overlay.classList.remove('is-beat1', 'is-beat2', 'is-greet', 'is-flipping', 'is-fading');
+        overlay.classList.remove(...SPLASH_STAGE_CLASSES);
         overlay.classList.add('is-hidden');
       }
       if (frogSlot) frogSlot.innerHTML = '';
+      if (confLayer) confLayer.innerHTML = '';
+
       mascotGreetBounce();
       if (triggerReveal) runAppStaggerReveal();
     }
@@ -2944,12 +3311,17 @@
       const frogWrap = document.getElementById('splash-frog-wrap');
       const frogSlot = document.getElementById('splash-frog-slot');
       const bubbleTxt = document.getElementById('splash-bubble-txt');
+      const confLayer = document.getElementById('splash-confetti-layer');
       const dock = document.getElementById('global-mascot-dock');
-      if (!overlay || !frogWrap || !frogSlot) return;
+      if (!overlay || !frogWrap || !frogSlot) {
+        document.documentElement.classList.remove('splash-pending');
+        return;
+      }
 
       if (!isReplay) {
         try {
           if (sessionStorage.getItem('lvup_splash_seen') === '1') {
+            document.documentElement.classList.remove('splash-pending');
             overlay.classList.add('is-hidden');
             return;
           }
@@ -2959,27 +3331,32 @@
 
       clearSplashTimers();
       hideMascotBubble();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       splashActive = true;
+      const canPlaySfx = isReplay || audioUnlocked;
 
-      // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP measures exact destination coordinates
+      // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP measures exact coordinates
       if (dock) {
         dock.style.opacity = '0';
         dock.style.pointerEvents = 'none';
       }
 
-      const lateNight = isLateNightHour();
-      const greetState = lateNight ? 'late_night' : 'start';
-      const greetVariant = lateNight ? 'default' : 'wave';
-
-      overlay.classList.remove('is-hidden', 'is-beat1', 'is-beat2', 'is-greet', 'is-flipping', 'is-fading');
+      overlay.classList.remove('is-hidden', ...SPLASH_STAGE_CLASSES);
+      document.documentElement.classList.remove('splash-pending');
       frogWrap.style.transform = '';
       frogWrap.style.opacity = '';
+      frogWrap.style.willChange = 'transform, opacity';
+      if (confLayer) confLayer.innerHTML = '';
+
+      // Mount unified 9-layer frog SVG in bored-peek Beat 1 state (~ mouth + normal eyes)
       frogSlot.innerHTML = renderFrogMascot('thinking', 'splash-', 'idle');
       if (bubbleTxt) {
-        bubbleTxt.textContent = pickMascotLine('start', { blendLateNight: true });
+        bubbleTxt.textContent = pickMascotLine('start', { blendLateNight: false });
       }
 
-      // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER trigger
+      // Capture-phase keydown blocks Space/Enter/Escape so quiz shortcuts underneath NEVER fire
       splashKeyHandler = e => {
         if (!splashActive) return;
         if (e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape') {
@@ -2994,68 +3371,102 @@
       const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion) {
         const svg = frogSlot.querySelector('.frog-svg');
-        if (svg) {
-          svg.setAttribute('data-state', greetState);
-          svg.setAttribute('data-variant', greetVariant);
-        }
-        overlay.classList.add('is-greet');
+        if (svg) svg.setAttribute('data-state', 'start');
+        overlay.classList.add('is-b4');
+        splashTimers.push(setTimeout(() => {
+          if (!splashActive) return;
+          overlay.classList.add('is-fading');
+        }, 320));
         splashTimers.push(setTimeout(() => finishSplashOverlay(false), 520));
         return;
       }
 
-      // Beat 1 (0.00s -> 0.35s): Lotus leaf scales 0 -> 1.08 -> 1 + water ripple ring
+      // BEAT 1 (0ms -> 500ms): Lotus pop + 2 water ripples + half-head peek behind lotus leaf + bored glance
       void overlay.offsetWidth;
-      overlay.classList.add('is-beat1');
+      overlay.classList.add('is-b1');
+      if (canPlaySfx) {
+        splashTimers.push(setTimeout(() => { if (splashActive) sfxWaterPlop(); }, 90));
+      }
 
-      // Beat 2 (0.30s -> 0.75s): Frog curved arc fly-in + squash-stretch touchdown + lotus gravity dip
+      // BEAT 2 (500ms -> 900ms): Micro-freeze stare -> VIP Shock jolt + wide eyes + Neo-Editorial (!) badge
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
-        overlay.classList.remove('is-beat1');
-        overlay.classList.add('is-beat2');
-        if (isReplay) {
-          splashTimers.push(setTimeout(() => { if (splashActive) sfxRibbit(); }, 250));
+        overlay.classList.remove('is-b1');
+        overlay.classList.add('is-b2');
+        if (canPlaySfx) {
+          splashTimers.push(setTimeout(() => { if (splashActive) sfxShockPop(); }, 65));
         }
-      }, 300));
+      }, 500));
 
-      // Beat 3 (0.75s -> 1.45s): State 'start'/'late_night' greet, waving arm, 3 #CCFF00 stars, speech bubble + lip-sync + LVUP! logo shimmer
+      // BEAT 3 (900ms -> 1500ms): Anticipation -> High arc jump -> Pudding touchdown -> Lotus dip -> Deep Butler Bow + #CCFF00 Red-Carpet Beam
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
-        overlay.classList.remove('is-beat2');
+        overlay.classList.remove('is-b2');
+        overlay.classList.add('is-b3');
+        if (canPlaySfx) {
+          splashTimers.push(setTimeout(() => { if (splashActive) sfxRibbit(); }, 80));
+        }
+      }, 900));
+
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        overlay.classList.add('is-b3-bow');
+        const svg = frogSlot.querySelector('.frog-svg');
+        if (svg) svg.setAttribute('data-state', 'start');
+        if (canPlaySfx) sfxFlip();
+      }, 1240));
+
+      // BEAT 4 (1500ms -> 2500ms): Star eyes, fast wave, 16-piece brand confetti, slow halo, 3 #CCFF00 stars, Speech Bubble + 5-beat lip-sync, LVUP! Logo shimmer
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        overlay.classList.remove('is-b3', 'is-b3-bow');
+        overlay.classList.add('is-b4');
         const svg = frogSlot.querySelector('.frog-svg');
         if (svg) {
-          svg.setAttribute('data-state', greetState);
-          svg.setAttribute('data-variant', greetVariant);
-          triggerMascotLipSync(svg, 4);
+          svg.setAttribute('data-state', 'start');
+          triggerMascotLipSync(svg, 5, 110);
         }
-        overlay.classList.add('is-greet');
-      }, 750));
+        launchSplashConfetti();
+        if (canPlaySfx) sfxComplete();
+      }, 1500));
 
-      // Beat 4 (1.45s -> 1.95s): FLIP glide & scale frog+lotus directly into Global Mascot + 55ms staggered app reveal
+      // BEAT 5 (2500ms -> 3050ms): Cheeky 1-eye wink (140ms) -> Pixel-accurate FLIP glide into Global Mascot + 50ms Staggered Reveal
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
-        const dstBtn = document.getElementById('global-mascot-btn');
-        const srcRect = frogWrap.getBoundingClientRect();
-        const dstRect = dstBtn ? dstBtn.getBoundingClientRect() : null;
+        overlay.classList.remove('is-b4');
+        overlay.classList.add('is-b5');
+      }, 2500));
 
-        overlay.classList.add('is-fading', 'is-flipping');
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        const rafId = requestAnimationFrame(() => {
+          if (!splashActive) return;
+          const dstBtn = document.getElementById('global-mascot-btn');
+          const srcRect = frogWrap.getBoundingClientRect();
+          const dstRect = dstBtn ? dstBtn.getBoundingClientRect() : null;
 
-        if (dstRect && dstRect.width > 0 && srcRect.width > 0) {
-          const dx = (dstRect.left + dstRect.width * 0.5) - (srcRect.left + srcRect.width * 0.5);
-          const dy = (dstRect.top + dstRect.height * 0.5) - (srcRect.top + srcRect.height * 0.5);
-          const scale = Math.max(0.38, Math.min(1.15, dstRect.width / srcRect.width));
-          void frogWrap.getBoundingClientRect();
-          frogWrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        } else {
-          frogWrap.style.opacity = '0';
-        }
-        runAppStaggerReveal();
-      }, 1450));
+          overlay.classList.add('is-fading', 'is-flipping');
 
-      // Clean unmount/handoff to Global Mascot at 1.95s
+          if (dstRect && dstRect.width > 0 && srcRect.width > 0) {
+            const dx = (dstRect.left + dstRect.width * 0.5) - (srcRect.left + srcRect.width * 0.5);
+            const dy = (dstRect.top + dstRect.height * 0.5) - (srcRect.top + srcRect.height * 0.5);
+            const scale = Math.max(0.36, Math.min(1.12, dstRect.width / srcRect.width));
+            void frogWrap.getBoundingClientRect();
+            frogWrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+          } else {
+            frogWrap.style.transform = 'translate3d(38vw, 38vh, 0) scale(0.45)';
+            frogWrap.style.opacity = '0';
+          }
+          runAppStaggerReveal();
+        });
+        splashRafIds.push(rafId);
+      }, 2640));
+
+      // Clean unmount & handoff to Global Mascot at 3050ms
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         finishSplashOverlay(false);
-      }, 1950));
+      }, 3050));
     }
 
     // ---- 2-Layer Hybrid TTS Engine (Layer 1: Real Human MP3 via dictionaryapi.dev + Cache, Layer 2: Smart Neural Web Speech) ----
