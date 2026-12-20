@@ -1,0 +1,19 @@
+{
+  "name": "LVUP! — Lam Vu's English Lab",
+  "short_name": "LVUP!",
+  "description": "Ứng dụng ôn từ vựng thông minh EN/ZH với SRS, Flashcard và 11 dạng bài tập.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F7F7",
+  "theme_color": "#1C46F5",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
