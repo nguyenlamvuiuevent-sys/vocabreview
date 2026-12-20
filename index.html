@@ -7,13 +7,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="LVUP!" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1a56f0" />
-  <link rel="manifest" href="manifest.json?v=5" />
+  <meta name="theme-color" content="#1C46F5" />
+  <link rel="manifest" href="manifest.json" />
   <title>LVUP! — Lam Vu's English Lab</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=5" />
-  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=5" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <script>
     document.documentElement.classList.add('splash-pending');
   </script>
@@ -23,6 +20,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
+      future: {
+        hoverOnlyWhenSupported: true
+      },
       theme: {
         extend: {
           colors: {
@@ -55,6 +55,8 @@
     * { box-sizing: border-box; }
     html, body {
       overflow-x: clip;
+      overscroll-behavior-y: none;
+      overscroll-behavior-x: none;
       background-color: var(--bg);
       color: var(--ink);
       font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -66,6 +68,19 @@
       padding-top: max(8px, env(safe-area-inset-top));
       padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
+    body.modal-open {
+      overflow: hidden;
+    }
+    .ios-safe-top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background-color: var(--cobalt);
+      z-index: 35;
+      pointer-events: none;
+    }
     @media (min-width: 640px) {
       body {
         padding-top: max(16px, env(safe-area-inset-top));
@@ -73,10 +88,52 @@
       }
     }
 
-    /* Native-feel Touch Ergonomics: zero 300ms delay, zero gray tap flash */
-    button, select, label, [role="button"], .neo-btn, .neo-btn-sm, .mcq-btn {
+    /* Native-feel Touch Ergonomics: zero 300ms delay, zero gray tap flash, no accidental text selection */
+    header, button, select, label, [role="button"], .neo-btn, .neo-btn-sm, .mcq-btn, .mascot-dock, .mascot-global-btn {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    /* Hide desktop keyboard shortcut badges on mobile/touch devices */
+    @media (max-width: 768px), (pointer: coarse) {
+      .kbd-hint {
+        display: none !important;
+      }
+    }
+
+    /* Fluid long-word fit so 390px screens never overflow horizontally */
+    .vocab-word-fit {
+      font-size: clamp(1.35rem, 6.2vw, 2.35rem);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .vocab-word-fit-lg {
+      font-size: clamp(1.5rem, 7.2vw, 3rem);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .word-wrap-safe {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Contained modal scrolling so iOS never rubber-bands background page */
+    .neo-drawer-panel,
+    .neo-sheet,
+    #vocab-list,
+    #rep-list {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Prevent iOS Safari auto-zoom on input/textarea/select focus (min 16px on mobile) */
@@ -135,7 +192,7 @@
       box-shadow: 2px 2px 0 var(--ink);
       transition: transform 130ms var(--ease-neo), box-shadow 130ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .neo-btn:not(:disabled):hover,
       .mcq-btn:not(:disabled):hover {
         transform: translate(-1px, -1px);
@@ -163,7 +220,7 @@
         min-width: 40px;
       }
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .neo-btn-sm:not(:disabled):hover { transform: translate(-1px, -1px); }
     }
     .neo-btn-sm:not(:disabled):active {
@@ -214,8 +271,10 @@
       transition: transform 200ms var(--ease-spring);
       will-change: transform;
     }
-    .brand-frog-logo:hover {
-      transform: rotate(-6deg) scale(1.06);
+    @media (hover: hover) and (pointer: fine) {
+      .brand-frog-logo:hover {
+        transform: rotate(-6deg) scale(1.06);
+      }
     }
 
     /* Spinning Stamp */
@@ -230,7 +289,9 @@
     .stamp-wrap {
       transition: transform 200ms var(--ease-neo);
     }
-    .stamp-wrap:hover { transform: scale(1.06); }
+    @media (hover: hover) and (pointer: fine) {
+      .stamp-wrap:hover { transform: scale(1.06); }
+    }
 
     /* Hand-drawn SVG arrow stroke draw */
     .hand-arrow path {
@@ -462,7 +523,12 @@
     .mascot-dock.is-kb-avoid .mascot-global-btn {
       transform: scale(0.54);
     }
-    @media (hover: hover) {
+    .mascot-dock.is-kb-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden;
+    }
+    @media (hover: hover) and (pointer: fine) {
       .mascot-dock[data-mode="study"] .mascot-global-btn:hover {
         transform: scale(0.66);
       }
@@ -470,7 +536,7 @@
         transform: scale(1.05);
       }
     }
-    @media (min-width: 640px) and (hover: hover) {
+    @media (min-width: 640px) and (hover: hover) and (pointer: fine) {
       .mascot-dock[data-mode="study"] .mascot-global-btn:hover {
         transform: scale(0.81);
       }
@@ -1579,6 +1645,8 @@
   </style>
 </head>
 <body class="min-h-dvh px-2.5 sm:px-5 pt-2.5 sm:pt-4 pb-[88px] sm:pb-5 flex flex-col justify-between gap-3">
+  <!-- Cobalt status-bar backdrop for iOS PWA safe-area-inset-top -->
+  <div class="no-print ios-safe-top-bar" aria-hidden="true"></div>
   <!-- AAA 3D-DEPTH 5-BEAT SPLASH INTRO: "QUẢN GIA ẾCH ĐÓN VIP" (~3.05s, Runs on EVERY Load/Reload) -->
   <div id="splash-intro" class="no-print splash-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Chào mừng đến LVUP!" onclick="skipSplashIntro()">
     <!-- FAR LAYER: 3D Perspective Cobalt Grid + Sunburst + 8 Dual-Speed Neo-Editorial Shapes -->
@@ -1875,9 +1943,9 @@
                   <div id="fb-title" class="neo-display text-[17px] sm:text-[18px] leading-tight"></div>
                   <span id="fb-xp-pill" class="kid-hide hidden px-2 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums"></span>
                 </div>
-                <div id="fb-sub" class="text-xs sm:text-sm font-bold leading-snug"></div>
+                <div id="fb-sub" class="selectable-text text-xs sm:text-sm font-bold leading-snug word-wrap-safe"></div>
                 <div id="fb-example-row" class="hidden flex items-center gap-1.5 flex-wrap pt-0.5">
-                  <p id="fb-example" class="text-xs leading-relaxed opacity-95"></p>
+                  <p id="fb-example" class="selectable-text text-xs leading-relaxed opacity-95 word-wrap-safe"></p>
                   <button id="fb-speak-ex" type="button" aria-label="Nghe câu" title="1x"
                     class="w-7 h-7 rounded-full bg-white text-[#131313] border border-[#131313] inline-flex items-center justify-center cursor-pointer shrink-0">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -1900,22 +1968,22 @@
           <div id="fb-srs-row" class="kid-hide grid grid-cols-4 gap-1.5">
             <button type="button" data-srs-btn="1" onclick="rateCurrentSm2(1, true)"
               class="neo-btn-sm rounded-xl bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1 hover:bg-[#1C46F5] hover:text-white">
-              <span class="hidden sm:inline font-mono text-[10px] opacity-60">1</span>
+              <span class="kbd-hint hidden sm:inline font-mono text-[10px] opacity-60">1</span>
               <span>Quên</span>
             </button>
             <button type="button" data-srs-btn="2" onclick="rateCurrentSm2(2, true)"
               class="neo-btn-sm rounded-xl bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1 hover:bg-[#F7F7F7]">
-              <span class="hidden sm:inline font-mono text-[10px] opacity-60">2</span>
+              <span class="kbd-hint hidden sm:inline font-mono text-[10px] opacity-60">2</span>
               <span>Khó</span>
             </button>
             <button type="button" data-srs-btn="3" onclick="rateCurrentSm2(3, true)"
               class="neo-btn-sm rounded-xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1">
-              <span class="hidden sm:inline font-mono text-[10px] opacity-70">3</span>
+              <span class="kbd-hint hidden sm:inline font-mono text-[10px] opacity-70">3</span>
               <span>Ổn</span>
             </button>
             <button type="button" data-srs-btn="4" onclick="rateCurrentSm2(4, true)"
               class="neo-btn-sm rounded-xl bg-[#131313] border-[1.5px] border-[#131313] text-[#D2FF52] text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1">
-              <span class="hidden sm:inline font-mono text-[10px] opacity-70">4</span>
+              <span class="kbd-hint hidden sm:inline font-mono text-[10px] opacity-70">4</span>
               <span>Dễ</span>
             </button>
           </div>
@@ -2039,19 +2107,24 @@
         </div>
       </div>
 
-      <!-- Data JSON: Export & Import -->
+      <!-- Data JSON: Export, Copy & Import (iOS-friendly file picker + share/copy fallback) -->
       <div class="bg-white border-[1.5px] border-[#131313] rounded-2xl p-3 space-y-2">
         <div class="micro-label font-bold text-[#525252]">DỮ LIỆU JSON</div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-1.5">
           <button type="button" onclick="exportJSON()"
-            class="neo-btn-sm inline-flex items-center justify-center gap-1.5 px-2.5 rounded-xl bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+            class="neo-btn-sm inline-flex items-center justify-center gap-1 px-2 rounded-xl bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             <span>Export</span>
           </button>
-          <label class="neo-btn-sm inline-flex items-center justify-center gap-1.5 px-2.5 rounded-xl bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+          <button type="button" onclick="copyVocabJSON()"
+            class="neo-btn-sm inline-flex items-center justify-center gap-1 px-2 rounded-xl bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span>Copy</span>
+          </button>
+          <label class="neo-btn-sm inline-flex items-center justify-center gap-1 px-2 rounded-xl bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer hover:bg-[#D2FF52]">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             <span>Import</span>
-            <input id="import-json-file" type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+            <input id="import-json-file" type="file" accept=".json,application/json,text/plain" onchange="importJSON(event)" class="hidden" />
           </label>
         </div>
       </div>
@@ -2374,6 +2447,11 @@
     let vocabDirtyInDrawer = false;
     let pendingImportItems = null;
     let lastAnswerSnapshot = null;
+
+    const SESSION_KEY = 'lvup_active_session_v1';
+    const openModalIds = new Set();
+    let mascotKbHidden = false;
+    let isSubmittingChoice = false, isAdvancingQ = false, answeredCurrentQ = false, lastNavAt = 0;
 
     let questions = [], qIdx = 0, score = 0, elapsed = 0, timerId = null, records = [];
     let combo = 0, maxCombo = 0, hearts = 5, sessionStartRankLv = 1;
@@ -3476,7 +3554,8 @@
       const dock = document.getElementById('global-mascot-dock');
       if (!dock) return;
       dock.classList.toggle('is-kb-avoid', mascotKbAvoid);
-      const kbShiftY = mascotKbAvoid ? -Math.min(180, Math.round(window.innerHeight * 0.24)) : 0;
+      dock.classList.toggle('is-kb-hidden', mascotKbHidden);
+      const kbShiftY = mascotKbAvoid && !mascotKbHidden ? -Math.min(180, Math.round(window.innerHeight * 0.24)) : 0;
       const totalY = mascotDragOffset.y + mascotFbOffsetY + kbShiftY;
       dock.style.transform = `translate3d(${Math.round(mascotDragOffset.x)}px, ${Math.round(totalY)}px, 0)`;
     }
@@ -3724,12 +3803,34 @@
     }
 
     function initMascotKeyboardAvoidance() {
+      let kbBaselineH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+
+      const syncVirtualKeyboardVisibility = () => {
+        if (!window.visualViewport) return;
+        const vvH = window.visualViewport.height;
+        const activeTag = (document.activeElement && document.activeElement.tagName)
+          ? document.activeElement.tagName.toUpperCase()
+          : '';
+        const inputFocused = ['INPUT', 'TEXTAREA'].includes(activeTag);
+        if (!inputFocused && vvH > kbBaselineH) {
+          kbBaselineH = vvH;
+        }
+        const heightDrop = kbBaselineH - vvH;
+        const isKbOpen = heightDrop > 150;
+        if (isKbOpen !== mascotKbHidden) {
+          mascotKbHidden = isKbOpen;
+          if (mascotKbHidden) hideMascotBubble();
+          updateMascotDockTransform();
+        }
+      };
+
       document.addEventListener('focusin', e => {
         const el = e.target;
         const tag = (el && el.tagName) ? el.tagName.toUpperCase() : '';
         if (['INPUT', 'TEXTAREA'].includes(tag)) {
           mascotKbAvoid = true;
           updateMascotDockTransform();
+          syncVirtualKeyboardVisibility();
           if (window.innerWidth < 768 && typeof el.scrollIntoView === 'function') {
             setTimeout(() => {
               if (document.activeElement === el) {
@@ -3744,19 +3845,25 @@
           const active = document.activeElement;
           const tag = (active && active.tagName) ? active.tagName.toUpperCase() : '';
           mascotKbAvoid = ['INPUT', 'TEXTAREA'].includes(tag);
+          if (!mascotKbAvoid) {
+            mascotKbHidden = false;
+            kbBaselineH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+          }
           updateMascotDockTransform();
-        }, 90);
+          syncVirtualKeyboardVisibility();
+        }, 120);
       });
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-          const kbOpen = window.visualViewport.height < window.innerHeight * 0.78;
-          if (kbOpen !== mascotKbAvoid) {
-            mascotKbAvoid = kbOpen;
-            updateMascotDockTransform();
-          }
-        });
+        window.visualViewport.addEventListener('resize', syncVirtualKeyboardVisibility);
       }
       window.addEventListener('resize', () => {
+        const activeTag = (document.activeElement && document.activeElement.tagName)
+          ? document.activeElement.tagName.toUpperCase()
+          : '';
+        if (!['INPUT', 'TEXTAREA'].includes(activeTag)) {
+          kbBaselineH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+          mascotKbHidden = false;
+        }
         mascotDragOffset = { x: 0, y: 0 };
         syncMascotFeedbackClearance();
       });
@@ -5452,14 +5559,14 @@
               ${renderItemIcon(v.icon, 'text-lg')}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-extrabold text-sm text-[#131313]">${escHtml(v.word)}</span>
-                  ${v.ipa ? `<span class="font-mono text-[11px] text-[#525252]">${escHtml(v.ipa)}</span>` : ''}
+                  <span class="selectable-text font-extrabold text-sm text-[#131313] word-wrap-safe">${escHtml(v.word)}</span>
+                  ${v.ipa ? `<span class="selectable-text font-mono text-[11px] text-[#525252] word-wrap-safe">${escHtml(v.ipa)}</span>` : ''}
                   ${vLang === 'zh' ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5] text-white font-mono text-[10px] font-bold">ZH</span>` : ''}
                   <span class="px-1.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] font-mono text-[10px] font-bold">S${v.srs || 1}</span>
                   ${(v.wrongCount || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5]/15 text-[#1C46F5] font-mono text-[10px] font-bold">×${v.wrongCount}</span>` : ''}
                   <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${dueInfo.due ? 'bg-[#D2FF52] text-[#131313] border border-[#131313]' : 'bg-[#F7F7F7] text-[#525252]'}">${dueInfo.text}</span>
                 </div>
-                <p class="text-xs font-semibold text-[#525252] leading-relaxed break-words mt-0.5">${escHtml(v.meaning)}</p>
+                <p class="selectable-text text-xs font-semibold text-[#525252] leading-relaxed word-wrap-safe mt-0.5">${escHtml(v.meaning)}</p>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -5480,10 +5587,17 @@
       }).join('');
     }
 
-    // ---- Modal Helpers ----
+    // ---- Modal Helpers (Background Scroll Lock + Mic Cleanup) ----
+    function syncBodyModalScrollLock() {
+      document.body.classList.toggle('modal-open', openModalIds.size > 0);
+    }
+
     function openAnimatedModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      stopRecordingCleanup();
+      openModalIds.add(id);
+      syncBodyModalScrollLock();
       el.classList.remove('hidden');
       requestAnimationFrame(() => el.classList.add('is-open'));
     }
@@ -5491,6 +5605,8 @@
     function closeAnimatedModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      openModalIds.delete(id);
+      syncBodyModalScrollLock();
       el.classList.remove('is-open');
       setTimeout(() => {
         if (!el.classList.contains('is-open')) el.classList.add('hidden');
@@ -5603,7 +5719,7 @@
       setTimeout(() => window.print(), 120);
     }
 
-    // ---- Media Recording Cleanup ----
+    // ---- Media Recording Cleanup (Never pauses/stops Mascot animations) ----
     function stopRecordingCleanup() {
       try {
         if (recorder && recorder.state === 'recording') {
@@ -5615,6 +5731,11 @@
         activeMediaStream = null;
       }
       recorder = null;
+      const btn = document.getElementById('rec-btn');
+      if (btn && btn.classList.contains('ring-4')) {
+        btn.innerHTML = `${SVG_ICONS.mic}<span>Thu âm</span>`;
+        btn.classList.remove('ring-4', 'ring-[#D2FF52]');
+      }
     }
 
     async function toggleRec() {
@@ -5633,7 +5754,7 @@
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('Không hỗ trợ micro.');
+        showToast('Trình duyệt không hỗ trợ thu âm Micro.');
         return;
       }
       try {
@@ -5662,9 +5783,16 @@
           btn.innerHTML = `${SVG_ICONS.stop}<span class="font-mono text-[10.5px] mt-0.5">Dừng</span>`;
           btn.classList.add('ring-4', 'ring-[#D2FF52]');
         }
-      } catch (_) {
+      } catch (err) {
         stopRecordingCleanup();
-        showToast('Cần quyền micro.');
+        const name = err && err.name ? String(err.name) : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+          showToast('Chưa cấp quyền Micro. Vào Cài đặt iPhone → Safari → Micro để bật nhé!');
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          showToast('Không tìm thấy Micro trên thiết bị.');
+        } else {
+          showToast('Không thể bật Micro. Hãy kiểm tra lại quyền Micro trên máy.');
+        }
       }
     }
 
@@ -5790,8 +5918,157 @@
       return list;
     }
 
+    // ---- Active Study Session Persistence (Protects progress across iOS PWA app switching) ----
+    function clearActiveSession() {
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    }
+
+    function saveActiveSession() {
+      try {
+        const repOpen = !document.getElementById('report-modal')?.classList.contains('hidden');
+        if (repOpen || !Array.isArray(questions) || !questions.length) {
+          clearActiveSession();
+          return;
+        }
+        const resumeIdx = answeredCurrentQ ? (qIdx + 1) : qIdx;
+        if (resumeIdx >= questions.length || (profile.heartsMode && hearts <= 0)) {
+          clearActiveSession();
+          return;
+        }
+        const payload = {
+          savedAt: Date.now(),
+          queueMode,
+          levelFilter: document.getElementById('level-filter')?.value || 'ALL',
+          tagFilter: document.getElementById('tag-filter')?.value || 'ALL',
+          modFilter: document.getElementById('mod-filter')?.value || 'ALL',
+          qIdx: resumeIdx,
+          score,
+          combo,
+          maxCombo,
+          hearts,
+          elapsed,
+          sessionStartRankLv,
+          xpAwardedIds: [...sessionXpAwardedIds],
+          retryCounts: sessionRetryCounts || {},
+          queue: questions.map(q => ({
+            num: q.num,
+            mod: q.mod,
+            itemId: q.item ? q.item.id : null,
+            isRetry: Boolean(q.isRetry),
+            _requeued: Boolean(q._requeued)
+          })),
+          records: records.map(r => ({
+            num: r.num,
+            itemId: r.item ? r.item.id : null,
+            userVal: r.userVal,
+            ansVal: r.ansVal,
+            ok: Boolean(r.ok)
+          }))
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function startSessionTimerFromElapsed() {
+      clearInterval(timerId);
+      let rem = Math.max(1, 600 - Math.max(0, Number(elapsed) || 0));
+      const timerEl = document.getElementById('timer-txt');
+      if (timerEl) {
+        timerEl.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+      }
+      timerId = setInterval(() => {
+        elapsed++; rem = Math.max(0, rem - 1);
+        if (timerEl) timerEl.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+        if (rem === 0) finishSession();
+      }, 1000);
+    }
+
+    function tryRestoreActiveSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.queue) || !data.queue.length) return false;
+        // Expire stale snapshots after 12 hours
+        if (Date.now() - Number(data.savedAt || 0) > 12 * 3600000) {
+          clearActiveSession();
+          return false;
+        }
+        const byId = new Map(vocab.map(v => [String(v.id), v]));
+        const restoredQueue = data.queue
+          .map(entry => {
+            const item = byId.get(String(entry.itemId));
+            if (!item) return null;
+            return {
+              num: Number(entry.num) || 1,
+              mod: Math.min(11, Math.max(1, Number(entry.mod) || 1)),
+              item,
+              isRetry: Boolean(entry.isRetry),
+              _requeued: Boolean(entry._requeued)
+            };
+          })
+          .filter(Boolean);
+
+        const nextIdx = Math.max(0, Number(data.qIdx) || 0);
+        if (!restoredQueue.length || nextIdx >= restoredQueue.length) {
+          clearActiveSession();
+          return false;
+        }
+        // Only restore when user had real progress or mid-session state
+        const restoredRecords = Array.isArray(data.records)
+          ? data.records
+              .map(r => {
+                const item = byId.get(String(r.itemId));
+                if (!item) return null;
+                return { num: Number(r.num) || 1, item, userVal: r.userVal || '', ansVal: r.ansVal || '', ok: Boolean(r.ok) };
+              })
+              .filter(Boolean)
+          : [];
+        if (nextIdx === 0 && restoredRecords.length === 0) {
+          return false;
+        }
+
+        queueMode = ['ALL', 'TODAY', 'WEAK'].includes(data.queueMode) ? data.queueMode : 'ALL';
+        const lvlEl = document.getElementById('level-filter');
+        const tagEl = document.getElementById('tag-filter');
+        const modEl = document.getElementById('mod-filter');
+        if (lvlEl && data.levelFilter) lvlEl.value = data.levelFilter;
+        if (tagEl && data.tagFilter && [...tagEl.options].some(o => o.value === data.tagFilter)) tagEl.value = data.tagFilter;
+        if (modEl && data.modFilter) modEl.value = data.modFilter;
+
+        questions = restoredQueue;
+        qIdx = nextIdx;
+        score = Math.max(0, Number(data.score) || 0);
+        combo = Math.max(0, Number(data.combo) || 0);
+        maxCombo = Math.max(combo, Number(data.maxCombo) || 0);
+        hearts = Math.min(5, Math.max(1, Number(data.hearts) || 5));
+        elapsed = Math.max(0, Number(data.elapsed) || 0);
+        sessionStartRankLv = Number(data.sessionStartRankLv) || getLevelInfo().lv;
+        sessionXpAwardedIds = new Set(Array.isArray(data.xpAwardedIds) ? data.xpAwardedIds : []);
+        sessionRetryCounts = (data.retryCounts && typeof data.retryCounts === 'object') ? data.retryCounts : {};
+        records = restoredRecords;
+
+        updateQueuePills();
+        setMascotMode('study');
+        const rest = getRestMascotState();
+        setMascotState(rest.state, 0, rest.variant);
+        updateComboUI(false);
+        renderHearts();
+        startSessionTimerFromElapsed();
+        renderQ();
+        return true;
+      } catch (_) {
+        clearActiveSession();
+        return false;
+      }
+    }
+
     function startSession(customItems = null, silentBoot = false) {
       stopRecordingCleanup();
+      clearActiveSession();
+      isSubmittingChoice = false;
+      isAdvancingQ = false;
+      answeredCurrentQ = false;
       if (!silentBoot) sfxPop();
       updateQueuePills();
       questions = buildSessionList(customItems);
@@ -5829,16 +6106,7 @@
       sessionStartRankLv = getLevelInfo().lv;
       updateComboUI(false);
       renderHearts();
-
-      clearInterval(timerId);
-      let rem = 600;
-      const timerEl = document.getElementById('timer-txt');
-      if (timerEl) timerEl.textContent = '10:00';
-      timerId = setInterval(() => {
-        elapsed++; rem = Math.max(0, rem - 1);
-        if (timerEl) timerEl.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
-        if (rem === 0) finishSession();
-      }, 1000);
+      startSessionTimerFromElapsed();
       renderQ();
     }
 
@@ -5882,12 +6150,17 @@
 
     function renderQ() {
       stopRecordingCleanup();
+      isSubmittingChoice = false;
+      isAdvancingQ = false;
+      answeredCurrentQ = false;
       usedHintThisQ = false;
       hintRevealCount = 0;
       progHintStep = 0;
       hasRecordedThisQ = false;
       speakWarnedThisQ = false;
       lastAnswerSnapshot = null;
+      const fbNextBtn = document.getElementById('fb-next');
+      if (fbNextBtn) fbNextBtn.disabled = false;
 
       const hintBar = document.getElementById('prog-hint-bar');
       if (hintBar) {
@@ -6008,12 +6281,12 @@
                 </button>
               </div>`
             : mod === 3
-            ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-7 py-5 text-center space-y-1.5">
-                <div class="neo-display kid-meaning text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
-                ${item.ipa ? `<div class="kid-ipa font-mono text-xs sm:text-sm text-[#525252]">${escHtml(item.ipa)}</div>` : ''}
+            ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-5 sm:px-7 py-5 text-center space-y-1.5 max-w-full">
+                <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
+                ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
               </div>`
             : `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left max-w-xl w-full">
-                <p class="kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
+                <p class="selectable-text kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed word-wrap-safe">"${highlightWordHTML(item.example, item.word)}"</p>
               </div>`;
 
           nextHtml = `
@@ -6022,9 +6295,9 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${opts.map((o, idx) => `
                   <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(ans)}')"
-                    class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
-                    <span class="kid-hide hidden sm:flex w-7 h-7 rounded-lg bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold items-center justify-center shrink-0">${KEYS[idx]}</span>
-                    <span class="leading-snug text-[#131313]">${escHtml(o)}</span>
+                    class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer min-w-0">
+                    <span class="kbd-hint kid-hide hidden sm:flex w-7 h-7 rounded-lg bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold items-center justify-center shrink-0">${KEYS[idx]}</span>
+                    <span class="leading-snug text-[#131313] word-wrap-safe min-w-0">${escHtml(o)}</span>
                   </button>`).join('')}
               </div>
             </div>`;
@@ -6036,11 +6309,11 @@
           nextHtml = `
             <div class="w-full max-w-xl space-y-5 text-center">
               <div class="space-y-1">
-                <div class="neo-display kid-meaning text-2xl sm:text-3xl text-[#131313]">${escHtml(item.meaning)}</div>
-                ${item.ipa ? `<div class="kid-ipa font-mono text-xs sm:text-sm text-[#525252]">${escHtml(item.ipa)}</div>` : ''}
+                <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
+                ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
               </div>
-              <div id="spell-slots" class="min-h-[60px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-1.5"></div>
-              <div id="spell-pool" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+              <div id="spell-slots" class="min-h-[60px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-2"></div>
+              <div id="spell-pool" class="flex flex-wrap justify-center gap-2">
                 ${pool.map((c, i) => `<button type="button" id="sp-${i}" onclick="pickLetter('${escAttr(c)}','sp-${i}')"
                   class="neo-btn w-12 h-12 rounded-xl bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] font-mono font-bold text-lg cursor-pointer">${escHtml(c)}</button>`).join('')}
               </div>
@@ -6066,15 +6339,15 @@
           nextHtml = `
             <div class="w-full max-w-2xl space-y-5 text-center">
               <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left space-y-2">
-                <p class="kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed">"${blankHtml}"</p>
-                <p class="text-xs sm:text-sm font-bold text-[#1C46F5]">${escHtml(item.meaning)}</p>
+                <p class="selectable-text kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed word-wrap-safe">"${blankHtml}"</p>
+                <p class="selectable-text text-xs sm:text-sm font-bold text-[#1C46F5] word-wrap-safe">${escHtml(item.meaning)}</p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${opts.map((o, idx) => `
                   <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(item.word)}')"
-                    class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer">
-                    <span class="kid-hide hidden sm:flex w-7 h-7 rounded-lg bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold items-center justify-center shrink-0">${KEYS[idx]}</span>
-                    <span class="text-[#131313]">${escHtml(o)}</span>
+                    class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer min-w-0">
+                    <span class="kbd-hint kid-hide hidden sm:flex w-7 h-7 rounded-lg bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold items-center justify-center shrink-0">${KEYS[idx]}</span>
+                    <span class="text-[#131313] word-wrap-safe min-w-0">${escHtml(o)}</span>
                   </button>`).join('')}
               </div>
             </div>`;
@@ -6086,12 +6359,12 @@
             <div class="w-full max-w-2xl space-y-4 text-center">
               <div class="flex items-center justify-center gap-2 flex-wrap text-sm font-bold text-[#525252]">
                 ${mod === 6 ? renderSpeakerPair(item.example, item.lang) : ''}
-                <span><span class="px-2.5 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] font-extrabold">${escHtml(item.word)}</span> · ${escHtml(item.meaning)}</span>
+                <span class="selectable-text word-wrap-safe"><span class="px-2.5 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] font-extrabold">${escHtml(item.word)}</span> · ${escHtml(item.meaning)}</span>
               </div>
               <div id="sent-slots" class="min-h-[64px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-3 flex flex-wrap gap-2 items-center"></div>
               <div class="flex flex-wrap justify-center gap-2">
                 ${shuf.map((w, i) => `<button type="button" id="sc-${i}" onclick="pickChip('${escAttr(w)}','sc-${i}')"
-                  class="neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] px-3.5 rounded-xl text-sm font-bold cursor-pointer">${escHtml(w)}</button>`).join('')}
+                  class="neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] px-3.5 rounded-xl text-sm font-bold cursor-pointer max-w-full word-wrap-safe">${escHtml(w)}</button>`).join('')}
               </div>
               <div class="flex flex-wrap justify-center gap-2 pt-1">
                 <button type="button" onclick="undoChip()"
@@ -6118,16 +6391,16 @@
           const right = [...set].sort(() => Math.random() - 0.5);
           nextHtml = `
             <div class="w-full max-w-xl grid grid-cols-2 gap-2.5 sm:gap-3">
-              <div class="space-y-2.5">${left.map(v => `
+              <div class="space-y-2.5 min-w-0">${left.map(v => `
                 <button type="button" id="gl-${v.id}" onclick="tapGrid('L',${v.id})"
-                  class="neo-btn w-full bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                  class="neo-btn w-full min-w-0 bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-2.5 sm:p-3 font-extrabold text-sm flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
                   ${renderItemIcon(v.icon, 'text-lg')}
-                  <span class="whitespace-normal break-words leading-snug text-center">${escHtml(v.word)}</span>
+                  <span class="whitespace-normal word-wrap-safe leading-snug text-center min-w-0">${escHtml(v.word)}</span>
                 </button>`).join('')}
               </div>
-              <div class="space-y-2.5">${right.map(v => `
+              <div class="space-y-2.5 min-w-0">${right.map(v => `
                 <button type="button" id="gr-${v.id}" onclick="tapGrid('R',${v.id})"
-                  class="neo-btn w-full bg-[#F7F7F7] border-[1.5px] border-[#131313] hover:bg-[#D2FF52] rounded-2xl p-3 font-bold text-sm whitespace-normal break-words leading-snug text-center cursor-pointer">
+                  class="neo-btn w-full min-w-0 bg-[#F7F7F7] border-[1.5px] border-[#131313] hover:bg-[#D2FF52] rounded-2xl p-2.5 sm:p-3 font-bold text-sm whitespace-normal word-wrap-safe leading-snug text-center cursor-pointer">
                   ${escHtml(v.meaning)}
                 </button>`).join('')}
               </div>
@@ -6135,13 +6408,13 @@
         } else if (mod === 8) {
           nextHtml = `
             <div class="w-full max-w-md space-y-5 text-center">
-              <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-6 space-y-2">
-                <div class="flex items-center justify-center gap-2.5">
+              <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 space-y-2">
+                <div class="flex items-center justify-center gap-2 flex-wrap">
                   ${renderItemIcon(item.icon, 'text-2xl')}
-                  <div class="neo-display kid-word text-3xl sm:text-4xl text-[#131313]">${escHtml(item.word)}</div>
+                  <div class="selectable-text neo-display kid-word vocab-word-fit-lg text-[#131313]">${escHtml(item.word)}</div>
                 </div>
-                ${item.ipa ? `<div class="kid-ipa font-mono text-xs sm:text-sm text-[#525252]">${escHtml(item.ipa)}</div>` : ''}
-                <div class="text-sm font-bold text-[#131313]">${escHtml(item.meaning)}</div>
+                ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+                <div class="selectable-text text-sm font-bold text-[#131313] word-wrap-safe">${escHtml(item.meaning)}</div>
               </div>
               <div class="flex items-center justify-center gap-2">
                 <button type="button" onclick="speak('${escAttr(item.word)}', 1, '${item.lang}')" aria-label="Nghe chuẩn"
@@ -6202,18 +6475,18 @@
               <div class="flip-scene w-full h-64 sm:h-72 cursor-pointer" onclick="flipCard()">
                 <div id="flash-card" class="flip-card relative w-full h-full">
                   <!-- Front: Word + IPA/Pinyin + 2 compact speaker icons -->
-                  <div class="flip-face absolute inset-0 bg-[#F7F7F7] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-3">
-                    <div class="flex items-center justify-center gap-2.5">
+                  <div class="flip-face absolute inset-0 bg-[#F7F7F7] border-[2px] border-[#131313] rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-3">
+                    <div class="flex items-center justify-center gap-2 flex-wrap max-w-full">
                       ${renderItemIcon(item.icon, 'text-3xl')}
-                      <div class="neo-display kid-word text-3xl sm:text-5xl text-[#131313]">${escHtml(item.word)}</div>
+                      <div class="selectable-text neo-display kid-word vocab-word-fit-lg text-[#131313]">${escHtml(item.word)}</div>
                     </div>
-                    ${item.ipa ? `<div class="kid-ipa font-mono text-sm sm:text-base text-[#525252]">${escHtml(item.ipa)}</div>` : ''}
+                    ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-sm sm:text-base text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
                     <div class="pt-1">${renderSpeakerPair(item.word, item.lang, true)}</div>
                   </div>
                   <!-- Back: Meaning + Example + 2 compact speaker icons -->
-                  <div class="flip-face flip-back absolute inset-0 bg-[#D2FF52] border-[2px] border-[#131313] rounded-3xl p-6 flex flex-col items-center justify-center gap-3">
-                    <div class="neo-display kid-meaning text-2xl sm:text-4xl text-[#131313]">${escHtml(item.meaning)}</div>
-                    <p class="kid-sentence text-xs sm:text-sm font-semibold text-[#131313]/90 leading-relaxed">"${highlightWordHTML(item.example, item.word)}"</p>
+                  <div class="flip-face flip-back absolute inset-0 bg-[#D2FF52] border-[2px] border-[#131313] rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-3">
+                    <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
+                    <p class="selectable-text kid-sentence text-xs sm:text-sm font-semibold text-[#131313]/90 leading-relaxed word-wrap-safe">"${highlightWordHTML(item.example, item.word)}"</p>
                     <div class="pt-1">${renderSpeakerPair(item.example, item.lang, true)}</div>
                   </div>
                 </div>
@@ -6223,22 +6496,22 @@
               <div id="fc-srs-row" class="hidden grid grid-cols-4 gap-1.5 stage-swap">
                 <button type="button" onclick="rateFlashcard(1)"
                   class="neo-btn rounded-2xl bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1">
-                  <span class="kid-hide hidden sm:inline font-mono text-[10px] opacity-75">1</span>
+                  <span class="kbd-hint kid-hide hidden sm:inline font-mono text-[10px] opacity-75">1</span>
                   <span>Quên</span>
                 </button>
                 <button type="button" onclick="rateFlashcard(2)"
                   class="neo-btn rounded-2xl bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1 hover:bg-[#F7F7F7]">
-                  <span class="kid-hide hidden sm:inline font-mono text-[10px] opacity-55">2</span>
+                  <span class="kbd-hint kid-hide hidden sm:inline font-mono text-[10px] opacity-55">2</span>
                   <span>Khó</span>
                 </button>
                 <button type="button" onclick="rateFlashcard(3)"
                   class="neo-btn rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1">
-                  <span class="kid-hide hidden sm:inline font-mono text-[10px] opacity-65">3</span>
+                  <span class="kbd-hint kid-hide hidden sm:inline font-mono text-[10px] opacity-65">3</span>
                   <span>Ổn</span>
                 </button>
                 <button type="button" onclick="rateFlashcard(4)"
                   class="neo-btn rounded-2xl bg-[#131313] border-[1.5px] border-[#131313] text-[#D2FF52] text-xs sm:text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1">
-                  <span class="kid-hide hidden sm:inline font-mono text-[10px] opacity-65">4</span>
+                  <span class="kbd-hint kid-hide hidden sm:inline font-mono text-[10px] opacity-65">4</span>
                   <span>Dễ</span>
                 </button>
               </div>
@@ -6636,12 +6909,15 @@
       }
 
       saveVocab(false);
+      answeredCurrentQ = true;
+      saveActiveSession();
       const scoreEl = document.getElementById('score-txt');
       if (scoreEl) scoreEl.textContent = score;
     }
 
     // Refine SM-2 difficulty from Feedback Banner (keys 1-4 or button tap)
     function rateCurrentSm2(quality, advance = true) {
+      if (isAdvancingQ) return;
       const q = questions[qIdx];
       if (!q || !q.item) return;
       sfxPop();
@@ -6650,14 +6926,18 @@
         scheduleRelearnCard(q);
       }
       saveVocab(false);
+      saveActiveSession();
       showToast(`${res.label} · ${res.intervalText} · S${res.nextSrs}`);
       if (advance) nextQ();
     }
 
     // Direct 4-level SM-2 rating after flipping Flashcard (Mod 11)
     function rateFlashcard(quality) {
+      if (answeredCurrentQ || isAdvancingQ) return;
       const q = questions[qIdx];
       if (!q || q.mod !== 11 || !cardFlipped) return;
+      answeredCurrentQ = true;
+      isAdvancingQ = true;
       const ok = quality >= 2;
       const labels = { 1: 'Quên', 2: 'Khó', 3: 'Ổn', 4: 'Dễ' };
       records.push({ num: q.num, item: q.item, userVal: labels[quality] || 'Ổn', ansVal: q.item.meaning, ok });
@@ -6713,17 +6993,21 @@
       }
 
       saveVocab(false);
+      saveActiveSession();
       const scoreEl = document.getElementById('score-txt');
       if (scoreEl) scoreEl.textContent = score;
       showToast(`${sm2Res.label} · ${sm2Res.intervalText} · S${sm2Res.nextSrs}`);
-      setTimeout(() => nextQ(), profile.kidMode && ok ? 420 : 180);
+      setTimeout(() => nextQ(true), profile.kidMode && ok ? 420 : 180);
     }
 
     function pressChoice(btn, val, ans) {
-      if (!btn || !document.getElementById('feedback').classList.contains('hidden')) return;
+      if (!btn || isSubmittingChoice || answeredCurrentQ || isAdvancingQ || !document.getElementById('feedback').classList.contains('hidden')) return;
+      isSubmittingChoice = true;
+      document.querySelectorAll('.mcq-btn').forEach(b => { b.disabled = true; });
       btn.classList.add('is-pressed', 'animate-bounce-tick');
       setTimeout(() => {
         btn.classList.remove('is-pressed', 'animate-bounce-tick');
+        isSubmittingChoice = false;
         submitAns(val, ans, 'choice');
       }, 95);
     }
@@ -6814,7 +7098,8 @@
 
     function submitAns(userVal, ansVal, modeType = 'auto') {
       const q = questions[qIdx];
-      if (!q || !document.getElementById('feedback').classList.contains('hidden')) return;
+      if (!q || answeredCurrentQ || isAdvancingQ || !document.getElementById('feedback').classList.contains('hidden')) return;
+      answeredCurrentQ = true;
       stopRecordingCleanup();
 
       let ok = false;
@@ -6833,14 +7118,26 @@
       applyAnswerOutcome(q, ok, userVal, ansVal);
     }
 
-    function nextQ() {
+    function nextQ(fromInternal = false) {
+      const now = Date.now();
+      if (!fromInternal && (isAdvancingQ || now - lastNavAt < 180)) return;
+      lastNavAt = now;
+      isAdvancingQ = true;
+      const fbNextBtn = document.getElementById('fb-next');
+      if (fbNextBtn) fbNextBtn.disabled = true;
       stopAllSpeech();
       sfxPop();
       qIdx++;
+      answeredCurrentQ = false;
+      saveActiveSession();
       renderQ();
     }
 
     function skipQ() {
+      const now = Date.now();
+      if (isAdvancingQ || isSubmittingChoice || now - lastNavAt < 180) return;
+      lastNavAt = now;
+      isAdvancingQ = true;
       stopAllSpeech();
       stopRecordingCleanup();
       sfxPop();
@@ -6851,6 +7148,8 @@
         records.push({ num: q.num, item: q.item, userVal: '(bỏ qua)', ansVal: q.item.meaning, ok: false });
       }
       qIdx++;
+      answeredCurrentQ = false;
+      saveActiveSession();
       renderQ();
     }
 
@@ -6895,6 +7194,7 @@
       stopAllSpeech();
       stopRecordingCleanup();
       clearInterval(timerId);
+      clearActiveSession();
       sfxComplete();
       renderProfile();
 
@@ -6962,13 +7262,53 @@
       startSession();
     }
 
-    // ---- Export & Safe Import JSON ----
-    function exportJSON() {
+    // ---- Export, Copy & Safe Import JSON (iOS Share Sheet + Clipboard Fallback) ----
+    async function exportJSON() {
+      const jsonStr = JSON.stringify(vocab, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const isTouchMobile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (isTouchMobile && navigator.share && typeof File === 'function') {
+        try {
+          const file = new File([blob], 'lvup_vocab.json', { type: 'application/json' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'LVUP! Vocab JSON' });
+            showToast(`Đã chia sẻ ${vocab.length} từ.`);
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(vocab, null, 2)], { type: 'application/json' }));
+      a.href = url;
       a.download = 'lvup_vocab.json';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast(`Đã xuất ${vocab.length} từ.`);
+    }
+
+    async function copyVocabJSON() {
+      const jsonStr = JSON.stringify(vocab, null, 2);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(jsonStr);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = jsonStr;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        sfxPop();
+        showToast(`Đã sao chép JSON (${vocab.length} từ).`);
+      } catch (_) {
+        showToast('Không sao chép được JSON.');
+      }
     }
 
     function importJSON(e) {
@@ -7136,6 +7476,21 @@
     document.getElementById('settings-drawer').addEventListener('click', e => {
       if (e.target.id === 'settings-drawer') closeSettingsDrawer();
     });
+    document.getElementById('report-modal').addEventListener('click', e => {
+      if (e.target.id === 'report-modal') closeReport();
+    });
+
+    // Save active session & release mic stream cleanly on app switch (NEVER pauses Mascot animations)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        stopRecordingCleanup();
+        saveActiveSession();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      stopRecordingCleanup();
+      saveActiveSession();
+    });
 
     // Clean up stagger-in classes right after reveal so elements never risk opacity lock
     setTimeout(() => {
@@ -7146,7 +7501,9 @@
     initAudioUnlock();
     initFrogMascots();
     loadState();
-    startSession(null, true);
+    if (!tryRestoreActiveSession()) {
+      startSession(null, true);
+    }
     playSplashIntro(false);
   </script>
 </body>
