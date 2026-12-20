@@ -15,7 +15,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -29,8 +29,8 @@
             }
           },
           fontFamily: {
-            display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', 'sans-serif'],
-            body: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', '"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Be Vietnam Pro"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
             mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace']
           }
         }
@@ -52,21 +52,22 @@
       overflow-x: hidden;
       background-color: var(--bg);
       color: var(--ink);
-      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     .neo-display {
-      font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif;
+      font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.02;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
     }
 
     .micro-label {
-      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-family: 'IBM Plex Mono', 'Be Vietnam Pro', ui-monospace, monospace;
       font-size: 11px;
-      line-height: 1.2;
+      line-height: 1.35;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
@@ -408,33 +409,162 @@
       }
     }
 
-    /* Micro Speech Bubble (enters from scale(0.92), never scale(0), crisp spring pop) */
+    /* Micro Speech Bubble (Vietnamese-safe wrapping, generous line-height, viewport-safe width) */
     .mascot-bubble {
       pointer-events: none;
       opacity: 0;
-      transform: translate3d(0, 8px, 0) scale(0.92);
+      transform: translate3d(var(--bubble-shift-x, 0px), 8px, 0) scale(0.92);
       transform-origin: bottom right;
-      transition: transform 220ms var(--ease-mascot-spring), opacity 170ms var(--ease-out-ui);
+      transition: transform 240ms var(--ease-mascot-spring), opacity 180ms var(--ease-out-ui);
       background: #FFFFFF;
       color: #131313;
       border: 1.5px solid #131313;
       border-radius: 16px;
       box-shadow: 2px 2px 0 #131313;
-      padding: 6px 8px 6px 11px;
-      margin-bottom: 4px;
-      max-width: 210px;
+      padding: 9px 10px 9px 13px;
+      margin-bottom: 6px;
+      max-width: min(260px, 80vw);
+      width: max-content;
+      white-space: normal;
+      word-break: break-word;
+      overflow: visible;
       display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 800;
+      align-items: flex-start;
+      gap: 8px;
+      font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-weight: 700;
       position: relative;
       will-change: transform, opacity;
     }
     .mascot-bubble.is-visible {
       pointer-events: auto;
       opacity: 1;
+      transform: translate3d(var(--bubble-shift-x, 0px), 0, 0) scale(1);
+    }
+
+    /* ---- Duolingo-style 3-Beat Splash Intro Overlay (60fps transform & opacity only) ---- */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .splash-overlay.is-hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+    .splash-bg {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(210, 255, 82, 0.24), transparent 54%),
+        linear-gradient(to right, rgba(19, 19, 19, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(19, 19, 19, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      opacity: 1;
+      transition: opacity 420ms var(--ease-out-ui);
+      will-change: opacity;
+    }
+    .splash-overlay.is-fading .splash-bg {
+      opacity: 0;
+    }
+    .splash-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .splash-bubble {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.92);
+      transition: transform 280ms var(--ease-mascot-spring), opacity 220ms var(--ease-out-ui);
+      background: #FFFFFF;
+      color: #131313;
+      border: 1.5px solid #131313;
+      border-radius: 18px;
+      box-shadow: 3px 3px 0 #131313;
+      padding: 10px 15px;
+      max-width: min(280px, 84vw);
+      text-align: center;
+      font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-weight: 700;
+      white-space: normal;
+      word-break: break-word;
+      overflow: visible;
+      will-change: transform, opacity;
+    }
+    .splash-overlay.is-greet .splash-bubble {
+      opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
+    }
+    .splash-overlay.is-fading .splash-bubble {
+      opacity: 0;
+      transform: translate3d(0, -8px, 0) scale(0.94);
+    }
+
+    @keyframes splashFrogFlyLand {
+      0%   { opacity: 0; transform: translate3d(-44px, 140px, 0) scale(0.76, 1.18) rotate(-10deg); }
+      48%  { opacity: 1; transform: translate3d(4px, -22px, 0) scale(0.88, 1.16) rotate(4deg); }
+      72%  { opacity: 1; transform: translate3d(0, 6px, 0) scale(1.18, 0.78) rotate(0deg); }
+      88%  { opacity: 1; transform: translate3d(0, -6px, 0) scale(0.96, 1.05) rotate(0deg); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+    }
+    .splash-frog-wrap {
+      width: 152px;
+      height: 152px;
+      position: relative;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    .splash-overlay.is-landing .splash-frog-wrap {
+      animation: splashFrogFlyLand 550ms var(--ease-mascot-spring) both;
+    }
+    .splash-overlay.is-flipping .splash-frog-wrap {
+      animation: none;
+      transition: transform 460ms var(--ease-mascot-spring), opacity 220ms var(--ease-out-ui);
+    }
+
+    .splash-logo-wrap {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.94);
+      transition: transform 340ms var(--ease-mascot-spring), opacity 240ms var(--ease-out-ui);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      will-change: transform, opacity;
+    }
+    .splash-overlay.is-greet .splash-logo-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .splash-overlay.is-fading .splash-logo-wrap {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.95);
+    }
+
+    /* Staggered App Reveal after Splash Handoff (60ms cadence) */
+    @keyframes appStaggerReveal {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .app-reveal-item.is-stagger-reveal {
+      animation: appStaggerReveal 340ms var(--ease-mascot-spring) both;
+      animation-delay: calc(var(--reveal-idx, 0) * 60ms);
     }
 
     .frog-btn {
@@ -861,22 +991,50 @@
   </style>
 </head>
 <body class="min-h-dvh px-2.5 sm:px-5 pt-2.5 sm:pt-4 pb-[88px] sm:pb-5 flex flex-col justify-between gap-3">
+  <!-- DUOLINGO-STYLE 3-BEAT SPLASH INTRO OVERLAY (Runs once/session, tap or Space/Enter to skip) -->
+  <div id="splash-intro" class="no-print splash-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Chào mừng đến LVUP!" onclick="skipSplashIntro()">
+    <div id="splash-bg" class="splash-bg" aria-hidden="true"></div>
+    <div class="splash-stage">
+      <div id="splash-bubble" class="splash-bubble">
+        <span id="splash-bubble-txt">Dạ em ếch chào thiên tài! Vào việc nè~</span>
+      </div>
+      <div id="splash-frog-wrap" class="splash-frog-wrap">
+        <div id="splash-frog-slot" class="w-full h-full"></div>
+      </div>
+      <div id="splash-logo-wrap" class="splash-logo-wrap">
+        <span class="brand-frog-logo w-10 h-10" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="5" />
+            <path d="M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z" fill="#1C46F5" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="25" cy="28" r="3.4" fill="#131313" />
+            <circle cx="39" cy="28" r="3.4" fill="#131313" />
+            <path d="M25 38 Q32 41.5 39 38" stroke="#131313" stroke-width="3.8" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="neo-display text-[32px] sm:text-[38px] text-[#131313] uppercase tracking-tight">LVUP!</span>
+      </div>
+    </div>
+  </div>
+
   <div class="no-print max-w-4xl w-full mx-auto space-y-2.5 sm:space-y-3.5">
     <!-- CLEAN NEO-EDITORIAL COBALT HEADER (3 Core Buttons + 1 Menu ⚙) -->
-    <header class="hero-grid stagger-in relative rounded-[22px] sm:rounded-[26px] border-[1.5px] border-[#131313] px-3.5 py-3 sm:px-5 sm:py-4 text-white" style="--stagger:0">
+    <header class="hero-grid app-reveal-item stagger-in relative rounded-[22px] sm:rounded-[26px] border-[1.5px] border-[#131313] px-3.5 py-3 sm:px-5 sm:py-4 text-white" style="--stagger:0;--reveal-idx:0">
       <div class="relative z-10 flex items-center justify-between gap-2">
-        <!-- Brand Left -->
+        <!-- Brand Left (Click Logo/LVUP! to Replay Splash Intro) -->
         <div class="flex items-center gap-2 min-w-0">
-          <span class="brand-frog-logo w-8 h-8 sm:w-9 sm:h-9" title="LVUP!">
-            <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo LVUP!">
-              <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="5" />
-              <path d="M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z" fill="#1C46F5" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="25" cy="28" r="3.4" fill="#131313" />
-              <circle cx="39" cy="28" r="3.4" fill="#131313" />
-              <path d="M25 38 Q32 41.5 39 38" stroke="#131313" stroke-width="3.8" stroke-linecap="round" />
-            </svg>
-          </span>
-          <h1 class="neo-display text-[20px] sm:text-[26px] text-white uppercase tracking-tight shrink-0">LVUP!</h1>
+          <button id="btn-brand-replay" type="button" onclick="playSplashIntro(true)" aria-label="Xem lại Intro LVUP!" title="LVUP!"
+            class="inline-flex items-center gap-2 min-w-0 cursor-pointer bg-transparent border-0 p-0 text-left rounded-xl">
+            <span class="brand-frog-logo w-8 h-8 sm:w-9 sm:h-9">
+              <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo LVUP!">
+                <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="5" />
+                <path d="M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z" fill="#1C46F5" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="25" cy="28" r="3.4" fill="#131313" />
+                <circle cx="39" cy="28" r="3.4" fill="#131313" />
+                <path d="M25 38 Q32 41.5 39 38" stroke="#131313" stroke-width="3.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <h1 class="neo-display text-[20px] sm:text-[26px] text-white uppercase tracking-tight shrink-0">LVUP!</h1>
+          </button>
           <span id="lv-rank-badge" class="kid-hide hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums shrink-0">
             LV.01
           </span>
@@ -941,7 +1099,7 @@
     </header>
 
     <!-- COMPACT QUEUE PILLS + MODE SELECTOR (No bulky frame) -->
-    <div class="flex items-center justify-between gap-2 flex-wrap px-0.5">
+    <div class="app-reveal-item flex items-center justify-between gap-2 flex-wrap px-0.5" style="--reveal-idx:1">
       <div class="flex items-center gap-1.5 flex-wrap">
         <button id="pill-today" type="button" onclick="toggleQueueMode('TODAY')"
           class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums">
@@ -982,14 +1140,14 @@
     </div>
 
     <!-- MAIN AIRY STUDY STAGE BENTO CARD -->
-    <main id="stage-card" class="neo-card stagger-in p-4 sm:p-6 md:p-8 min-h-[430px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1">
+    <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[430px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1;--reveal-idx:2">
       <!-- Kid Mode Confetti Layer (pointer-events-none) -->
       <div id="stage-confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true"></div>
 
       <!-- Stage Top Row: Concise Mode Title + Retry Marker + Lightbulb Hint + Minimal Badges -->
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
         <div class="flex items-center gap-2 min-w-0">
-          <h2 id="mod-title" class="neo-display text-[17px] sm:text-[20px] text-[#131313] uppercase truncate">NGHE & CHỌN</h2>
+          <h2 id="mod-title" class="neo-display text-[17px] sm:text-[20px] text-[#131313] uppercase leading-snug break-words">NGHE & CHỌN</h2>
           <span id="retry-badge" title="Ôn lại" aria-label="Thẻ ôn lại"
             class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1C46F5] border border-[#131313] text-[#D2FF52] font-mono text-xs font-extrabold shrink-0">↺</span>
         </div>
@@ -1443,7 +1601,7 @@
   <div id="global-mascot-layer" class="no-print fixed inset-0 pointer-events-none z-[60]">
     <div id="global-mascot-dock" class="mascot-dock" data-mode="study">
       <div id="mascot-bubble" class="mascot-bubble" role="status" aria-live="polite">
-        <span id="mascot-bubble-txt" class="leading-snug">Cố lên nhé!</span>
+        <span id="mascot-bubble-txt" class="leading-[1.55] break-words">Dạ em ếch chào thiên tài! Vào việc nè~</span>
         <button type="button" onclick="hideMascotBubble(event)" aria-label="Đóng"
           class="w-5 h-5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] inline-flex items-center justify-center text-[11px] font-extrabold shrink-0 cursor-pointer hover:bg-[#D2FF52]">×</button>
       </div>
@@ -1683,38 +1841,179 @@
         </div>`;
     }
 
-    // ---- Web Audio SFX (preserved sfxOk / sfxErr / sfxPop + Kid Mode Ding) ----
-    function beep(f0, f1, dur, type = 'sine', vol = 0.2) {
-      if (profile && profile.soundEnabled === false) return;
+    // ---- Organic Tactile Web Audio Sound Engine (Duolingo / Nintendo / Apple aesthetic) ----
+    // Strictly sine/triangle + warm BiquadFilterNode low-pass + 5-10ms anti-click ADSR (zero square/sawtooth)
+    let audioMaster = null;
+    let audioUnlocked = false;
+
+    function ensureAudioCtx() {
+      if (profile && profile.soundEnabled === false) return null;
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(f0, audioCtx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(Math.max(60, f1), audioCtx.currentTime + dur);
-        g.gain.setValueAtTime(vol, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur);
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioCtor();
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+          comp.knee.setValueAtTime(18, audioCtx.currentTime);
+          comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+          comp.attack.setValueAtTime(0.005, audioCtx.currentTime);
+          comp.release.setValueAtTime(0.12, audioCtx.currentTime);
+          const masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.88, audioCtx.currentTime);
+          comp.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+          audioMaster = comp;
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function initAudioUnlock() {
+      if (audioUnlocked) return;
+      const unlock = () => {
+        audioUnlocked = true;
+        ensureAudioCtx();
+        window.removeEventListener('pointerdown', unlock, true);
+        window.removeEventListener('keydown', unlock, true);
+      };
+      window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
+      window.addEventListener('keydown', unlock, { capture: true, passive: true });
+    }
+
+    function playOrganicNote({
+      freq = 440,
+      endFreq = null,
+      startOffset = 0,
+      dur = 0.14,
+      attack = 0.006,
+      peakGain = 0.16,
+      lpfFreq = 2400,
+      q = 0.85,
+      type = 'sine',
+      overtoneRatio = 0,
+      overtoneGain = 0.16
+    }) {
+      const ctx = ensureAudioCtx();
+      if (!ctx || !audioMaster) return;
+      try {
+        const now = ctx.currentTime + Math.max(0, startOffset);
+        const safeAttack = Math.min(dur * 0.35, Math.max(0.005, attack));
+        const endTime = now + dur;
+        const safeWave = type === 'triangle' ? 'triangle' : 'sine';
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.max(240, lpfFreq), now);
+        filter.Q.setValueAtTime(q, now);
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(peakGain, now + safeAttack);
+        env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+        const osc = ctx.createOscillator();
+        osc.type = safeWave;
+        osc.frequency.setValueAtTime(Math.max(60, freq), now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(60, endFreq), endTime);
+        }
+        osc.connect(filter);
+        filter.connect(env);
+        env.connect(audioMaster);
+        osc.start(now);
+        osc.stop(endTime + 0.015);
+
+        if (overtoneRatio > 1 && overtoneGain > 0) {
+          const ovOsc = ctx.createOscillator();
+          const ovEnv = ctx.createGain();
+          ovOsc.type = 'sine';
+          ovOsc.frequency.setValueAtTime(Math.max(80, freq * overtoneRatio), now);
+          if (endFreq && endFreq !== freq) {
+            ovOsc.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq * overtoneRatio), endTime);
+          }
+          const ovDur = Math.max(0.04, dur * 0.58);
+          ovEnv.gain.setValueAtTime(0.0001, now);
+          ovEnv.gain.linearRampToValueAtTime(peakGain * overtoneGain, now + safeAttack);
+          ovEnv.gain.exponentialRampToValueAtTime(0.0001, now + ovDur);
+          ovOsc.connect(ovEnv);
+          ovEnv.connect(filter);
+          ovOsc.start(now);
+          ovOsc.stop(now + ovDur + 0.015);
+        }
       } catch (_) {}
     }
 
-    const sfxPop = () => beep(740, 320, 0.07, 'sine', 0.16);
-    const sfxOk = () => [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => beep(f, f * 1.02, 0.14, 'triangle', 0.2), i * 70));
-    const sfxKidDing = () => {
-      // Bright cheerful bell "ding!" via Web Audio API (no external mp3)
-      beep(880, 1760, 0.08, 'sine', 0.18);
-      setTimeout(() => {
-        beep(1318.5, 1318.5, 0.32, 'sine', 0.24);
-        beep(2637, 2637, 0.22, 'triangle', 0.09);
-      }, 70);
-    };
-    const sfxErr = () => beep(220, 110, 0.2, 'sawtooth', 0.14);
-    const sfxRibbit = () => {
-      beep(380, 620, 0.09, 'sine', 0.16);
-      setTimeout(() => beep(460, 760, 0.11, 'triangle', 0.18), 85);
-    };
+    // Soft tactile wooden/water-drop button click (Nintendo / iOS feel)
+    function sfxPop() {
+      playOrganicNote({ freq: 330, endFreq: 495, dur: 0.048, attack: 0.005, peakGain: 0.13, lpfFreq: 1850, type: 'sine' });
+      playOrganicNote({ freq: 185, endFreq: 155, dur: 0.036, attack: 0.005, peakGain: 0.07, lpfFreq: 950, type: 'triangle' });
+    }
+
+    // Silky warm flashcard flip pop
+    function sfxFlip() {
+      playOrganicNote({ freq: 290, endFreq: 450, dur: 0.072, attack: 0.006, peakGain: 0.12, lpfFreq: 2100, type: 'sine', overtoneRatio: 2, overtoneGain: 0.12 });
+      playOrganicNote({ freq: 580, endFreq: 660, startOffset: 0.032, dur: 0.06, attack: 0.006, peakGain: 0.06, lpfFreq: 2300, type: 'sine' });
+    }
+
+    // Warm 2-note ascending marimba/kalimba chord, gently pitching up with combo streak
+    function sfxOk(comboCount = 1) {
+      const step = Math.min(7, Math.max(0, (Number(comboCount) || 1) - 1));
+      const mult = Math.pow(2, step / 12);
+      const n1 = 523.25 * mult; // C5 base
+      const n2 = (comboCount >= 3 ? 783.99 : 659.25) * mult; // P5 on hot combo, M3 otherwise
+      playOrganicNote({ freq: n1, endFreq: n1 * 1.006, startOffset: 0, dur: 0.19, attack: 0.006, peakGain: 0.17, lpfFreq: 2550, type: 'sine', overtoneRatio: 2, overtoneGain: 0.22 });
+      playOrganicNote({ freq: n2, endFreq: n2 * 1.008, startOffset: 0.072, dur: 0.28, attack: 0.006, peakGain: 0.19, lpfFreq: 2800, type: 'sine', overtoneRatio: 2, overtoneGain: 0.24 });
+    }
+
+    // Kid Mode warm cheerful kalimba/celesta chime (combo-scaled, zero harshness)
+    function sfxKidDing(comboCount = 1) {
+      const step = Math.min(6, Math.max(0, (Number(comboCount) || 1) - 1));
+      const mult = Math.pow(2, step / 12);
+      const f1 = 783.99 * mult;
+      const f2 = 1046.5 * mult;
+      playOrganicNote({ freq: f1, endFreq: f1 * 1.005, startOffset: 0, dur: 0.16, attack: 0.006, peakGain: 0.16, lpfFreq: 3100, type: 'sine', overtoneRatio: 2, overtoneGain: 0.2 });
+      playOrganicNote({ freq: f2, endFreq: f2 * 1.005, startOffset: 0.07, dur: 0.34, attack: 0.006, peakGain: 0.2, lpfFreq: 3300, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18 });
+    }
+
+    // Soft muted warm 2-tap low wooden knock (no harsh buzzer)
+    function sfxErr() {
+      playOrganicNote({ freq: 215, endFreq: 184, startOffset: 0, dur: 0.11, attack: 0.008, peakGain: 0.16, lpfFreq: 620, q: 0.75, type: 'triangle' });
+      playOrganicNote({ freq: 168, endFreq: 138, startOffset: 0.095, dur: 0.15, attack: 0.008, peakGain: 0.14, lpfFreq: 520, q: 0.75, type: 'triangle' });
+    }
+
+    // Bright, warm, clear 4-note ascending arpeggio for Finish / Level Up / Daily Goal
+    function sfxComplete() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        const isLast = i === notes.length - 1;
+        playOrganicNote({
+          freq: f,
+          endFreq: f * 1.004,
+          startOffset: i * 0.078,
+          dur: isLast ? 0.42 : 0.2,
+          attack: 0.006,
+          peakGain: isLast ? 0.2 : 0.15,
+          lpfFreq: 2950,
+          type: 'sine',
+          overtoneRatio: 2,
+          overtoneGain: 0.22
+        });
+      });
+      // Soft fifth harmonic warmth under final note
+      playOrganicNote({ freq: 783.99, startOffset: 0.234, dur: 0.38, attack: 0.01, peakGain: 0.09, lpfFreq: 2100, type: 'sine' });
+    }
+
+    // Cute soft elastic mascot boing/pop
+    function sfxRibbit() {
+      playOrganicNote({ freq: 285, endFreq: 535, startOffset: 0, dur: 0.105, attack: 0.007, peakGain: 0.15, lpfFreq: 2050, type: 'sine', overtoneRatio: 2, overtoneGain: 0.14 });
+      playOrganicNote({ freq: 520, endFreq: 710, startOffset: 0.062, dur: 0.085, attack: 0.006, peakGain: 0.11, lpfFreq: 2350, type: 'sine' });
+    }
 
     // Kid Mode lightweight CSS Confetti burst inside #stage-card (60fps GPU only)
     function launchKidStageConfetti() {
@@ -1737,27 +2036,74 @@
       setTimeout(() => { if (layer) layer.innerHTML = ''; }, 1250);
     }
 
-    // ---- Global Persistent 60fps Frog Mascot (Anatomical <g> Rig, 6 States, Random Blink, Cursor Eye-Track, Drag & Speech Bubble) ----
+    // ---- Global Persistent 60fps Frog Mascot (Anatomical <g> Rig, 6 States, 30 Lines, Random Blink, Cursor Eye-Track, Drag & Speech Bubble) ----
     const VALID_MASCOT_STATES = ['idle', 'happy', 'excited', 'oops', 'thinking', 'celebrate'];
     const MASCOT_STATE_ALIAS = { combo: 'excited', wrong: 'oops', crown: 'celebrate', sleep: 'thinking' };
-    const MASCOT_TAP_QUOTES = [
-      'Cố lên nhé!',
-      'Bạn làm tốt lắm!',
-      'Ôp! Học tiếp nào!',
-      'Chút nữa là thuộc!',
-      'Giỏi quá trời!'
-    ];
-    const MASCOT_OOPS_QUOTES = [
-      'Không sao, thử lại nhé!',
-      'Gần đúng rồi nè!',
-      'Sai để nhớ lâu hơn!',
-      'Cố lên, sắp nhớ rồi!'
-    ];
-    const MASCOT_CELEBRATE_QUOTES = [
-      'Xuất sắc quá!',
-      'Chuẩn không cần chỉnh!',
-      'Đỉnh của chóp!'
-    ];
+
+    const MASCOT_LINES = {
+      start: [
+        'Trời ơi, rồng đến nhà tôm! Học xíu nha~',
+        'Dạ em ếch chào thiên tài! Vào việc nè~',
+        'Quý hóa quá! Cho em xin 5 phút thôi ạ~',
+        'Vừa xinh vừa chăm, mê chữ ê kéo dài!',
+        'Giỏi sẵn rồi, học xíu nữa cho ai chơi lại!'
+      ],
+      correct: [
+        'Đúng nữa rồi! Ăn gì thông minh dữ vậy?',
+        'Xỉu ngang luôn á! 100 điểm trí tuệ!',
+        'Ủa thần đồng hả trời? Ngưỡng mộ ghê~',
+        'Combo cháy khét! Vỗ rát cả chân màng!',
+        'Xuất sắc! Định ôm trọn từ điển luôn hả?',
+        'Não dát vàng hay gì mà nhớ dai dữ!'
+      ],
+      wrong: [
+        'Chắc web lag chứ bạn làm gì biết sai!',
+        'Trượt tay xíu thôi, em vờ chưa thấy nha~',
+        'Ông trời sợ bạn giỏi quá nên cho vấp nhẹ~',
+        'Sai xíu cho khiêm tốn đúng không? Làm lại nè!',
+        'Từ này hỗn ghê! Bấm lại cho nó biết mặt!',
+        'Sơ suất nhẹ thôi, thử lại là đúng liền!'
+      ],
+      thinking: [
+        'Dáng suy nghĩ thôi cũng thấy khí chất!',
+        'Bấm gợi ý đi, em hứa giữ bí mật~',
+        'Cân nhắc kỹ quá, đúng phong thái người giàu!',
+        'Đọc khẽ xem, giọng hay là ra đáp án liền!',
+        'Chăm chú nhìn cưng xỉu! Cứ tự tin chọn nha~'
+      ],
+      complete: [
+        'Phước mấy đời mới được học cùng nhân tài!',
+        "Lên cấp rồi! Gọi bạn là 'Đỉnh lưu từ vựng' nha~",
+        'Xong bài rồi! Mai nhớ ghé, không là em nhớ xỉu!',
+        'Level up! Mai mốt nổi tiếng đừng quên em nha~'
+      ],
+      lateNight: [
+        'Khuya rồi vẫn học, thương ghê! Ngủ sớm đẹp da nha~',
+        'Bận vậy mà vẫn ghé thăm em, cảm động quá trời!',
+        'Chăm chỉ cỡ này, em ếch xin cúi đầu bái phục!',
+        'Giữ chuỗi nha người đẹp, web sáng bừng nhờ bạn á!'
+      ]
+    };
+
+    let lastMascotLine = '';
+    function isLateNightHour() {
+      const h = new Date().getHours();
+      return h >= 22 || h < 5;
+    }
+
+    function pickMascotLine(group = 'start', opts = {}) {
+      const blendLateNight = Boolean(opts.blendLateNight);
+      let pool = MASCOT_LINES[group] ? [...MASCOT_LINES[group]] : [...MASCOT_LINES.start];
+      if (group === 'start' && (blendLateNight || isLateNightHour())) {
+        // Prioritize lateNight group when studying between 22:00-04:59
+        pool = Math.random() < 0.65 ? [...MASCOT_LINES.lateNight] : [...MASCOT_LINES.start, ...MASCOT_LINES.lateNight];
+      }
+      const candidates = pool.filter(line => line !== lastMascotLine);
+      const list = candidates.length ? candidates : pool;
+      const picked = list[Math.floor(Math.random() * list.length)] || MASCOT_LINES.start[0];
+      lastMascotLine = picked;
+      return picked;
+    }
 
     let mascotCurrentState = 'idle';
     let mascotResetTimer = null;
@@ -1963,13 +2309,32 @@
       if (dock) updateMascotDockTransform();
     }
 
-    function showMascotBubble(msg, durationMs = 3400) {
+    function clampMascotBubbleInViewport() {
+      const bubble = document.getElementById('mascot-bubble');
+      if (!bubble) return;
+      bubble.style.setProperty('--bubble-shift-x', '0px');
+      const rect = bubble.getBoundingClientRect();
+      const pad = 12;
+      let shiftX = 0;
+      if (rect.left < pad) {
+        shiftX = Math.ceil(pad - rect.left);
+      } else if (rect.right > window.innerWidth - pad) {
+        shiftX = Math.floor((window.innerWidth - pad) - rect.right);
+      }
+      if (shiftX !== 0) {
+        bubble.style.setProperty('--bubble-shift-x', `${shiftX}px`);
+      }
+    }
+
+    function showMascotBubble(msg, durationMs = 3000) {
       const bubble = document.getElementById('mascot-bubble');
       const txt = document.getElementById('mascot-bubble-txt');
       if (!bubble || !txt || !msg) return;
       clearTimeout(mascotBubbleTimer);
       txt.textContent = msg;
+      bubble.style.setProperty('--bubble-shift-x', '0px');
       bubble.classList.add('is-visible');
+      requestAnimationFrame(() => clampMascotBubbleInViewport());
       if (durationMs > 0) {
         mascotBubbleTimer = setTimeout(() => {
           bubble.classList.remove('is-visible');
@@ -2019,8 +2384,9 @@
       mascotIdleWatchTimer = setTimeout(() => {
         const modalOpen =
           !document.getElementById('report-modal')?.classList.contains('hidden');
-        if (!modalOpen && mascotCurrentState === 'idle') {
+        if (!modalOpen && !splashActive && mascotCurrentState === 'idle') {
           setMascotState('thinking', 0);
+          showMascotBubble(pickMascotLine('thinking'), 3200);
         }
       }, 18000);
     }
@@ -2245,9 +2611,22 @@
       setTimeout(() => svg.classList.remove('is-tap-jumping', 'is-rippling'), 580);
 
       launchMascotBurst();
-      const quote = MASCOT_TAP_QUOTES[mascotTapIdx % MASCOT_TAP_QUOTES.length];
+      const reportOpen = !document.getElementById('report-modal')?.classList.contains('hidden');
+      let tapGroup = 'start';
+      if (reportOpen) {
+        tapGroup = 'complete';
+      } else if (isLateNightHour() && Math.random() < 0.55) {
+        tapGroup = 'lateNight';
+      } else if ((Number(profile.streakCount) || 0) >= 3 && Math.random() < 0.35) {
+        tapGroup = 'lateNight';
+      } else if (combo >= 3) {
+        tapGroup = 'correct';
+      } else if (mascotCurrentState === 'thinking') {
+        tapGroup = 'thinking';
+      }
+      const quote = pickMascotLine(tapGroup, { blendLateNight: tapGroup === 'start' });
       mascotTapIdx++;
-      showMascotBubble(quote, 3400);
+      showMascotBubble(quote, 3000);
 
       const nextState = mascotTapIdx % 3 === 0 ? 'excited' : 'happy';
       const fallback = mascotCurrentState === 'celebrate'
@@ -2256,6 +2635,176 @@
       setMascotState(nextState, 0);
       clearTimeout(mascotResetTimer);
       mascotResetTimer = setTimeout(() => setMascotState(fallback, 0), 1400);
+    }
+
+    // ---- Duolingo-Style 3-Beat Splash Intro Animation (1.5s-1.75s + FLIP Handoff + Staggered Reveal) ----
+    let splashActive = false;
+    let splashTimers = [];
+    let splashKeyHandler = null;
+
+    function clearSplashTimers() {
+      splashTimers.forEach(id => clearTimeout(id));
+      splashTimers = [];
+      if (splashKeyHandler) {
+        window.removeEventListener('keydown', splashKeyHandler, true);
+        splashKeyHandler = null;
+      }
+    }
+
+    function runAppStaggerReveal() {
+      const items = document.querySelectorAll('.app-reveal-item');
+      if (!items.length) return;
+      items.forEach(el => {
+        el.classList.remove('stagger-in', 'is-stagger-reveal');
+      });
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      void document.body.offsetWidth;
+      items.forEach(el => el.classList.add('is-stagger-reveal'));
+      setTimeout(() => {
+        items.forEach(el => el.classList.remove('is-stagger-reveal'));
+      }, 620);
+    }
+
+    function finishSplashOverlay(triggerReveal = false) {
+      clearSplashTimers();
+      splashActive = false;
+      const overlay = document.getElementById('splash-intro');
+      const frogWrap = document.getElementById('splash-frog-wrap');
+      const frogSlot = document.getElementById('splash-frog-slot');
+      const dock = document.getElementById('global-mascot-dock');
+
+      if (dock) {
+        dock.style.opacity = '';
+        dock.style.pointerEvents = '';
+      }
+      if (frogWrap) {
+        frogWrap.style.transform = '';
+        frogWrap.style.opacity = '';
+      }
+      if (overlay) {
+        overlay.classList.remove('is-landing', 'is-greet', 'is-flipping', 'is-fading');
+        overlay.classList.add('is-hidden');
+      }
+      if (frogSlot) frogSlot.innerHTML = '';
+      mascotGreetBounce();
+      if (triggerReveal) runAppStaggerReveal();
+    }
+
+    function skipSplashIntro() {
+      if (!splashActive) return;
+      finishSplashOverlay(true);
+    }
+
+    function playSplashIntro(isReplay = false) {
+      const overlay = document.getElementById('splash-intro');
+      const frogWrap = document.getElementById('splash-frog-wrap');
+      const frogSlot = document.getElementById('splash-frog-slot');
+      const bubbleTxt = document.getElementById('splash-bubble-txt');
+      const dock = document.getElementById('global-mascot-dock');
+      if (!overlay || !frogWrap || !frogSlot) return;
+
+      if (!isReplay) {
+        try {
+          if (sessionStorage.getItem('lvup_splash_seen') === '1') {
+            overlay.classList.add('is-hidden');
+            return;
+          }
+          sessionStorage.setItem('lvup_splash_seen', '1');
+        } catch (_) {}
+      }
+
+      clearSplashTimers();
+      hideMascotBubble();
+      splashActive = true;
+
+      // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP reads exact coordinates
+      if (dock) {
+        dock.style.opacity = '0';
+        dock.style.pointerEvents = 'none';
+      }
+
+      // Reset visual stage & mount fresh animated mascot SVG
+      overlay.classList.remove('is-hidden', 'is-landing', 'is-greet', 'is-flipping', 'is-fading');
+      frogWrap.style.transform = '';
+      frogWrap.style.opacity = '';
+      frogSlot.innerHTML = renderFrogMascot('happy');
+      if (bubbleTxt) {
+        bubbleTxt.textContent = pickMascotLine('start', { blendLateNight: true });
+      }
+
+      // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
+      splashKeyHandler = e => {
+        if (!splashActive) return;
+        if (e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          skipSplashIntro();
+        }
+      };
+      window.addEventListener('keydown', splashKeyHandler, true);
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        overlay.classList.add('is-greet');
+        splashTimers.push(setTimeout(() => finishSplashOverlay(false), 520));
+        return;
+      }
+
+      // Beat 1 (0.0s -> 0.55s): Fly in diagonally + Squash & Stretch landing
+      void overlay.offsetWidth;
+      overlay.classList.add('is-landing');
+      if (isReplay) {
+        splashTimers.push(setTimeout(() => { if (splashActive) sfxRibbit(); }, 340));
+      }
+
+      // Beat 2 (0.55s -> 1.25s): Cheerful greet, blink/smile, wave, speech bubble + sparkles + LVUP! logo slide-up
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        const svg = frogSlot.querySelector('.frog-svg');
+        if (svg) {
+          svg.setAttribute('data-state', 'happy');
+          const eyes = svg.querySelector('.mascot-eyes');
+          if (eyes) {
+            eyes.classList.add('is-blinking');
+            setTimeout(() => eyes.classList.remove('is-blinking'), 120);
+          }
+          const head = svg.querySelector('.mascot-head');
+          if (head) {
+            head.style.transform = 'rotate(-5deg)';
+            setTimeout(() => { if (head) head.style.transform = ''; }, 560);
+          }
+        }
+        overlay.classList.add('is-greet');
+      }, 550));
+
+      // Beat 3 (1.25s -> 1.72s): Fade backdrop + FLIP glide & scale into Global Mascot + 60ms staggered app reveal
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        const dstBtn = document.getElementById('global-mascot-btn');
+        const srcRect = frogWrap.getBoundingClientRect();
+        const dstRect = dstBtn ? dstBtn.getBoundingClientRect() : null;
+
+        overlay.classList.remove('is-landing');
+        overlay.classList.add('is-fading', 'is-flipping');
+
+        if (dstRect && dstRect.width > 0 && srcRect.width > 0) {
+          const dx = (dstRect.left + dstRect.width * 0.5) - (srcRect.left + srcRect.width * 0.5);
+          const dy = (dstRect.top + dstRect.height * 0.5) - (srcRect.top + srcRect.height * 0.5);
+          const scale = Math.max(0.38, Math.min(1.15, dstRect.width / srcRect.width));
+          void frogWrap.getBoundingClientRect();
+          frogWrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        } else {
+          frogWrap.style.opacity = '0';
+        }
+        runAppStaggerReveal();
+      }, 1250));
+
+      // Clean handoff to Global Mascot at 1.72s
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        finishSplashOverlay(false);
+      }, 1720));
     }
 
     function speak(txt, customRate = null, lang = null) {
@@ -3235,7 +3784,7 @@
                   ${(v.wrongCount || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5]/15 text-[#1C46F5] font-mono text-[10px] font-bold">×${v.wrongCount}</span>` : ''}
                   <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${dueInfo.due ? 'bg-[#D2FF52] text-[#131313] border border-[#131313]' : 'bg-[#F7F7F7] text-[#525252]'}">${dueInfo.text}</span>
                 </div>
-                <p class="text-xs font-semibold text-[#525252] truncate mt-0.5">${escHtml(v.meaning)}</p>
+                <p class="text-xs font-semibold text-[#525252] leading-relaxed break-words mt-0.5">${escHtml(v.meaning)}</p>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -3566,9 +4115,9 @@
       return list;
     }
 
-    function startSession(customItems = null) {
+    function startSession(customItems = null, silentBoot = false) {
       stopRecordingCleanup();
-      sfxPop();
+      if (!silentBoot) sfxPop();
       updateQueuePills();
       questions = buildSessionList(customItems);
       if (!questions.length) {
@@ -3591,7 +4140,10 @@
       }
       setMascotMode('study');
       setMascotState('idle', 0);
-      mascotGreetBounce();
+      if (!silentBoot) {
+        mascotGreetBounce();
+        showMascotBubble(pickMascotLine('start', { blendLateNight: true }), 2800);
+      }
       qIdx = 0; score = 0; elapsed = 0; records = [];
       combo = 0; maxCombo = 0; hearts = 5;
       sessionXpAwardedIds = new Set();
@@ -3892,12 +4444,12 @@
                 <button type="button" id="gl-${v.id}" onclick="tapGrid('L',${v.id})"
                   class="neo-btn w-full bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
                   ${renderItemIcon(v.icon, 'text-lg')}
-                  <span class="truncate">${escHtml(v.word)}</span>
+                  <span class="whitespace-normal break-words leading-snug text-center">${escHtml(v.word)}</span>
                 </button>`).join('')}
               </div>
               <div class="space-y-2.5">${right.map(v => `
                 <button type="button" id="gr-${v.id}" onclick="tapGrid('R',${v.id})"
-                  class="neo-btn w-full bg-[#F7F7F7] border-[1.5px] border-[#131313] hover:bg-[#D2FF52] rounded-2xl p-3 font-bold text-sm truncate cursor-pointer">
+                  class="neo-btn w-full bg-[#F7F7F7] border-[1.5px] border-[#131313] hover:bg-[#D2FF52] rounded-2xl p-3 font-bold text-sm whitespace-normal break-words leading-snug text-center cursor-pointer">
                   ${escHtml(v.meaning)}
                 </button>`).join('')}
               </div>
@@ -4125,6 +4677,8 @@
           hintBar.innerHTML = `<span class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold tracking-wider text-[#131313]">${escHtml(mask)}</span>`;
           hintBar.classList.remove('hidden');
         }
+        setMascotState('thinking', 2400);
+        showMascotBubble(pickMascotLine('thinking'), 2800);
         setHintButtonState(true, true);
       } else if (progHintStep === 2) {
         const mask = buildStep1WordMask(item.word, itemLang);
@@ -4136,6 +4690,8 @@
             <span class="px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold text-[#131313]">${escHtml(phonetic)}</span>`;
           hintBar.classList.remove('hidden');
         }
+        setMascotState('thinking', 2200);
+        showMascotBubble(pickMascotLine('thinking'), 2600);
         setHintButtonState(true, true);
       } else {
         // Step 3: Reveal full answer or flip Flashcard, then hide/disable hint button
@@ -4205,7 +4761,7 @@
     }
 
     function flipCard() {
-      sfxPop();
+      sfxFlip();
       cardFlipped = !cardFlipped;
       document.getElementById('flash-card')?.classList.toggle('is-flipped', cardFlipped);
       const srsRow = document.getElementById('fc-srs-row');
@@ -4335,28 +4891,33 @@
         if (earnedXp > 0) profile.xp = (Number(profile.xp) || 0) + earnedXp;
 
         recordStudyActivity(earnedXp);
-        if (profile.kidMode) {
-          sfxKidDing();
+        const nextLvAfterAns = getLevelInfo().lv;
+        const hitGoal = prevDailyDone < goalVal && (Number(profile.dailyDone) || 0) >= goalVal;
+        if (nextLvAfterAns > prevLvBeforeAns || hitGoal) {
+          sfxComplete();
+          if (profile.kidMode) launchKidStageConfetti();
+        } else if (profile.kidMode) {
+          sfxKidDing(combo);
           launchKidStageConfetti();
         } else {
-          sfxOk();
+          sfxOk(combo);
         }
         triggerCorrectFlash();
         updateComboUI(true);
         launchMascotBurst();
 
-        const nextLvAfterAns = getLevelInfo().lv;
-        const hitGoal = prevDailyDone < goalVal && (Number(profile.dailyDone) || 0) >= goalVal;
         if (nextLvAfterAns > prevLvBeforeAns) {
           setMascotState('celebrate', 2600);
-          showMascotBubble('Lên hạng rồi!', 3200);
+          showMascotBubble(pickMascotLine('complete'), 3400);
         } else if (hitGoal) {
           setMascotState('celebrate', 2600);
-          showMascotBubble('Đạt mục tiêu ngày!', 3200);
+          showMascotBubble(pickMascotLine('complete'), 3400);
         } else if (combo >= 3) {
           setMascotState('excited', 0);
+          showMascotBubble(pickMascotLine('correct'), 2800);
         } else {
           setMascotState('celebrate', 1450);
+          showMascotBubble(pickMascotLine('correct'), 2600);
         }
 
         const xpLabel = earnedXp > 0
@@ -4383,7 +4944,7 @@
         sfxErr();
         triggerWrongShake();
         setMascotState('oops', 1800);
-        showMascotBubble(MASCOT_OOPS_QUOTES[records.length % MASCOT_OOPS_QUOTES.length], 2800);
+        showMascotBubble(pickMascotLine('wrong'), 3000);
 
         showFeedbackBanner({
           ok: false,
@@ -4433,23 +4994,28 @@
         const prevLv = getLevelInfo().lv;
         if (earnedXp > 0) profile.xp = (Number(profile.xp) || 0) + earnedXp;
         recordStudyActivity(earnedXp);
-        if (profile.kidMode) {
-          sfxKidDing();
+        const nextLv = getLevelInfo().lv;
+        if (nextLv > prevLv) {
+          sfxComplete();
+          if (profile.kidMode) launchKidStageConfetti();
+        } else if (profile.kidMode) {
+          sfxKidDing(combo);
           launchKidStageConfetti();
         } else {
-          sfxOk();
+          sfxOk(combo);
         }
         triggerCorrectFlash();
         updateComboUI(true);
         launchMascotBurst();
-        const nextLv = getLevelInfo().lv;
         if (nextLv > prevLv) {
           setMascotState('celebrate', 2400);
-          showMascotBubble('Lên hạng rồi!', 3000);
+          showMascotBubble(pickMascotLine('complete'), 3400);
         } else if (combo >= 3) {
           setMascotState('excited', 0);
+          showMascotBubble(pickMascotLine('correct'), 2800);
         } else {
           setMascotState('celebrate', 1350);
+          showMascotBubble(pickMascotLine('correct'), 2600);
         }
       } else {
         combo = 0;
@@ -4463,7 +5029,7 @@
         sfxErr();
         triggerWrongShake();
         setMascotState('oops', 1700);
-        showMascotBubble(MASCOT_OOPS_QUOTES[records.length % MASCOT_OOPS_QUOTES.length], 2800);
+        showMascotBubble(pickMascotLine('wrong'), 3000);
       }
 
       saveVocab(false);
@@ -4560,7 +5126,7 @@
         sfxErr();
         triggerWrongShake();
         setMascotState('oops', 1100);
-        showMascotBubble('Thử cặp khác nhé!', 2200);
+        showMascotBubble(pickMascotLine('wrong'), 2400);
         gridPick.el.classList.remove('bg-[#D2FF52]', 'ring-2', 'ring-[#131313]');
         gridPick = null;
       }
@@ -4646,7 +5212,7 @@
     function finishSession() {
       stopRecordingCleanup();
       clearInterval(timerId);
-      sfxOk();
+      sfxComplete();
       renderProfile();
 
       const total = Math.max(1, records.length || questions.length || 1);
@@ -4666,7 +5232,7 @@
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-bold ${
               r.ok ? 'bg-[#F7F7F7] border-[#131313]' : 'bg-white border-[#1C46F5]'
             }">
-              <span class="truncate">Q${r.num}. <b>${escHtml(r.item.word)}</b> <span class="text-[#525252] font-medium">(${escHtml(r.userVal)})</span></span>
+              <span class="leading-relaxed break-words min-w-0">Q${r.num}. <b>${escHtml(r.item.word)}</b> <span class="text-[#525252] font-medium">(${escHtml(r.userVal)})</span></span>
               <span class="shrink-0 px-2 py-0.5 rounded-full micro-label font-bold ${r.ok ? 'bg-[#D2FF52] text-[#131313]' : 'bg-[#1C46F5] text-white'}">${r.ok ? 'ĐÚNG' : escHtml(r.ansVal)}</span>
             </div>`).join('')
         : `<p class="text-center micro-label text-[#525252] py-4">Chưa có câu trả lời.</p>`;
@@ -4689,9 +5255,7 @@
       setMascotMode('prominent');
       setMascotState(reportMascotState, 0);
       launchMascotBurst();
-      if (reportMascotState === 'celebrate' || reportMascotState === 'excited') {
-        showMascotBubble(MASCOT_CELEBRATE_QUOTES[score % MASCOT_CELEBRATE_QUOTES.length], 3600);
-      }
+      showMascotBubble(pickMascotLine('complete'), 3600);
 
       openAnimatedModal('report-modal');
       if ((records.length > 0 && acc === 100) || leveledUp) {
@@ -4791,8 +5355,9 @@
       closeAnimatedModal('import-modal');
     }
 
-    // ---- Keyboard Shortcuts (Locked inside inputs & when any modal/drawer is open) ----
+    // ---- Keyboard Shortcuts (Locked inside inputs, during Splash Intro, & when any modal/drawer is open) ----
     document.addEventListener('keydown', e => {
+      if (splashActive) return;
       if (e.key === 'Escape') {
         if (!document.getElementById('import-modal').classList.contains('hidden')) { closeImportModal(); return; }
         if (!document.getElementById('settings-drawer').classList.contains('hidden')) { closeSettingsDrawer(); return; }
@@ -4913,9 +5478,11 @@
     }
 
     upgradeAppleTouchIcon();
+    initAudioUnlock();
     initFrogMascots();
     loadState();
-    startSession();
+    startSession(null, true);
+    playSplashIntro(false);
   </script>
 </body>
 </html>
