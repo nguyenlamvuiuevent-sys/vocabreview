@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1C46F5" />
+  <meta name="theme-color" content="#131313" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LVUP!" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json?v=2" />
   <title>LVUP! — Lam Vu's English Lab</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%23D2FF52' stroke='%23131313' stroke-width='5'/%3E%3Cpath d='M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z' fill='%231C46F5' stroke='%23131313' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='28' r='3.4' fill='%23131313'/%3E%3Ccircle cx='39' cy='28' r='3.4' fill='%23131313'/%3E%3Cpath d='M25 38 Q32 41.5 39 38' fill='none' stroke='%23131313' stroke-width='3.8' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%23D2FF52' stroke='%23131313' stroke-width='5'/%3E%3Cpath d='M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z' fill='%231C46F5' stroke='%23131313' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='28' r='3.4' fill='%23131313'/%3E%3Ccircle cx='39' cy='28' r='3.4' fill='%23131313'/%3E%3Cpath d='M25 38 Q32 41.5 39 38' fill='none' stroke='%23131313' stroke-width='3.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1295,6 +1296,22 @@
           </label>
         </div>
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E5E5]">
+          <span class="text-xs font-extrabold text-[#131313] shrink-0">Giọng đọc</span>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex rounded-xl border-[1.5px] border-[#131313] overflow-hidden bg-[#F7F7F7]">
+              <button id="accent-btn-US" type="button" onclick="setTtsAccent('US')"
+                class="min-h-[34px] px-2.5 text-xs font-extrabold cursor-pointer bg-[#131313] text-[#D2FF52]">US</button>
+              <button id="accent-btn-UK" type="button" onclick="setTtsAccent('UK')"
+                class="min-h-[34px] px-2.5 text-xs font-extrabold cursor-pointer bg-white text-[#131313]">UK</button>
+            </div>
+            <button id="btn-test-accent" type="button" onclick="previewTtsAccent()"
+              class="neo-btn-sm min-h-[34px] px-2.5 rounded-xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer inline-flex items-center gap-1">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>Nghe thử</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E5E5]">
           <span class="text-xs font-extrabold text-[#131313]">Chế độ Tim (5)</span>
           <label class="neo-switch">
             <input id="pf-hearts-toggle" type="checkbox" onchange="setHeartsMode(this.checked)" />
@@ -1673,7 +1690,8 @@
       heartsMode: true,
       kidMode: false,
       soundEnabled: true,
-      langFilter: 'ALL'
+      langFilter: 'ALL',
+      ttsAccent: 'US'
     };
 
     let vocab = [];
@@ -2807,23 +2825,307 @@
       }, 1720));
     }
 
-    function speak(txt, customRate = null, lang = null) {
-      if (!('speechSynthesis' in window) || !txt) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      const effectiveLang = lang === 'zh' || (!lang && isCjk(txt)) ? 'zh-CN' : 'en-US';
-      u.lang = effectiveLang;
-      u.rate = customRate !== null ? customRate : speechRate;
+    // ---- 2-Layer Hybrid TTS Engine (Layer 1: Real Human MP3 via dictionaryapi.dev + Cache, Layer 2: Smart Neural Web Speech) ----
+    const dictAudioCache = new Map();
+    let cachedVoices = [];
+    let activeTtsAudio = null;
+    let activeTtsAbort = null;
+    let ttsRequestSeq = 0;
+
+    function getPreferredAccent() {
+      return profile && profile.ttsAccent === 'UK' ? 'UK' : 'US';
+    }
+
+    function refreshTtsVoices() {
+      if (!('speechSynthesis' in window)) return;
       try {
-        const voices = window.speechSynthesis.getVoices();
-        if (voices && voices.length) {
-          const prefix = effectiveLang.toLowerCase().slice(0, 2);
-          const match = voices.find(v => v.lang && v.lang.toLowerCase() === effectiveLang.toLowerCase())
-            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
-          if (match) u.voice = match;
+        const list = window.speechSynthesis.getVoices();
+        if (Array.isArray(list) && list.length) {
+          cachedVoices = list;
         }
       } catch (_) {}
-      window.speechSynthesis.speak(u);
+    }
+
+    function initHybridTts() {
+      refreshTtsVoices();
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.onvoiceschanged = refreshTtsVoices;
+        } catch (_) {}
+      }
+    }
+
+    function stopAllSpeech() {
+      if (activeTtsAbort) {
+        try { activeTtsAbort.abort(); } catch (_) {}
+        activeTtsAbort = null;
+      }
+      if (activeTtsAudio) {
+        try {
+          activeTtsAudio.onended = null;
+          activeTtsAudio.onerror = null;
+          activeTtsAudio.pause();
+          activeTtsAudio.currentTime = 0;
+          activeTtsAudio.removeAttribute('src');
+          activeTtsAudio.load();
+        } catch (_) {}
+        activeTtsAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function pickBestNeuralVoice(targetLang) {
+      if (!cachedVoices.length) refreshTtsVoices();
+      const voices = cachedVoices;
+      if (!voices.length) return null;
+
+      const langKey = String(targetLang || 'en-US').toLowerCase();
+      const prefix = langKey.slice(0, 2);
+      const priorityMap = {
+        'en-us': [
+          'microsoft aria online (natural)',
+          'microsoft aria',
+          'microsoft jenny online (natural)',
+          'microsoft jenny',
+          'google us english',
+          'samantha (enhanced)',
+          'ava (premium)',
+          'ava (enhanced)',
+          'allison (enhanced)',
+          'samantha',
+          'ava',
+          'allison'
+        ],
+        'en-gb': [
+          'microsoft sonia online (natural)',
+          'microsoft sonia',
+          'microsoft libby online (natural)',
+          'microsoft libby',
+          'google uk english female',
+          'google uk english male',
+          'google uk english',
+          'daniel (enhanced)',
+          'serena (enhanced)',
+          'daniel',
+          'serena'
+        ],
+        'zh-cn': [
+          'microsoft xiaoxiao online (natural)',
+          'microsoft xiaoxiao',
+          'google 普通话',
+          'google mandarin',
+          'tingting',
+          'ting-ting',
+          'meijia',
+          'mei-jia'
+        ]
+      };
+      const rankedNames = priorityMap[langKey] || [];
+
+      let bestVoice = null;
+      let bestScore = -1;
+
+      for (const v of voices) {
+        const vLang = String(v.lang || '').replace('_', '-').toLowerCase();
+        const vName = String(v.name || '').toLowerCase();
+        if (!vLang.startsWith(prefix)) continue;
+
+        let score = 0;
+        if (vLang === langKey) score += 60;
+        else if (langKey === 'zh-cn' && (vLang === 'zh-hans-cn' || vLang === 'zh-tw' || vLang === 'zh')) score += 35;
+        else score += 15;
+
+        for (let i = 0; i < rankedNames.length; i++) {
+          if (vName.includes(rankedNames[i])) {
+            score += 220 - i * 12;
+            break;
+          }
+        }
+        if (vName.includes('natural')) score += 45;
+        if (vName.includes('online')) score += 25;
+        if (vName.includes('neural')) score += 30;
+        if (vName.includes('enhanced') || vName.includes('premium')) score += 30;
+        if (vName.includes('compact')) score -= 12;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestVoice = v;
+        }
+      }
+      return bestVoice;
+    }
+
+    function speakWebSpeech(txt, isSlow, targetLang, reqId) {
+      if (!('speechSynthesis' in window) || !txt || reqId !== ttsRequestSeq) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = targetLang;
+        u.pitch = 1.0;
+        u.rate = isSlow ? 0.72 : 0.95;
+        const voice = pickBestNeuralVoice(targetLang);
+        if (voice) u.voice = voice;
+
+        // Small tick only when Safari/iOS needs cancel() to settle
+        const doSpeak = () => {
+          if (reqId !== ttsRequestSeq) return;
+          try { window.speechSynthesis.speak(u); } catch (_) {}
+        };
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          setTimeout(doSpeak, 35);
+        } else {
+          doSpeak();
+        }
+      } catch (_) {}
+    }
+
+    function selectDictionaryMp3(entries, accent) {
+      if (!Array.isArray(entries)) return null;
+      const urls = [];
+      for (const entry of entries) {
+        const phonetics = Array.isArray(entry?.phonetics) ? entry.phonetics : [];
+        for (const p of phonetics) {
+          let raw = String(p?.audio || '').trim();
+          if (raw.startsWith('//')) raw = `https:${raw}`;
+          if (raw && /^https?:\/\/.+\.mp3(\?.*)?$/i.test(raw)) {
+            urls.push(raw);
+          }
+        }
+      }
+      if (!urls.length) return null;
+
+      const isUsUrl = u => /(?:^|[-_/])us(?:\.mp3|[-_/])/i.test(u);
+      const isUkUrl = u => /(?:^|[-_/])(?:uk|gb)(?:\.mp3|[-_/])/i.test(u);
+      const isAuUrl = u => /(?:^|[-_/])au(?:\.mp3|[-_/])/i.test(u);
+
+      if (accent === 'UK') {
+        return urls.find(isUkUrl) || urls.find(u => !isUsUrl(u) && !isAuUrl(u)) || null;
+      }
+      return urls.find(isUsUrl) || urls.find(u => !isUkUrl(u) && !isAuUrl(u)) || urls[0] || null;
+    }
+
+    async function fetchDictionaryAudioUrl(term, accent, signal) {
+      const cacheKey = `${accent}:${term.toLowerCase()}`;
+      if (dictAudioCache.has(cacheKey)) {
+        return dictAudioCache.get(cacheKey);
+      }
+      const timeoutCtrl = new AbortController();
+      const timer = setTimeout(() => timeoutCtrl.abort(), 2200);
+      const onOuterAbort = () => timeoutCtrl.abort();
+      if (signal) signal.addEventListener('abort', onOuterAbort, { once: true });
+
+      try {
+        const res = await fetch(
+          `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`,
+          { signal: timeoutCtrl.signal }
+        );
+        if (!res.ok) {
+          dictAudioCache.set(cacheKey, null);
+          return null;
+        }
+        const data = await res.json();
+        const picked = selectDictionaryMp3(data, accent);
+        dictAudioCache.set(cacheKey, picked);
+        return picked;
+      } catch (_) {
+        // Network offline/timeout/abort: never log console error; fallback cleanly to Layer 2
+        if (!signal || !signal.aborted) {
+          dictAudioCache.set(cacheKey, null);
+        }
+        return null;
+      } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onOuterAbort);
+      }
+    }
+
+    function playMp3Url(url, isSlow, reqId, fallbackFn) {
+      if (reqId !== ttsRequestSeq || !url) return;
+      try {
+        const audio = new Audio(url);
+        audio.preload = 'auto';
+        audio.playbackRate = isSlow ? 0.75 : 1.0;
+        if ('preservesPitch' in audio) audio.preservesPitch = true;
+        activeTtsAudio = audio;
+
+        let settled = false;
+        const handleFallback = () => {
+          if (settled || reqId !== ttsRequestSeq) return;
+          settled = true;
+          if (activeTtsAudio === audio) activeTtsAudio = null;
+          fallbackFn();
+        };
+
+        audio.onerror = handleFallback;
+        audio.onended = () => {
+          settled = true;
+          if (activeTtsAudio === audio) activeTtsAudio = null;
+        };
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(handleFallback);
+        }
+      } catch (_) {
+        fallbackFn();
+      }
+    }
+
+    function isShortEnglishTerm(text) {
+      const cleaned = String(text || '').trim();
+      if (!cleaned || cleaned.length > 36) return false;
+      if (/[.!?,;:\n]/.test(cleaned)) return false;
+      const tokens = cleaned.split(/\s+/).filter(Boolean);
+      if (tokens.length < 1 || tokens.length > 2) return false;
+      return /^[a-zA-Z][a-zA-Z'’-]*(\s+[a-zA-Z][a-zA-Z'’-]*){0,1}$/.test(cleaned);
+    }
+
+    function speak(txt, customRate = null, lang = null) {
+      const rawText = String(txt || '').trim();
+      if (!rawText) return;
+
+      const reqId = ++ttsRequestSeq;
+      stopAllSpeech();
+
+      const isZh = lang === 'zh' || (!lang && isCjk(rawText));
+      const accent = getPreferredAccent();
+      const targetLang = isZh ? 'zh-CN' : (accent === 'UK' ? 'en-GB' : 'en-US');
+      const effectiveRate = customRate !== null ? Number(customRate) : Number(speechRate || 1);
+      const isSlow = Number.isFinite(effectiveRate) && effectiveRate < 0.85;
+
+      const fallbackToLayer2 = () => speakWebSpeech(rawText, isSlow, targetLang, reqId);
+
+      // Layer 1: Human MP3 via dictionaryapi.dev for single/short English words (1-2 words)
+      if (!isZh && isShortEnglishTerm(rawText)) {
+        const cacheKey = `${accent}:${rawText.toLowerCase()}`;
+        if (dictAudioCache.has(cacheKey)) {
+          const cachedUrl = dictAudioCache.get(cacheKey);
+          if (cachedUrl) {
+            playMp3Url(cachedUrl, isSlow, reqId, fallbackToLayer2);
+          } else {
+            fallbackToLayer2();
+          }
+          return;
+        }
+
+        const ctrl = new AbortController();
+        activeTtsAbort = ctrl;
+        fetchDictionaryAudioUrl(rawText, accent, ctrl.signal).then(url => {
+          if (activeTtsAbort === ctrl) activeTtsAbort = null;
+          if (reqId !== ttsRequestSeq) return;
+          if (url) {
+            playMp3Url(url, isSlow, reqId, fallbackToLayer2);
+          } else {
+            fallbackToLayer2();
+          }
+        });
+        return;
+      }
+
+      // Layer 2: Smart Neural Voice Selector (long sentences, Chinese, or non-dictionary terms)
+      fallbackToLayer2();
     }
 
     // ---- Lightweight SM-2 + S1-S5 Sync ----
@@ -3110,6 +3412,29 @@
       showToast(profile.soundEnabled ? 'Âm thanh: BẬT' : 'Âm thanh: TẮT');
     }
 
+    function renderTtsAccentButtons() {
+      const cur = getPreferredAccent();
+      ['US', 'UK'].forEach(acc => {
+        const btn = document.getElementById(`accent-btn-${acc}`);
+        if (!btn) return;
+        btn.className = cur === acc
+          ? 'min-h-[34px] px-2.5 text-xs font-extrabold cursor-pointer bg-[#131313] text-[#D2FF52]'
+          : 'min-h-[34px] px-2.5 text-xs font-extrabold cursor-pointer bg-white text-[#131313] hover:bg-[#F7F7F7]';
+      });
+    }
+
+    function setTtsAccent(accent) {
+      sfxPop();
+      profile.ttsAccent = accent === 'UK' ? 'UK' : 'US';
+      saveProfileStorage();
+      renderTtsAccentButtons();
+      showToast(`Giọng đọc: ${profile.ttsAccent}`);
+    }
+
+    function previewTtsAccent() {
+      speak('water', 1, 'en');
+    }
+
     function setHeartsMode(enabled) {
       sfxPop();
       profile.heartsMode = Boolean(enabled);
@@ -3155,6 +3480,7 @@
       if (kidChk) kidChk.checked = Boolean(profile.kidMode);
       if (sfxChk) sfxChk.checked = profile.soundEnabled !== false;
       renderLangFilterButtons();
+      renderTtsAccentButtons();
       renderProfile();
       openAnimatedModal('settings-drawer');
     }
@@ -3231,9 +3557,11 @@
       }
       if (profile.soundEnabled === undefined) profile.soundEnabled = true;
       if (!['ALL', 'en', 'zh'].includes(profile.langFilter)) profile.langFilter = 'ALL';
+      if (!['US', 'UK'].includes(profile.ttsAccent)) profile.ttsAccent = 'US';
       ensureDailyRollover();
       applyKidModeUI();
       renderLangFilterButtons();
+      renderTtsAccentButtons();
 
       try {
         const raw = localStorage.getItem('mochinook_vocab_v2');
@@ -5154,12 +5482,14 @@
     }
 
     function nextQ() {
+      stopAllSpeech();
       sfxPop();
       qIdx++;
       renderQ();
     }
 
     function skipQ() {
+      stopAllSpeech();
       stopRecordingCleanup();
       sfxPop();
       const q = questions[qIdx];
@@ -5210,6 +5540,7 @@
     }
 
     function finishSession() {
+      stopAllSpeech();
       stopRecordingCleanup();
       clearInterval(timerId);
       sfxComplete();
@@ -5456,28 +5787,7 @@
       document.querySelectorAll('.stagger-in').forEach(el => el.classList.remove('stagger-in'));
     }, 450);
 
-    // Upgrade apple-touch-icon to crisp 180x180 PNG data URI for iOS Home Screen
-    function upgradeAppleTouchIcon() {
-      try {
-        const link = document.getElementById('apple-touch-icon-link');
-        if (!link || !link.href || !link.href.startsWith('data:image/svg+xml')) return;
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const c = document.createElement('canvas');
-            c.width = 180;
-            c.height = 180;
-            const ctx = c.getContext('2d');
-            if (!ctx) return;
-            ctx.drawImage(img, 0, 0, 180, 180);
-            link.href = c.toDataURL('image/png');
-          } catch (_) {}
-        };
-        img.src = link.href;
-      } catch (_) {}
-    }
-
-    upgradeAppleTouchIcon();
+    initHybridTts();
     initAudioUnlock();
     initFrogMascots();
     loadState();

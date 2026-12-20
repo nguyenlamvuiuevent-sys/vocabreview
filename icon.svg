@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="5"/>
-  <path d="M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z" fill="#1C46F5" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="25" cy="28" r="3.4" fill="#131313"/>
-  <circle cx="39" cy="28" r="3.4" fill="#131313"/>
-  <path d="M25 38 Q32 41.5 39 38" stroke="#131313" stroke-width="3.8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="22%" fill="#131313" />
+  <g fill="#92EE3B">
+    <circle cx="21.5" cy="23.5" r="9.5" />
+    <circle cx="42.5" cy="23.5" r="9.5" />
+    <ellipse cx="32" cy="35.5" rx="21.5" ry="15" />
+  </g>
+  <circle cx="22" cy="25" r="4.1" fill="#131313" />
+  <circle cx="42" cy="25" r="4.1" fill="#131313" />
+  <circle cx="20.6" cy="23.6" r="1.45" fill="#FFFFFF" />
+  <circle cx="40.6" cy="23.6" r="1.45" fill="#FFFFFF" />
+  <path d="M25.5 38.5 Q32 43 38.5 38.5" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" />
 </svg>
