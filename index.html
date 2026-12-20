@@ -8,13 +8,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LVUP!" />
-  <link rel="manifest" href="manifest.json?v=3" />
+  <link rel="manifest" href="manifest.json?v=4" />
   <title>LVUP! — Lam Vu's English Lab</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4" />
   <script>
-    try { if (sessionStorage.getItem('lvup_splash_seen') !== '1') document.documentElement.classList.add('splash-pending'); } catch (_) {}
+    document.documentElement.classList.add('splash-pending');
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -448,7 +448,7 @@
       transform: translate3d(var(--bubble-shift-x, 0px), 0, 0) scale(1);
     }
 
-    /* ---- Studio-Grade 5-Beat Splash Intro: "Quản gia Ếch Đón VIP" (~3.05s, 60-30-10 LVUP! Cobalt Brand, 60fps GPU only) ---- */
+    /* ---- AAA 3D-Depth 5-Beat Splash Intro: "Quản gia Ếch Đón VIP" (~3.05s, Every Reload, 60-30-10 LVUP! Cobalt Brand, 60fps GPU only) ---- */
     html.splash-pending #splash-intro.is-hidden {
       display: flex !important;
       pointer-events: auto !important;
@@ -470,6 +470,12 @@
       display: none !important;
       pointer-events: none !important;
     }
+    /* interrupt-ui rule: never block underlying clicks once exit fade begins */
+    .splash-overlay.is-fading {
+      pointer-events: none !important;
+    }
+
+    /* FAR LAYER (Background 3D Perspective Cobalt Grid + Sunburst + 8 Dual-Speed Neo-Editorial Shapes) */
     .splash-bg {
       position: absolute;
       inset: 0;
@@ -481,25 +487,116 @@
     }
     .splash-bg-grid {
       position: absolute;
-      inset: -56px;
+      inset: -120px;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.11) 1px, transparent 1px);
-      background-size: 28px 28px;
-      animation: splashGridDrift 9s linear infinite;
+        linear-gradient(to right, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+      background-size: 32px 32px;
+      transform-origin: 50% 55%;
+      animation: splashGrid3dDrift 10s linear infinite;
       will-change: transform;
     }
-    @keyframes splashGridDrift {
-      from { transform: translate3d(0, 0, 0); }
-      to   { transform: translate3d(28px, 28px, 0); }
+    @keyframes splashGrid3dDrift {
+      from { transform: perspective(900px) rotateX(22deg) scale(1.26) translate3d(0, 0, 0); }
+      to   { transform: perspective(900px) rotateX(22deg) scale(1.26) translate3d(32px, 32px, 0); }
+    }
+    .splash-bg-sunburst {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(760px, 150vmin);
+      height: min(760px, 150vmin);
+      margin-left: calc(min(760px, 150vmin) * -0.5);
+      margin-top: calc(min(760px, 150vmin) * -0.5);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(204, 255, 0, 0.085) 0deg 12deg,
+        transparent 12deg 30deg
+      );
+      border-radius: 999px;
+      opacity: 0.9;
+      animation: splashSunburstSpin 22s linear infinite;
+      pointer-events: none;
+      will-change: transform;
+    }
+    @keyframes splashSunburstSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
     .splash-bg-glow {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 48%, rgba(204, 255, 0, 0.2), rgba(28, 70, 245, 0) 56%);
+      background: radial-gradient(circle at 50% 48%, rgba(204, 255, 0, 0.28), rgba(28, 70, 245, 0.05) 38%, rgba(16, 43, 158, 0.42) 78%);
       pointer-events: none;
     }
+    .splash-geo-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    @keyframes splashGeoDriftSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50%      { transform: translate3d(var(--gx, 14px), var(--gy, -18px), 0) rotate(18deg); }
+    }
+    @keyframes splashGeoDriftFast {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      50%      { transform: translate3d(var(--gx, -18px), var(--gy, -24px), 0) rotate(-24deg) scale(1.08); }
+    }
+    .splash-geo {
+      position: absolute;
+      opacity: 0.72;
+      will-change: transform;
+    }
+    .splash-geo.is-slow { animation: splashGeoDriftSlow 5.5s ease-in-out infinite; }
+    .splash-geo.is-fast { animation: splashGeoDriftFast 3.4s ease-in-out infinite; }
     .splash-overlay.is-fading .splash-bg { opacity: 0; }
+
+    /* NEAR LAYER: Foreground Bokeh Particles near Camera */
+    .splash-fg-bokeh {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 260ms var(--ease-neo);
+    }
+    .splash-overlay.is-fading .splash-fg-bokeh { opacity: 0; }
+    @keyframes splashBokehFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.36; }
+      50%      { transform: translate3d(var(--bx, 18px), var(--by, -28px), 0) scale(1.16); opacity: 0.62; }
+    }
+    .splash-bokeh-dot {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(2px);
+      animation: splashBokehFloat var(--bdur, 3.6s) ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    /* MID LAYER: Camera Rig (Beat 2 Punch-in Zoom scale(1.07), Beat 3 Impact Bounce translateY(4px)) */
+    .splash-camera {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(1) translate3d(0, 0, 0);
+      transition: transform 220ms var(--ease-neo);
+      will-change: transform;
+    }
+    .splash-overlay.is-b2 .splash-camera {
+      transform: scale(1.07) translate3d(0, 0, 0);
+    }
+    @keyframes splashCameraImpact {
+      0%   { transform: scale(1) translate3d(0, 0, 0); }
+      45%  { transform: scale(1) translate3d(0, 4px, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+    .splash-overlay.is-cam-impact .splash-camera {
+      animation: splashCameraImpact 140ms var(--ease-mascot-spring) 1 both;
+    }
 
     .splash-stage {
       position: relative;
@@ -573,23 +670,52 @@
       transform: translate3d(0, -10px, 0) scale(0.92);
     }
 
-    /* Splash Frog Stage + VIP ! Shock Badge + Red Carpet Neon Beam + 16-piece Confetti */
+    /* Splash Frog Stage + Hero Spotlight + Speed-lines + VIP ! Badge + Red Carpet Beam + 20-piece 3D Confetti */
     .splash-frog-wrap {
-      width: 168px;
-      height: 168px;
+      width: 172px;
+      height: 172px;
       position: relative;
       transform-origin: center center;
       will-change: transform, opacity;
     }
+    .splash-hero-spot {
+      position: absolute;
+      inset: -14px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(204, 255, 0, 0.14) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 240ms var(--ease-neo);
+    }
+    .splash-overlay.is-fading .splash-hero-spot { opacity: 0; }
     .splash-overlay.is-flipping .splash-frog-wrap {
       transition: transform 420ms var(--ease-neo), opacity 220ms var(--ease-neo);
     }
 
+    /* Beat 3 Anime Speed-Lines zipping past the jumping frog */
+    .splash-speed-lines {
+      position: absolute;
+      inset: -28px;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+    }
+    @keyframes splashSpeedZip {
+      0%   { opacity: 0; transform: translate3d(0, -34px, 0) scaleY(0.5); }
+      30%  { opacity: 0.95; transform: translate3d(0, 4px, 0) scaleY(1.15); }
+      100% { opacity: 0; transform: translate3d(0, 44px, 0) scaleY(0.7); }
+    }
+    .splash-overlay.is-b3 .splash-speed-lines { opacity: 1; }
+    .splash-overlay.is-b3 .splash-speed-line {
+      animation: splashSpeedZip 260ms var(--ease-neo) var(--sdel, 0ms) 1 both;
+      will-change: transform, opacity;
+    }
+
     .splash-bang-wrap {
       position: absolute;
-      top: -14px;
+      top: -16px;
       left: 50%;
-      z-index: 4;
+      z-index: 5;
       opacity: 0;
       transform: translate3d(-50%, 10px, 0) scale(0.3);
       transition: transform 240ms var(--ease-mascot-spring), opacity 160ms var(--ease-neo);
@@ -600,21 +726,21 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
       background: #CCFF00;
       color: #111111;
       border: 2.5px solid #111111;
       box-shadow: 4px 4px 0 #111111;
       font-family: 'Bricolage Grotesque', sans-serif;
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 800;
       line-height: 1;
     }
     .splash-bang-rays {
       position: absolute;
-      inset: -14px;
+      inset: -16px;
       pointer-events: none;
     }
     .splash-overlay.is-b2 .splash-bang-wrap {
@@ -627,7 +753,7 @@
       position: absolute;
       left: 50%;
       bottom: 8px;
-      width: 240px;
+      width: 260px;
       height: 14px;
       transform: translateX(-50%);
       overflow: hidden;
@@ -639,53 +765,54 @@
       width: 100%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, transparent 0%, #CCFF00 35%, #FFFFFF 50%, #CCFF00 65%, transparent 100%);
+      background: linear-gradient(90deg, transparent 0%, #CCFF00 32%, #FFFFFF 50%, #CCFF00 68%, transparent 100%);
       opacity: 0;
       transform: translate3d(-110%, 0, 0) scaleY(0.6);
       will-change: transform, opacity;
     }
     @keyframes splashCarpetSweep {
       0%   { opacity: 0; transform: translate3d(-110%, 0, 0) scaleY(0.6); }
-      20%  { opacity: 0.95; transform: translate3d(-40%, 0, 0) scaleY(1); }
-      75%  { opacity: 0.9; transform: translate3d(55%, 0, 0) scaleY(1); }
+      20%  { opacity: 0.96; transform: translate3d(-40%, 0, 0) scaleY(1); }
+      75%  { opacity: 0.92; transform: translate3d(55%, 0, 0) scaleY(1); }
       100% { opacity: 0; transform: translate3d(115%, 0, 0) scaleY(0.5); }
     }
     .splash-overlay.is-b3-bow .splash-carpet-beam {
       animation: splashCarpetSweep 520ms var(--ease-neo) both;
     }
 
-    /* 16-piece Neo-Editorial Confetti Burst (Beat 4, 4 brand colors) */
+    /* 20-piece 3D Tumbling Neo-Editorial Confetti Burst (Beat 4, 4 brand colors) */
     .splash-confetti-layer {
       position: absolute;
-      inset: -44px;
+      inset: -48px;
       pointer-events: none;
       overflow: visible;
       z-index: 3;
+      perspective: 600px;
     }
-    @keyframes splashConfBurst {
-      0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.4) rotate(0deg); }
+    @keyframes splashConf3dBurst {
+      0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.4) rotate3d(1, 1, 0, 0deg); }
       16%  { opacity: 1; }
-      52%  { opacity: 1; transform: translate3d(var(--cx, 0px), var(--cy, -65px), 0) scale(1.06) rotate(calc(var(--cr, 180deg) * 0.6)); }
-      100% { opacity: 0; transform: translate3d(calc(var(--cx, 0px) * 1.28), calc(var(--cy, -65px) + 74px), 0) scale(0.82) rotate(var(--cr, 280deg)); }
+      52%  { opacity: 1; transform: translate3d(var(--cx, 0px), var(--cy, -70px), 24px) scale(1.1) rotate3d(1, 0.7, 0.4, calc(var(--cr, 200deg) * 0.6)); }
+      100% { opacity: 0; transform: translate3d(calc(var(--cx, 0px) * 1.32), calc(var(--cy, -70px) + 84px), -10px) scale(0.84) rotate3d(0.6, 1, 0.5, var(--cr, 340deg)); }
     }
     .splash-conf-piece {
       position: absolute;
       left: 50%;
       top: 46%;
       border: 1.5px solid #111111;
-      animation: splashConfBurst var(--cdur, 960ms) var(--ease-neo) var(--cdel, 0ms) both;
+      animation: splashConf3dBurst var(--cdur, 980ms) var(--ease-neo) var(--cdel, 0ms) both;
       will-change: transform, opacity;
     }
 
     /* Splash Beat Keyframes on the 9-layer SVG inside #splash-frog-slot */
     @keyframes splashLotusPopIn {
       0%   { opacity: 0; transform: scale(0); }
-      68%  { opacity: 1; transform: scale(1.1); }
+      68%  { opacity: 1; transform: scale(1.12); }
       100% { opacity: 1; transform: scale(1); }
     }
     @keyframes splashWaterRipple {
       0%   { transform: scale(0.45); opacity: 0.9; }
-      100% { transform: scale(1.52); opacity: 0; }
+      100% { transform: scale(1.56); opacity: 0; }
     }
     @keyframes splashPeekGlance {
       0%   { transform: translate3d(0, 0, 0); }
@@ -695,42 +822,42 @@
     }
     @keyframes splashVipShock {
       0%   { transform: translate3d(0, 22px, 0) scale(1, 1); }
-      18%  { transform: translate3d(0, 22px, 0) scale(1, 1); }
-      58%  { transform: translate3d(0, 9px, 0) scale(1.05, 1.05); }
-      100% { transform: translate3d(0, 12px, 0) scale(1.04, 1.04); }
+      16%  { transform: translate3d(0, 22px, 0) scale(1, 1); }
+      56%  { transform: translate3d(0, 8px, 0) scale(1.06, 1.06); }
+      100% { transform: translate3d(0, 11px, 0) scale(1.04, 1.04); }
     }
     @keyframes splashButlerLeapBow {
-      0%   { transform: translate3d(0, 12px, 0) rotate(0deg) scale(1.04, 1.04); }
-      12%  { transform: translate3d(0, 19px, 0) rotate(0deg) scale(1.14, 0.86); }
-      37%  { transform: translate3d(0, -50px, 0) rotate(-9deg) scale(0.92, 1.12); }
-      54%  { transform: translate3d(0, 5px, 0) rotate(0deg) scale(1.22, 0.78); }
-      68%  { transform: translate3d(0, -3px, 0) rotate(0deg) scale(0.96, 1.04); }
-      86%  { transform: translate3d(0, 2px, 0) rotate(15deg) scale(1.04, 0.96); }
-      100% { transform: translate3d(0, 1px, 0) rotate(14deg) scale(1.02, 0.98); }
+      0%   { transform: translate3d(0, 11px, 0) rotate(0deg) scale(1.04, 1.04); }
+      12%  { transform: translate3d(0, 19px, 0) rotate(0deg) scale(1.16, 0.84); }
+      37%  { transform: translate3d(0, -58px, 0) rotate(-10deg) scale(0.9, 1.15); }
+      54%  { transform: translate3d(0, 6px, 0) rotate(0deg) scale(1.26, 0.74); }
+      68%  { transform: translate3d(0, -4px, 0) rotate(0deg) scale(0.95, 1.05); }
+      86%  { transform: translate3d(0, 2px, 0) rotate(16deg) scale(1.04, 0.96); }
+      100% { transform: translate3d(0, 1px, 0) rotate(15deg) scale(1.02, 0.98); }
     }
     @keyframes splashLotusGravityDip {
       0%   { transform: translate3d(0, 0, 0) scaleX(1); }
-      36%  { transform: translate3d(0, 7px, 0) scaleX(1.08); }
+      36%  { transform: translate3d(0, 7px, 0) scaleX(1.1); }
       72%  { transform: translate3d(0, -2px, 0) scaleX(0.98); }
       100% { transform: translate3d(0, 0, 0) scaleX(1); }
     }
     @keyframes splashButlerArmInviteL {
       0%   { transform: rotate(36deg) translate3d(6px, 4px, 0); }
       50%  { transform: rotate(36deg) translate3d(6px, 4px, 0); }
-      100% { transform: rotate(-42deg) translate3d(-4px, -4px, 0); }
+      100% { transform: rotate(-44deg) translate3d(-4px, -4px, 0); }
     }
     @keyframes splashButlerArmInviteR {
       0%   { transform: rotate(-36deg) translate3d(-6px, 4px, 0); }
       50%  { transform: rotate(-36deg) translate3d(-6px, 4px, 0); }
-      100% { transform: rotate(42deg) translate3d(4px, -4px, 0); }
+      100% { transform: rotate(44deg) translate3d(4px, -4px, 0); }
     }
     @keyframes splashBeat4Groove {
-      0%, 100% { transform: rotate(-6deg) translate3d(0, 0, 0) scale(1, 1); }
-      50%      { transform: rotate(6deg) translate3d(0, -5px, 0) scale(0.98, 1.03); }
+      0%, 100% { transform: rotate(-7deg) translate3d(0, 0, 0) scale(1, 1); }
+      50%      { transform: rotate(7deg) translate3d(0, -5px, 0) scale(0.98, 1.03); }
     }
     @keyframes splashBeat4WaveR {
-      0%, 100% { transform: rotate(-24deg); }
-      50%      { transform: rotate(34deg); }
+      0%, 100% { transform: rotate(-26deg); }
+      50%      { transform: rotate(36deg); }
     }
     @keyframes splashBeat5PrepDip {
       0%   { transform: scale(1, 1); }
@@ -763,7 +890,7 @@
       animation: splashPeekGlance 440ms var(--ease-neo) 60ms both !important;
     }
 
-    /* Beat 2: Micro-freeze stare -> VIP shock jolt, wide eyes scale(1.18) */
+    /* Beat 2: Micro-freeze stare -> VIP shock jolt, wide eyes scale(1.2) */
     .splash-overlay.is-b2 .splash-frog-wrap .g-frog-body {
       animation: splashVipShock 380ms var(--ease-mascot-spring) both !important;
     }
@@ -771,14 +898,14 @@
       transform: scaleY(0) !important;
     }
     .splash-overlay.is-b2 .splash-frog-wrap .eye-pupils {
-      transform: scale(1.18) !important;
+      transform: scale(1.2) !important;
       animation: none !important;
     }
     .splash-overlay.is-b2 .splash-frog-wrap .eye-spec-group {
       animation: stStartSpecJitter 260ms ease-in-out infinite !important;
     }
 
-    /* Beat 3: Anticipation -> High Arc Jump -> Pudding Touchdown -> Deep Butler Bow */
+    /* Beat 3: Anticipation -> High Arc Jump + Speed-lines -> Pudding Touchdown -> Deep Butler Bow */
     .splash-overlay.is-b3 .splash-frog-wrap .g-frog-body {
       animation: splashButlerLeapBow 600ms var(--ease-mascot-spring) both !important;
     }
@@ -787,7 +914,7 @@
     }
     .splash-overlay.is-b3-bow .splash-frog-wrap .eye-var { opacity: 0 !important; }
     .splash-overlay.is-b3-bow .splash-frog-wrap .eye-arc { opacity: 1 !important; }
-    .splash-overlay.is-b3-bow .splash-frog-wrap .g-blush { opacity: 0.95 !important; transform: scale(1.12); }
+    .splash-overlay.is-b3-bow .splash-frog-wrap .g-blush { opacity: 0.95 !important; transform: scale(1.14); }
     .splash-overlay.is-b3-bow .splash-frog-wrap .g-arm-left {
       animation: splashButlerArmInviteL 280ms var(--ease-mascot-spring) both !important;
     }
@@ -795,32 +922,32 @@
       animation: splashButlerArmInviteR 280ms var(--ease-mascot-spring) both !important;
     }
 
-    /* Beat 4: Star eyes, high-speed wave, ±6deg groove, slow halo, 3 #CCFF00 stars */
+    /* Beat 4: Star eyes, high-speed wave, ±7deg groove, slow halo, 3 #CCFF00 stars */
     .splash-overlay.is-b4 .splash-frog-wrap .g-frog-body {
-      animation: splashBeat4Groove 420ms var(--ease-mascot-spring) infinite !important;
+      animation: splashBeat4Groove 400ms var(--ease-mascot-spring) infinite !important;
     }
     .splash-overlay.is-b4 .splash-frog-wrap .eye-var { opacity: 0 !important; }
     .splash-overlay.is-b4 .splash-frog-wrap .eye-star { opacity: 1 !important; }
-    .splash-overlay.is-b4 .splash-frog-wrap .g-blush { opacity: 1 !important; transform: scale(1.18); }
+    .splash-overlay.is-b4 .splash-frog-wrap .g-blush { opacity: 1 !important; transform: scale(1.2); }
     .splash-overlay.is-b4 .splash-frog-wrap .g-arm-right {
-      animation: splashBeat4WaveR 150ms var(--ease-mascot-spring) infinite !important;
+      animation: splashBeat4WaveR 145ms var(--ease-mascot-spring) infinite !important;
     }
     .splash-overlay.is-b4 .splash-frog-wrap .g-arm-left {
       transform: rotate(-28deg);
       animation: none !important;
     }
     .splash-overlay.is-b4 .splash-frog-wrap .fx-sunrays {
-      opacity: 0.18 !important;
+      opacity: 0.2 !important;
       animation: fxSunSpin 8s linear infinite !important;
     }
     .splash-overlay.is-b4 .splash-frog-wrap .fx-stars { opacity: 1 !important; }
-    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-1 { animation: fxStarTwinkle 760ms var(--ease-mascot-spring) 0ms infinite !important; }
-    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-2 { animation: fxStarTwinkle 760ms var(--ease-mascot-spring) 180ms infinite !important; }
-    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-3 { animation: fxStarTwinkle 760ms var(--ease-mascot-spring) 360ms infinite !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-1 { animation: fxStarTwinkle 740ms var(--ease-mascot-spring) 0ms infinite !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-2 { animation: fxStarTwinkle 740ms var(--ease-mascot-spring) 180ms infinite !important; }
+    .splash-overlay.is-b4 .splash-frog-wrap .fx-star-3 { animation: fxStarTwinkle 740ms var(--ease-mascot-spring) 360ms infinite !important; }
 
     /* Beat 5: Cheeky 1-eye wink + prep dip before FLIP */
     .splash-overlay.is-b5 .splash-frog-wrap .g-frog-body {
-      animation: splashBeat5PrepDip 220ms var(--ease-mascot-spring) both !important;
+      animation: splashBeat5PrepDip 210ms var(--ease-mascot-spring) both !important;
     }
     .splash-overlay.is-b5 .splash-frog-wrap .eye-var { opacity: 0 !important; }
     .splash-overlay.is-b5 .splash-frog-wrap .eye-normal { opacity: 1 !important; }
@@ -828,7 +955,7 @@
       transform: scaleY(1) !important;
     }
 
-    /* Bold Neo-Editorial LVUP! Logo Lockup + Diagonal #CCFF00 Shimmer */
+    /* Kinetic 3D Logo Lockup: L-V-U-P-! letters pop 45ms apart + Diagonal #CCFF00 Shimmer */
     .splash-logo-wrap {
       position: relative;
       z-index: 10;
@@ -840,17 +967,38 @@
       box-shadow: 4px 4px 0 #111111;
       opacity: 0;
       transform: translate3d(0, 22px, 0) scale(0.92);
-      transition: transform 340ms var(--ease-mascot-spring), opacity 240ms var(--ease-neo);
+      transition: transform 320ms var(--ease-mascot-spring), opacity 220ms var(--ease-neo);
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      perspective: 500px;
       will-change: transform, opacity;
+    }
+    .splash-kinetic-word {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+    }
+    @keyframes splashCharPop3d {
+      0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.55) rotateX(-55deg); }
+      68%  { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.16) rotateX(10deg); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateX(0deg); }
+    }
+    .splash-kinetic-char {
+      display: inline-block;
+      opacity: 0;
+      transform-origin: 50% 80%;
+      will-change: transform, opacity;
+    }
+    .splash-overlay.is-b4 .splash-kinetic-char,
+    .splash-overlay.is-b5 .splash-kinetic-char {
+      animation: splashCharPop3d 340ms var(--ease-mascot-spring) calc(var(--ci, 0) * 45ms) both;
     }
     .splash-logo-shimmer {
       position: absolute;
       inset: -4px;
       pointer-events: none;
-      background: linear-gradient(112deg, transparent 28%, rgba(204, 255, 0, 0.85) 48%, rgba(255, 255, 255, 0.9) 54%, transparent 72%);
+      background: linear-gradient(112deg, transparent 28%, rgba(204, 255, 0, 0.88) 48%, rgba(255, 255, 255, 0.92) 54%, transparent 72%);
       transform: translate3d(-135%, 0, 0);
       will-change: transform;
     }
@@ -864,7 +1012,7 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
     .splash-overlay.is-b4 .splash-logo-shimmer {
-      animation: splashLogoSweep 680ms var(--ease-neo) 180ms 1 both;
+      animation: splashLogoSweep 660ms var(--ease-neo) 280ms 1 both;
     }
     .splash-overlay.is-fading .splash-logo-wrap {
       opacity: 0;
@@ -876,8 +1024,8 @@
       left: 50%;
       bottom: max(20px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      z-index: 3;
-      color: rgba(255, 255, 255, 0.72);
+      z-index: 15;
+      color: rgba(255, 255, 255, 0.74);
       font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
       font-size: 12px;
       line-height: 1.5;
@@ -1368,61 +1516,106 @@
   </style>
 </head>
 <body class="min-h-dvh px-2.5 sm:px-5 pt-2.5 sm:pt-4 pb-[88px] sm:pb-5 flex flex-col justify-between gap-3">
-  <!-- STUDIO-GRADE 5-BEAT SPLASH INTRO: "QUẢN GIA ẾCH ĐÓN VIP" (~3.05s, 60-30-10 LVUP! Cobalt Brand) -->
+  <!-- AAA 3D-DEPTH 5-BEAT SPLASH INTRO: "QUẢN GIA ẾCH ĐÓN VIP" (~3.05s, Runs on EVERY Load/Reload) -->
   <div id="splash-intro" class="no-print splash-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Chào mừng đến LVUP!" onclick="skipSplashIntro()">
+    <!-- FAR LAYER: 3D Perspective Cobalt Grid + Sunburst + 8 Dual-Speed Neo-Editorial Shapes -->
     <div id="splash-bg" class="splash-bg" aria-hidden="true">
       <div class="splash-bg-grid"></div>
+      <div class="splash-bg-sunburst"></div>
       <div class="splash-bg-glow"></div>
-    </div>
-    <div class="splash-stage">
-      <div class="splash-bubble-wrap">
-        <div id="splash-bubble" class="splash-bubble">
-          <span id="splash-bubble-txt" class="splash-bubble-txt">Dạ em ếch chào thiên tài! Vào việc nè~</span>
-        </div>
-      </div>
-
-      <div id="splash-frog-wrap" class="splash-frog-wrap">
-        <!-- Beat 2 VIP Shock Badge (!) + 3 Comic Impact Rays -->
-        <div id="splash-bang-wrap" class="splash-bang-wrap" aria-hidden="true">
-          <svg class="splash-bang-rays" viewBox="0 0 66 66" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="33" y1="2" x2="33" y2="11" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
-            <line x1="9" y1="12" x2="16" y2="19" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
-            <line x1="57" y1="12" x2="50" y2="19" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
-          </svg>
-          <span class="splash-bang-badge">!</span>
-        </div>
-
-        <!-- Beat 4 16-piece Neo-Editorial Brand Confetti Layer -->
-        <div id="splash-confetti-layer" class="splash-confetti-layer" aria-hidden="true"></div>
-
-        <!-- Beat 3 VIP Red-Carpet Neon Light Beam under Lotus Leaf -->
-        <div class="splash-carpet-clip" aria-hidden="true">
-          <div class="splash-carpet-beam"></div>
-        </div>
-
-        <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
-      </div>
-
-      <div id="splash-logo-wrap" class="splash-logo-wrap">
-        <span class="splash-logo-shimmer" aria-hidden="true"></span>
-        <span class="brand-frog-logo w-10 h-10" aria-hidden="true">
-          <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="22%" fill="#1C46F5" />
-            <g fill="#92EE3B">
-              <circle cx="21.5" cy="23.5" r="9.5" />
-              <circle cx="42.5" cy="23.5" r="9.5" />
-              <ellipse cx="32" cy="35.5" rx="21.5" ry="15" />
-            </g>
-            <circle cx="22" cy="25" r="4.1" fill="#131313" />
-            <circle cx="42" cy="25" r="4.1" fill="#131313" />
-            <circle cx="20.6" cy="23.6" r="1.45" fill="#FFFFFF" />
-            <circle cx="40.6" cy="23.6" r="1.45" fill="#FFFFFF" />
-            <path d="M25.5 38.5 Q32 43 38.5 38.5" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" />
-          </svg>
-        </span>
-        <span class="neo-display text-[32px] sm:text-[38px] text-[#111111] uppercase tracking-tight">LVUP!</span>
+      <div class="splash-geo-layer">
+        <svg class="splash-geo is-slow" style="left:9%;top:16%;--gx:16px;--gy:-20px" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round"/></svg>
+        <svg class="splash-geo is-fast" style="right:11%;top:18%;--gx:-18px;--gy:-24px" width="24" height="24" viewBox="0 0 24 24" fill="#CCFF00"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
+        <svg class="splash-geo is-slow" style="left:14%;bottom:24%;--gx:20px;--gy:14px" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#FFFFFF" stroke-width="2.8"/></svg>
+        <svg class="splash-geo is-fast" style="right:13%;bottom:22%;--gx:-14px;--gy:20px" width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(45 12 12)"/></svg>
+        <svg class="splash-geo is-fast" style="left:24%;top:11%;--gx:14px;--gy:18px" width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF"><circle cx="12" cy="12" r="7"/></svg>
+        <svg class="splash-geo is-slow" style="right:25%;top:13%;--gx:-12px;--gy:16px" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/></svg>
+        <svg class="splash-geo is-slow" style="left:8%;top:54%;--gx:12px;--gy:-16px" width="18" height="18" viewBox="0 0 24 24" fill="#CCFF00"><rect x="6" y="6" width="12" height="12" rx="2" transform="rotate(45 12 12)"/></svg>
+        <svg class="splash-geo is-fast" style="right:7%;top:52%;--gx:-16px;--gy:-18px" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#CCFF00" stroke-width="2.8"/></svg>
       </div>
     </div>
+
+    <!-- MID LAYER: Camera Rig (Zoom + Impact Bounce) & Hero Stage -->
+    <div id="splash-camera" class="splash-camera">
+      <div class="splash-stage">
+        <div class="splash-bubble-wrap">
+          <div id="splash-bubble" class="splash-bubble">
+            <span id="splash-bubble-txt" class="splash-bubble-txt">Dạ em ếch chào thiên tài! Vào việc nè~</span>
+          </div>
+        </div>
+
+        <div id="splash-frog-wrap" class="splash-frog-wrap">
+          <div class="splash-hero-spot" aria-hidden="true"></div>
+
+          <!-- Beat 3 Anime Speed-Lines -->
+          <svg class="splash-speed-lines" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line class="splash-speed-line" style="--sdel:0ms" x1="36" y1="26" x2="26" y2="112" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:35ms" x1="184" y1="24" x2="194" y2="110" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:60ms" x1="62" y1="14" x2="54" y2="82" stroke="#CCFF00" stroke-width="2.6" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:85ms" x1="158" y1="16" x2="166" y2="86" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+
+          <!-- Beat 2 VIP Shock Badge (!) + 3 Comic Impact Rays -->
+          <div id="splash-bang-wrap" class="splash-bang-wrap" aria-hidden="true">
+            <svg class="splash-bang-rays" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="36" y1="2" x2="36" y2="12" stroke="#CCFF00" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="9" y1="12" x2="17" y2="20" stroke="#CCFF00" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="63" y1="12" x2="55" y2="20" stroke="#CCFF00" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="3" y1="34" x2="12" y2="34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="69" y1="34" x2="60" y2="34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+            <span class="splash-bang-badge">!</span>
+          </div>
+
+          <!-- Beat 4 20-piece 3D Neo-Editorial Brand Confetti Layer -->
+          <div id="splash-confetti-layer" class="splash-confetti-layer" aria-hidden="true"></div>
+
+          <!-- Beat 3 VIP Red-Carpet Neon Light Beam under Lotus Leaf -->
+          <div class="splash-carpet-clip" aria-hidden="true">
+            <div class="splash-carpet-beam"></div>
+          </div>
+
+          <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
+        </div>
+
+        <!-- Beat 4 Kinetic 3D Logo Lockup: L-V-U-P-! + Diagonal #CCFF00 Shimmer -->
+        <div id="splash-logo-wrap" class="splash-logo-wrap">
+          <span class="splash-logo-shimmer" aria-hidden="true"></span>
+          <span class="brand-frog-logo w-10 h-10" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="64" height="64" rx="22%" fill="#1C46F5" />
+              <g fill="#92EE3B">
+                <circle cx="21.5" cy="23.5" r="9.5" />
+                <circle cx="42.5" cy="23.5" r="9.5" />
+                <ellipse cx="32" cy="35.5" rx="21.5" ry="15" />
+              </g>
+              <circle cx="22" cy="25" r="4.1" fill="#131313" />
+              <circle cx="42" cy="25" r="4.1" fill="#131313" />
+              <circle cx="20.6" cy="23.6" r="1.45" fill="#FFFFFF" />
+              <circle cx="40.6" cy="23.6" r="1.45" fill="#FFFFFF" />
+              <path d="M25.5 38.5 Q32 43 38.5 38.5" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="splash-kinetic-word neo-display text-[32px] sm:text-[38px] text-[#111111] uppercase tracking-tight" aria-label="LVUP!">
+            <span class="splash-kinetic-char" style="--ci:0">L</span>
+            <span class="splash-kinetic-char" style="--ci:1">V</span>
+            <span class="splash-kinetic-char" style="--ci:2">U</span>
+            <span class="splash-kinetic-char" style="--ci:3">P</span>
+            <span class="splash-kinetic-char text-[#1C46F5]" style="--ci:4">!</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEAR LAYER: Foreground Bokeh Depth Particles -->
+    <div class="splash-fg-bokeh" aria-hidden="true">
+      <span class="splash-bokeh-dot" style="left:6%;top:22%;width:20px;height:20px;background:rgba(204,255,0,0.45);--bx:22px;--by:-30px;--bdur:3.4s"></span>
+      <span class="splash-bokeh-dot" style="right:7%;top:30%;width:24px;height:24px;background:rgba(255,255,255,0.34);--bx:-24px;--by:-26px;--bdur:3.9s"></span>
+      <span class="splash-bokeh-dot" style="left:12%;bottom:16%;width:26px;height:26px;background:rgba(255,255,255,0.28);--bx:18px;--by:-22px;--bdur:4.2s"></span>
+      <span class="splash-bokeh-dot" style="right:10%;bottom:18%;width:18px;height:18px;background:rgba(204,255,0,0.42);--bx:-20px;--by:-28px;--bdur:3.2s"></span>
+      <span class="splash-bokeh-dot" style="left:46%;top:9%;width:16px;height:16px;background:rgba(204,255,0,0.35);--bx:14px;--by:18px;--bdur:3.7s"></span>
+    </div>
+
     <div class="splash-skip-hint">Chạm hoặc bấm Space để bỏ qua</div>
   </div>
 
@@ -2442,14 +2635,310 @@
       playOrganicNote({ freq: 520, endFreq: 710, startOffset: 0.062, dur: 0.085, attack: 0.006, peakGain: 0.11, lpfFreq: 2350, type: 'sine' });
     }
 
-    // Ultra-soft water-drop plop (Splash Beat 1)
-    function sfxWaterPlop() {
-      playOrganicNote({ freq: 245, endFreq: 490, startOffset: 0, dur: 0.068, attack: 0.006, peakGain: 0.11, lpfFreq: 1650, type: 'sine' });
+    // ---- Studio 3-Track Splash Jingle & Foley SFX Engine (Nintendo / Animal Crossing / Duolingo grade, 0ms latency) ----
+    // Uses warm sine/triangle harmonics + low-pass BiquadFilterNode + 110ms stereo delay (feedback 0.2) + master compressor
+    let splashAudioBus = null;
+    let splashAudioNodes = [];
+    let splashNoiseBuffer = null;
+
+    function getSplashNoiseBuffer(ctx) {
+      if (splashNoiseBuffer && splashNoiseBuffer.sampleRate === ctx.sampleRate) return splashNoiseBuffer;
+      const len = Math.floor(ctx.sampleRate * 0.4);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + w * 0.099046;
+        b1 = 0.96300 * b1 + w * 0.2965164;
+        b2 = 0.57000 * b2 + w * 1.0526913;
+        ch[i] = (b0 + b1 + b2 + w * 0.1848) * 0.14;
+      }
+      splashNoiseBuffer = buf;
+      return buf;
     }
 
-    // Crisp upbeat VIP surprise pop (Splash Beat 2)
-    function sfxShockPop() {
-      playOrganicNote({ freq: 430, endFreq: 860, startOffset: 0, dur: 0.072, attack: 0.005, peakGain: 0.15, lpfFreq: 2600, type: 'sine', overtoneRatio: 2, overtoneGain: 0.16 });
+    function stopSplashAudio() {
+      const bus = splashAudioBus;
+      splashAudioBus = null;
+      const nodes = splashAudioNodes;
+      splashAudioNodes = [];
+      try {
+        if (bus && audioCtx) {
+          const now = audioCtx.currentTime;
+          bus.gain.cancelScheduledValues(now);
+          bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value || 0.8), now);
+          bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+        }
+      } catch (_) {}
+      setTimeout(() => {
+        nodes.forEach(n => {
+          try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
+          try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_) {}
+        });
+        try { if (bus) bus.disconnect(); } catch (_) {}
+      }, 35);
+    }
+
+    function ensureSplashAudioBus() {
+      if (profile && profile.soundEnabled === false) return null;
+      const ctx = ensureAudioCtx();
+      if (!ctx || !audioMaster) return null;
+      if (splashAudioBus) return { ctx, dry: splashAudioBus, wet: splashAudioBus._wetSend };
+      try {
+        const bus = ctx.createGain();
+        bus.gain.setValueAtTime(0.95, ctx.currentTime);
+        bus.connect(audioMaster);
+
+        // Warm 110ms Stereo/Echo Delay Send (feedback 0.2)
+        const delay = ctx.createDelay(0.5);
+        delay.delayTime.setValueAtTime(0.11, ctx.currentTime);
+        const delayFilter = ctx.createBiquadFilter();
+        delayFilter.type = 'lowpass';
+        delayFilter.frequency.setValueAtTime(2200, ctx.currentTime);
+        const fbGain = ctx.createGain();
+        fbGain.gain.setValueAtTime(0.2, ctx.currentTime);
+        const wetOut = ctx.createGain();
+        wetOut.gain.setValueAtTime(0.24, ctx.currentTime);
+
+        const wetSend = ctx.createGain();
+        wetSend.gain.setValueAtTime(1.0, ctx.currentTime);
+        wetSend.connect(delay);
+        delay.connect(delayFilter);
+        delayFilter.connect(fbGain);
+        fbGain.connect(delay);
+        delayFilter.connect(wetOut);
+        wetOut.connect(bus);
+
+        bus._wetSend = wetSend;
+        splashAudioBus = bus;
+        splashAudioNodes.push(delay, delayFilter, fbGain, wetOut, wetSend);
+        return { ctx, dry: bus, wet: wetSend };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playSplashVoice({
+      freq = 440,
+      endFreq = null,
+      offset = 0,
+      dur = 0.16,
+      attack = 0.006,
+      peakGain = 0.14,
+      lpfFreq = 2400,
+      q = 0.8,
+      type = 'sine',
+      overtoneRatio = 0,
+      overtoneGain = 0.18,
+      wetMix = 0.25
+    }) {
+      const rig = ensureSplashAudioBus();
+      if (!rig) return;
+      const { ctx, dry, wet } = rig;
+      try {
+        const t0 = ctx.currentTime + Math.max(0, offset);
+        const atk = Math.min(dur * 0.4, Math.max(0.005, attack));
+        const tEnd = t0 + dur;
+        const safeWave = type === 'triangle' ? 'triangle' : 'sine';
+
+        const lpf = ctx.createBiquadFilter();
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(Math.max(220, lpfFreq), t0);
+        lpf.Q.setValueAtTime(q, t0);
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(peakGain, t0 + atk);
+        env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+        const osc = ctx.createOscillator();
+        osc.type = safeWave;
+        osc.frequency.setValueAtTime(Math.max(48, freq), t0);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(48, endFreq), tEnd);
+        }
+
+        osc.connect(lpf);
+        lpf.connect(env);
+        env.connect(dry);
+        if (wet && wetMix > 0) {
+          const send = ctx.createGain();
+          send.gain.setValueAtTime(wetMix, t0);
+          env.connect(send);
+          send.connect(wet);
+          splashAudioNodes.push(send);
+        }
+
+        osc.start(t0);
+        osc.stop(tEnd + 0.02);
+        splashAudioNodes.push(osc, lpf, env);
+
+        if (overtoneRatio > 1 && overtoneGain > 0) {
+          const ov = ctx.createOscillator();
+          const ovEnv = ctx.createGain();
+          ov.type = 'sine';
+          ov.frequency.setValueAtTime(Math.max(80, freq * overtoneRatio), t0);
+          if (endFreq && endFreq !== freq) {
+            ov.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq * overtoneRatio), tEnd);
+          }
+          const ovDur = Math.max(0.04, dur * 0.56);
+          ovEnv.gain.setValueAtTime(0.0001, t0);
+          ovEnv.gain.linearRampToValueAtTime(peakGain * overtoneGain, t0 + atk);
+          ovEnv.gain.exponentialRampToValueAtTime(0.0001, t0 + ovDur);
+          ov.connect(ovEnv);
+          ovEnv.connect(lpf);
+          ov.start(t0);
+          ov.stop(t0 + ovDur + 0.02);
+          splashAudioNodes.push(ov, ovEnv);
+        }
+      } catch (_) {}
+    }
+
+    function playSplashNoiseSweep({ offset = 0, dur = 0.18, f0 = 420, fMid = 1850, f1 = 620, peakGain = 0.08, q = 1.6, wetMix = 0.2 }) {
+      const rig = ensureSplashAudioBus();
+      if (!rig) return;
+      const { ctx, dry, wet } = rig;
+      try {
+        const t0 = ctx.currentTime + Math.max(0, offset);
+        const tMid = t0 + dur * 0.45;
+        const tEnd = t0 + dur;
+
+        const src = ctx.createBufferSource();
+        src.buffer = getSplashNoiseBuffer(ctx);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.setValueAtTime(q, t0);
+        bp.frequency.setValueAtTime(f0, t0);
+        bp.frequency.exponentialRampToValueAtTime(fMid, tMid);
+        bp.frequency.exponentialRampToValueAtTime(f1, tEnd);
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(peakGain, t0 + 0.024);
+        env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+        src.connect(bp);
+        bp.connect(env);
+        env.connect(dry);
+        if (wet && wetMix > 0) {
+          const send = ctx.createGain();
+          send.gain.setValueAtTime(wetMix, t0);
+          env.connect(send);
+          send.connect(wet);
+          splashAudioNodes.push(send);
+        }
+        src.start(t0);
+        src.stop(tEnd + 0.02);
+        splashAudioNodes.push(src, bp, env);
+      } catch (_) {}
+    }
+
+    // Cue 1 (0.00s): Warm wooden water plop + airy open space pad note
+    function playSplashCue1() {
+      playSplashVoice({ freq: 225, endFreq: 470, offset: 0.04, dur: 0.075, attack: 0.006, peakGain: 0.14, lpfFreq: 1650, type: 'sine', wetMix: 0.35 });
+      playSplashVoice({ freq: 261.63, offset: 0, dur: 0.44, attack: 0.055, peakGain: 0.055, lpfFreq: 1350, type: 'sine', wetMix: 0.45 });
+      playSplashVoice({ freq: 392.0, offset: 0.02, dur: 0.42, attack: 0.06, peakGain: 0.04, lpfFreq: 1450, type: 'triangle', wetMix: 0.45 });
+    }
+
+    // Cue 2 (0.52s): VIP (!) high ding-pop (C6 -> G6) + cute startle zip
+    function playSplashCue2() {
+      playSplashVoice({ freq: 340, endFreq: 980, offset: 0, dur: 0.058, attack: 0.005, peakGain: 0.085, lpfFreq: 2300, type: 'triangle', wetMix: 0.18 });
+      playSplashVoice({ freq: 1046.5, endFreq: 1060, offset: 0.02, dur: 0.13, attack: 0.005, peakGain: 0.14, lpfFreq: 3400, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18, wetMix: 0.4 });
+      playSplashVoice({ freq: 1567.98, endFreq: 1585, offset: 0.075, dur: 0.22, attack: 0.005, peakGain: 0.15, lpfFreq: 3800, type: 'sine', overtoneRatio: 2, overtoneGain: 0.14, wetMix: 0.45 });
+    }
+
+    // Cue 3 (0.92s): Air whoosh sweep -> pudding touchdown sub-bass thump + elastic boing
+    function playSplashCue3() {
+      playSplashNoiseSweep({ offset: 0, dur: 0.22, f0: 380, fMid: 1750, f1: 580, peakGain: 0.09, q: 1.5, wetMix: 0.22 });
+      // Touchdown boing-thump at +240ms
+      playSplashVoice({ freq: 118, endFreq: 56, offset: 0.24, dur: 0.14, attack: 0.005, peakGain: 0.22, lpfFreq: 320, type: 'sine', wetMix: 0.05 });
+      playSplashVoice({ freq: 265, endFreq: 540, offset: 0.24, dur: 0.12, attack: 0.006, peakGain: 0.14, lpfFreq: 2100, type: 'sine', overtoneRatio: 2, overtoneGain: 0.16, wetMix: 0.3 });
+      playSplashVoice({ freq: 520, endFreq: 420, offset: 0.34, dur: 0.11, attack: 0.006, peakGain: 0.09, lpfFreq: 1900, type: 'triangle', wetMix: 0.28 });
+    }
+
+    // Cue 4 (1.48s -> 2.50s): 3-Track Studio Brand Jingle (Warm Pluck Bass + Cmaj9 Rhodes Pad + Bouncy Marimba Hook + Kinetic Chimes)
+    function playSplashJingle3Track() {
+      // Track 1: Warm Pluck Bass (C3 -> G2 -> A2 -> G2 -> C3)
+      const bassNotes = [130.81, 98.0, 110.0, 98.0, 130.81];
+      bassNotes.forEach((f, i) => {
+        playSplashVoice({
+          freq: f,
+          offset: i * 0.19,
+          dur: i === 4 ? 0.28 : 0.16,
+          attack: 0.006,
+          peakGain: 0.17,
+          lpfFreq: 560,
+          type: 'triangle',
+          overtoneRatio: 2,
+          overtoneGain: 0.14,
+          wetMix: 0.08
+        });
+      });
+
+      // Track 2: Warm Cmaj9 Soft Rhodes / Pad Chord (C4, E4, G4, B4, D5)
+      const padChord = [261.63, 329.63, 392.0, 493.88, 587.33];
+      padChord.forEach((f, i) => {
+        playSplashVoice({
+          freq: f,
+          offset: 0.015 + i * 0.012,
+          dur: 0.94,
+          attack: 0.04,
+          peakGain: 0.048,
+          lpfFreq: 1950,
+          type: 'sine',
+          overtoneRatio: 2,
+          overtoneGain: 0.12,
+          wetMix: 0.42
+        });
+      });
+
+      // Track 3A: Bouncy Marimba Lead Hook (C5 - E5 - G5 - B5 - D6 - C6)
+      const hook = [
+        { f: 523.25, t: 0.00, d: 0.16 },
+        { f: 659.25, t: 0.105, d: 0.16 },
+        { f: 783.99, t: 0.21, d: 0.16 },
+        { f: 987.77, t: 0.32, d: 0.17 },
+        { f: 1174.66, t: 0.435, d: 0.18 },
+        { f: 1046.5, t: 0.57, d: 0.40 }
+      ];
+      hook.forEach((n, idx) => {
+        playSplashVoice({
+          freq: n.f,
+          endFreq: n.f * 1.004,
+          offset: n.t,
+          dur: n.d,
+          attack: 0.005,
+          peakGain: idx === hook.length - 1 ? 0.19 : 0.15,
+          lpfFreq: 3100,
+          type: 'sine',
+          overtoneRatio: 2,
+          overtoneGain: 0.24,
+          wetMix: 0.45
+        });
+      });
+
+      // Track 3B: High Sparkle Chimes synced to Kinetic L-V-U-P-! letters (45ms cadence)
+      const chimes = [1567.98, 1975.53, 2093.0, 2349.32, 2637.02];
+      chimes.forEach((f, i) => {
+        playSplashVoice({
+          freq: f,
+          offset: 0.04 + i * 0.045,
+          dur: 0.24,
+          attack: 0.005,
+          peakGain: 0.042,
+          lpfFreq: 4200,
+          type: 'sine',
+          wetMix: 0.55
+        });
+      });
+    }
+
+    // Cue 5 (2.56s): Cheeky wink-pop + silky FLIP exit swoosh
+    function playSplashCue5() {
+      playSplashVoice({ freq: 640, endFreq: 960, offset: 0, dur: 0.055, attack: 0.005, peakGain: 0.11, lpfFreq: 2600, type: 'sine', wetMix: 0.28 });
+      playSplashNoiseSweep({ offset: 0.08, dur: 0.28, f0: 950, fMid: 2300, f1: 480, peakGain: 0.055, q: 1.4, wetMix: 0.35 });
+      playSplashVoice({ freq: 523.25, endFreq: 783.99, offset: 0.09, dur: 0.22, attack: 0.012, peakGain: 0.06, lpfFreq: 2100, type: 'sine', wetMix: 0.45 });
     }
 
     // Kid Mode lightweight CSS Confetti burst inside #stage-card (60fps GPU only)
@@ -3211,12 +3700,12 @@
       setMascotState(tapState, 1450, tapVariant);
     }
 
-    // ---- Studio-Grade 5-Beat Splash Intro: "Quản gia Ếch Đón VIP" (~3.05s, Unified Single Scene, 60fps FLIP Handoff) ----
+    // ---- AAA 3D-Depth 5-Beat Splash Intro: "Quản gia Ếch Đón VIP" (~3.05s, Runs on EVERY Load/Reload, Multi-Track Audio + 60fps FLIP) ----
     let splashActive = false;
     let splashTimers = [];
     let splashRafIds = [];
     let splashKeyHandler = null;
-    const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-b3', 'is-b3-bow', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
+    const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-b3', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
 
     function clearSplashTimers() {
       splashTimers.forEach(id => clearTimeout(id));
@@ -3235,23 +3724,23 @@
       const layer = document.getElementById('splash-confetti-layer');
       if (!layer) return;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      // 16 Neo-Editorial geometric confetti pieces in strict 4 brand colors (Deep Cobalt, #CCFF00, White, #111111)
+      // 20 Neo-Editorial 3D geometric confetti pieces in strict 4 brand colors (Deep Cobalt, #CCFF00, White, #111111)
       const colors = ['#CCFF00', '#FFFFFF', '#102B9E', '#111111'];
-      layer.innerHTML = Array.from({ length: 16 }, (_, i) => {
-        const angle = (-Math.PI * 0.92) + (Math.PI * 0.84 * (i / 15)) + (Math.random() - 0.5) * 0.14;
-        const speed = 78 + (i % 4) * 22;
+      layer.innerHTML = Array.from({ length: 20 }, (_, i) => {
+        const angle = (-Math.PI * 0.94) + (Math.PI * 0.88 * (i / 19)) + (Math.random() - 0.5) * 0.14;
+        const speed = 82 + (i % 5) * 20;
         const cx = Math.round(Math.cos(angle) * speed);
-        const cy = Math.round(Math.sin(angle) * speed - 18);
-        const cr = Math.round((i % 2 === 0 ? 1 : -1) * (160 + (i % 5) * 45));
-        const dur = 860 + (i % 4) * 90;
-        const del = (i % 5) * 32;
+        const cy = Math.round(Math.sin(angle) * speed - 22);
+        const cr = Math.round((i % 2 === 0 ? 1 : -1) * (200 + (i % 5) * 52));
+        const dur = 880 + (i % 4) * 95;
+        const del = (i % 5) * 28;
         const bg = colors[i % colors.length];
         const shape = i % 3;
         const sizeStyle = shape === 0
-          ? 'width:11px;height:6px;border-radius:2px;'
+          ? 'width:12px;height:6px;border-radius:2px;'
           : shape === 1
           ? 'width:8px;height:8px;border-radius:999px;'
-          : 'width:8px;height:8px;border-radius:1px;';
+          : 'width:9px;height:9px;border-radius:1px;';
         return `<span class="splash-conf-piece" style="${sizeStyle}background:${bg};--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"></span>`;
       }).join('');
     }
@@ -3270,8 +3759,9 @@
       }, 620);
     }
 
-    function finishSplashOverlay(triggerReveal = false) {
+    function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
       clearSplashTimers();
+      if (stopAudio) stopSplashAudio();
       splashActive = false;
       document.documentElement.classList.remove('splash-pending');
 
@@ -3303,7 +3793,7 @@
 
     function skipSplashIntro() {
       if (!splashActive) return;
-      finishSplashOverlay(true);
+      finishSplashOverlay(true, true);
     }
 
     function playSplashIntro(isReplay = false) {
@@ -3318,26 +3808,19 @@
         return;
       }
 
-      if (!isReplay) {
-        try {
-          if (sessionStorage.getItem('lvup_splash_seen') === '1') {
-            document.documentElement.classList.remove('splash-pending');
-            overlay.classList.add('is-hidden');
-            return;
-          }
-          sessionStorage.setItem('lvup_splash_seen', '1');
-        } catch (_) {}
-      }
-
+      // Runs on EVERY load/reload (no sessionStorage block) and on Logo LVUP! Replay
       clearSplashTimers();
+      stopSplashAudio();
       hideMascotBubble();
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
       splashActive = true;
-      const canPlaySfx = isReplay || audioUnlocked;
 
-      // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP measures exact coordinates
+      // Attempt instant AudioContext resume (plays immediately when unlocked or on Replay/post-interaction reload)
+      ensureAudioCtx();
+
+      // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP reads exact pixel destination
       if (dock) {
         dock.style.opacity = '0';
         dock.style.pointerEvents = 'none';
@@ -3350,13 +3833,13 @@
       frogWrap.style.willChange = 'transform, opacity';
       if (confLayer) confLayer.innerHTML = '';
 
-      // Mount unified 9-layer frog SVG in bored-peek Beat 1 state (~ mouth + normal eyes)
+      // Mount unified 9-layer frog SVG in Beat 1 behind-lotus peek state
       frogSlot.innerHTML = renderFrogMascot('thinking', 'splash-', 'idle');
       if (bubbleTxt) {
         bubbleTxt.textContent = pickMascotLine('start', { blendLateNight: false });
       }
 
-      // Capture-phase keydown blocks Space/Enter/Escape so quiz shortcuts underneath NEVER fire
+      // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
       splashKeyHandler = e => {
         if (!splashActive) return;
         if (e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape') {
@@ -3377,46 +3860,53 @@
           if (!splashActive) return;
           overlay.classList.add('is-fading');
         }, 320));
-        splashTimers.push(setTimeout(() => finishSplashOverlay(false), 520));
+        splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 520));
         return;
       }
 
-      // BEAT 1 (0ms -> 500ms): Lotus pop + 2 water ripples + half-head peek behind lotus leaf + bored glance
+      // BEAT 1 (0ms -> 500ms): Lotus pop + 2 water ripples + half-head peek + water plop & warm pad
       void overlay.offsetWidth;
       overlay.classList.add('is-b1');
-      if (canPlaySfx) {
-        splashTimers.push(setTimeout(() => { if (splashActive) sfxWaterPlop(); }, 90));
-      }
+      playSplashCue1();
 
-      // BEAT 2 (500ms -> 900ms): Micro-freeze stare -> VIP Shock jolt + wide eyes + Neo-Editorial (!) badge
+      // BEAT 2 (500ms -> 900ms): Micro-freeze -> Camera Punch-in Zoom scale(1.07) + VIP (!) shock + C6->G6 ding-pop & zip
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         overlay.classList.remove('is-b1');
         overlay.classList.add('is-b2');
-        if (canPlaySfx) {
-          splashTimers.push(setTimeout(() => { if (splashActive) sfxShockPop(); }, 65));
-        }
       }, 500));
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        playSplashCue2();
+      }, 520));
 
-      // BEAT 3 (900ms -> 1500ms): Anticipation -> High arc jump -> Pudding touchdown -> Lotus dip -> Deep Butler Bow + #CCFF00 Red-Carpet Beam
+      // BEAT 3 (900ms -> 1500ms): Anticipation -> High arc jump + Speed-lines -> Pudding touchdown + Camera Impact Bounce + Butler Bow + #CCFF00 Red-Carpet Beam
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         overlay.classList.remove('is-b2');
         overlay.classList.add('is-b3');
-        if (canPlaySfx) {
-          splashTimers.push(setTimeout(() => { if (splashActive) sfxRibbit(); }, 80));
-        }
       }, 900));
-
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
+        playSplashCue3();
+      }, 920));
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        overlay.classList.add('is-cam-impact');
+      }, 1190));
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        overlay.classList.remove('is-cam-impact');
         overlay.classList.add('is-b3-bow');
         const svg = frogSlot.querySelector('.frog-svg');
         if (svg) svg.setAttribute('data-state', 'start');
-        if (canPlaySfx) sfxFlip();
-      }, 1240));
+      }, 1260));
 
-      // BEAT 4 (1500ms -> 2500ms): Star eyes, fast wave, 16-piece brand confetti, slow halo, 3 #CCFF00 stars, Speech Bubble + 5-beat lip-sync, LVUP! Logo shimmer
+      // BEAT 4 (1500ms -> 2550ms): Star eyes, fast wave, 20-piece 3D confetti, Speech Bubble + 5-beat lip-sync, Kinetic L-V-U-P-! + 3-Track Studio Jingle
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        playSplashJingle3Track();
+      }, 1480));
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         overlay.classList.remove('is-b3', 'is-b3-bow');
@@ -3427,15 +3917,18 @@
           triggerMascotLipSync(svg, 5, 110);
         }
         launchSplashConfetti();
-        if (canPlaySfx) sfxComplete();
       }, 1500));
 
-      // BEAT 5 (2500ms -> 3050ms): Cheeky 1-eye wink (140ms) -> Pixel-accurate FLIP glide into Global Mascot + 50ms Staggered Reveal
+      // BEAT 5 (2550ms -> 3050ms): Cheeky wink (130ms) + wink-pop & silk swoosh -> Pixel-accurate FLIP into Global Mascot + 50ms Staggered Reveal
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         overlay.classList.remove('is-b4');
         overlay.classList.add('is-b5');
-      }, 2500));
+      }, 2550));
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        playSplashCue5();
+      }, 2600));
 
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
@@ -3460,12 +3953,12 @@
           runAppStaggerReveal();
         });
         splashRafIds.push(rafId);
-      }, 2640));
+      }, 2680));
 
       // Clean unmount & handoff to Global Mascot at 3050ms
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
-        finishSplashOverlay(false);
+        finishSplashOverlay(false, false);
       }, 3050));
     }
 
