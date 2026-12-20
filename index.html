@@ -797,7 +797,7 @@
       </div>
 
       <div class="kid-hide flex items-center gap-1.5">
-        <select id="mod-filter" aria-label="Dạng bài" onchange="startSession()"
+        <select id="mod-filter" aria-label="Dạng bài" onchange="this.blur(); startSession()"
           class="min-h-[38px] max-w-[150px] bg-white border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
           <option value="ALL">11 dạng</option>
           <option value="1">1. Nghe & chọn</option>
@@ -824,23 +824,34 @@
       <!-- Kid Mode Confetti Layer (pointer-events-none) -->
       <div id="stage-confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true"></div>
 
-      <!-- Stage Top Row: Frog Mascot + Concise Mode Title + Minimal Badges -->
+      <!-- Stage Top Row: Frog Mascot + Concise Mode Title + Retry Marker + Lightbulb Hint + Minimal Badges -->
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
-        <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
           <button id="mascot-main-btn" type="button" onclick="tapMascot(this)" aria-label="Chú ếch LVUP"
             class="frog-btn w-[56px] h-[56px] sm:w-[74px] sm:h-[74px] shrink-0">
             <span id="mascot-main-slot" class="w-full h-full block"></span>
           </button>
           <h2 id="mod-title" class="neo-display text-[17px] sm:text-[20px] text-[#131313] uppercase truncate">NGHE & CHỌN</h2>
+          <span id="retry-badge" title="Ôn lại" aria-label="Thẻ ôn lại"
+            class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1C46F5] border border-[#131313] text-[#D2FF52] font-mono text-xs font-extrabold shrink-0">↺</span>
         </div>
 
-        <div class="kid-hide flex items-center gap-1.5 flex-wrap justify-end shrink-0">
-          <span id="lang-badge" class="hidden px-2 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">ZH</span>
-          <span id="srs-badge" class="px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">S1</span>
-          <span id="leech-badge" class="hidden px-2 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">YẾU</span>
-          <span id="tag-badge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] micro-label font-bold"></span>
+        <div class="flex items-center gap-1.5 justify-end shrink-0">
+          <button id="btn-prog-hint" type="button" onclick="triggerProgressiveHint()" aria-label="Gợi ý (H)" title="Gợi ý (H)"
+            class="neo-btn-sm w-9 min-h-[36px] rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52] transition-opacity">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </button>
+          <div class="kid-hide flex items-center gap-1.5 flex-wrap justify-end">
+            <span id="lang-badge" class="hidden px-2 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">ZH</span>
+            <span id="srs-badge" class="px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">S1</span>
+            <span id="leech-badge" class="hidden px-2 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">YẾU</span>
+            <span id="tag-badge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] micro-label font-bold"></span>
+          </div>
         </div>
       </div>
+
+      <!-- Compact Progressive Hint Reveal Strip (Hidden until triggered) -->
+      <div id="prog-hint-bar" class="hidden pt-3 flex flex-wrap items-center justify-center gap-2 stage-swap"></div>
 
       <!-- Dynamic Quiz Stage (Generous Whitespace) -->
       <div id="stage" class="my-auto py-6 sm:py-9 flex flex-col items-center justify-center w-full"></div>
@@ -1352,7 +1363,8 @@
 
     let questions = [], qIdx = 0, score = 0, elapsed = 0, timerId = null, records = [];
     let combo = 0, maxCombo = 0, hearts = 5, sessionStartRankLv = 1;
-    let usedHintThisQ = false, hintRevealCount = 0;
+    let usedHintThisQ = false, hintRevealCount = 0, progHintStep = 0;
+    let sessionXpAwardedIds = new Set(), sessionRetryCounts = {};
     let speechRate = 1, audioCtx = null, recorder = null, activeMediaStream = null, chunks = [];
     let hasRecordedThisQ = false, speakWarnedThisQ = false;
     let spellPick = [], spellHist = [], sentPick = [], gridPick = null, gridMatched = 0, gridTargetCount = 4, cardFlipped = false;
@@ -3104,6 +3116,8 @@
       setMascotState('idle', 0);
       qIdx = 0; score = 0; elapsed = 0; records = [];
       combo = 0; maxCombo = 0; hearts = 5;
+      sessionXpAwardedIds = new Set();
+      sessionRetryCounts = {};
       sessionStartRankLv = getLevelInfo().lv;
       updateComboUI(false);
       renderHearts();
@@ -3162,9 +3176,17 @@
       stopRecordingCleanup();
       usedHintThisQ = false;
       hintRevealCount = 0;
+      progHintStep = 0;
       hasRecordedThisQ = false;
       speakWarnedThisQ = false;
       lastAnswerSnapshot = null;
+
+      const hintBar = document.getElementById('prog-hint-bar');
+      if (hintBar) {
+        hintBar.innerHTML = '';
+        hintBar.classList.add('hidden');
+      }
+      setHintButtonState(true, false);
 
       const stageCard = document.getElementById('stage-card');
       if (stageCard) {
@@ -3222,6 +3244,8 @@
         const srsBadge = document.getElementById('srs-badge');
         const leechBadge = document.getElementById('leech-badge');
         const tagBadge = document.getElementById('tag-badge');
+        const retryBadge = document.getElementById('retry-badge');
+        if (retryBadge) retryBadge.classList.toggle('hidden', !qEntry.isRetry);
         if (langBadge) {
           langBadge.textContent = item.lang.toUpperCase();
           langBadge.classList.toggle('hidden', item.lang !== 'zh');
@@ -3532,6 +3556,128 @@
       }
     }
 
+    // ---- Successive Relearning (Re-queue missed/forgotten card 2–3 cards ahead, no infinite loop) ----
+    const MAX_RETRIES_PER_WORD = 5;
+
+    function scheduleRelearnCard(q) {
+      if (!q || !q.item || q._requeued) return false;
+      const wordId = q.item.id;
+      const curRetries = Number(sessionRetryCounts[wordId]) || 0;
+      if (curRetries >= MAX_RETRIES_PER_WORD) return false;
+
+      // Avoid duplicate pending retry of the exact same word already in queue ahead
+      const alreadyPending = questions.slice(qIdx + 1).some(entry => entry && entry.isRetry && entry.item && entry.item.id === wordId);
+      if (alreadyPending) {
+        q._requeued = true;
+        return false;
+      }
+
+      q._requeued = true;
+      sessionRetryCounts[wordId] = curRetries + 1;
+
+      const remaining = questions.length - 1 - qIdx;
+      let insertAt;
+      if (remaining < 2) {
+        insertAt = questions.length;
+      } else {
+        const gap = remaining >= 3 ? (2 + Math.floor(Math.random() * 2)) : 2;
+        insertAt = Math.min(questions.length, qIdx + 1 + gap);
+      }
+
+      const retryEntry = {
+        num: questions.length + 1,
+        mod: q.mod,
+        item: q.item,
+        isRetry: true
+      };
+      questions.splice(insertAt, 0, retryEntry);
+
+      // Refresh counter total immediately
+      const counterEl = document.getElementById('q-counter');
+      if (counterEl) counterEl.textContent = `${Math.min(qIdx + 1, questions.length)}/${questions.length}`;
+      return true;
+    }
+
+    // ---- 3-Step Progressive Hinting (Icon Lightbulb + Key H) ----
+    function setHintButtonState(visible = true, active = false) {
+      const btn = document.getElementById('btn-prog-hint');
+      if (!btn) return;
+      btn.disabled = !visible;
+      btn.classList.toggle('hidden', !visible);
+      btn.classList.toggle('bg-[#D2FF52]', active);
+      btn.classList.toggle('bg-[#F7F7F7]', !active);
+    }
+
+    function buildStep1WordMask(word, lang = 'en') {
+      const clean = String(word || '').trim();
+      if (!clean) return '_';
+      const chars = [...clean];
+      if (lang === 'zh' || isCjk(clean)) {
+        if (chars.length <= 1) return `_ · 1 chữ`;
+        return `${chars[0]} ${chars.slice(1).map(() => '_').join(' ')} · ${chars.length} chữ`;
+      }
+      return chars.map((ch, idx) => {
+        if (idx === 0) return ch.toLowerCase();
+        if (ch === ' ') return '\u00A0\u00A0';
+        if (ch === '-' || ch === "'") return ch;
+        return '_';
+      }).join(' ');
+    }
+
+    function triggerProgressiveHint() {
+      const q = questions[qIdx];
+      if (!q || !q.item) return;
+      const fbOpen = !document.getElementById('feedback')?.classList.contains('hidden');
+      if (fbOpen) return;
+      if (q.mod === 11 && cardFlipped) return;
+      if (progHintStep >= 3) return;
+
+      const item = q.item;
+      const itemLang = item.lang === 'zh' || isCjk(item.word) ? 'zh' : 'en';
+      const hintBar = document.getElementById('prog-hint-bar');
+      progHintStep++;
+      usedHintThisQ = true;
+      sfxPop();
+
+      if (progHintStep === 1) {
+        const mask = buildStep1WordMask(item.word, itemLang);
+        if (hintBar) {
+          hintBar.innerHTML = `<span class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold tracking-wider text-[#131313]">${escHtml(mask)}</span>`;
+          hintBar.classList.remove('hidden');
+        }
+        setHintButtonState(true, true);
+      } else if (progHintStep === 2) {
+        const mask = buildStep1WordMask(item.word, itemLang);
+        const phonetic = item.ipa || (itemLang === 'zh' ? '🔊' : `/${item.word.toLowerCase()}/`);
+        speak(item.word, 1, itemLang);
+        if (hintBar) {
+          hintBar.innerHTML = `
+            <span class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold tracking-wider text-[#131313]">${escHtml(mask)}</span>
+            <span class="px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold text-[#131313]">${escHtml(phonetic)}</span>`;
+          hintBar.classList.remove('hidden');
+        }
+        setHintButtonState(true, true);
+      } else {
+        // Step 3: Reveal full answer or flip Flashcard, then hide/disable hint button
+        if (q.mod === 11) {
+          if (hintBar) {
+            hintBar.innerHTML = '';
+            hintBar.classList.add('hidden');
+          }
+          flipCard();
+        } else {
+          if (hintBar) {
+            hintBar.innerHTML = `
+              <span class="px-3.5 py-1 rounded-full bg-[#131313] border-[1.5px] border-[#131313] text-[#D2FF52] text-xs sm:text-sm font-extrabold">
+                ${escHtml(item.word)} · ${escHtml(item.meaning)}
+              </span>`;
+            hintBar.classList.remove('hidden');
+          }
+          setHintButtonState(false, false);
+        }
+      }
+    }
+
     // ---- Hint Helpers for Mod 2 & Mod 9 (-5 XP) ----
     function applyHintPenalty() {
       if (!usedHintThisQ) {
@@ -3585,6 +3731,14 @@
       const srsRow = document.getElementById('fc-srs-row');
       if (srsRow && cardFlipped) {
         srsRow.classList.remove('hidden');
+      }
+      if (cardFlipped) {
+        setHintButtonState(false, false);
+        const hintBar = document.getElementById('prog-hint-bar');
+        if (hintBar) {
+          hintBar.innerHTML = '';
+          hintBar.classList.add('hidden');
+        }
       }
     }
 
@@ -3664,6 +3818,12 @@
 
     function applyAnswerOutcome(q, ok, userVal, ansVal) {
       records.push({ num: q.num, item: q.item, userVal: userVal || '(trống)', ansVal, ok });
+      setHintButtonState(false, false);
+      const hintBar = document.getElementById('prog-hint-bar');
+      if (hintBar) {
+        hintBar.innerHTML = '';
+        hintBar.classList.add('hidden');
+      }
 
       // Save pre-answer SM-2 snapshot so user can refine with 1/2/3/4 cleanly without double-counting
       lastAnswerSnapshot = {
@@ -3684,10 +3844,12 @@
         score++;
         combo++;
         if (combo > maxCombo) maxCombo = combo;
+        const alreadyAwarded = sessionXpAwardedIds.has(q.item.id);
         const comboBonus = (!usedHintThisQ && combo >= 5) ? 10 : (!usedHintThisQ && combo >= 3) ? 5 : 0;
-        earnedXp = 10 + comboBonus;
+        earnedXp = alreadyAwarded ? 0 : (10 + comboBonus);
+        if (!alreadyAwarded) sessionXpAwardedIds.add(q.item.id);
         const prevLvBeforeAns = getLevelInfo().lv;
-        profile.xp = (Number(profile.xp) || 0) + earnedXp;
+        if (earnedXp > 0) profile.xp = (Number(profile.xp) || 0) + earnedXp;
 
         recordStudyActivity(earnedXp);
         if (profile.kidMode) {
@@ -3708,10 +3870,14 @@
           setMascotState('happy', 1500);
         }
 
+        const xpLabel = earnedXp > 0
+          ? `+${earnedXp} XP · S${q.item.srs} · ${sm2Res.intervalText}`
+          : `S${q.item.srs} · ${sm2Res.intervalText}`;
+
         showFeedbackBanner({
           ok: true,
           title: combo >= 3 ? `Combo x${combo}!` : 'Đúng!',
-          xpText: `+${earnedXp} XP · S${q.item.srs} · ${sm2Res.intervalText}`,
+          xpText: xpLabel,
           sub: `${q.item.word}${q.item.ipa ? ` (${q.item.ipa})` : ''}: ${q.item.meaning}`,
           item: q.item,
           activeQuality: 3
@@ -3719,6 +3885,7 @@
       } else {
         combo = 0;
         updateComboUI(false);
+        scheduleRelearnCard(q);
         if (profile.heartsMode) {
           hearts = Math.max(0, hearts - 1);
           renderHearts();
@@ -3749,6 +3916,9 @@
       if (!q || !q.item) return;
       sfxPop();
       const res = applySm2Rating(q.item, quality, lastAnswerSnapshot);
+      if (quality === 1) {
+        scheduleRelearnCard(q);
+      }
       saveVocab(false);
       showToast(`${res.label} · ${res.intervalText} · S${res.nextSrs}`);
       if (advance) nextQ();
@@ -3767,9 +3937,11 @@
         score++;
         combo++;
         if (combo > maxCombo) maxCombo = combo;
-        const earnedXp = quality === 4 ? 15 : quality === 3 ? 10 : 5;
+        const alreadyAwarded = sessionXpAwardedIds.has(q.item.id);
+        const earnedXp = alreadyAwarded ? 0 : (quality === 4 ? 15 : quality === 3 ? 10 : 5);
+        if (!alreadyAwarded) sessionXpAwardedIds.add(q.item.id);
         const prevLv = getLevelInfo().lv;
-        profile.xp = (Number(profile.xp) || 0) + earnedXp;
+        if (earnedXp > 0) profile.xp = (Number(profile.xp) || 0) + earnedXp;
         recordStudyActivity(earnedXp);
         if (profile.kidMode) {
           sfxKidDing();
@@ -3786,6 +3958,7 @@
       } else {
         combo = 0;
         updateComboUI(false);
+        scheduleRelearnCard(q);
         if (profile.heartsMode) {
           hearts = Math.max(0, hearts - 1);
           renderHearts();
@@ -4178,7 +4351,8 @@
           const ch = e.key.toUpperCase();
           const btn = [...document.querySelectorAll('#spell-pool button')]
             .find(b => b.textContent.trim() === ch && b.style.visibility !== 'hidden');
-          if (btn) pickLetter(ch, btn.id);
+          if (btn) { pickLetter(ch, btn.id); return; }
+          if (ch === 'H') { e.preventDefault(); triggerProgressiveHint(); return; }
         } else if (e.key === 'Backspace') {
           e.preventDefault(); popLetter();
         } else if (e.key === 'Enter') {
@@ -4186,7 +4360,16 @@
           const target = q.item.word.replace(/[^a-zA-Z0-9\u3400-\u9fff\uf900-\ufaff]/g, '').toUpperCase();
           submitAns(spellPick.join(''), target, 'letters');
         }
-      } else if (q.mod === 5 || q.mod === 6) {
+        return;
+      }
+
+      if (k === 'H') {
+        e.preventDefault();
+        triggerProgressiveHint();
+        return;
+      }
+
+      if (q.mod === 5 || q.mod === 6) {
         if (e.key === 'Backspace') { e.preventDefault(); undoChip(); }
         else if (e.key === 'Enter') { e.preventDefault(); submitAns(sentPick.map(x => x.w).join(' '), q.item.example, 'sentence'); }
       } else if (q.mod === 8) {
