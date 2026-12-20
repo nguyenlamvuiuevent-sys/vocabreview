@@ -332,7 +332,111 @@
     .thin-scroll::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 999px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
 
-    /* ---- Doodle Sticker Frog Mascot (60fps, transform & opacity only, 6 states) ---- */
+    /* ---- Global Persistent 60fps Organic Frog Mascot (Anatomical <g> Rig, Spring Physics, 6 States) ---- */
+    :root {
+      --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mascot-dock {
+      position: fixed;
+      right: 10px;
+      bottom: 82px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: none;
+      transform-origin: bottom right;
+      transition: transform 340ms var(--ease-mascot-spring), opacity 200ms var(--ease-out-ui);
+      will-change: transform;
+    }
+    .mascot-dock.is-dragging {
+      transition: none;
+    }
+    @media (min-width: 640px) {
+      .mascot-dock {
+        right: 22px;
+        bottom: 22px;
+      }
+    }
+
+    /* Prominent base size: 120px mobile, 144px desktop; scaled smoothly on GPU via transform: scale() in study mode */
+    .mascot-global-btn {
+      width: 120px;
+      height: 120px;
+      transform-origin: bottom right;
+      transition: transform 320ms var(--ease-mascot-spring);
+      touch-action: none;
+      cursor: grab;
+    }
+    .mascot-global-btn:active {
+      cursor: grabbing;
+    }
+    @media (min-width: 640px) {
+      .mascot-global-btn {
+        width: 144px;
+        height: 144px;
+      }
+    }
+    /* Study compact mode: ~74px on mobile (120 * 0.62), ~109px on desktop (144 * 0.76) via GPU scale() */
+    .mascot-dock[data-mode="study"] .mascot-global-btn {
+      transform: scale(0.62);
+    }
+    @media (min-width: 640px) {
+      .mascot-dock[data-mode="study"] .mascot-global-btn {
+        transform: scale(0.76);
+      }
+    }
+    .mascot-dock[data-mode="prominent"] .mascot-global-btn {
+      transform: scale(1);
+    }
+    .mascot-dock.is-kb-avoid .mascot-global-btn {
+      transform: scale(0.54);
+    }
+    @media (hover: hover) {
+      .mascot-dock[data-mode="study"] .mascot-global-btn:hover {
+        transform: scale(0.66);
+      }
+      .mascot-dock[data-mode="prominent"] .mascot-global-btn:hover {
+        transform: scale(1.05);
+      }
+    }
+    @media (min-width: 640px) and (hover: hover) {
+      .mascot-dock[data-mode="study"] .mascot-global-btn:hover {
+        transform: scale(0.81);
+      }
+    }
+
+    /* Micro Speech Bubble (enters from scale(0.92), never scale(0), crisp spring pop) */
+    .mascot-bubble {
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.92);
+      transform-origin: bottom right;
+      transition: transform 220ms var(--ease-mascot-spring), opacity 170ms var(--ease-out-ui);
+      background: #FFFFFF;
+      color: #131313;
+      border: 1.5px solid #131313;
+      border-radius: 16px;
+      box-shadow: 2px 2px 0 #131313;
+      padding: 6px 8px 6px 11px;
+      margin-bottom: 4px;
+      max-width: 210px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      position: relative;
+      will-change: transform, opacity;
+    }
+    .mascot-bubble.is-visible {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
     .frog-btn {
       position: relative;
       display: inline-flex;
@@ -341,282 +445,340 @@
       padding: 0;
       border: 0;
       background: transparent;
-      cursor: pointer;
-      touch-action: manipulation;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 140ms var(--ease-spring);
-    }
-    .frog-btn:active { transform: scale(0.85, 1.15); }
-    @keyframes frogTapSquish {
-      0% { transform: scale(1, 1); }
-      28% { transform: scale(0.85, 1.15); }
-      62% { transform: scale(1.1, 0.92); }
-      100% { transform: scale(1, 1); }
-    }
-    .frog-btn.is-tapped {
-      animation: frogTapSquish 340ms var(--ease-spring);
     }
 
+    /* Squash & Stretch Spring Jump on Tap */
+    @keyframes frogTapSquishJump {
+      0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
+      18%  { transform: translate3d(0, 5px, 0) scale(1.18, 0.78); }
+      48%  { transform: translate3d(0, -24px, 0) scale(0.86, 1.18); }
+      74%  { transform: translate3d(0, 3px, 0) scale(1.12, 0.88); }
+      89%  { transform: translate3d(0, -4px, 0) scale(0.97, 1.04); }
+      100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+    }
+    @keyframes frogGreetHop {
+      0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
+      25%  { transform: translate3d(0, 3px, 0) scale(1.1, 0.88); }
+      58%  { transform: translate3d(0, -10px, 0) scale(0.93, 1.08); }
+      100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+    }
+    @keyframes frogShadowJump {
+      0%, 100% { transform: scale(1, 1); opacity: 0.24; }
+      18%      { transform: scale(1.14, 1.08); opacity: 0.34; }
+      48%      { transform: scale(0.64, 0.72); opacity: 0.12; }
+      74%      { transform: scale(1.08, 1.04); opacity: 0.28; }
+    }
+    .frog-svg.is-tap-jumping .frog-actor {
+      animation: frogTapSquishJump 560ms var(--ease-mascot-spring) 1 !important;
+    }
+    .frog-svg.is-tap-jumping .mascot-shadow {
+      animation: frogShadowJump 560ms var(--ease-mascot-spring) 1 !important;
+    }
+    .frog-svg.is-greeting .frog-actor {
+      animation: frogGreetHop 400ms var(--ease-mascot-spring) 1;
+    }
+
+    /* Anatomical <g> Rigging: transform-box: fill-box + exact joint transform-origin */
     .frog-svg { width: 100%; height: 100%; overflow: visible; display: block; }
-    .frog-svg .frog-actor { transform-origin: 70px 110px; will-change: transform; }
-    .frog-svg .frog-part-pad { transform-origin: 70px 115px; will-change: transform; }
-    .frog-svg .frog-part-eyes { transform-origin: 70px 51px; will-change: transform; }
-    .frog-svg .frog-arm-l { transform-origin: 36px 76px; will-change: transform; }
-    .frog-svg .frog-arm-r { transform-origin: 104px 76px; will-change: transform; }
-    .frog-svg .frog-part-prop-egg { transform-origin: 70px 48px; will-change: transform, opacity; }
-    .frog-svg .frog-part-prop-blanket { transform-origin: 70px 104px; will-change: transform; }
-    .frog-svg .frog-part-prop-crown { transform-origin: 70px 44px; will-change: transform; }
-    .frog-svg .frog-part-prop-shades { transform-origin: 70px 51px; will-change: transform; }
-    .frog-svg .frog-smear-clone { transform-origin: 104px 72px; will-change: transform, opacity; }
-    .frog-svg .frog-part-fx-sweat { transform-origin: 104px 56px; will-change: transform, opacity; }
-    .frog-svg .frog-fx-star { transform-origin: center; transform-box: fill-box; will-change: transform, opacity; }
-    .frog-svg .frog-zzz-item { transform-origin: center; transform-box: fill-box; will-change: transform, opacity; }
-    .frog-svg .frog-ripple { transform-origin: 70px 116px; opacity: 0; will-change: transform, opacity; }
+    .frog-svg .mascot-shadow { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform, opacity; }
+    .frog-svg .mascot-pad { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
+    .frog-svg .frog-actor { transform-box: fill-box; transform-origin: 50% 92%; will-change: transform; }
+    .frog-svg .mascot-body { transform-box: fill-box; transform-origin: 50% 88%; will-change: transform; }
+    .frog-svg .mascot-head { transform-box: fill-box; transform-origin: 50% 85%; transition: transform 320ms var(--ease-mascot-spring); will-change: transform; }
+    .frog-svg .mascot-eyes { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 95ms var(--ease-out-ui); will-change: transform; }
+    .frog-svg .mascot-pupils { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform; }
+    .frog-svg .mascot-mouth { transform-box: fill-box; transform-origin: 50% 50%; }
+    .frog-svg .mascot-limbs { transform-box: fill-box; transform-origin: 50% 50%; }
+    .frog-svg .mascot-arm-l { transform-box: fill-box; transform-origin: 88% 36%; will-change: transform; }
+    .frog-svg .mascot-arm-r { transform-box: fill-box; transform-origin: 12% 36%; will-change: transform; }
+    .frog-svg .mascot-prop-crown { transform-box: fill-box; transform-origin: 50% 88%; will-change: transform; }
+    .frog-svg .mascot-prop-shades { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform, opacity; }
+    .frog-svg .frog-fx-star { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform, opacity; }
+    .frog-svg .mascot-thought-dot { transform-box: fill-box; transform-origin: 50% 50%; will-change: transform, opacity; }
+    .frog-svg .frog-ripple { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; will-change: transform, opacity; }
 
-    /* Smooth state toggling via data-state (GPU opacity & transform only, zero SVG re-render) */
+    /* Randomized JS Blink & Subtle Idle Head Tilt */
+    .frog-svg .mascot-eyes.is-blinking {
+      transform: scaleY(0.08);
+    }
+    .frog-svg[data-state="idle"] .mascot-head.is-tilt-l {
+      transform: rotate(-5.5deg) translateY(0.5px);
+    }
+    .frog-svg[data-state="idle"] .mascot-head.is-tilt-r {
+      transform: rotate(5.5deg) translateY(0.5px);
+    }
+
+    /* Smooth 6-State Cross-Fade via data-state (opacity + transform only) */
     .frog-svg .st-only {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 220ms var(--ease-neo), transform 260ms var(--ease-spring);
+      transition: opacity 200ms var(--ease-out-ui), transform 260ms var(--ease-mascot-spring);
     }
     .frog-svg[data-state="idle"] .st-idle,
     .frog-svg[data-state="happy"] .st-happy,
-    .frog-svg[data-state="combo"] .st-combo,
-    .frog-svg[data-state="wrong"] .st-wrong,
-    .frog-svg[data-state="sleep"] .st-sleep,
-    .frog-svg[data-state="crown"] .st-crown { opacity: 1; }
+    .frog-svg[data-state="excited"] .st-excited,
+    .frog-svg[data-state="oops"] .st-oops,
+    .frog-svg[data-state="thinking"] .st-thinking,
+    .frog-svg[data-state="celebrate"] .st-celebrate { opacity: 1; }
 
-    /* 1. IDLE: gentle bob on notched lily pad + occasional blink (~3.5s) + light arm sway */
-    @keyframes frogIdleBob {
-      0%, 100% { transform: translateY(0) scale(1, 1); }
-      50% { transform: translateY(-3px) scale(0.99, 1.02); }
+    /* 1. IDLE: Slow organic 3.2s breathing loop + light arm sway + synchronized soft shadow */
+    @keyframes mascotBreatheBody {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+      50%      { transform: translate3d(0, -2.2px, 0) scale(0.985, 1.028); }
     }
-    @keyframes frogIdlePad {
-      0%, 100% { transform: translateY(0) scaleX(1); }
-      50% { transform: translateY(1.5px) scaleX(1.02); }
+    @keyframes mascotBreatheHead {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50%      { transform: translate3d(0, -2.5px, 0); }
     }
-    @keyframes frogDotBlink {
-      0%, 88%, 96%, 100% { transform: scaleY(1); }
-      92% { transform: scaleY(0.12); }
+    @keyframes mascotBreathePad {
+      0%, 100% { transform: translate3d(0, 0, 0) scaleX(1); }
+      50%      { transform: translate3d(0, 1.2px, 0) scaleX(1.018); }
+    }
+    @keyframes mascotBreatheShadow {
+      0%, 100% { transform: scale(1, 1); opacity: 0.24; }
+      50%      { transform: scale(0.95, 0.96); opacity: 0.2; }
     }
     @keyframes frogArmSwayL {
       0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(-9deg); }
+      50%      { transform: rotate(-8deg); }
     }
     @keyframes frogArmSwayR {
       0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(9deg); }
+      50%      { transform: rotate(8deg); }
     }
-    .frog-svg[data-state="idle"] .frog-actor {
-      animation: frogIdleBob 2.6s var(--ease-neo) infinite;
+    .frog-svg[data-state="idle"] .mascot-body {
+      animation: mascotBreatheBody 3.2s var(--ease-out-ui) infinite;
     }
-    .frog-svg[data-state="idle"] .frog-part-pad {
-      animation: frogIdlePad 2.6s var(--ease-neo) 0.22s infinite;
+    .frog-svg[data-state="idle"] .mascot-head:not(.is-tilt-l):not(.is-tilt-r) {
+      animation: mascotBreatheHead 3.2s var(--ease-out-ui) infinite;
     }
-    .frog-svg[data-state="idle"] .frog-eyes-dots {
-      transform-origin: 70px 51px;
-      animation: frogDotBlink 3.5s ease-in-out infinite;
+    .frog-svg[data-state="idle"] .mascot-pad {
+      animation: mascotBreathePad 3.2s var(--ease-out-ui) 0.18s infinite;
     }
-    .frog-svg[data-state="idle"] .frog-arm-l {
-      animation: frogArmSwayL 2.6s ease-in-out infinite;
+    .frog-svg[data-state="idle"] .mascot-shadow {
+      animation: mascotBreatheShadow 3.2s var(--ease-out-ui) infinite;
     }
-    .frog-svg[data-state="idle"] .frog-arm-r {
-      animation: frogArmSwayR 2.6s ease-in-out infinite;
+    .frog-svg[data-state="idle"] .mascot-arm-l {
+      animation: frogArmSwayL 3.2s var(--ease-out-ui) infinite;
+    }
+    .frog-svg[data-state="idle"] .mascot-arm-r {
+      animation: frogArmSwayR 3.2s var(--ease-out-ui) infinite;
     }
 
-    /* 2. HAPPY (Correct): Anticipation squash -> stretch jump (-22px) -> elastic landing + green clone-hand smears */
+    /* 2. HAPPY: Squash & stretch spring jump + joyful wave + dynamic shadow */
     @keyframes frogHappyJump {
-      0% { transform: translateY(0) scale(1, 1); }
-      18% { transform: translateY(4px) scale(1.18, 0.78); }
-      46% { transform: translateY(-22px) scale(0.86, 1.18); }
-      72% { transform: translateY(2px) scale(1.12, 0.88); }
-      88% { transform: translateY(-3px) scale(0.97, 1.04); }
-      100% { transform: translateY(0) scale(1, 1); }
+      0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
+      16%  { transform: translate3d(0, 4px, 0) scale(1.18, 0.78); }
+      46%  { transform: translate3d(0, -21px, 0) scale(0.86, 1.18); }
+      74%  { transform: translate3d(0, 2.5px, 0) scale(1.12, 0.88); }
+      90%  { transform: translate3d(0, -3px, 0) scale(0.97, 1.04); }
+      100% { transform: translate3d(0, 0, 0) scale(1, 1); }
     }
     @keyframes frogHappyArmR {
-      0% { transform: rotate(0deg); }
-      20% { transform: rotate(12deg); }
-      46% { transform: rotate(-56deg) scale(1.06); }
-      78% { transform: rotate(-18deg); }
-      100% { transform: rotate(0deg); }
+      0%, 100% { transform: rotate(0deg); }
+      20%      { transform: rotate(10deg); }
+      48%      { transform: rotate(-58deg); }
+      76%      { transform: rotate(-16deg); }
     }
     @keyframes frogHappyArmL {
       0%, 100% { transform: rotate(0deg); }
-      46% { transform: rotate(38deg); }
-    }
-    @keyframes frogSmearScatter1 {
-      0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.65); }
-      30% { opacity: 0.92; transform: translate(8px, -16px) rotate(-18deg) scale(0.95); }
-      100% { opacity: 0; transform: translate(18px, -30px) rotate(-32deg) scale(0.55); }
-    }
-    @keyframes frogSmearScatter2 {
-      0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
-      32% { opacity: 0.85; transform: translate(15px, -8px) rotate(6deg) scale(0.9); }
-      100% { opacity: 0; transform: translate(26px, -14px) rotate(16deg) scale(0.5); }
-    }
-    @keyframes frogSmearScatter3 {
-      0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.55); }
-      34% { opacity: 0.8; transform: translate(11px, 4px) rotate(22deg) scale(0.85); }
-      100% { opacity: 0; transform: translate(22px, 11px) rotate(34deg) scale(0.45); }
-    }
-    @keyframes frogSmearScatter4 {
-      0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.5); }
-      30% { opacity: 0.78; transform: translate(-2px, -22px) rotate(-36deg) scale(0.82); }
-      100% { opacity: 0; transform: translate(4px, -36px) rotate(-52deg) scale(0.42); }
+      48%      { transform: rotate(42deg); }
     }
     .frog-svg[data-state="happy"] .frog-actor {
-      animation: frogHappyJump 740ms var(--ease-neo) 2;
+      animation: frogHappyJump 700ms var(--ease-mascot-spring) 2;
     }
-    .frog-svg[data-state="happy"] .frog-arm-r {
-      animation: frogHappyArmR 740ms var(--ease-neo) 2;
+    .frog-svg[data-state="happy"] .mascot-shadow {
+      animation: frogShadowJump 700ms var(--ease-mascot-spring) 2;
     }
-    .frog-svg[data-state="happy"] .frog-arm-l {
-      animation: frogHappyArmL 740ms var(--ease-neo) 2;
+    .frog-svg[data-state="happy"] .mascot-arm-r {
+      animation: frogHappyArmR 700ms var(--ease-mascot-spring) 2;
     }
-    .frog-svg[data-state="happy"] .frog-smear-1 { animation: frogSmearScatter1 740ms var(--ease-neo) 2; }
-    .frog-svg[data-state="happy"] .frog-smear-2 { animation: frogSmearScatter2 740ms var(--ease-neo) 60ms 2; }
-    .frog-svg[data-state="happy"] .frog-smear-3 { animation: frogSmearScatter3 740ms var(--ease-neo) 110ms 2; }
-    .frog-svg[data-state="happy"] .frog-smear-4 { animation: frogSmearScatter4 740ms var(--ease-neo) 40ms 2; }
+    .frog-svg[data-state="happy"] .mascot-arm-l {
+      animation: frogHappyArmL 700ms var(--ease-mascot-spring) 2;
+    }
 
-    /* 3. COMBO (Combo x3+): Shades + rhythmic tilted groove + burst stars + foot ripple */
-    @keyframes frogComboGroove {
-      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1.03, 0.97); }
-      25% { transform: translateY(-7px) rotate(0deg) scale(0.95, 1.07); }
-      50% { transform: translateY(0) rotate(6deg) scale(1.03, 0.97); }
-      75% { transform: translateY(-7px) rotate(0deg) scale(0.95, 1.07); }
+    /* 3. EXCITED (Combo x3+): Shades + rhythmic spring groove + twinkling stars */
+    @keyframes frogExcitedGroove {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg) scale(1.04, 0.96); }
+      25%      { transform: translate3d(0, -8px, 0) rotate(0deg) scale(0.94, 1.08); }
+      50%      { transform: translate3d(0, 0, 0) rotate(6deg) scale(1.04, 0.96); }
+      75%      { transform: translate3d(0, -8px, 0) rotate(0deg) scale(0.94, 1.08); }
     }
-    @keyframes frogComboArmL {
-      0%, 100% { transform: rotate(28deg); }
-      50% { transform: rotate(-16deg); }
+    @keyframes frogExcitedArmL {
+      0%, 100% { transform: rotate(32deg); }
+      50%      { transform: rotate(-16deg); }
     }
-    @keyframes frogComboArmR {
+    @keyframes frogExcitedArmR {
       0%, 100% { transform: rotate(-16deg); }
-      50% { transform: rotate(28deg); }
+      50%      { transform: rotate(32deg); }
     }
     @keyframes frogShadesPop {
-      0% { transform: translateY(-10px) scale(0.9); opacity: 0; }
-      65% { transform: translateY(1px) scale(1.05); opacity: 1; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
+      0%   { transform: translate3d(0, -10px, 0) scale(0.92); opacity: 0; }
+      70%  { transform: translate3d(0, 1px, 0) scale(1.04); opacity: 1; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
     }
-    @keyframes frogComboRipple {
-      0% { opacity: 0.7; transform: scale(0.84); }
-      100% { opacity: 0; transform: scale(1.24); }
+    @keyframes frogRipplePulse {
+      0%   { opacity: 0.72; transform: scale(0.86); }
+      100% { opacity: 0; transform: scale(1.26); }
     }
-    .frog-svg[data-state="combo"] .frog-actor {
-      animation: frogComboGroove 920ms var(--ease-neo) infinite;
+    .frog-svg[data-state="excited"] .frog-actor {
+      animation: frogExcitedGroove 860ms var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="combo"] .frog-arm-l {
-      animation: frogComboArmL 920ms var(--ease-neo) infinite;
+    .frog-svg[data-state="excited"] .mascot-shadow {
+      animation: frogShadowJump 860ms var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="combo"] .frog-arm-r {
-      animation: frogComboArmR 920ms var(--ease-neo) infinite;
+    .frog-svg[data-state="excited"] .mascot-arm-l {
+      animation: frogExcitedArmL 860ms var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="combo"] .frog-part-prop-shades {
-      animation: frogShadesPop 280ms var(--ease-spring) both;
+    .frog-svg[data-state="excited"] .mascot-arm-r {
+      animation: frogExcitedArmR 860ms var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="combo"] .frog-ripple {
-      animation: frogComboRipple 920ms var(--ease-neo) infinite;
+    .frog-svg[data-state="excited"] .mascot-prop-shades {
+      animation: frogShadesPop 260ms var(--ease-mascot-spring) both;
+    }
+    .frog-svg[data-state="excited"] .frog-ripple {
+      animation: frogRipplePulse 860ms var(--ease-out-ui) infinite;
     }
 
-    /* 4. WRONG (Encouraging): gentle bounce-wobble + cheering arm wave + soft sweat/heart sparkle */
-    @keyframes frogWrongShake {
-      0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-      20% { transform: translateY(2px) rotate(-5deg) scale(1.04, 0.96); }
-      48% { transform: translateY(-4px) rotate(4deg) scale(0.97, 1.04); }
-      74% { transform: translateY(1px) rotate(-2.5deg) scale(1.02, 0.98); }
+    /* 4. OOPS (Wrong / Encouraging): Gentle comforting head-shake + rosy blush + floating cheer heart */
+    @keyframes frogOopsHeadShake {
+      0%, 100% { transform: rotate(0deg); }
+      20%      { transform: rotate(-8deg); }
+      46%      { transform: rotate(7deg); }
+      72%      { transform: rotate(-4deg); }
+    }
+    @keyframes frogOopsBody {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+      35%      { transform: translate3d(0, 2px, 0) scale(1.05, 0.95); }
+      70%      { transform: translate3d(0, -3px, 0) scale(0.98, 1.03); }
     }
     @keyframes frogCheerHeart {
-      0% { opacity: 0; transform: translateY(6px) scale(0.6); }
-      35% { opacity: 1; transform: translateY(-4px) scale(1.08); }
-      78% { opacity: 0.95; transform: translateY(-10px) scale(1); }
-      100% { opacity: 0; transform: translateY(-16px) scale(0.85); }
+      0%   { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.75); }
+      35%  { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.08); }
+      80%  { opacity: 0.95; transform: translate3d(0, -11px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, -17px, 0) scale(0.88); }
     }
     @keyframes frogEncourageArm {
       0%, 100% { transform: rotate(0deg); }
-      35% { transform: rotate(-36deg); }
-      70% { transform: rotate(-16deg); }
+      35%      { transform: rotate(-40deg); }
+      70%      { transform: rotate(-16deg); }
     }
-    .frog-svg[data-state="wrong"] .frog-actor {
-      animation: frogWrongShake 620ms var(--ease-neo) 2;
+    .frog-svg[data-state="oops"] .mascot-head {
+      animation: frogOopsHeadShake 580ms var(--ease-mascot-spring) 2;
     }
-    .frog-svg[data-state="wrong"] .frog-part-fx-cheer {
-      transform-origin: 108px 46px;
+    .frog-svg[data-state="oops"] .mascot-body {
+      animation: frogOopsBody 580ms var(--ease-mascot-spring) 2;
+    }
+    .frog-svg[data-state="oops"] .frog-part-fx-cheer {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
       will-change: transform, opacity;
-      animation: frogCheerHeart 1.25s var(--ease-neo) infinite;
+      animation: frogCheerHeart 1.25s var(--ease-out-ui) infinite;
     }
-    .frog-svg[data-state="wrong"] .frog-arm-r {
-      animation: frogEncourageArm 520ms var(--ease-spring) 2;
-    }
-    .frog-svg[data-state="wrong"] .frog-arm-l {
-      animation: frogArmSwayL 640ms ease-in-out 2;
+    .frog-svg[data-state="oops"] .mascot-arm-r {
+      animation: frogEncourageArm 520ms var(--ease-mascot-spring) 2;
     }
 
-    /* 5. SLEEP: wrapped in thick-outlined white blanket + slow steady breathing + slanted Zzz */
-    @keyframes frogSleepBreath {
-      0%, 100% { transform: scale(1, 1); }
-      50% { transform: scale(1.05, 0.96); }
+    /* 5. THINKING (Waiting / Idle >18s): Curious head tilt + beckoning wave + floating thought dots */
+    @keyframes frogThinkHead {
+      0%, 100% { transform: rotate(-7deg) translate3d(0, 0, 0); }
+      50%      { transform: rotate(-10deg) translate3d(0, -2px, 0); }
     }
-    @keyframes frogZzzDrift {
-      0% { opacity: 0; transform: translate(0px, 0px) rotate(-8deg) scale(0.7); }
-      25% { opacity: 1; transform: translate(4px, -6px) rotate(-4deg) scale(1); }
-      82% { opacity: 0.85; transform: translate(11px, -18px) rotate(4deg) scale(1.06); }
-      100% { opacity: 0; transform: translate(14px, -23px) rotate(8deg) scale(0.9); }
+    @keyframes frogThinkWave {
+      0%, 100% { transform: rotate(-14deg); }
+      40%      { transform: rotate(-44deg); }
+      65%      { transform: rotate(-22deg); }
+      85%      { transform: rotate(-40deg); }
     }
-    .frog-svg[data-state="sleep"] .frog-actor {
-      animation: frogSleepBreath 3.2s ease-in-out infinite;
+    @keyframes mascotThoughtFloat {
+      0%, 100% { opacity: 0.45; transform: translate3d(0, 0, 0) scale(0.88); }
+      50%      { opacity: 1; transform: translate3d(2px, -5px, 0) scale(1.12); }
     }
-    .frog-svg[data-state="sleep"] .frog-zzz-1 { animation: frogZzzDrift 2.6s ease-out 0s infinite; }
-    .frog-svg[data-state="sleep"] .frog-zzz-2 { animation: frogZzzDrift 2.6s ease-out 0.85s infinite; }
-    .frog-svg[data-state="sleep"] .frog-zzz-3 { animation: frogZzzDrift 2.6s ease-out 1.7s infinite; }
+    .frog-svg[data-state="thinking"] .mascot-head {
+      animation: frogThinkHead 2.8s var(--ease-out-ui) infinite;
+    }
+    .frog-svg[data-state="thinking"] .mascot-body {
+      animation: mascotBreatheBody 3.2s var(--ease-out-ui) infinite;
+    }
+    .frog-svg[data-state="thinking"] .mascot-arm-r {
+      animation: frogThinkWave 2.2s var(--ease-mascot-spring) infinite;
+    }
+    .frog-svg[data-state="thinking"] .mascot-thought-1 { animation: mascotThoughtFloat 1.8s var(--ease-out-ui) 0s infinite; }
+    .frog-svg[data-state="thinking"] .mascot-thought-2 { animation: mascotThoughtFloat 1.8s var(--ease-out-ui) 0.3s infinite; }
+    .frog-svg[data-state="thinking"] .mascot-thought-3 { animation: mascotThoughtFloat 1.8s var(--ease-out-ui) 0.6s infinite; }
 
-    /* 6. CROWN (100% / Rank Up): Gold crown tilt + raised celebrating arms + sparkling stars/dots */
-    @keyframes frogCrownBounce {
-      0%, 100% { transform: translateY(0) scale(1.02, 0.98); }
-      45% { transform: translateY(-8px) scale(0.95, 1.06); }
+    /* 6. CELEBRATE (Correct / Goal / Rank Up): Big spring jump + gold crown + sparkling stars */
+    @keyframes frogCelebrateJump {
+      0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
+      16%  { transform: translate3d(0, 4px, 0) scale(1.16, 0.8); }
+      46%  { transform: translate3d(0, -18px, 0) scale(0.88, 1.15); }
+      74%  { transform: translate3d(0, 2px, 0) scale(1.09, 0.91); }
+      100% { transform: translate3d(0, 0, 0) scale(1, 1); }
     }
     @keyframes frogCrownTilt {
-      0%, 100% { transform: rotate(-6deg) translateY(0); }
-      50% { transform: rotate(6deg) translateY(-2.5px); }
+      0%, 100% { transform: rotate(-6deg) translate3d(0, 0, 0); }
+      50%      { transform: rotate(6deg) translate3d(0, -2.5px, 0); }
     }
     @keyframes frogCheerArmL {
-      0%, 100% { transform: rotate(48deg); }
-      50% { transform: rotate(62deg); }
+      0%, 100% { transform: rotate(46deg); }
+      50%      { transform: rotate(64deg); }
     }
     @keyframes frogCheerArmR {
-      0%, 100% { transform: rotate(-48deg); }
-      50% { transform: rotate(-62deg); }
+      0%, 100% { transform: rotate(-46deg); }
+      50%      { transform: rotate(-64deg); }
     }
     @keyframes frogStarPop {
-      0%, 100% { opacity: 0.35; transform: scale(0.55) rotate(-10deg); }
-      50% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+      0%, 100% { opacity: 0.4; transform: scale(0.65) rotate(-10deg); }
+      50%      { opacity: 1; transform: scale(1.18) rotate(12deg); }
     }
-    .frog-svg[data-state="crown"] .frog-actor {
-      animation: frogCrownBounce 1.35s var(--ease-neo) infinite;
+    .frog-svg[data-state="celebrate"] .frog-actor {
+      animation: frogCelebrateJump 880ms var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="crown"] .frog-part-prop-crown {
-      animation: frogCrownTilt 1.5s var(--ease-spring) infinite;
+    .frog-svg[data-state="celebrate"] .mascot-shadow {
+      animation: frogShadowJump 880ms var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="crown"] .frog-arm-l {
-      animation: frogCheerArmL 1.35s var(--ease-neo) infinite;
+    .frog-svg[data-state="celebrate"] .mascot-prop-crown {
+      animation: frogCrownTilt 1.1s var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="crown"] .frog-arm-r {
-      animation: frogCheerArmR 1.35s var(--ease-neo) infinite;
+    .frog-svg[data-state="celebrate"] .mascot-arm-l {
+      animation: frogCheerArmL 880ms var(--ease-mascot-spring) infinite;
     }
-    .frog-svg[data-state="combo"] .frog-fx-star-1,
-    .frog-svg[data-state="crown"] .frog-fx-star-1 { animation: frogStarPop 1.15s ease-in-out 0s infinite; }
-    .frog-svg[data-state="combo"] .frog-fx-star-2,
-    .frog-svg[data-state="crown"] .frog-fx-star-2 { animation: frogStarPop 1.15s ease-in-out 0.38s infinite; }
-    .frog-svg[data-state="crown"] .frog-fx-star-3 { animation: frogStarPop 1.2s ease-in-out 0.72s infinite; }
-    .frog-svg[data-state="crown"] .frog-fx-star-4 { animation: frogStarPop 1.2s ease-in-out 0.2s infinite; }
+    .frog-svg[data-state="celebrate"] .mascot-arm-r {
+      animation: frogCheerArmR 880ms var(--ease-mascot-spring) infinite;
+    }
+    .frog-svg[data-state="excited"] .frog-fx-star-1,
+    .frog-svg[data-state="celebrate"] .frog-fx-star-1,
+    .frog-svg[data-state="happy"] .frog-fx-star-1 { animation: frogStarPop 1.05s var(--ease-mascot-spring) 0s infinite; }
+    .frog-svg[data-state="excited"] .frog-fx-star-2,
+    .frog-svg[data-state="celebrate"] .frog-fx-star-2,
+    .frog-svg[data-state="happy"] .frog-fx-star-2 { animation: frogStarPop 1.05s var(--ease-mascot-spring) 0.32s infinite; }
+    .frog-svg[data-state="celebrate"] .frog-fx-star-3 { animation: frogStarPop 1.1s var(--ease-mascot-spring) 0.6s infinite; }
+    .frog-svg[data-state="celebrate"] .frog-fx-star-4 { animation: frogStarPop 1.1s var(--ease-mascot-spring) 0.18s infinite; }
 
-    /* Tap Easter Egg Ripple under Lily Pad */
+    /* Tap Ripple & Mini Burst Particles around Global Mascot (GPU transform & opacity only) */
     @keyframes frogTapRipple {
-      0% { opacity: 0.75; transform: scale(0.86); }
-      100% { opacity: 0; transform: scale(1.3); }
+      0%   { opacity: 0.78; transform: scale(0.86); }
+      100% { opacity: 0; transform: scale(1.32); }
     }
     .frog-svg.is-rippling .frog-ripple {
-      animation: frogTapRipple 520ms var(--ease-neo) forwards;
+      animation: frogTapRipple 500ms var(--ease-out-ui) forwards;
+    }
+    @keyframes mascotMiniSpark {
+      0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate3d(var(--dx, 0px), var(--dy, -40px), 0) scale(1.05) rotate(var(--rot, 160deg)); }
+    }
+    .mascot-spark-dot {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid #131313;
+      animation: mascotMiniSpark var(--dur, 620ms) var(--ease-out-ui) forwards;
+      will-change: transform, opacity;
     }
 
     /* Settings Slide-over Drawer (60fps transform + opacity) */
@@ -824,13 +986,9 @@
       <!-- Kid Mode Confetti Layer (pointer-events-none) -->
       <div id="stage-confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true"></div>
 
-      <!-- Stage Top Row: Frog Mascot + Concise Mode Title + Retry Marker + Lightbulb Hint + Minimal Badges -->
+      <!-- Stage Top Row: Concise Mode Title + Retry Marker + Lightbulb Hint + Minimal Badges -->
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
         <div class="flex items-center gap-2 min-w-0">
-          <button id="mascot-main-btn" type="button" onclick="tapMascot(this)" aria-label="Chú ếch LVUP"
-            class="frog-btn w-[56px] h-[56px] sm:w-[74px] sm:h-[74px] shrink-0">
-            <span id="mascot-main-slot" class="w-full h-full block"></span>
-          </button>
           <h2 id="mod-title" class="neo-display text-[17px] sm:text-[20px] text-[#131313] uppercase truncate">NGHE & CHỌN</h2>
           <span id="retry-badge" title="Ôn lại" aria-label="Thẻ ôn lại"
             class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1C46F5] border border-[#131313] text-[#D2FF52] font-mono text-xs font-extrabold shrink-0">↺</span>
@@ -870,7 +1028,7 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 sm:pr-[114px] xl:pr-0">
           <button type="button" onclick="skipQ()"
             class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/30 hover:border-[#131313] text-xs font-bold text-[#131313] cursor-pointer">
             Bỏ qua
@@ -1238,11 +1396,7 @@
       <!-- Confetti Layer (pointer-events-none) -->
       <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden z-10" aria-hidden="true"></div>
 
-      <div class="relative z-20 text-center space-y-1.5">
-        <button id="report-mascot-btn" type="button" onclick="tapMascot(this)" aria-label="Chú ếch tổng kết"
-          class="frog-btn w-[96px] h-[96px] mx-auto">
-          <span id="report-mascot-slot" class="w-full h-full block"></span>
-        </button>
+      <div class="relative z-20 text-center space-y-1.5 pt-2">
         <h3 id="report-modal-title" class="neo-display text-[22px] text-[#131313]">TỔNG KẾT · <span id="rep-name">LÂM VŨ</span></h3>
         <div class="flex items-center justify-center gap-1.5 flex-wrap pt-0.5">
           <span id="rep-rank" class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">LV.01 Rookie</span>
@@ -1285,8 +1439,24 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
-  <div id="toast-region" aria-live="polite" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[calc(100vw-32px)] sm:max-w-sm pointer-events-none"></div>
+  <!-- GLOBAL PERSISTENT 60FPS INTERACTIVE FROG MASCOT OVERLAY -->
+  <div id="global-mascot-layer" class="no-print fixed inset-0 pointer-events-none z-[60]">
+    <div id="global-mascot-dock" class="mascot-dock" data-mode="study">
+      <div id="mascot-bubble" class="mascot-bubble" role="status" aria-live="polite">
+        <span id="mascot-bubble-txt" class="leading-snug">Cố lên nhé!</span>
+        <button type="button" onclick="hideMascotBubble(event)" aria-label="Đóng"
+          class="w-5 h-5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] inline-flex items-center justify-center text-[11px] font-extrabold shrink-0 cursor-pointer hover:bg-[#D2FF52]">×</button>
+      </div>
+      <div id="mascot-burst-layer" class="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true"></div>
+      <button id="global-mascot-btn" type="button" aria-label="Chú ếch LVUP!"
+        class="frog-btn mascot-global-btn pointer-events-auto">
+        <span id="global-mascot-slot" class="w-full h-full block"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container (top-right, clear of global mascot) -->
+  <div id="toast-region" aria-live="polite" class="no-print fixed top-3 right-3 sm:top-4 sm:right-4 z-[70] flex flex-col gap-2 max-w-[calc(100vw-24px)] sm:max-w-xs pointer-events-none"></div>
 
   <!-- Dedicated A4 Print Container -->
   <section id="print-sheet" aria-hidden="true"></section>
@@ -1567,173 +1737,481 @@
       setTimeout(() => { if (layer) layer.innerHTML = ''; }, 1250);
     }
 
-    // ---- Doodle Sticker Green Frog Mascot (100% Inline SVG, viewBox 140x140, 6 Smooth States) ----
-    const VALID_MASCOT_STATES = ['idle', 'happy', 'combo', 'wrong', 'sleep', 'crown'];
+    // ---- Global Persistent 60fps Frog Mascot (Anatomical <g> Rig, 6 States, Random Blink, Cursor Eye-Track, Drag & Speech Bubble) ----
+    const VALID_MASCOT_STATES = ['idle', 'happy', 'excited', 'oops', 'thinking', 'celebrate'];
+    const MASCOT_STATE_ALIAS = { combo: 'excited', wrong: 'oops', crown: 'celebrate', sleep: 'thinking' };
+    const MASCOT_TAP_QUOTES = [
+      'Cố lên nhé!',
+      'Bạn làm tốt lắm!',
+      'Ôp! Học tiếp nào!',
+      'Chút nữa là thuộc!',
+      'Giỏi quá trời!'
+    ];
+    const MASCOT_OOPS_QUOTES = [
+      'Không sao, thử lại nhé!',
+      'Gần đúng rồi nè!',
+      'Sai để nhớ lâu hơn!',
+      'Cố lên, sắp nhớ rồi!'
+    ];
+    const MASCOT_CELEBRATE_QUOTES = [
+      'Xuất sắc quá!',
+      'Chuẩn không cần chỉnh!',
+      'Đỉnh của chóp!'
+    ];
+
     let mascotCurrentState = 'idle';
     let mascotResetTimer = null;
+    let mascotBlinkTimer = null;
+    let mascotTiltTimer = null;
+    let mascotIdleWatchTimer = null;
+    let mascotBubbleTimer = null;
+    let mascotDragOffset = { x: 0, y: 0 };
+    let mascotFbOffsetY = 0;
+    let mascotKbAvoid = false;
+    let mascotRafEye = null;
+    let mascotTapIdx = 0;
 
     function renderFrogMascot(state = 'idle') {
-      const safeState = VALID_MASCOT_STATES.includes(state) ? state : 'idle';
+      const normalized = MASCOT_STATE_ALIAS[state] || state;
+      const safeState = VALID_MASCOT_STATES.includes(normalized) ? normalized : 'idle';
       return `
         <svg class="frog-svg" data-state="${safeState}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chú ếch xanh LVUP (${safeState})">
-          <!-- Tap / Combo Energy Ripple under Lily Pad -->
+          <!-- SHADOW: Soft ground shadow that dynamically scales on jump -->
+          <g class="mascot-shadow">
+            <ellipse cx="70" cy="126" rx="44" ry="8.5" fill="#131313" opacity="0.24" />
+          </g>
+
+          <!-- Tap / Excited Energy Ripple under Lily Pad -->
           <ellipse class="frog-ripple" cx="70" cy="116" rx="50" ry="13" stroke="#D2FF52" stroke-width="3.6" fill="none" />
 
-          <!-- Notched Dark Green Lily Pad -->
-          <g class="frog-part-pad">
+          <!-- LILY PAD: Notched organic dark green pad -->
+          <g class="mascot-pad">
             <path d="M117 115 C114 125 94 130 68 130 C40 130 21 123 21 114 C21 105 42 99 70 99 C91 99 108 102 115 108 L96 113 L117 115 Z"
               fill="#1E8242" stroke="#131313" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M38 115 Q56 112 74 114" stroke="#36B35C" stroke-width="2.8" stroke-linecap="round" />
           </g>
 
-          <!-- HAPPY FX: Green Clone-Hand Smears -->
-          <g class="frog-part-fx-smear st-only st-happy">
-            <path class="frog-smear-clone frog-smear-1" d="M106 72 C113 67 120 67 122 71 C124 75 119 79 111 80"
-              fill="#8CEB34" stroke="#131313" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="frog-smear-clone frog-smear-2" d="M108 75 C116 72 123 73 125 77 C126 81 120 84 112 83"
-              fill="#D2FF52" stroke="#131313" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="frog-smear-clone frog-smear-3" d="M106 79 C114 78 121 81 121 85 C121 89 115 90 108 87"
-              fill="#8CEB34" stroke="#131313" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="frog-smear-clone frog-smear-4" d="M102 68 C108 61 114 59 117 62 C120 65 116 71 109 74"
-              fill="#D2FF52" stroke="#131313" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-          </g>
-
-          <!-- MAIN FROG ACTOR -->
+          <!-- MAIN FROG ACTOR (Squash & Stretch + Spring Jump Root) -->
           <g class="frog-actor">
-            <!-- ARMS -->
-            <g class="frog-part-arms">
-              <path class="frog-arm-l" d="M37 74 C27 72 18 76 18 82 C18 87 26 89 36 84"
-                fill="#8CEB34" stroke="#131313" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-              <path class="frog-arm-r" d="M103 74 C113 72 122 76 122 82 C122 87 114 89 104 84"
-                fill="#8CEB34" stroke="#131313" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-
-            <!-- BODY -->
-            <g class="frog-part-body">
-              <path d="M40 58 C38 40 60 36 64 49 Q70 51 76 49 C80 36 102 40 100 58 C108 68 110 89 104 103 C103 112 96 116 88 115 C82 114 79 109 78 104 Q70 106 62 104 C61 109 58 114 52 115 C44 116 37 112 36 103 C30 89 32 68 40 58 Z"
-                fill="#8CEB34" stroke="#131313" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-
-            <!-- EYES -->
-            <g class="frog-part-eyes">
-              <g class="frog-eyes-dots st-only st-idle st-happy st-crown">
-                <circle cx="57" cy="51" r="3.2" fill="#131313" />
-                <circle cx="83" cy="51" r="3.2" fill="#131313" />
+            <!-- LIMBS: Chubby rounded arms + stubby feet anchored at joints -->
+            <g class="mascot-limbs">
+              <g class="mascot-arm-l">
+                <path d="M38 74 C27 71 18 75 18 82 C18 88 27 90 37 84"
+                  fill="#8CEB34" stroke="#131313" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
               </g>
-              <g class="st-only st-crown">
-                <circle cx="55.8" cy="49.7" r="1.1" fill="#D2FF52" />
-                <circle cx="81.8" cy="49.7" r="1.1" fill="#D2FF52" />
+              <g class="mascot-arm-r">
+                <path d="M102 74 C113 71 122 75 122 82 C122 88 113 90 103 84"
+                  fill="#8CEB34" stroke="#131313" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
               </g>
-              <!-- Encouraging warm eyes + rosy cheeks when wrong -->
-              <g class="st-only st-wrong">
-                <circle cx="57" cy="51" r="3.3" fill="#131313" />
-                <circle cx="83" cy="51" r="3.3" fill="#131313" />
-                <circle cx="55.8" cy="49.6" r="1.1" fill="#FFFFFF" />
-                <circle cx="81.8" cy="49.6" r="1.1" fill="#FFFFFF" />
-                <ellipse cx="48" cy="62" rx="5.5" ry="3" fill="#FF8DA1" opacity="0.7" />
-                <ellipse cx="92" cy="62" rx="5.5" ry="3" fill="#FF8DA1" opacity="0.7" />
-              </g>
-              <!-- Sleep eyes -->
-              <g class="st-only st-sleep">
-                <path d="M51 51 Q57 55 63 51" stroke="#131313" stroke-width="3.8" stroke-linecap="round" fill="none" />
-                <path d="M77 51 Q83 55 89 51" stroke="#131313" stroke-width="3.8" stroke-linecap="round" fill="none" />
+              <g class="mascot-legs">
+                <path d="M39 103 C37 112 44 117 53 116 C59 115 62 110 62 104"
+                  fill="#8CEB34" stroke="#131313" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M101 103 C103 112 96 117 87 116 C81 115 78 110 78 104"
+                  fill="#8CEB34" stroke="#131313" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
               </g>
             </g>
 
-            <!-- MOUTH -->
-            <g class="frog-part-mouth">
-              <path class="st-only st-idle st-combo" d="M62 65 Q70 67.5 78 65"
-                stroke="#131313" stroke-width="4" stroke-linecap="round" fill="none" />
-              <path class="st-only st-happy st-crown" d="M60 63.5 Q70 72 80 63.5"
-                stroke="#131313" stroke-width="4" stroke-linecap="round" fill="none" />
-              <!-- Encouraging gentle cat-smile / cheering mouth when wrong -->
-              <path class="st-only st-wrong" d="M61 66 Q65.5 70 70 66 Q74.5 70 79 66"
-                stroke="#131313" stroke-width="3.8" stroke-linecap="round" fill="none" />
+            <!-- BODY: Plump organic torso with soft lime belly -->
+            <g class="mascot-body">
+              <path d="M39 64 C31 74 31 94 38 105 C48 111 92 111 102 105 C109 94 109 74 101 64 C92 56 48 56 39 64 Z"
+                fill="#8CEB34" stroke="#131313" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+              <ellipse cx="70" cy="91" rx="22" ry="13.5" fill="#C7FF84" opacity="0.78" />
             </g>
 
-            <!-- PROP: COMBO Sunglasses -->
-            <g class="frog-part-prop-shades st-only st-combo">
-              <path d="M41 49 L99 49" stroke="#131313" stroke-width="4.2" stroke-linecap="round" />
-              <rect x="44" y="45" width="23" height="13" rx="4.5" fill="#131313" stroke="#131313" stroke-width="2.5" />
-              <rect x="73" y="45" width="23" height="13" rx="4.5" fill="#131313" stroke="#131313" stroke-width="2.5" />
-              <path d="M49 54 L55 48" stroke="#D2FF52" stroke-width="2.2" stroke-linecap="round" />
-              <path d="M78 54 L84 48" stroke="#D2FF52" stroke-width="2.2" stroke-linecap="round" />
-            </g>
+            <!-- HEAD: Soft organic frog head with M-shaped eye bumps, rosy cheeks, eyes, pupils & mouth -->
+            <g class="mascot-head">
+              <path d="M40 60 C38 40 61 36 64 49 Q70 51 76 49 C79 36 102 40 100 60 C105 69 98 81 70 81 C42 81 35 69 40 60 Z"
+                fill="#8CEB34" stroke="#131313" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Seamless chin blend into body -->
+              <ellipse cx="70" cy="76" rx="26" ry="7" fill="#8CEB34" />
 
-            <!-- PROP: SLEEP Blanket -->
-            <g class="frog-part-prop-blanket st-only st-sleep">
-              <path d="M35 61 Q70 55 105 61 C113 76 113 98 106 111 C95 118 45 118 34 111 C27 98 27 76 35 61 Z"
-                fill="#FFFFFF" stroke="#131313" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M38 75 Q68 69 102 76" stroke="#131313" stroke-width="3.4" stroke-linecap="round" fill="none" />
-              <path d="M42 94 Q72 89 98 96" stroke="#131313" stroke-width="3" stroke-linecap="round" opacity="0.35" fill="none" />
-            </g>
+              <!-- CHEEKS: Soft rosy pink blush -->
+              <g class="mascot-cheeks">
+                <ellipse cx="47" cy="64.5" rx="6" ry="3.4" fill="#FF8DA1" opacity="0.65" />
+                <ellipse cx="93" cy="64.5" rx="6" ry="3.4" fill="#FF8DA1" opacity="0.65" />
+              </g>
 
-            <!-- PROP: CROWN -->
-            <g class="frog-part-prop-crown st-only st-crown">
-              <path d="M54 42 L51 22 L62 30 L70 16 L78 30 L89 22 L86 42 Z"
-                fill="#FFD84D" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="70" cy="33" r="2.6" fill="#1C46F5" />
-              <circle cx="60" cy="35" r="2" fill="#D2FF52" stroke="#131313" stroke-width="1.2" />
-              <circle cx="80" cy="35" r="2" fill="#D2FF52" stroke="#131313" stroke-width="1.2" />
+              <!-- EYES: Big cute eyes with crisp white specular highlights + JS blink & cursor pupil tracking -->
+              <g class="mascot-eyes">
+                <circle cx="56" cy="51.5" r="5.6" fill="#131313" />
+                <circle cx="84" cy="51.5" r="5.6" fill="#131313" />
+                <!-- PUPILS & SPECULAR HIGHLIGHTS (track desktop cursor smoothly via transform) -->
+                <g class="mascot-pupils">
+                  <circle cx="54.5" cy="49.7" r="2.2" fill="#FFFFFF" />
+                  <circle cx="57.8" cy="53.3" r="0.95" fill="#FFFFFF" opacity="0.88" />
+                  <circle cx="82.5" cy="49.7" r="2.2" fill="#FFFFFF" />
+                  <circle cx="85.8" cy="53.3" r="0.95" fill="#FFFFFF" opacity="0.88" />
+                  <!-- Extra lime star-glint in celebrate -->
+                  <g class="st-only st-celebrate">
+                    <circle cx="54.5" cy="49.7" r="1.4" fill="#D2FF52" />
+                    <circle cx="82.5" cy="49.7" r="1.4" fill="#D2FF52" />
+                  </g>
+                </g>
+                <!-- Soft comforting brows in oops -->
+                <g class="st-only st-oops">
+                  <path d="M49 43.5 Q54 41.5 59 43.5" stroke="#131313" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                  <path d="M81 43.5 Q86 41.5 91 43.5" stroke="#131313" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                </g>
+              </g>
+
+              <!-- MOUTH: 6 distinct cute state expressions -->
+              <g class="mascot-mouth">
+                <!-- Idle: relaxed warm smile -->
+                <path class="st-only st-idle" d="M62 66.5 Q70 70.5 78 66.5"
+                  stroke="#131313" stroke-width="3.8" stroke-linecap="round" fill="none" />
+                <!-- Happy / Celebrate: big joyful grin -->
+                <path class="st-only st-happy st-celebrate" d="M59 64.5 Q70 75 81 64.5"
+                  stroke="#131313" stroke-width="3.8" stroke-linecap="round" fill="none" />
+                <path class="st-only st-celebrate" d="M63 67.5 Q70 74.5 77 67.5 Z"
+                  fill="#FF8DA1" stroke="#131313" stroke-width="2.4" stroke-linejoin="round" />
+                <!-- Excited: confident cool grin -->
+                <path class="st-only st-excited" d="M60 66 Q70 72 80 65"
+                  stroke="#131313" stroke-width="3.8" stroke-linecap="round" fill="none" />
+                <!-- Oops: comforting cat-smile -->
+                <path class="st-only st-oops" d="M61 67.5 Q65.5 71 70 67.5 Q74.5 71 79 67.5"
+                  stroke="#131313" stroke-width="3.6" stroke-linecap="round" fill="none" />
+                <!-- Thinking: cute curious "o" -->
+                <circle class="st-only st-thinking" cx="70" cy="68" r="3.4"
+                  fill="#FF8DA1" stroke="#131313" stroke-width="3" />
+              </g>
+
+              <!-- PROP: EXCITED Black Sunglasses -->
+              <g class="mascot-prop-shades st-only st-excited">
+                <path d="M40 49.5 L100 49.5" stroke="#131313" stroke-width="4" stroke-linecap="round" />
+                <rect x="43" y="45" width="24" height="13.5" rx="5" fill="#131313" stroke="#131313" stroke-width="2.4" />
+                <rect x="73" y="45" width="24" height="13.5" rx="5" fill="#131313" stroke="#131313" stroke-width="2.4" />
+                <path d="M48 54.5 L54 48.5" stroke="#D2FF52" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M78 54.5 L84 48.5" stroke="#D2FF52" stroke-width="2.2" stroke-linecap="round" />
+              </g>
+
+              <!-- PROP: CELEBRATE Chunky Gold Crown -->
+              <g class="mascot-prop-crown st-only st-celebrate">
+                <path d="M54 41 L51 22 L62 30 L70 16 L78 30 L89 22 L86 41 Z"
+                  fill="#FFD84D" stroke="#131313" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="70" cy="32.5" r="2.6" fill="#1C46F5" />
+                <circle cx="60" cy="34.5" r="2" fill="#D2FF52" stroke="#131313" stroke-width="1.2" />
+                <circle cx="80" cy="34.5" r="2" fill="#D2FF52" stroke="#131313" stroke-width="1.2" />
+              </g>
             </g>
           </g>
 
-          <!-- FX: WRONG Encouraging Heart Sparkle -->
-          <g class="frog-part-fx-cheer st-only st-wrong">
-            <path d="M108 50 C108 46 102 44 100 48 C98 44 92 46 92 50 C92 55 100 59 100 59 C100 59 108 55 108 50 Z"
+          <!-- FX: OOPS Encouraging Lime Heart -->
+          <g class="frog-part-fx-cheer st-only st-oops">
+            <path d="M112 48 C112 44 106 42 104 46 C102 42 96 44 96 48 C96 53 104 57 104 57 C104 57 112 53 112 48 Z"
               fill="#D2FF52" stroke="#131313" stroke-width="2.8" stroke-linejoin="round" />
           </g>
 
-          <!-- FX: COMBO & CROWN Twinkling Stars -->
-          <g class="frog-part-fx-stars st-only st-combo st-crown">
-            <path class="frog-fx-star frog-fx-star-1" d="M22 30 L24.5 36.5 L31 39 L24.5 41.5 L22 48 L19.5 41.5 L13 39 L19.5 36.5 Z"
-              fill="#D2FF52" stroke="#131313" stroke-width="2.4" stroke-linejoin="round" />
-            <path class="frog-fx-star frog-fx-star-2" d="M118 28 L120.5 34.5 L127 37 L120.5 39.5 L118 46 L115.5 39.5 L109 37 L115.5 34.5 Z"
-              fill="#FFD84D" stroke="#131313" stroke-width="2.4" stroke-linejoin="round" />
-            <g class="st-only st-crown">
-              <circle class="frog-fx-star frog-fx-star-3" cx="34" cy="18" r="4" fill="#1C46F5" stroke="#131313" stroke-width="2" />
-              <circle class="frog-fx-star frog-fx-star-4" cx="106" cy="16" r="4.2" fill="#D2FF52" stroke="#131313" stroke-width="2" />
-              <path class="frog-fx-star frog-fx-star-3" d="M112 58 L113.8 62.2 L118 64 L113.8 65.8 L112 70 L110.2 65.8 L106 64 L110.2 62.2 Z"
-                fill="#FFD84D" stroke="#131313" stroke-width="2" stroke-linejoin="round" />
-            </g>
+          <!-- FX: THINKING Floating Thought Dots -->
+          <g class="st-only st-thinking">
+            <circle class="mascot-thought-dot mascot-thought-1" cx="101" cy="44" r="3" fill="#FFFFFF" stroke="#131313" stroke-width="2.2" />
+            <circle class="mascot-thought-dot mascot-thought-2" cx="110" cy="34" r="4.2" fill="#D2FF52" stroke="#131313" stroke-width="2.2" />
+            <circle class="mascot-thought-dot mascot-thought-3" cx="121" cy="23" r="5.5" fill="#FFFFFF" stroke="#131313" stroke-width="2.4" />
           </g>
 
-          <!-- FX: SLEEP Floating Zzz -->
-          <g class="frog-part-fx-zzz st-only st-sleep">
-            <text class="frog-zzz-item frog-zzz-1" x="97" y="45" fill="#131313" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700">z</text>
-            <text class="frog-zzz-item frog-zzz-2" x="106" y="34" fill="#1C46F5" font-family="IBM Plex Mono, monospace" font-size="17" font-weight="700">Z</text>
-            <text class="frog-zzz-item frog-zzz-3" x="115" y="22" fill="#131313" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700">Z</text>
+          <!-- FX: HAPPY / EXCITED / CELEBRATE Twinkling Stars -->
+          <g class="frog-part-fx-stars st-only st-happy st-excited st-celebrate">
+            <path class="frog-fx-star frog-fx-star-1" d="M21 30 L23.5 36.5 L30 39 L23.5 41.5 L21 48 L18.5 41.5 L12 39 L18.5 36.5 Z"
+              fill="#D2FF52" stroke="#131313" stroke-width="2.3" stroke-linejoin="round" />
+            <path class="frog-fx-star frog-fx-star-2" d="M119 28 L121.5 34.5 L128 37 L121.5 39.5 L119 46 L116.5 39.5 L110 37 L116.5 34.5 Z"
+              fill="#FFD84D" stroke="#131313" stroke-width="2.3" stroke-linejoin="round" />
+            <g class="st-only st-celebrate">
+              <circle class="frog-fx-star frog-fx-star-3" cx="34" cy="18" r="4" fill="#1C46F5" stroke="#131313" stroke-width="2" />
+              <circle class="frog-fx-star frog-fx-star-4" cx="106" cy="16" r="4.2" fill="#D2FF52" stroke="#131313" stroke-width="2" />
+            </g>
           </g>
         </svg>`;
     }
 
+    function getGlobalMascotSvg() {
+      return document.querySelector('#global-mascot-slot .frog-svg');
+    }
+
+    function updateMascotDockTransform() {
+      const dock = document.getElementById('global-mascot-dock');
+      if (!dock) return;
+      dock.classList.toggle('is-kb-avoid', mascotKbAvoid);
+      const kbShiftY = mascotKbAvoid ? -Math.min(180, Math.round(window.innerHeight * 0.24)) : 0;
+      const totalY = mascotDragOffset.y + mascotFbOffsetY + kbShiftY;
+      dock.style.transform = `translate3d(${Math.round(mascotDragOffset.x)}px, ${Math.round(totalY)}px, 0)`;
+    }
+
+    function setMascotMode(mode = 'study') {
+      const dock = document.getElementById('global-mascot-dock');
+      if (!dock) return;
+      const safeMode = mode === 'prominent' ? 'prominent' : 'study';
+      dock.setAttribute('data-mode', safeMode);
+      if (safeMode === 'prominent') {
+        mascotDragOffset = { x: 0, y: 0 };
+        mascotFbOffsetY = 0;
+        updateMascotDockTransform();
+      }
+    }
+
+    function syncMascotFeedbackClearance() {
+      const fb = document.getElementById('feedback');
+      const dock = document.getElementById('global-mascot-dock');
+      const vw = window.innerWidth;
+      if (fb && !fb.classList.contains('hidden') && vw < 1280) {
+        const fbRect = fb.getBoundingClientRect();
+        const dockBaseBottom = vw < 640 ? 82 : 22;
+        const dockBottomY = window.innerHeight - dockBaseBottom;
+        const overlap = dockBottomY - fbRect.top;
+        mascotFbOffsetY = overlap > -8 ? -(overlap + 14) : 0;
+      } else {
+        mascotFbOffsetY = 0;
+      }
+      if (dock) updateMascotDockTransform();
+    }
+
+    function showMascotBubble(msg, durationMs = 3400) {
+      const bubble = document.getElementById('mascot-bubble');
+      const txt = document.getElementById('mascot-bubble-txt');
+      if (!bubble || !txt || !msg) return;
+      clearTimeout(mascotBubbleTimer);
+      txt.textContent = msg;
+      bubble.classList.add('is-visible');
+      if (durationMs > 0) {
+        mascotBubbleTimer = setTimeout(() => {
+          bubble.classList.remove('is-visible');
+        }, durationMs);
+      }
+    }
+
+    function hideMascotBubble(e) {
+      if (e) e.stopPropagation();
+      clearTimeout(mascotBubbleTimer);
+      document.getElementById('mascot-bubble')?.classList.remove('is-visible');
+    }
+
+    function launchMascotBurst() {
+      const layer = document.getElementById('mascot-burst-layer');
+      if (!layer) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      layer.innerHTML = '';
+      const colors = ['#D2FF52', '#1C46F5', '#FFD84D', '#8CEB34'];
+      layer.innerHTML = Array.from({ length: 10 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.35;
+        const dist = 34 + Math.random() * 34;
+        const dx = Math.round(Math.cos(angle) * dist);
+        const dy = Math.round(Math.sin(angle) * dist - 14);
+        const rot = Math.round((Math.random() - 0.5) * 280);
+        const dur = Math.round(480 + Math.random() * 220);
+        const bg = colors[i % colors.length];
+        return `<span class="mascot-spark-dot" style="background:${bg};--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;--dur:${dur}ms"></span>`;
+      }).join('');
+      setTimeout(() => { if (layer) layer.innerHTML = ''; }, 780);
+    }
+
+    function mascotGreetBounce() {
+      const svg = getGlobalMascotSvg();
+      if (!svg) return;
+      svg.classList.remove('is-greeting');
+      void svg.getBoundingClientRect();
+      svg.classList.add('is-greeting');
+      setTimeout(() => svg.classList.remove('is-greeting'), 440);
+    }
+
+    function resetMascotIdleWatch() {
+      clearTimeout(mascotIdleWatchTimer);
+      if (mascotCurrentState === 'thinking' && Array.isArray(questions) && questions.length) {
+        setMascotState(combo >= 3 ? 'excited' : 'idle', 0);
+      }
+      mascotIdleWatchTimer = setTimeout(() => {
+        const modalOpen =
+          !document.getElementById('report-modal')?.classList.contains('hidden');
+        if (!modalOpen && mascotCurrentState === 'idle') {
+          setMascotState('thinking', 0);
+        }
+      }, 18000);
+    }
+
+    function scheduleMascotBlink() {
+      clearTimeout(mascotBlinkTimer);
+      const delay = 3000 + Math.random() * 3000; // 3–6 seconds random interval
+      mascotBlinkTimer = setTimeout(() => {
+        const svg = getGlobalMascotSvg();
+        const eyes = svg?.querySelector('.mascot-eyes');
+        if (eyes && mascotCurrentState !== 'excited') {
+          eyes.classList.add('is-blinking');
+          setTimeout(() => {
+            eyes.classList.remove('is-blinking');
+            // ~25% chance of cute double-blink
+            if (Math.random() < 0.25) {
+              setTimeout(() => {
+                eyes.classList.add('is-blinking');
+                setTimeout(() => eyes.classList.remove('is-blinking'), 110);
+              }, 95);
+            }
+          }, 115);
+        }
+        scheduleMascotBlink();
+      }, delay);
+    }
+
+    function scheduleMascotHeadTilt() {
+      clearTimeout(mascotTiltTimer);
+      const delay = 6500 + Math.random() * 4500;
+      mascotTiltTimer = setTimeout(() => {
+        const head = getGlobalMascotSvg()?.querySelector('.mascot-head');
+        if (head && mascotCurrentState === 'idle') {
+          const cls = Math.random() < 0.5 ? 'is-tilt-l' : 'is-tilt-r';
+          head.classList.add(cls);
+          setTimeout(() => head.classList.remove('is-tilt-l', 'is-tilt-r'), 1250);
+        }
+        scheduleMascotHeadTilt();
+      }, delay);
+    }
+
+    function initMascotEyeTracking() {
+      if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.addEventListener('pointermove', e => {
+        if (mascotRafEye) return;
+        const cx = e.clientX;
+        const cy = e.clientY;
+        mascotRafEye = requestAnimationFrame(() => {
+          mascotRafEye = null;
+          const btn = document.getElementById('global-mascot-btn');
+          const pupils = getGlobalMascotSvg()?.querySelector('.mascot-pupils');
+          if (!btn || !pupils) return;
+          const rect = btn.getBoundingClientRect();
+          const mx = rect.left + rect.width * 0.5;
+          const my = rect.top + rect.height * 0.42;
+          const dx = cx - mx;
+          const dy = cy - my;
+          const dist = Math.hypot(dx, dy) || 1;
+          const maxR = 2.4;
+          const factor = Math.min(1, dist / 180) * maxR;
+          const tx = (dx / dist) * factor;
+          const ty = (dy / dist) * factor;
+          pupils.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+        });
+      }, { passive: true });
+    }
+
+    function initMascotDragAndTap() {
+      const btn = document.getElementById('global-mascot-btn');
+      const dock = document.getElementById('global-mascot-dock');
+      if (!btn || !dock) return;
+
+      let dragging = false;
+      let moved = false;
+      let startX = 0, startY = 0, baseX = 0, baseY = 0;
+
+      btn.addEventListener('pointerdown', e => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseX = mascotDragOffset.x;
+        baseY = mascotDragOffset.y;
+        dock.classList.add('is-dragging');
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      btn.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) >= 6) moved = true;
+        if (!moved) return;
+
+        // Clamp inside viewport bounds safely
+        const maxLeft = -(window.innerWidth - 96);
+        const maxUp = -(window.innerHeight - 170);
+        mascotDragOffset.x = Math.max(maxLeft, Math.min(8, baseX + dx));
+        mascotDragOffset.y = Math.max(maxUp, Math.min(48, baseY + dy));
+        updateMascotDockTransform();
+      });
+
+      const endPointer = e => {
+        if (!dragging) return;
+        dragging = false;
+        dock.classList.remove('is-dragging');
+        try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (!moved) {
+          tapMascot(btn);
+        }
+      };
+      btn.addEventListener('pointerup', endPointer);
+      btn.addEventListener('pointercancel', endPointer);
+
+      // Keyboard accessibility (Enter/Space on focused mascot button)
+      btn.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          tapMascot(btn);
+        }
+      });
+    }
+
+    function initMascotKeyboardAvoidance() {
+      document.addEventListener('focusin', e => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (['INPUT', 'TEXTAREA'].includes(tag)) {
+          mascotKbAvoid = true;
+          updateMascotDockTransform();
+        }
+      });
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          const tag = (active && active.tagName) ? active.tagName.toUpperCase() : '';
+          mascotKbAvoid = ['INPUT', 'TEXTAREA'].includes(tag);
+          updateMascotDockTransform();
+        }, 90);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          const kbOpen = window.visualViewport.height < window.innerHeight * 0.78;
+          if (kbOpen !== mascotKbAvoid) {
+            mascotKbAvoid = kbOpen;
+            updateMascotDockTransform();
+          }
+        });
+      }
+      window.addEventListener('resize', () => {
+        mascotDragOffset = { x: 0, y: 0 };
+        syncMascotFeedbackClearance();
+      });
+    }
+
     function initFrogMascots() {
-      const mainSlot = document.getElementById('mascot-main-slot');
-      if (mainSlot && !mainSlot.querySelector('.frog-svg')) {
-        mainSlot.innerHTML = renderFrogMascot('idle');
+      const slot = document.getElementById('global-mascot-slot');
+      if (slot && !slot.querySelector('.frog-svg')) {
+        slot.innerHTML = renderFrogMascot('idle');
       }
-      const repSlot = document.getElementById('report-mascot-slot');
-      if (repSlot && !repSlot.querySelector('.frog-svg')) {
-        repSlot.innerHTML = renderFrogMascot('idle');
-      }
+      initMascotDragAndTap();
+      initMascotEyeTracking();
+      initMascotKeyboardAvoidance();
+      scheduleMascotBlink();
+      scheduleMascotHeadTilt();
+
+      ['pointerdown', 'keydown'].forEach(ev => {
+        document.addEventListener(ev, () => resetMascotIdleWatch(), { passive: true });
+      });
+      resetMascotIdleWatch();
     }
 
     function setMascotState(state = 'idle', resetAfterMs = 0) {
       try {
-        const safeState = VALID_MASCOT_STATES.includes(state) ? state : 'idle';
+        const mapped = MASCOT_STATE_ALIAS[state] || state;
+        const safeState = VALID_MASCOT_STATES.includes(mapped) ? mapped : 'idle';
         mascotCurrentState = safeState;
         clearTimeout(mascotResetTimer);
         mascotResetTimer = null;
 
-        const mainSlot = document.getElementById('mascot-main-slot');
-        if (mainSlot) {
-          let svg = mainSlot.querySelector('.frog-svg');
+        const slot = document.getElementById('global-mascot-slot');
+        if (slot) {
+          let svg = slot.querySelector('.frog-svg');
           if (!svg) {
-            mainSlot.innerHTML = renderFrogMascot(safeState);
-            svg = mainSlot.querySelector('.frog-svg');
+            slot.innerHTML = renderFrogMascot(safeState);
+            svg = slot.querySelector('.frog-svg');
           }
           if (svg) {
-            if (svg.getAttribute('data-state') === safeState && (safeState === 'happy' || safeState === 'wrong')) {
+            if (svg.getAttribute('data-state') === safeState && (safeState === 'happy' || safeState === 'oops' || safeState === 'celebrate')) {
               svg.setAttribute('data-state', 'idle');
               void svg.getBoundingClientRect();
             }
@@ -1745,8 +2223,8 @@
           mascotResetTimer = setTimeout(() => {
             mascotResetTimer = null;
             const fallback = (!Array.isArray(questions) || !questions.length)
-              ? 'sleep'
-              : (combo >= 3 ? 'combo' : 'idle');
+              ? 'thinking'
+              : (combo >= 3 ? 'excited' : 'idle');
             setMascotState(fallback, 0);
           }, Number(resetAfterMs));
         }
@@ -1756,35 +2234,28 @@
     }
 
     function tapMascot(btnEl) {
-      if (!btnEl) return;
-      const svg = btnEl.querySelector('.frog-svg');
+      const svg = (btnEl && btnEl.querySelector('.frog-svg')) || getGlobalMascotSvg();
       if (!svg) return;
       sfxRibbit();
+      resetMascotIdleWatch();
 
-      btnEl.classList.remove('is-tapped');
-      void btnEl.offsetWidth;
-      btnEl.classList.add('is-tapped');
-      setTimeout(() => btnEl.classList.remove('is-tapped'), 360);
-
-      svg.classList.remove('is-rippling');
+      svg.classList.remove('is-tap-jumping', 'is-rippling');
       void svg.getBoundingClientRect();
-      svg.classList.add('is-rippling');
-      setTimeout(() => svg.classList.remove('is-rippling'), 560);
+      svg.classList.add('is-tap-jumping', 'is-rippling');
+      setTimeout(() => svg.classList.remove('is-tap-jumping', 'is-rippling'), 580);
 
-      if (btnEl.id === 'mascot-main-btn') {
-        const prev = mascotCurrentState === 'crown'
-          ? 'crown'
-          : ((!Array.isArray(questions) || !questions.length) ? 'sleep' : (combo >= 3 ? 'combo' : 'idle'));
-        setMascotState('happy', 0);
-        clearTimeout(mascotResetTimer);
-        mascotResetTimer = setTimeout(() => setMascotState(prev, 0), 1400);
-      } else {
-        const prevAttr = svg.getAttribute('data-state') || 'idle';
-        svg.setAttribute('data-state', 'happy');
-        setTimeout(() => {
-          if (svg && document.body.contains(svg)) svg.setAttribute('data-state', prevAttr);
-        }, 1350);
-      }
+      launchMascotBurst();
+      const quote = MASCOT_TAP_QUOTES[mascotTapIdx % MASCOT_TAP_QUOTES.length];
+      mascotTapIdx++;
+      showMascotBubble(quote, 3400);
+
+      const nextState = mascotTapIdx % 3 === 0 ? 'excited' : 'happy';
+      const fallback = mascotCurrentState === 'celebrate'
+        ? 'celebrate'
+        : ((!Array.isArray(questions) || !questions.length) ? 'thinking' : (combo >= 3 ? 'excited' : 'idle'));
+      setMascotState(nextState, 0);
+      clearTimeout(mascotResetTimer);
+      mascotResetTimer = setTimeout(() => setMascotState(fallback, 0), 1400);
     }
 
     function speak(txt, customRate = null, lang = null) {
@@ -2120,6 +2591,8 @@
 
     function openSettingsDrawer() {
       sfxPop();
+      setMascotMode('study');
+      mascotGreetBounce();
       const nameInp = document.getElementById('pf-name-input');
       const goalInp = document.getElementById('pf-daily-goal-input');
       const modeSel = document.getElementById('pf-daily-mode-select');
@@ -2802,6 +3275,8 @@
 
     function openDrawer(focusQuick = false) {
       sfxPop();
+      setMascotMode('study');
+      mascotGreetBounce();
       vocabDirtyInDrawer = false;
       editingWordId = null;
       closeAnimatedModal('settings-drawer');
@@ -3097,7 +3572,8 @@
       updateQueuePills();
       questions = buildSessionList(customItems);
       if (!questions.length) {
-        setMascotState('sleep', 0);
+        setMascotMode('prominent');
+        setMascotState('thinking', 0);
         const emptyTitle = queueMode === 'TODAY'
           ? 'ĐÃ XONG HÔM NAY!'
           : queueMode === 'WEAK'
@@ -3113,7 +3589,9 @@
           </div>`;
         return;
       }
+      setMascotMode('study');
       setMascotState('idle', 0);
+      mascotGreetBounce();
       qIdx = 0; score = 0; elapsed = 0; records = [];
       combo = 0; maxCombo = 0; hearts = 5;
       sessionXpAwardedIds = new Set();
@@ -3195,6 +3673,8 @@
       }
 
       document.getElementById('feedback')?.classList.add('hidden');
+      syncMascotFeedbackClearance();
+      resetMascotIdleWatch();
 
       if (!Array.isArray(questions) || !questions.length) {
         return startSession();
@@ -3795,6 +4275,7 @@
       });
 
       next.textContent = (profile.heartsMode && hearts <= 0) ? 'Tổng kết' : 'Tiếp';
+      requestAnimationFrame(syncMascotFeedbackClearance);
     }
 
     function triggerCorrectFlash() {
@@ -3849,6 +4330,8 @@
         earnedXp = alreadyAwarded ? 0 : (10 + comboBonus);
         if (!alreadyAwarded) sessionXpAwardedIds.add(q.item.id);
         const prevLvBeforeAns = getLevelInfo().lv;
+        const prevDailyDone = Number(profile.dailyDone) || 0;
+        const goalVal = Math.max(1, Number(profile.dailyGoal) || 20);
         if (earnedXp > 0) profile.xp = (Number(profile.xp) || 0) + earnedXp;
 
         recordStudyActivity(earnedXp);
@@ -3860,14 +4343,20 @@
         }
         triggerCorrectFlash();
         updateComboUI(true);
+        launchMascotBurst();
 
         const nextLvAfterAns = getLevelInfo().lv;
+        const hitGoal = prevDailyDone < goalVal && (Number(profile.dailyDone) || 0) >= goalVal;
         if (nextLvAfterAns > prevLvBeforeAns) {
-          setMascotState('crown', 2400);
+          setMascotState('celebrate', 2600);
+          showMascotBubble('Lên hạng rồi!', 3200);
+        } else if (hitGoal) {
+          setMascotState('celebrate', 2600);
+          showMascotBubble('Đạt mục tiêu ngày!', 3200);
         } else if (combo >= 3) {
-          setMascotState('combo', 0);
+          setMascotState('excited', 0);
         } else {
-          setMascotState('happy', 1500);
+          setMascotState('celebrate', 1450);
         }
 
         const xpLabel = earnedXp > 0
@@ -3893,7 +4382,8 @@
         recordStudyActivity(0);
         sfxErr();
         triggerWrongShake();
-        setMascotState('wrong', 1800);
+        setMascotState('oops', 1800);
+        showMascotBubble(MASCOT_OOPS_QUOTES[records.length % MASCOT_OOPS_QUOTES.length], 2800);
 
         showFeedbackBanner({
           ok: false,
@@ -3951,10 +4441,16 @@
         }
         triggerCorrectFlash();
         updateComboUI(true);
+        launchMascotBurst();
         const nextLv = getLevelInfo().lv;
-        if (nextLv > prevLv) setMascotState('crown', 2200);
-        else if (combo >= 3) setMascotState('combo', 0);
-        else setMascotState('happy', 1300);
+        if (nextLv > prevLv) {
+          setMascotState('celebrate', 2400);
+          showMascotBubble('Lên hạng rồi!', 3000);
+        } else if (combo >= 3) {
+          setMascotState('excited', 0);
+        } else {
+          setMascotState('celebrate', 1350);
+        }
       } else {
         combo = 0;
         updateComboUI(false);
@@ -3966,7 +4462,8 @@
         recordStudyActivity(0);
         sfxErr();
         triggerWrongShake();
-        setMascotState('wrong', 1600);
+        setMascotState('oops', 1700);
+        showMascotBubble(MASCOT_OOPS_QUOTES[records.length % MASCOT_OOPS_QUOTES.length], 2800);
       }
 
       saveVocab(false);
@@ -4062,7 +4559,8 @@
       } else {
         sfxErr();
         triggerWrongShake();
-        setMascotState('wrong', 1100);
+        setMascotState('oops', 1100);
+        showMascotBubble('Thử cặp khác nhé!', 2200);
         gridPick.el.classList.remove('bg-[#D2FF52]', 'ring-2', 'ring-[#131313]');
         gridPick = null;
       }
@@ -4186,18 +4684,14 @@
 
       document.getElementById('confetti-layer').innerHTML = '';
       const reportMascotState = ((records.length > 0 && acc === 100) || leveledUp)
-        ? 'crown'
-        : (maxCombo >= 3 && acc >= 80 ? 'combo' : (acc >= 70 ? 'happy' : 'idle'));
-      const repSlot = document.getElementById('report-mascot-slot');
-      if (repSlot) {
-        let repSvg = repSlot.querySelector('.frog-svg');
-        if (!repSvg) {
-          repSlot.innerHTML = renderFrogMascot(reportMascotState);
-          repSvg = repSlot.querySelector('.frog-svg');
-        }
-        if (repSvg) repSvg.setAttribute('data-state', reportMascotState);
+        ? 'celebrate'
+        : (maxCombo >= 3 && acc >= 80 ? 'excited' : (acc >= 70 ? 'happy' : 'idle'));
+      setMascotMode('prominent');
+      setMascotState(reportMascotState, 0);
+      launchMascotBurst();
+      if (reportMascotState === 'celebrate' || reportMascotState === 'excited') {
+        showMascotBubble(MASCOT_CELEBRATE_QUOTES[score % MASCOT_CELEBRATE_QUOTES.length], 3600);
       }
-      if (reportMascotState === 'crown') setMascotState('crown', 0);
 
       openAnimatedModal('report-modal');
       if ((records.length > 0 && acc === 100) || leveledUp) {
@@ -4207,11 +4701,13 @@
 
     function retryWrongWords() {
       const wrong = getWrongItems();
+      hideMascotBubble();
       closeAnimatedModal('report-modal');
       startSession(wrong);
     }
 
     function closeReport() {
+      hideMascotBubble();
       closeAnimatedModal('report-modal');
       startSession();
     }
