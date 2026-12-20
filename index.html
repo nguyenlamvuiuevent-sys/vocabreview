@@ -54,7 +54,7 @@
 
     * { box-sizing: border-box; }
     html, body {
-      overflow-x: hidden;
+      overflow-x: clip;
       background-color: var(--bg);
       color: var(--ink);
       font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -62,13 +62,29 @@
       -webkit-font-smoothing: antialiased;
     }
     body {
-      padding-top: max(10px, env(safe-area-inset-top));
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      padding-top: max(8px, env(safe-area-inset-top));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
     @media (min-width: 640px) {
       body {
         padding-top: max(16px, env(safe-area-inset-top));
         padding-bottom: max(20px, env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Native-feel Touch Ergonomics: zero 300ms delay, zero gray tap flash */
+    button, select, label, [role="button"], .neo-btn, .neo-btn-sm, .mcq-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input/textarea/select focus (min 16px on mobile) */
+    @media (max-width: 639px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      textarea,
+      select {
+        font-size: 16px !important;
       }
     }
 
@@ -108,10 +124,16 @@
     /* Tactile Neo Buttons & Answer Cards — crisp mechanical press (48px thumb-friendly) */
     .neo-btn {
       min-height: 48px;
+      min-width: 44px;
       touch-action: manipulation;
       box-shadow: 2px 2px 0 var(--ink);
       transition: transform 130ms var(--ease-neo), box-shadow 130ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
       will-change: transform;
+    }
+    .mcq-btn {
+      min-height: 48px;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 130ms var(--ease-neo), box-shadow 130ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
     }
     @media (hover: hover) {
       .neo-btn:not(:disabled):hover,
@@ -123,21 +145,51 @@
     .neo-btn:not(:disabled):active,
     .neo-btn.is-pressed,
     .mcq-btn:not(:disabled):active {
-      transform: translate(2px, 2px) scale(0.98);
+      transform: translate(2px, 2px);
       box-shadow: 0 0 0 var(--ink);
     }
     .neo-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
     .neo-btn-sm {
-      min-height: 40px;
+      min-height: 44px;
+      min-width: 44px;
       touch-action: manipulation;
-      transition: transform 120ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      transition: transform 120ms var(--ease-neo), box-shadow 120ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
       will-change: transform;
+    }
+    @media (min-width: 640px) {
+      .neo-btn-sm {
+        min-height: 40px;
+        min-width: 40px;
+      }
     }
     @media (hover: hover) {
       .neo-btn-sm:not(:disabled):hover { transform: translate(-1px, -1px); }
     }
-    .neo-btn-sm:not(:disabled):active { transform: translate(1.5px, 1.5px) scale(0.98); }
+    .neo-btn-sm:not(:disabled):active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    /* Compact Mobile Header & Stage Ergonomics (<= 480px thumb-reach zone) */
+    @media (max-width: 480px) {
+      .lvup-header {
+        padding: 10px 12px !important;
+        border-radius: 20px !important;
+      }
+      .lvup-header-metrics {
+        margin-top: 8px !important;
+        padding-top: 7px !important;
+      }
+      #stage-card {
+        padding: 14px !important;
+        min-height: 390px !important;
+      }
+      #stage {
+        padding-top: 16px !important;
+        padding-bottom: 16px !important;
+      }
+    }
 
     .neo-input {
       min-height: 48px;
@@ -357,7 +409,7 @@
     .mascot-dock {
       position: fixed;
       right: 10px;
-      bottom: 82px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
       z-index: 60;
       display: flex;
       flex-direction: column;
@@ -1630,9 +1682,9 @@
     <div class="splash-skip-hint">Chạm hoặc bấm Space để bỏ qua</div>
   </div>
 
-  <div class="no-print max-w-4xl w-full mx-auto space-y-2.5 sm:space-y-3.5">
+  <div class="no-print max-w-4xl w-full mx-auto space-y-2.5 sm:space-y-3.5 overflow-x-clip">
     <!-- CLEAN NEO-EDITORIAL COBALT HEADER (3 Core Buttons + 1 Menu ⚙) -->
-    <header class="hero-grid app-reveal-item stagger-in relative rounded-[22px] sm:rounded-[26px] border-[1.5px] border-[#131313] px-3.5 py-3 sm:px-5 sm:py-4 text-white" style="--stagger:0;--reveal-idx:0">
+    <header class="lvup-header hero-grid app-reveal-item stagger-in relative rounded-[22px] sm:rounded-[26px] border-[1.5px] border-[#131313] px-3.5 py-3 sm:px-5 sm:py-4 text-white" style="--stagger:0;--reveal-idx:0">
       <div class="relative z-10 flex items-center justify-between gap-2">
         <!-- Brand Left (Click Logo/LVUP! to Replay Splash Intro) -->
         <div class="flex items-center gap-2 min-w-0">
@@ -1672,14 +1724,14 @@
           </button>
 
           <button id="btn-menu" type="button" onclick="openSettingsDrawer()" aria-label="Menu cài đặt" title="Menu"
-            class="neo-btn-sm w-10 rounded-full bg-[#131313] border-[1.5px] border-white/30 text-[#D2FF52] flex items-center justify-center cursor-pointer hover:bg-black">
+            class="neo-btn-sm w-11 sm:w-10 rounded-full bg-[#131313] border-[1.5px] border-white/30 text-[#D2FF52] flex items-center justify-center cursor-pointer hover:bg-black">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Compact Metrics & Progress Strip -->
-      <div class="relative z-10 mt-2.5 pt-2 border-t border-white/15 space-y-1.5">
+      <div class="lvup-header-metrics relative z-10 mt-2.5 pt-2 border-t border-white/15 space-y-1.5">
         <div class="kid-hide flex items-center justify-between gap-1.5 flex-wrap micro-label font-bold tabular-nums">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="q-counter" class="text-white/95">1/20</span>
@@ -1732,7 +1784,7 @@
 
       <div class="kid-hide flex items-center gap-1.5">
         <select id="mod-filter" aria-label="Dạng bài" onchange="this.blur(); startSession()"
-          class="min-h-[38px] max-w-[150px] bg-white border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+          class="min-h-[44px] sm:min-h-[38px] max-w-[155px] bg-white border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
           <option value="ALL">11 dạng</option>
           <option value="1">1. Nghe & chọn</option>
           <option value="2">2. Ghép chữ</option>
@@ -1747,7 +1799,7 @@
           <option value="11">11. Flashcard</option>
         </select>
         <button type="button" onclick="startSession()" title="Làm mới" aria-label="Làm mới"
-          class="neo-btn-sm w-9 min-h-[38px] rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+          class="neo-btn-sm w-11 sm:w-9 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
       </div>
@@ -1768,7 +1820,7 @@
 
         <div class="flex items-center gap-1.5 justify-end shrink-0">
           <button id="btn-prog-hint" type="button" onclick="triggerProgressiveHint()" aria-label="Gợi ý (H)" title="Gợi ý (H)"
-            class="neo-btn-sm w-9 min-h-[36px] rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52] transition-opacity">
+            class="neo-btn-sm w-11 sm:w-9 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52] transition-opacity">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
           </button>
           <div class="kid-hide flex items-center gap-1.5 flex-wrap justify-end">
@@ -1787,7 +1839,7 @@
       <div id="stage" class="my-auto py-6 sm:py-9 flex flex-col items-center justify-center w-full"></div>
 
       <!-- Bottom Control Bar: Clean Audio Pair (1x + 0.75x) & Skip/Finish -->
-      <div class="fixed bottom-0 inset-x-0 z-20 sm:static bg-white/95 backdrop-blur-sm sm:bg-transparent border-t-[1.5px] border-[#131313] sm:border-[#E5E5E5] px-3 py-2 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-0 sm:pt-3.5 sm:pb-0 flex items-center justify-between gap-2">
+      <div class="fixed bottom-0 inset-x-0 z-20 sm:static bg-white/95 backdrop-blur-sm sm:bg-transparent border-t-[1.5px] border-[#131313] sm:border-[#E5E5E5] px-3 py-2 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-0 sm:pt-3.5 sm:pb-0 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="replayAudio(1)" aria-label="Nghe chuẩn" title="Nghe (Space)"
             class="neo-btn w-12 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
@@ -1880,7 +1932,7 @@
   <!-- SETTINGS & TOOLS SLIDE-OVER DRAWER (#settings-drawer, opened via ⚙) -->
   <div id="settings-drawer" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/55 z-40 hidden flex justify-end">
     <div role="dialog" aria-modal="true" aria-labelledby="settings-drawer-title"
-      class="neo-drawer-panel bg-[#F7F7F7] border-l-[1.5px] border-[#131313] w-full max-w-[360px] h-full p-4 sm:p-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-3.5 overflow-y-auto thin-scroll">
+      class="neo-drawer-panel bg-[#F7F7F7] border-l-[1.5px] border-[#131313] w-full max-w-[360px] h-full px-4 pt-[max(16px,env(safe-area-inset-top))] sm:p-5 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col gap-3.5 overflow-y-auto thin-scroll">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#131313]/15">
         <div>
           <span class="micro-label font-bold text-[#1C46F5]">LVUP! MENU</span>
@@ -1931,6 +1983,9 @@
             <span class="neo-switch-track"></span>
           </label>
         </div>
+        <p id="ios-audio-tip" class="hidden pt-2 border-t border-[#E5E5E5] text-[11.5px] leading-relaxed font-semibold text-[#525252]">
+          Mẹo iPhone: Tắt chế độ Im lặng (nút gạt chuông) để nghe âm thanh rõ nhất.
+        </p>
       </div>
 
       <!-- Language Filter EN / ZH -->
@@ -2476,9 +2531,52 @@
     // Strictly sine/triangle + warm BiquadFilterNode low-pass + 5-10ms anti-click ADSR (zero square/sawtooth)
     let audioMaster = null;
     let audioUnlocked = false;
+    let ttsAudioSingleton = null;
+    let ttsAudioPrimed = false;
+    let ttsMp3StallTimer = null;
+    let activeSpeechUtterance = null;
 
-    function ensureAudioCtx() {
-      if (profile && profile.soundEnabled === false) return null;
+    function isIosDevice() {
+      try {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent || '')
+          || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints) > 1);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getTtsAudioSingleton() {
+      if (!ttsAudioSingleton) {
+        const a = document.createElement('audio');
+        a.preload = 'auto';
+        a.playsInline = true;
+        try {
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+        } catch (_) {}
+        ttsAudioSingleton = a;
+      }
+      return ttsAudioSingleton;
+    }
+
+    function primeTtsAudioSingleton() {
+      try {
+        const a = getTtsAudioSingleton();
+        if (!a) return;
+        a.onended = null;
+        a.onerror = null;
+        a.onplaying = null;
+        a.pause();
+        // Synchronously call load() inside user gesture so iOS Safari unlocks this <audio> singleton for async MP3 play()
+        if (!a.getAttribute('src')) {
+          a.load();
+        }
+        ttsAudioPrimed = true;
+      } catch (_) {}
+    }
+
+    function ensureAudioCtx(allowWhileMuted = false) {
+      if (!allowWhileMuted && profile && profile.soundEnabled === false) return null;
       try {
         const AudioCtor = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtor) return null;
@@ -2496,7 +2594,7 @@
           masterGain.connect(audioCtx.destination);
           audioMaster = comp;
         }
-        if (audioCtx.state === 'suspended') {
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
           audioCtx.resume().catch(() => {});
         }
         return audioCtx;
@@ -2505,16 +2603,60 @@
       }
     }
 
-    function initAudioUnlock() {
-      if (audioUnlocked) return;
-      const unlock = () => {
+    // Synchronous iOS Safari & PWA Audio Unlock (MUST run synchronously inside touchstart/pointerdown/click call stack)
+    function unlockAudio() {
+      try {
+        const ctx = ensureAudioCtx(true);
+        if (ctx) {
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+          // Play 1-sample silent buffer synchronously to wake iOS Safari audio hardware
+          if (!audioUnlocked) {
+            const silentBuf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = silentBuf;
+            src.connect(ctx.destination);
+            src.start(0);
+          }
+        }
+        if (!ttsAudioPrimed) {
+          primeTtsAudioSingleton();
+        }
         audioUnlocked = true;
-        ensureAudioCtx();
-        window.removeEventListener('pointerdown', unlock, true);
-        window.removeEventListener('keydown', unlock, true);
+      } catch (_) {}
+    }
+
+    function initAudioUnlock() {
+      if (isIosDevice()) {
+        document.getElementById('ios-audio-tip')?.classList.remove('hidden');
+      }
+      const onFirstGesture = () => {
+        unlockAudio();
+        window.removeEventListener('touchstart', onFirstGesture, true);
+        window.removeEventListener('pointerdown', onFirstGesture, true);
+        window.removeEventListener('click', onFirstGesture, true);
+        window.removeEventListener('keydown', onFirstGesture, true);
       };
-      window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
-      window.addEventListener('keydown', unlock, { capture: true, passive: true });
+      window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+      window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+      window.addEventListener('click', onFirstGesture, { capture: true, passive: true });
+      window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+
+      // Recover cleanly if iOS PWA suspends AudioContext after switching apps / lock screen
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+          const resumeOnTap = () => {
+            unlockAudio();
+            window.removeEventListener('touchstart', resumeOnTap, true);
+            window.removeEventListener('pointerdown', resumeOnTap, true);
+            window.removeEventListener('click', resumeOnTap, true);
+          };
+          window.addEventListener('touchstart', resumeOnTap, { capture: true, passive: true });
+          window.addEventListener('pointerdown', resumeOnTap, { capture: true, passive: true });
+          window.addEventListener('click', resumeOnTap, { capture: true, passive: true });
+        }
+      });
     }
 
     function playOrganicNote({
@@ -3583,10 +3725,18 @@
 
     function initMascotKeyboardAvoidance() {
       document.addEventListener('focusin', e => {
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        const el = e.target;
+        const tag = (el && el.tagName) ? el.tagName.toUpperCase() : '';
         if (['INPUT', 'TEXTAREA'].includes(tag)) {
           mascotKbAvoid = true;
           updateMascotDockTransform();
+          if (window.innerWidth < 768 && typeof el.scrollIntoView === 'function') {
+            setTimeout(() => {
+              if (document.activeElement === el) {
+                try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+              }
+            }, 260);
+          }
         }
       });
       document.addEventListener('focusout', () => {
@@ -3828,8 +3978,9 @@
       }
       splashActive = true;
 
-      // Attempt instant AudioContext resume (plays immediately when unlocked or on Replay/post-interaction reload)
-      ensureAudioCtx();
+      // Attempt instant AudioContext resume (synchronously unlock hardware audio on Replay click)
+      if (isReplay) unlockAudio();
+      else ensureAudioCtx();
 
       // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP reads exact pixel destination
       if (dock) {
@@ -4004,21 +4155,23 @@
     }
 
     function stopAllSpeech() {
+      clearTimeout(ttsMp3StallTimer);
+      ttsMp3StallTimer = null;
       if (activeTtsAbort) {
         try { activeTtsAbort.abort(); } catch (_) {}
         activeTtsAbort = null;
       }
-      if (activeTtsAudio) {
+      if (ttsAudioSingleton) {
         try {
-          activeTtsAudio.onended = null;
-          activeTtsAudio.onerror = null;
-          activeTtsAudio.pause();
-          activeTtsAudio.currentTime = 0;
-          activeTtsAudio.removeAttribute('src');
-          activeTtsAudio.load();
+          ttsAudioSingleton.onended = null;
+          ttsAudioSingleton.onerror = null;
+          ttsAudioSingleton.onplaying = null;
+          ttsAudioSingleton.pause();
+          if (ttsAudioSingleton.currentTime) ttsAudioSingleton.currentTime = 0;
         } catch (_) {}
-        activeTtsAudio = null;
       }
+      activeTtsAudio = null;
+      activeSpeechUtterance = null;
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (_) {}
       }
@@ -4108,21 +4261,36 @@
     function speakWebSpeech(txt, isSlow, targetLang, reqId) {
       if (!('speechSynthesis' in window) || !txt || reqId !== ttsRequestSeq) return;
       try {
-        window.speechSynthesis.cancel();
+        const synth = window.speechSynthesis;
+        const wasBusy = Boolean(synth.speaking || synth.pending);
+        synth.cancel();
+        if (synth.paused) {
+          try { synth.resume(); } catch (_) {}
+        }
+
         const u = new SpeechSynthesisUtterance(txt);
         u.lang = targetLang;
         u.pitch = 1.0;
-        u.rate = isSlow ? 0.72 : 0.95;
+        u.rate = isSlow ? 0.75 : 0.95;
         const voice = pickBestNeuralVoice(targetLang);
         if (voice) u.voice = voice;
 
-        // Small tick only when Safari/iOS needs cancel() to settle
+        // Retain active utterance reference to prevent Safari/iOS mid-sentence garbage collection
+        activeSpeechUtterance = u;
+        u.onend = () => { if (activeSpeechUtterance === u) activeSpeechUtterance = null; };
+        u.onerror = () => { if (activeSpeechUtterance === u) activeSpeechUtterance = null; };
+
         const doSpeak = () => {
           if (reqId !== ttsRequestSeq) return;
-          try { window.speechSynthesis.speak(u); } catch (_) {}
+          try {
+            if (synth.paused) synth.resume();
+            synth.speak(u);
+          } catch (_) {}
         };
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-          setTimeout(doSpeak, 35);
+
+        // Call synchronously inside tap gesture whenever idle (critical for iOS Safari/PWA)
+        if (wasBusy) {
+          setTimeout(doSpeak, 40);
         } else {
           doSpeak();
         }
@@ -4160,7 +4328,8 @@
         return dictAudioCache.get(cacheKey);
       }
       const timeoutCtrl = new AbortController();
-      const timer = setTimeout(() => timeoutCtrl.abort(), 2200);
+      // Strict 1.5s timeout so slow networks fallback immediately to speechSynthesis without feeling stuck
+      const timer = setTimeout(() => timeoutCtrl.abort(), 1500);
       const onOuterAbort = () => timeoutCtrl.abort();
       if (signal) signal.addEventListener('abort', onOuterAbort, { once: true });
 
@@ -4192,22 +4361,45 @@
     function playMp3Url(url, isSlow, reqId, fallbackFn) {
       if (reqId !== ttsRequestSeq || !url) return;
       try {
-        const audio = new Audio(url);
-        audio.preload = 'auto';
+        const audio = getTtsAudioSingleton();
+        clearTimeout(ttsMp3StallTimer);
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onplaying = null;
+        audio.pause();
+
+        audio.src = url;
         audio.playbackRate = isSlow ? 0.75 : 1.0;
         if ('preservesPitch' in audio) audio.preservesPitch = true;
         activeTtsAudio = audio;
 
         let settled = false;
         const handleFallback = () => {
+          clearTimeout(ttsMp3StallTimer);
+          ttsMp3StallTimer = null;
           if (settled || reqId !== ttsRequestSeq) return;
           settled = true;
+          try {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onplaying = null;
+            audio.pause();
+          } catch (_) {}
           if (activeTtsAudio === audio) activeTtsAudio = null;
           fallbackFn();
         };
 
+        // 1.5s playback stall guard for iOS Safari / flaky mobile connections
+        ttsMp3StallTimer = setTimeout(handleFallback, 1500);
+
+        audio.onplaying = () => {
+          clearTimeout(ttsMp3StallTimer);
+          ttsMp3StallTimer = null;
+        };
         audio.onerror = handleFallback;
         audio.onended = () => {
+          clearTimeout(ttsMp3StallTimer);
+          ttsMp3StallTimer = null;
           settled = true;
           if (activeTtsAudio === audio) activeTtsAudio = null;
         };
@@ -4234,6 +4426,9 @@
       const rawText = String(txt || '').trim();
       if (!rawText) return;
 
+      // Unlock Web Audio + prime shared <audio> singleton SYNCHRONOUSLY inside user tap gesture for iOS Safari
+      unlockAudio();
+
       const reqId = ++ttsRequestSeq;
       stopAllSpeech();
 
@@ -4245,7 +4440,7 @@
 
       const fallbackToLayer2 = () => speakWebSpeech(rawText, isSlow, targetLang, reqId);
 
-      // Layer 1: Human MP3 via dictionaryapi.dev for single/short English words (1-2 words)
+      // Layer 1: Human MP3 via dictionaryapi.dev using shared <audio> singleton
       if (!isZh && isShortEnglishTerm(rawText)) {
         const cacheKey = `${accent}:${rawText.toLowerCase()}`;
         if (dictAudioCache.has(cacheKey)) {
@@ -4257,6 +4452,9 @@
           }
           return;
         }
+
+        // Prime singleton synchronously BEFORE async fetch so iOS Safari keeps playback permission active
+        try { getTtsAudioSingleton().load(); } catch (_) {}
 
         const ctrl = new AbortController();
         activeTtsAbort = ctrl;
@@ -4627,6 +4825,7 @@
       if (heartsChk) heartsChk.checked = Boolean(profile.heartsMode);
       if (kidChk) kidChk.checked = Boolean(profile.kidMode);
       if (sfxChk) sfxChk.checked = profile.soundEnabled !== false;
+      document.getElementById('ios-audio-tip')?.classList.toggle('hidden', !isIosDevice());
       renderLangFilterButtons();
       renderTtsAccentButtons();
       renderProfile();
