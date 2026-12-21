@@ -1,0 +1,934 @@
+// ---- WebAudio Tactile SFX, 3-Track Splash Jingle & iOS-Safe 2-Layer Vocab TTS Engine ----
+import { isCjk } from './data-default.js';
+
+// Runtime hooks injected by app.js (avoids circular imports)
+let audioConfig = {
+  isSoundEnabled: () => true,
+  getPreferredAccent: () => 'US'
+};
+
+export function configureAudio(config = {}) {
+  audioConfig = { ...audioConfig, ...config };
+}
+
+// ---- Organic Tactile Web Audio Sound Engine (Duolingo / Nintendo / Apple aesthetic) ----
+// Strictly sine/triangle + warm BiquadFilterNode low-pass + 5-10ms anti-click ADSR (zero square/sawtooth)
+let speechRate = 1;
+let audioCtx = null;
+let audioMaster = null;
+let audioUnlocked = false;
+let ttsAudioSingleton = null;
+let ttsAudioPrimed = false;
+let ttsMp3StallTimer = null;
+let activeSpeechUtterance = null;
+
+export function isIosDevice() {
+  try {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent || '')
+      || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints) > 1);
+  } catch (_) {
+    return false;
+  }
+}
+
+const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+function getTtsAudioSingleton() {
+  if (!ttsAudioSingleton) {
+    const a = document.createElement('audio');
+    a.preload = 'auto';
+    a.playsInline = true;
+    try {
+      a.setAttribute('playsinline', '');
+      a.setAttribute('webkit-playsinline', '');
+    } catch (_) {}
+    ttsAudioSingleton = a;
+  }
+  return ttsAudioSingleton;
+}
+
+function primeTtsAudioSingleton() {
+  try {
+    if (ttsAudioPrimed || activeTtsAudio) return;
+    const a = getTtsAudioSingleton();
+    if (!a) return;
+    a.onended = null;
+    a.onerror = null;
+    a.onplaying = null;
+    a.muted = true;
+    a.volume = 0;
+    a.src = SILENT_WAV_DATA_URI;
+    // Synchronously play 1-frame silent WAV inside first touch gesture so iOS unlocks the shared <audio> element
+    const p = a.play();
+    const onUnlocked = () => {
+      ttsAudioPrimed = true;
+      if (activeTtsAudio === a) return;
+      try {
+        a.pause();
+        a.muted = false;
+        a.volume = 1;
+      } catch (_) {}
+    };
+    const onBlocked = () => {
+      // Keep ttsAudioPrimed = false if blocked outside a user gesture so the next real tap unlocks it
+      if (activeTtsAudio === a) return;
+      try {
+        a.pause();
+        a.muted = false;
+        a.volume = 1;
+      } catch (_) {}
+    };
+    if (p && typeof p.then === 'function') {
+      p.then(onUnlocked).catch(onBlocked);
+    } else {
+      onUnlocked();
+    }
+  } catch (_) {}
+}
+
+export function ensureAudioCtx(allowWhileMuted = false) {
+  if (!allowWhileMuted && !audioConfig.isSoundEnabled()) return null;
+  try {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    if (!audioCtx) {
+      audioCtx = new AudioCtor();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+      comp.knee.setValueAtTime(18, audioCtx.currentTime);
+      comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+      comp.attack.setValueAtTime(0.005, audioCtx.currentTime);
+      comp.release.setValueAtTime(0.12, audioCtx.currentTime);
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.88, audioCtx.currentTime);
+      comp.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+      audioMaster = comp;
+    }
+    if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch (_) {
+    return null;
+  }
+}
+
+// Synchronous iOS Safari & PWA Audio Unlock (MUST run synchronously inside touchstart/pointerdown/click call stack)
+export function unlockAudio(skipAudioPrime = false) {
+  try {
+    const ctx = ensureAudioCtx(true);
+    if (ctx) {
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+        ctx.resume().then(() => {
+          if (ctx.state === 'running') audioUnlocked = true;
+        }).catch(() => {});
+      }
+      // Play 1-sample silent buffer synchronously to wake iOS Safari audio hardware
+      if (!audioUnlocked) {
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(ctx.destination);
+        src.start(0);
+        if (ctx.state === 'running') audioUnlocked = true;
+      }
+    }
+    if (!skipAudioPrime && !ttsAudioPrimed) {
+      primeTtsAudioSingleton();
+    }
+  } catch (_) {}
+}
+
+export function initAudioUnlock() {
+  if (isIosDevice()) {
+    document.getElementById('ios-audio-tip')?.classList.remove('hidden');
+  }
+  const onFirstGesture = () => {
+    unlockAudio();
+    window.removeEventListener('touchstart', onFirstGesture, true);
+    window.removeEventListener('pointerdown', onFirstGesture, true);
+    window.removeEventListener('click', onFirstGesture, true);
+    window.removeEventListener('keydown', onFirstGesture, true);
+  };
+  window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+  window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+  window.addEventListener('click', onFirstGesture, { capture: true, passive: true });
+  window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+
+  // Recover cleanly if iOS PWA suspends AudioContext after switching apps / lock screen
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+      const resumeOnTap = () => {
+        unlockAudio();
+        window.removeEventListener('touchstart', resumeOnTap, true);
+        window.removeEventListener('pointerdown', resumeOnTap, true);
+        window.removeEventListener('click', resumeOnTap, true);
+      };
+      window.addEventListener('touchstart', resumeOnTap, { capture: true, passive: true });
+      window.addEventListener('pointerdown', resumeOnTap, { capture: true, passive: true });
+      window.addEventListener('click', resumeOnTap, { capture: true, passive: true });
+    }
+  });
+}
+
+function playOrganicNote({
+  freq = 440,
+  endFreq = null,
+  startOffset = 0,
+  dur = 0.14,
+  attack = 0.006,
+  peakGain = 0.16,
+  lpfFreq = 2400,
+  q = 0.85,
+  type = 'sine',
+  overtoneRatio = 0,
+  overtoneGain = 0.16
+}) {
+  const ctx = ensureAudioCtx();
+  if (!ctx || !audioMaster) return;
+  try {
+    const now = ctx.currentTime + Math.max(0, startOffset);
+    const safeAttack = Math.min(dur * 0.35, Math.max(0.005, attack));
+    const endTime = now + dur;
+    const safeWave = type === 'triangle' ? 'triangle' : 'sine';
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.max(240, lpfFreq), now);
+    filter.Q.setValueAtTime(q, now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(peakGain, now + safeAttack);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    const osc = ctx.createOscillator();
+    osc.type = safeWave;
+    osc.frequency.setValueAtTime(Math.max(60, freq), now);
+    if (endFreq && endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(60, endFreq), endTime);
+    }
+    osc.connect(filter);
+    filter.connect(env);
+    env.connect(audioMaster);
+    osc.start(now);
+    osc.stop(endTime + 0.015);
+
+    if (overtoneRatio > 1 && overtoneGain > 0) {
+      const ovOsc = ctx.createOscillator();
+      const ovEnv = ctx.createGain();
+      ovOsc.type = 'sine';
+      ovOsc.frequency.setValueAtTime(Math.max(80, freq * overtoneRatio), now);
+      if (endFreq && endFreq !== freq) {
+        ovOsc.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq * overtoneRatio), endTime);
+      }
+      const ovDur = Math.max(0.04, dur * 0.58);
+      ovEnv.gain.setValueAtTime(0.0001, now);
+      ovEnv.gain.linearRampToValueAtTime(peakGain * overtoneGain, now + safeAttack);
+      ovEnv.gain.exponentialRampToValueAtTime(0.0001, now + ovDur);
+      ovOsc.connect(ovEnv);
+      ovEnv.connect(filter);
+      ovOsc.start(now);
+      ovOsc.stop(now + ovDur + 0.015);
+    }
+  } catch (_) {}
+}
+
+// Soft tactile wooden/water-drop button click (Nintendo / iOS feel)
+export function sfxPop() {
+  playOrganicNote({ freq: 330, endFreq: 495, dur: 0.048, attack: 0.005, peakGain: 0.13, lpfFreq: 1850, type: 'sine' });
+  playOrganicNote({ freq: 185, endFreq: 155, dur: 0.036, attack: 0.005, peakGain: 0.07, lpfFreq: 950, type: 'triangle' });
+}
+
+// Silky warm flashcard flip pop
+export function sfxFlip() {
+  playOrganicNote({ freq: 290, endFreq: 450, dur: 0.072, attack: 0.006, peakGain: 0.12, lpfFreq: 2100, type: 'sine', overtoneRatio: 2, overtoneGain: 0.12 });
+  playOrganicNote({ freq: 580, endFreq: 660, startOffset: 0.032, dur: 0.06, attack: 0.006, peakGain: 0.06, lpfFreq: 2300, type: 'sine' });
+}
+
+// Warm 2-note ascending musical chime, escalating cleanly along a major scale with combo streak (capped comfortably)
+const COMBO_SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 9];
+
+export function sfxOk(comboCount = 1) {
+  const idx = Math.min(COMBO_SCALE_SEMITONES.length - 1, Math.max(0, (Number(comboCount) || 1) - 1));
+  const semitones = COMBO_SCALE_SEMITONES[idx];
+  const mult = Math.pow(2, semitones / 12);
+  const n1 = 523.25 * mult; // C5 -> A5 max
+  const n2 = (comboCount >= 3 ? 783.99 : 659.25) * mult;
+  const safeN2 = Math.min(1318.5, n2); // E6 ceiling so pitch never gets shrill
+  playOrganicNote({ freq: n1, endFreq: n1 * 1.005, startOffset: 0, dur: 0.18, attack: 0.006, peakGain: 0.16, lpfFreq: 2450, type: 'sine', overtoneRatio: 2, overtoneGain: 0.22 });
+  playOrganicNote({ freq: safeN2, endFreq: safeN2 * 1.007, startOffset: 0.068, dur: 0.27, attack: 0.006, peakGain: 0.18, lpfFreq: 2650, type: 'sine', overtoneRatio: 2, overtoneGain: 0.2 });
+}
+
+// Kid Mode warm cheerful kalimba/celesta chime (combo-scaled along major scale, capped comfortably)
+export function sfxKidDing(comboCount = 1) {
+  const idx = Math.min(COMBO_SCALE_SEMITONES.length - 1, Math.max(0, (Number(comboCount) || 1) - 1));
+  const semitones = Math.min(7, COMBO_SCALE_SEMITONES[idx]);
+  const mult = Math.pow(2, semitones / 12);
+  const f1 = 659.25 * mult;
+  const f2 = Math.min(1396.9, 987.77 * mult);
+  playOrganicNote({ freq: f1, endFreq: f1 * 1.005, startOffset: 0, dur: 0.16, attack: 0.006, peakGain: 0.16, lpfFreq: 2800, type: 'sine', overtoneRatio: 2, overtoneGain: 0.2 });
+  playOrganicNote({ freq: f2, endFreq: f2 * 1.005, startOffset: 0.068, dur: 0.32, attack: 0.006, peakGain: 0.19, lpfFreq: 3000, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18 });
+}
+
+// Soft muted warm 2-tap low wooden knock (no harsh buzzer)
+export function sfxErr() {
+  playOrganicNote({ freq: 215, endFreq: 184, startOffset: 0, dur: 0.11, attack: 0.008, peakGain: 0.16, lpfFreq: 620, q: 0.75, type: 'triangle' });
+  playOrganicNote({ freq: 168, endFreq: 138, startOffset: 0.095, dur: 0.15, attack: 0.008, peakGain: 0.14, lpfFreq: 520, q: 0.75, type: 'triangle' });
+}
+
+// Bright, warm, clear 4-note ascending arpeggio for Finish / Level Up / Daily Goal
+export function sfxComplete() {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f, i) => {
+    const isLast = i === notes.length - 1;
+    playOrganicNote({
+      freq: f,
+      endFreq: f * 1.004,
+      startOffset: i * 0.078,
+      dur: isLast ? 0.42 : 0.2,
+      attack: 0.006,
+      peakGain: isLast ? 0.2 : 0.15,
+      lpfFreq: 2950,
+      type: 'sine',
+      overtoneRatio: 2,
+      overtoneGain: 0.22
+    });
+  });
+  // Soft fifth harmonic warmth under final note
+  playOrganicNote({ freq: 783.99, startOffset: 0.234, dur: 0.38, attack: 0.01, peakGain: 0.09, lpfFreq: 2100, type: 'sine' });
+}
+
+// Cute soft elastic mascot boing/pop
+export function sfxRibbit() {
+  playOrganicNote({ freq: 285, endFreq: 535, startOffset: 0, dur: 0.105, attack: 0.007, peakGain: 0.15, lpfFreq: 2050, type: 'sine', overtoneRatio: 2, overtoneGain: 0.14 });
+  playOrganicNote({ freq: 520, endFreq: 710, startOffset: 0.062, dur: 0.085, attack: 0.006, peakGain: 0.11, lpfFreq: 2350, type: 'sine' });
+}
+
+// ---- Studio 3-Track Splash Jingle & Foley SFX Engine (Nintendo / Animal Crossing / Duolingo grade, 0ms latency) ----
+// Uses warm sine/triangle harmonics + low-pass BiquadFilterNode + 110ms stereo delay (feedback 0.2) + master compressor
+let splashAudioBus = null;
+let splashAudioNodes = [];
+let splashNoiseBuffer = null;
+
+function getSplashNoiseBuffer(ctx) {
+  if (splashNoiseBuffer && splashNoiseBuffer.sampleRate === ctx.sampleRate) return splashNoiseBuffer;
+  const len = Math.floor(ctx.sampleRate * 0.4);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    b0 = 0.99765 * b0 + w * 0.099046;
+    b1 = 0.96300 * b1 + w * 0.2965164;
+    b2 = 0.57000 * b2 + w * 1.0526913;
+    ch[i] = (b0 + b1 + b2 + w * 0.1848) * 0.14;
+  }
+  splashNoiseBuffer = buf;
+  return buf;
+}
+
+export function stopSplashAudio() {
+  const bus = splashAudioBus;
+  splashAudioBus = null;
+  const nodes = splashAudioNodes;
+  splashAudioNodes = [];
+  try {
+    if (bus && audioCtx) {
+      const now = audioCtx.currentTime;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value || 0.8), now);
+      bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+    }
+  } catch (_) {}
+  setTimeout(() => {
+    nodes.forEach(n => {
+      try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
+      try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_) {}
+    });
+    try { if (bus) bus.disconnect(); } catch (_) {}
+  }, 35);
+}
+
+function ensureSplashAudioBus() {
+  if (!audioConfig.isSoundEnabled()) return null;
+  const ctx = ensureAudioCtx();
+  if (!ctx || !audioMaster) return null;
+  if (splashAudioBus) return { ctx, dry: splashAudioBus, wet: splashAudioBus._wetSend };
+  try {
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.95, ctx.currentTime);
+    bus.connect(audioMaster);
+
+    // Warm 110ms Stereo/Echo Delay Send (feedback 0.2)
+    const delay = ctx.createDelay(0.5);
+    delay.delayTime.setValueAtTime(0.11, ctx.currentTime);
+    const delayFilter = ctx.createBiquadFilter();
+    delayFilter.type = 'lowpass';
+    delayFilter.frequency.setValueAtTime(2200, ctx.currentTime);
+    const fbGain = ctx.createGain();
+    fbGain.gain.setValueAtTime(0.2, ctx.currentTime);
+    const wetOut = ctx.createGain();
+    wetOut.gain.setValueAtTime(0.24, ctx.currentTime);
+
+    const wetSend = ctx.createGain();
+    wetSend.gain.setValueAtTime(1.0, ctx.currentTime);
+    wetSend.connect(delay);
+    delay.connect(delayFilter);
+    delayFilter.connect(fbGain);
+    fbGain.connect(delay);
+    delayFilter.connect(wetOut);
+    wetOut.connect(bus);
+
+    bus._wetSend = wetSend;
+    splashAudioBus = bus;
+    splashAudioNodes.push(delay, delayFilter, fbGain, wetOut, wetSend);
+    return { ctx, dry: bus, wet: wetSend };
+  } catch (_) {
+    return null;
+  }
+}
+
+function playSplashVoice({
+  freq = 440,
+  endFreq = null,
+  offset = 0,
+  dur = 0.16,
+  attack = 0.006,
+  peakGain = 0.14,
+  lpfFreq = 2400,
+  q = 0.8,
+  type = 'sine',
+  overtoneRatio = 0,
+  overtoneGain = 0.18,
+  wetMix = 0.25
+}) {
+  const rig = ensureSplashAudioBus();
+  if (!rig) return;
+  const { ctx, dry, wet } = rig;
+  try {
+    const t0 = ctx.currentTime + Math.max(0, offset);
+    const atk = Math.min(dur * 0.4, Math.max(0.005, attack));
+    const tEnd = t0 + dur;
+    const safeWave = type === 'triangle' ? 'triangle' : 'sine';
+
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(Math.max(220, lpfFreq), t0);
+    lpf.Q.setValueAtTime(q, t0);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(peakGain, t0 + atk);
+    env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+    const osc = ctx.createOscillator();
+    osc.type = safeWave;
+    osc.frequency.setValueAtTime(Math.max(48, freq), t0);
+    if (endFreq && endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(48, endFreq), tEnd);
+    }
+
+    osc.connect(lpf);
+    lpf.connect(env);
+    env.connect(dry);
+    if (wet && wetMix > 0) {
+      const send = ctx.createGain();
+      send.gain.setValueAtTime(wetMix, t0);
+      env.connect(send);
+      send.connect(wet);
+      splashAudioNodes.push(send);
+    }
+
+    osc.start(t0);
+    osc.stop(tEnd + 0.02);
+    splashAudioNodes.push(osc, lpf, env);
+
+    if (overtoneRatio > 1 && overtoneGain > 0) {
+      const ov = ctx.createOscillator();
+      const ovEnv = ctx.createGain();
+      ov.type = 'sine';
+      ov.frequency.setValueAtTime(Math.max(80, freq * overtoneRatio), t0);
+      if (endFreq && endFreq !== freq) {
+        ov.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq * overtoneRatio), tEnd);
+      }
+      const ovDur = Math.max(0.04, dur * 0.56);
+      ovEnv.gain.setValueAtTime(0.0001, t0);
+      ovEnv.gain.linearRampToValueAtTime(peakGain * overtoneGain, t0 + atk);
+      ovEnv.gain.exponentialRampToValueAtTime(0.0001, t0 + ovDur);
+      ov.connect(ovEnv);
+      ovEnv.connect(lpf);
+      ov.start(t0);
+      ov.stop(t0 + ovDur + 0.02);
+      splashAudioNodes.push(ov, ovEnv);
+    }
+  } catch (_) {}
+}
+
+function playSplashNoiseSweep({ offset = 0, dur = 0.18, f0 = 420, fMid = 1850, f1 = 620, peakGain = 0.08, q = 1.6, wetMix = 0.2 }) {
+  const rig = ensureSplashAudioBus();
+  if (!rig) return;
+  const { ctx, dry, wet } = rig;
+  try {
+    const t0 = ctx.currentTime + Math.max(0, offset);
+    const tMid = t0 + dur * 0.45;
+    const tEnd = t0 + dur;
+
+    const src = ctx.createBufferSource();
+    src.buffer = getSplashNoiseBuffer(ctx);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.setValueAtTime(q, t0);
+    bp.frequency.setValueAtTime(f0, t0);
+    bp.frequency.exponentialRampToValueAtTime(fMid, tMid);
+    bp.frequency.exponentialRampToValueAtTime(f1, tEnd);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(peakGain, t0 + 0.024);
+    env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+    src.connect(bp);
+    bp.connect(env);
+    env.connect(dry);
+    if (wet && wetMix > 0) {
+      const send = ctx.createGain();
+      send.gain.setValueAtTime(wetMix, t0);
+      env.connect(send);
+      send.connect(wet);
+      splashAudioNodes.push(send);
+    }
+    src.start(t0);
+    src.stop(tEnd + 0.02);
+    splashAudioNodes.push(src, bp, env);
+  } catch (_) {}
+}
+
+// Cue 1 (0.00s): Warm wooden water plop + airy open space pad note
+export function playSplashCue1() {
+  playSplashVoice({ freq: 225, endFreq: 470, offset: 0.04, dur: 0.075, attack: 0.006, peakGain: 0.14, lpfFreq: 1650, type: 'sine', wetMix: 0.35 });
+  playSplashVoice({ freq: 261.63, offset: 0, dur: 0.44, attack: 0.055, peakGain: 0.055, lpfFreq: 1350, type: 'sine', wetMix: 0.45 });
+  playSplashVoice({ freq: 392.0, offset: 0.02, dur: 0.42, attack: 0.06, peakGain: 0.04, lpfFreq: 1450, type: 'triangle', wetMix: 0.45 });
+}
+
+// Cue 2 (0.52s): VIP (!) high ding-pop (C6 -> G6) + cute startle zip
+export function playSplashCue2() {
+  playSplashVoice({ freq: 340, endFreq: 980, offset: 0, dur: 0.058, attack: 0.005, peakGain: 0.085, lpfFreq: 2300, type: 'triangle', wetMix: 0.18 });
+  playSplashVoice({ freq: 1046.5, endFreq: 1060, offset: 0.02, dur: 0.13, attack: 0.005, peakGain: 0.14, lpfFreq: 3400, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18, wetMix: 0.4 });
+  playSplashVoice({ freq: 1567.98, endFreq: 1585, offset: 0.075, dur: 0.22, attack: 0.005, peakGain: 0.15, lpfFreq: 3800, type: 'sine', overtoneRatio: 2, overtoneGain: 0.14, wetMix: 0.45 });
+}
+
+// Cue 3 (0.92s): Air whoosh sweep -> pudding touchdown sub-bass thump + elastic boing
+export function playSplashCue3() {
+  playSplashNoiseSweep({ offset: 0, dur: 0.22, f0: 380, fMid: 1750, f1: 580, peakGain: 0.09, q: 1.5, wetMix: 0.22 });
+  // Touchdown boing-thump at +240ms
+  playSplashVoice({ freq: 118, endFreq: 56, offset: 0.24, dur: 0.14, attack: 0.005, peakGain: 0.22, lpfFreq: 320, type: 'sine', wetMix: 0.05 });
+  playSplashVoice({ freq: 265, endFreq: 540, offset: 0.24, dur: 0.12, attack: 0.006, peakGain: 0.14, lpfFreq: 2100, type: 'sine', overtoneRatio: 2, overtoneGain: 0.16, wetMix: 0.3 });
+  playSplashVoice({ freq: 520, endFreq: 420, offset: 0.34, dur: 0.11, attack: 0.006, peakGain: 0.09, lpfFreq: 1900, type: 'triangle', wetMix: 0.28 });
+}
+
+// Cue 4 (1.48s -> 2.50s): 3-Track Studio Brand Jingle (Warm Pluck Bass + Cmaj9 Rhodes Pad + Bouncy Marimba Hook + Kinetic Chimes)
+export function playSplashJingle3Track() {
+  // Track 1: Warm Pluck Bass (C3 -> G2 -> A2 -> G2 -> C3)
+  const bassNotes = [130.81, 98.0, 110.0, 98.0, 130.81];
+  bassNotes.forEach((f, i) => {
+    playSplashVoice({
+      freq: f,
+      offset: i * 0.19,
+      dur: i === 4 ? 0.28 : 0.16,
+      attack: 0.006,
+      peakGain: 0.17,
+      lpfFreq: 560,
+      type: 'triangle',
+      overtoneRatio: 2,
+      overtoneGain: 0.14,
+      wetMix: 0.08
+    });
+  });
+
+  // Track 2: Warm Cmaj9 Soft Rhodes / Pad Chord (C4, E4, G4, B4, D5)
+  const padChord = [261.63, 329.63, 392.0, 493.88, 587.33];
+  padChord.forEach((f, i) => {
+    playSplashVoice({
+      freq: f,
+      offset: 0.015 + i * 0.012,
+      dur: 0.94,
+      attack: 0.04,
+      peakGain: 0.048,
+      lpfFreq: 1950,
+      type: 'sine',
+      overtoneRatio: 2,
+      overtoneGain: 0.12,
+      wetMix: 0.42
+    });
+  });
+
+  // Track 3A: Bouncy Marimba Lead Hook (C5 - E5 - G5 - B5 - D6 - C6)
+  const hook = [
+    { f: 523.25, t: 0.00, d: 0.16 },
+    { f: 659.25, t: 0.105, d: 0.16 },
+    { f: 783.99, t: 0.21, d: 0.16 },
+    { f: 987.77, t: 0.32, d: 0.17 },
+    { f: 1174.66, t: 0.435, d: 0.18 },
+    { f: 1046.5, t: 0.57, d: 0.40 }
+  ];
+  hook.forEach((n, idx) => {
+    playSplashVoice({
+      freq: n.f,
+      endFreq: n.f * 1.004,
+      offset: n.t,
+      dur: n.d,
+      attack: 0.005,
+      peakGain: idx === hook.length - 1 ? 0.19 : 0.15,
+      lpfFreq: 3100,
+      type: 'sine',
+      overtoneRatio: 2,
+      overtoneGain: 0.24,
+      wetMix: 0.45
+    });
+  });
+
+  // Track 3B: High Sparkle Chimes synced to Kinetic L-V-U-P-! letters (45ms cadence)
+  const chimes = [1567.98, 1975.53, 2093.0, 2349.32, 2637.02];
+  chimes.forEach((f, i) => {
+    playSplashVoice({
+      freq: f,
+      offset: 0.04 + i * 0.045,
+      dur: 0.24,
+      attack: 0.005,
+      peakGain: 0.042,
+      lpfFreq: 4200,
+      type: 'sine',
+      wetMix: 0.55
+    });
+  });
+}
+
+// Cue 5 (2.56s): Cheeky wink-pop + silky FLIP exit swoosh
+export function playSplashCue5() {
+  playSplashVoice({ freq: 640, endFreq: 960, offset: 0, dur: 0.055, attack: 0.005, peakGain: 0.11, lpfFreq: 2600, type: 'sine', wetMix: 0.28 });
+  playSplashNoiseSweep({ offset: 0.08, dur: 0.28, f0: 950, fMid: 2300, f1: 480, peakGain: 0.055, q: 1.4, wetMix: 0.35 });
+  playSplashVoice({ freq: 523.25, endFreq: 783.99, offset: 0.09, dur: 0.22, attack: 0.012, peakGain: 0.06, lpfFreq: 2100, type: 'sine', wetMix: 0.45 });
+}
+
+// ---- iOS-WebKit-Safe Synchronous 2-Layer Vocab Audio Engine ----
+// Layer 1: Pre-fetched human MP3 via dictionaryapi.dev played SYNCHRONOUSLY on shared <audio> singleton (zero await in click)
+// Layer 2: Synchronous SpeechSynthesis fallback (cancel only if speaking/pending, localService voices only, global GC anchor)
+const dictAudioCache = new Map();
+const dictPrefetchInFlight = new Set();
+let cachedVoices = [];
+let activeTtsAudio = null;
+let ttsRequestSeq = 0;
+
+export function getPreferredAccent() {
+  return audioConfig.getPreferredAccent() === 'UK' ? 'UK' : 'US';
+}
+
+export function refreshTtsVoices() {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const list = window.speechSynthesis.getVoices();
+    if (Array.isArray(list) && list.length) {
+      cachedVoices = list;
+    }
+  } catch (_) {}
+}
+
+export function initHybridTts() {
+  refreshTtsVoices();
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.onvoiceschanged = refreshTtsVoices;
+    } catch (_) {}
+  }
+  // Pre-fetch preview sample word for instant "Nghe thử" playback
+  prefetchDictionaryAudio('water', 'en', 'US');
+  prefetchDictionaryAudio('water', 'en', 'UK');
+}
+
+export function stopAllSpeech() {
+  clearTimeout(ttsMp3StallTimer);
+  ttsMp3StallTimer = null;
+  if (ttsAudioSingleton) {
+    try {
+      ttsAudioSingleton.onended = null;
+      ttsAudioSingleton.onerror = null;
+      ttsAudioSingleton.onplaying = null;
+      ttsAudioSingleton.pause();
+      if (ttsAudioSingleton.currentTime) ttsAudioSingleton.currentTime = 0;
+    } catch (_) {}
+  }
+  activeTtsAudio = null;
+  activeSpeechUtterance = null;
+  window.__currentUtterance = null;
+  // CRITICAL for iOS WebKit: ONLY call cancel() when actually speaking or pending
+  if ('speechSynthesis' in window) {
+    try {
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+      }
+    } catch (_) {}
+  }
+}
+
+function pickBestLocalVoice(targetLang) {
+  if (!cachedVoices.length) refreshTtsVoices();
+  const voices = cachedVoices;
+  if (!voices.length) return null;
+
+  // Restrict strictly to voice.localService === true so iOS Safari/PWA never stalls on remote voices
+  const localVoices = voices.filter(v => v && v.localService === true);
+  if (!localVoices.length) return null;
+
+  const langKey = String(targetLang || 'en-US').toLowerCase();
+  const prefix = langKey.slice(0, 2);
+  const priorityMap = {
+    'en-us': ['samantha (enhanced)', 'ava (premium)', 'ava (enhanced)', 'allison (enhanced)', 'samantha', 'ava', 'allison', 'alex'],
+    'en-gb': ['daniel (enhanced)', 'serena (enhanced)', 'kate (enhanced)', 'daniel', 'serena', 'kate'],
+    'zh-cn': ['tingting', 'ting-ting', 'meijia', 'mei-jia', 'sinji', 'sin-ji']
+  };
+  const rankedNames = priorityMap[langKey] || [];
+
+  let bestVoice = null;
+  let bestScore = -1;
+
+  for (const v of localVoices) {
+    const vLang = String(v.lang || '').replace('_', '-').toLowerCase();
+    const vName = String(v.name || '').toLowerCase();
+    if (!vLang.startsWith(prefix)) continue;
+
+    let score = 0;
+    if (vLang === langKey) score += 60;
+    else if (langKey === 'zh-cn' && (vLang === 'zh-hans-cn' || vLang === 'zh-tw' || vLang === 'zh')) score += 35;
+    else score += 15;
+
+    for (let i = 0; i < rankedNames.length; i++) {
+      if (vName.includes(rankedNames[i])) {
+        score += 200 - i * 12;
+        break;
+      }
+    }
+    if (vName.includes('enhanced') || vName.includes('premium')) score += 30;
+    if (vName.includes('compact')) score -= 10;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestVoice = v;
+    }
+  }
+  return bestVoice;
+}
+
+function speakTTS(txt, isSlow, targetLang, reqId) {
+  if (!('speechSynthesis' in window) || !txt) return;
+  if (reqId !== undefined && reqId !== ttsRequestSeq) return;
+  try {
+    const synth = window.speechSynthesis;
+    // CRITICAL for iOS WebKit: never call cancel() blindly when idle
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
+    if (synth.paused) {
+      try { synth.resume(); } catch (_) {}
+    }
+
+    const utterance = new SpeechSynthesisUtterance(txt);
+    utterance.lang = targetLang;
+    utterance.volume = 1;
+    utterance.pitch = 1.0;
+    utterance.rate = isSlow ? 0.75 : 1.0;
+    const localVoice = pickBestLocalVoice(targetLang);
+    if (localVoice) {
+      utterance.voice = localVoice;
+    }
+
+    // Global reference prevents iOS WebKit garbage collection from cutting off speech mid-word
+    window.__currentUtterance = utterance;
+    activeSpeechUtterance = utterance;
+    utterance.onend = () => {
+      if (window.__currentUtterance === utterance) window.__currentUtterance = null;
+      if (activeSpeechUtterance === utterance) activeSpeechUtterance = null;
+    };
+    utterance.onerror = () => {
+      if (window.__currentUtterance === utterance) window.__currentUtterance = null;
+      if (activeSpeechUtterance === utterance) activeSpeechUtterance = null;
+    };
+
+    // Call synchronously directly inside click/tap gesture call stack
+    synth.speak(utterance);
+  } catch (_) {}
+}
+
+function selectDictionaryMp3(entries, accent) {
+  if (!Array.isArray(entries)) return null;
+  const urls = [];
+  for (const entry of entries) {
+    const phonetics = Array.isArray(entry?.phonetics) ? entry.phonetics : [];
+    for (const p of phonetics) {
+      let raw = String(p?.audio || '').trim();
+      if (raw.startsWith('//')) raw = `https:${raw}`;
+      if (raw && /^https?:\/\/.+\.mp3(\?.*)?$/i.test(raw)) {
+        urls.push(raw);
+      }
+    }
+  }
+  if (!urls.length) return null;
+
+  const isUsUrl = u => /(?:^|[-_/])us(?:\.mp3|[-_/])/i.test(u);
+  const isUkUrl = u => /(?:^|[-_/])(?:uk|gb)(?:\.mp3|[-_/])/i.test(u);
+  const isAuUrl = u => /(?:^|[-_/])au(?:\.mp3|[-_/])/i.test(u);
+
+  if (accent === 'UK') {
+    return urls.find(isUkUrl) || urls.find(u => !isUsUrl(u) && !isAuUrl(u)) || null;
+  }
+  return urls.find(isUsUrl) || urls.find(u => !isUkUrl(u) && !isAuUrl(u)) || urls[0] || null;
+}
+
+function isShortEnglishTerm(text) {
+  const cleaned = String(text || '').trim();
+  if (!cleaned || cleaned.length > 36) return false;
+  if (/[.!?,;:\n]/.test(cleaned)) return false;
+  const tokens = cleaned.split(/\s+/).filter(Boolean);
+  if (tokens.length < 1 || tokens.length > 2) return false;
+  return /^[a-zA-Z][a-zA-Z'’-]*(\s+[a-zA-Z][a-zA-Z'’-]*){0,1}$/.test(cleaned);
+}
+
+// Background pre-fetch (NEVER awaited inside user click handler!)
+export function prefetchDictionaryAudio(word, lang = 'en', accentOverride = null) {
+  const term = String(word || '').trim();
+  if (!term || lang === 'zh' || isCjk(term) || !isShortEnglishTerm(term)) return;
+  const accent = accentOverride === 'UK' ? 'UK' : (accentOverride === 'US' ? 'US' : getPreferredAccent());
+  const cacheKey = `${accent}:${term.toLowerCase()}`;
+  if (dictAudioCache.has(cacheKey) || dictPrefetchInFlight.has(cacheKey)) return;
+
+  dictPrefetchInFlight.add(cacheKey);
+  const timeoutCtrl = new AbortController();
+  const timer = setTimeout(() => timeoutCtrl.abort(), 3000);
+
+  fetch(
+    `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`,
+    { signal: timeoutCtrl.signal }
+  )
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => {
+      const picked = data ? selectDictionaryMp3(data, accent) : null;
+      dictAudioCache.set(cacheKey, picked);
+    })
+    .catch(() => {
+      // Offline or API error: store null quietly with zero console errors
+      dictAudioCache.set(cacheKey, null);
+    })
+    .finally(() => {
+      clearTimeout(timer);
+      dictPrefetchInFlight.delete(cacheKey);
+    });
+}
+
+export function prefetchUpcomingWords(questions, startIdx = 0) {
+  if (!Array.isArray(questions) || !questions.length) return;
+  for (let i = startIdx; i < Math.min(questions.length, startIdx + 3); i++) {
+    const it = questions[i]?.item;
+    if (it && it.word) {
+      prefetchDictionaryAudio(it.word, it.lang || 'en');
+    }
+  }
+}
+
+function playMp3UrlSync(url, isSlow, reqId, fallbackFn) {
+  if (reqId !== ttsRequestSeq || !url) return;
+  try {
+    const audio = getTtsAudioSingleton();
+    clearTimeout(ttsMp3StallTimer);
+    audio.onended = null;
+    audio.onerror = null;
+    audio.onplaying = null;
+    audio.pause();
+
+    audio.muted = false;
+    audio.volume = 1;
+    audio.src = url;
+    audio.playbackRate = isSlow ? 0.75 : 1.0;
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
+    activeTtsAudio = audio;
+    ttsAudioPrimed = true;
+
+    let settled = false;
+    const handleFallback = () => {
+      clearTimeout(ttsMp3StallTimer);
+      ttsMp3StallTimer = null;
+      if (settled || reqId !== ttsRequestSeq) return;
+      settled = true;
+      try {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onplaying = null;
+        audio.pause();
+      } catch (_) {}
+      if (activeTtsAudio === audio) activeTtsAudio = null;
+      fallbackFn();
+    };
+
+    ttsMp3StallTimer = setTimeout(handleFallback, 1800);
+
+    audio.onplaying = () => {
+      clearTimeout(ttsMp3StallTimer);
+      ttsMp3StallTimer = null;
+    };
+    audio.onerror = handleFallback;
+    audio.onended = () => {
+      clearTimeout(ttsMp3StallTimer);
+      ttsMp3StallTimer = null;
+      settled = true;
+      if (activeTtsAudio === audio) activeTtsAudio = null;
+    };
+
+    // Call audio.play() SYNCHRONOUSLY directly inside click handler
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(handleFallback);
+    }
+  } catch (_) {
+    fallbackFn();
+  }
+}
+
+export function speak(txt, customRate = null, lang = null, isAutoPlay = false) {
+  const rawText = String(txt || '').trim();
+  if (!rawText) return;
+
+  const isZh = lang === 'zh' || (!lang && isCjk(rawText));
+  const accent = getPreferredAccent();
+  const targetLang = isZh ? 'zh-CN' : (accent === 'UK' ? 'en-GB' : 'en-US');
+  const effectiveRate = customRate !== null ? Number(customRate) : Number(speechRate || 1);
+  const isSlow = Number.isFinite(effectiveRate) && effectiveRate < 0.85;
+
+  const canUseCachedMp3 = !isZh && isShortEnglishTerm(rawText);
+  const cacheKey = canUseCachedMp3 ? `${accent}:${rawText.toLowerCase()}` : '';
+  const cachedUrl = (canUseCachedMp3 && dictAudioCache.has(cacheKey)) ? dictAudioCache.get(cacheKey) : undefined;
+
+  // Unlock AudioContext + singleton ONLY on real user gestures (never waste unlock attempt on boot auto-play)
+  if (!isAutoPlay) {
+    unlockAudio(Boolean(cachedUrl));
+  }
+
+  const reqId = ++ttsRequestSeq;
+  stopAllSpeech();
+
+  const fallbackToTTS = () => speakTTS(rawText, isSlow, targetLang, reqId);
+
+  // Layer 1 (Synchronous — ZERO await): play immediately if MP3 was already pre-fetched
+  if (cachedUrl) {
+    playMp3UrlSync(cachedUrl, isSlow, reqId, fallbackToTTS);
+    return;
+  }
+
+  // If not cached yet, kick off background pre-fetch for future taps and speak IMMEDIATELY via synchronous TTS
+  if (canUseCachedMp3 && cachedUrl === undefined) {
+    prefetchDictionaryAudio(rawText, 'en', accent);
+  }
+
+  // Layer 2 (Synchronous): instant iOS-safe SpeechSynthesis
+  fallbackToTTS();
+}
