@@ -68,7 +68,10 @@
       padding-top: 0;
       padding-left: 0;
       padding-right: 0;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: max(108px, calc(96px + env(safe-area-inset-bottom, 0px)));
+    }
+    body.kb-active {
+      padding-bottom: 0 !important;
     }
     body.modal-open {
       overflow: hidden;
@@ -114,7 +117,6 @@
         padding-top: max(16px, env(safe-area-inset-top, 0px));
         padding-left: max(20px, env(safe-area-inset-left, 0px));
         padding-right: max(20px, env(safe-area-inset-right, 0px));
-        padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
       }
       .lvup-body-pad {
         padding-left: 0;
@@ -130,6 +132,11 @@
       }
       .lvup-drawer-panel {
         padding: 20px;
+      }
+    }
+    @media (min-width: 769px) {
+      body {
+        padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
       }
     }
     @media (display-mode: standalone) {
@@ -234,31 +241,36 @@
       border-radius: 22px;
     }
 
-    /* Tactile Neo Buttons & Answer Cards — crisp mechanical press (48px thumb-friendly) */
+    /* Tactile Neo Buttons & Answer Cards — 60fps mechanical press (48px thumb-friendly) */
     .neo-btn {
       min-height: 48px;
       min-width: 44px;
       touch-action: manipulation;
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: transform 130ms var(--ease-neo), box-shadow 130ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 60ms ease-out, box-shadow 60ms ease-out, background-color 140ms ease, color 140ms ease, border-color 140ms ease;
       will-change: transform;
     }
     .mcq-btn {
       min-height: 48px;
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: transform 130ms var(--ease-neo), box-shadow 130ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 60ms ease-out, box-shadow 60ms ease-out, background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      will-change: transform;
+    }
+    .mcq-btn.is-answered-locked {
+      pointer-events: none;
     }
     @media (hover: hover) and (pointer: fine) {
       .neo-btn:not(:disabled):hover,
-      .mcq-btn:not(:disabled):hover {
-        transform: translate(-1px, -1px);
-        box-shadow: 3px 3px 0 var(--ink);
+      .mcq-btn:not(:disabled):not(.is-answered-locked):hover {
+        transform: translate3d(-1px, -1px, 0);
+        box-shadow: 4px 4px 0 var(--ink);
       }
     }
     .neo-btn:not(:disabled):active,
     .neo-btn.is-pressed,
-    .mcq-btn:not(:disabled):active {
-      transform: translate(2px, 2px);
+    .mcq-btn:not(:disabled):not(.is-answered-locked):active,
+    .mcq-btn.is-pressed {
+      transform: translate3d(3px, 3px, 0);
       box-shadow: 0 0 0 var(--ink);
     }
     .neo-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
@@ -267,7 +279,8 @@
       min-height: 44px;
       min-width: 44px;
       touch-action: manipulation;
-      transition: transform 120ms var(--ease-neo), box-shadow 120ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 60ms ease-out, box-shadow 60ms ease-out, background-color 140ms ease, color 140ms ease, border-color 140ms ease;
       will-change: transform;
     }
     @media (min-width: 640px) {
@@ -277,26 +290,141 @@
       }
     }
     @media (hover: hover) and (pointer: fine) {
-      .neo-btn-sm:not(:disabled):hover { transform: translate(-1px, -1px); }
+      .neo-btn-sm:not(:disabled):hover {
+        transform: translate3d(-1px, -1px, 0);
+        box-shadow: 3px 3px 0 var(--ink);
+      }
     }
-    .neo-btn-sm:not(:disabled):active {
-      transform: translate(2px, 2px);
+    .neo-btn-sm:not(:disabled):active,
+    .neo-btn-sm.is-pressed {
+      transform: translate3d(3px, 3px, 0);
       box-shadow: 0 0 0 var(--ink);
     }
 
-    /* Compact Mobile Header & Stage Ergonomics (<= 480px thumb-reach zone) */
-    @media (max-width: 480px) {
+    /* Stable Question Prompt Frame: fixes answer button Y-coordinates across short & long prompts */
+    .q-prompt-box {
+      min-height: 122px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .q-prompt-box {
+        min-height: 142px;
+      }
+    }
+
+    /* Auto-Next GPU 60fps countdown bar inside feedback banner */
+    @keyframes autoNextShrink {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    .fb-auto-bar-fill {
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+    .fb-auto-bar-fill.is-running {
+      animation: autoNextShrink 850ms linear forwards;
+    }
+
+    /* Smart Audio Tap slow-rate feedback pill */
+    @keyframes slowBadgePop {
+      0% { opacity: 0; transform: translate3d(-50%, 4px, 0) scale(0.84); }
+      20% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+      80% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(-50%, -4px, 0) scale(0.94); }
+    }
+    .smart-audio-trigger {
+      position: relative;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .smart-audio-badge {
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      z-index: 10;
+      pointer-events: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #131313;
+      color: #CCFF00;
+      border: 1.5px solid #131313;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: nowrap;
+      animation: slowBadgePop 820ms var(--ease-neo) forwards;
+    }
+
+    /* Subtle swipe feedback transform (GPU only) */
+    #stage-card.swipe-left-cue {
+      transform: translate3d(-10px, 0, 0);
+      transition: transform 110ms ease-out;
+    }
+    #stage-card.swipe-right-cue {
+      transform: translate3d(8px, 0, 0);
+      transition: transform 110ms ease-out;
+    }
+
+    /* Mobile One-Hand Natural Thumb Zone (<= 768px) */
+    @media (max-width: 768px) {
+      .lvup-header {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+        padding-bottom: 10px;
+      }
       .lvup-header-metrics {
         margin-top: 8px !important;
-        padding-top: 7px !important;
+        padding-top: 6px !important;
       }
       #stage-card {
-        padding: 14px !important;
-        min-height: 390px !important;
+        padding: 13px 14px 12px !important;
+        min-height: 410px;
       }
       #stage {
-        padding-top: 16px !important;
-        padding-bottom: 16px !important;
+        margin-top: 0 !important;
+        margin-bottom: auto !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        justify-content: flex-start !important;
+      }
+      /* Feedback banner lives cleanly inside the Bottom Air Cushion (compact, non-blocking) */
+      #feedback {
+        position: fixed !important;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px)) !important;
+        min-height: 92px;
+        transform: translate3d(0, calc(-1 * var(--kb-fb-offset, 0px)), 0);
+        transition: transform 180ms var(--ease-neo), opacity 160ms ease;
+        will-change: transform, opacity;
+      }
+      /* Keyboard-active floating Check/Next dock flush with top of iOS/Android virtual keyboard */
+      body.kb-active .kb-dock-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 36;
+        background: rgba(255, 255, 255, 0.98);
+        border-top: 2px solid var(--ink);
+        padding: 8px 14px;
+        margin: 0 !important;
+        transform: translate3d(0, calc(-1 * var(--kb-offset, 0px)), 0);
+        will-change: transform;
+      }
+      body.kb-active #stage-bottom-bar {
+        display: none !important;
+      }
+      body.kb-active #feedback {
+        padding-bottom: 10px !important;
+        min-height: auto;
       }
     }
 
@@ -522,20 +650,24 @@
     .mascot-dock {
       position: fixed;
       right: 10px;
-      bottom: calc(82px + env(safe-area-inset-bottom));
+      bottom: max(10px, env(safe-area-inset-bottom, 0px));
       z-index: 60;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       pointer-events: none;
       transform-origin: bottom right;
-      transition: transform 340ms var(--ease-mascot-spring), opacity 200ms var(--ease-out-ui);
-      will-change: transform;
+      transition: transform 280ms var(--ease-mascot-spring), opacity 180ms var(--ease-out-ui);
+      will-change: transform, opacity;
+    }
+    .mascot-dock.is-report-docked {
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
     .mascot-dock.is-dragging {
       transition: none;
     }
-    @media (min-width: 640px) {
+    @media (min-width: 769px) {
       .mascot-dock {
         right: 22px;
         bottom: 22px;
@@ -1884,19 +2016,20 @@
       </div>
     </header>
 
-    <!-- COMPACT QUEUE PILLS + MODE SELECTOR (No bulky frame) -->
+    <!-- COMPACT QUEUE PILLS + 1-TAP SRS CTA + MODE SELECTOR -->
     <div class="lvup-body-pad space-y-2.5 sm:space-y-3.5">
     <div class="app-reveal-item flex items-center justify-between gap-2 flex-wrap px-0.5" style="--reveal-idx:1">
       <div class="flex items-center gap-1.5 flex-wrap">
-        <button id="pill-today" type="button" onclick="toggleQueueMode('TODAY')"
-          class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums">
-          <span>Hôm nay · <span id="today-cnt">0</span></span>
+        <button id="pill-today" type="button" onclick="toggleQueueMode('TODAY')" data-no-tap-next="true"
+          class="neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums">
+          <span class="w-2 h-2 rounded-full bg-[#1C46F5] shrink-0" aria-hidden="true"></span>
+          <span id="today-cta-label">ÔN NGAY · <span id="today-cnt">0</span> TỪ</span>
         </button>
-        <button id="pill-weak" type="button" onclick="toggleQueueMode('WEAK')"
+        <button id="pill-weak" type="button" onclick="toggleQueueMode('WEAK')" data-no-tap-next="true"
           class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums">
-          <span>Từ yếu · <span id="weak-cnt">0</span></span>
+          <span>Yếu · <span id="weak-cnt">0</span></span>
         </button>
-        <button id="pill-lang-active" type="button" onclick="setLangFilter('ALL')" title="Bỏ lọc ngôn ngữ"
+        <button id="pill-lang-active" type="button" onclick="setLangFilter('ALL')" title="Bỏ lọc ngôn ngữ" data-no-tap-next="true"
           class="hidden neo-btn-sm items-center gap-1 px-2.5 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white micro-label font-bold cursor-pointer">
           <span id="pill-lang-txt">ZH</span>
           <span>×</span>
@@ -1904,8 +2037,8 @@
       </div>
 
       <div class="kid-hide flex items-center gap-1.5">
-        <select id="mod-filter" aria-label="Dạng bài" onchange="this.blur(); startSession()"
-          class="min-h-[44px] sm:min-h-[38px] max-w-[155px] bg-white border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold cursor-pointer">
+        <select id="mod-filter" aria-label="Dạng bài" onchange="this.blur(); startSession()" data-no-tap-next="true"
+          class="min-h-[44px] sm:min-h-[38px] max-w-[152px] bg-white border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold leading-tight whitespace-nowrap truncate cursor-pointer">
           <option value="ALL">11 dạng</option>
           <option value="1">1. Nghe & chọn</option>
           <option value="2">2. Ghép chữ</option>
@@ -1919,7 +2052,7 @@
           <option value="10">10. Ngữ cảnh</option>
           <option value="11">11. Flashcard</option>
         </select>
-        <button type="button" onclick="startSession()" title="Làm mới" aria-label="Làm mới"
+        <button type="button" onclick="startSession()" title="Làm mới" aria-label="Làm mới" data-no-tap-next="true"
           class="neo-btn-sm w-11 sm:w-9 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
@@ -1927,20 +2060,24 @@
     </div>
 
     <!-- MAIN AIRY STUDY STAGE BENTO CARD -->
-    <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[430px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1;--reveal-idx:2">
+    <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[420px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1;--reveal-idx:2">
       <!-- Kid Mode Confetti Layer (pointer-events-none) -->
       <div id="stage-confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true"></div>
 
-      <!-- Stage Top Row: Concise Mode Title + Retry Marker + Lightbulb Hint + Minimal Badges -->
-      <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
+      <!-- Stage Top Row: Concise Mode Title + Retry Marker + ⚡ Auto-Next + 💡 Hint + Minimal Badges -->
+      <div class="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[#E5E5E5]">
         <div class="flex items-center gap-2 min-w-0">
-          <h2 id="mod-title" class="neo-display text-[17px] sm:text-[20px] text-[#131313] uppercase leading-snug break-words">NGHE & CHỌN</h2>
-          <span id="retry-badge" title="Ôn lại" aria-label="Thẻ ôn lại"
+          <h2 id="mod-title" class="neo-display text-[16px] sm:text-[20px] text-[#131313] uppercase leading-snug break-words">NGHE & CHỌN</h2>
+          <span id="retry-badge" title="Làm lại cuối hiệp" aria-label="Thẻ làm lại"
             class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1C46F5] border border-[#131313] text-[#D2FF52] font-mono text-xs font-extrabold shrink-0">↺</span>
         </div>
 
         <div class="flex items-center gap-1.5 justify-end shrink-0">
-          <button id="btn-prog-hint" type="button" onclick="triggerProgressiveHint()" aria-label="Gợi ý (H)" title="Gợi ý (H)"
+          <button id="btn-auto-next" type="button" onclick="toggleAutoNext()" aria-pressed="true" aria-label="Tự động chuyển câu khi đúng" title="Auto-Next ⚡" data-no-tap-next="true"
+            class="neo-btn-sm w-11 sm:w-9 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer transition-colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </button>
+          <button id="btn-prog-hint" type="button" onclick="triggerProgressiveHint()" aria-label="Gợi ý (H)" title="Gợi ý (H)" data-no-tap-next="true"
             class="neo-btn-sm w-11 sm:w-9 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52] transition-opacity">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
           </button>
@@ -1954,71 +2091,69 @@
       </div>
 
       <!-- Compact Progressive Hint Reveal Strip (Hidden until triggered) -->
-      <div id="prog-hint-bar" class="hidden pt-3 flex flex-wrap items-center justify-center gap-2 stage-swap"></div>
+      <div id="prog-hint-bar" class="hidden pt-2.5 flex flex-wrap items-center justify-center gap-2 stage-swap"></div>
 
-      <!-- Dynamic Quiz Stage (Generous Whitespace) -->
-      <div id="stage" class="my-auto py-6 sm:py-9 flex flex-col items-center justify-center w-full"></div>
+      <!-- Dynamic Quiz Stage (Fixed Prompt Anchor + Natural Thumb Zone Answers) -->
+      <div id="stage" class="my-auto py-4 sm:py-8 flex flex-col items-center justify-center w-full"></div>
 
-      <!-- Bottom Control Bar: Clean Audio Pair (1x + 0.75x) & Skip/Finish -->
-      <div class="fixed bottom-0 inset-x-0 z-20 sm:static bg-white/95 backdrop-blur-sm sm:bg-transparent border-t-[1.5px] border-[#131313] sm:border-[#E5E5E5] px-3 py-2 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-0 sm:pt-3.5 sm:pb-0 flex items-center justify-between gap-2">
+      <!-- Stage Bottom Bar (In-flow inside stage card — NEVER pinned to bottom:0 on mobile!) -->
+      <div id="stage-bottom-bar" class="pt-3 border-t border-[#E5E5E5] flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="replayAudio(1)" aria-label="Nghe chuẩn" title="Nghe (Space)"
-            class="neo-btn w-12 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+          <button id="btn-stage-audio" type="button" data-smart-audio="current" data-no-tap-next="true" aria-label="Nghe từ (chạm 2 lần hoặc nhấn giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x (Space)"
+            class="smart-audio-trigger neo-btn w-12 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          </button>
-          <button type="button" onclick="replayAudio(0.75)" aria-label="Nghe chậm 0.75x" title="0.75x"
-            class="neo-btn inline-flex items-center gap-1 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] font-mono text-xs font-bold tabular-nums cursor-pointer hover:bg-[#D2FF52]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            <span>0.75x</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:pr-[114px] xl:pr-0">
-          <button type="button" onclick="skipQ()"
-            class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/30 hover:border-[#131313] text-xs font-bold text-[#131313] cursor-pointer">
+        <div class="flex items-center gap-1.5 pr-[72px] sm:pr-[96px] md:pr-[114px] xl:pr-0">
+          <button type="button" onclick="skipQ()" data-no-tap-next="true"
+            class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/40 hover:border-[#131313] text-xs font-bold text-[#131313] cursor-pointer">
             Bỏ qua
           </button>
-          <button type="button" onclick="finishSession()"
+          <button type="button" onclick="finishSession()" data-no-tap-next="true"
             class="neo-btn px-4 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer hover:brightness-110">
             Nộp
           </button>
         </div>
       </div>
 
-      <!-- FEEDBACK BANNER (with 4 Compact SM-2 Rating Buttons: Quên / Khó / Ổn / Dễ) -->
-      <div id="feedback" class="hidden fixed sm:absolute inset-x-0 bottom-0 p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:px-6 sm:py-4 border-t-[2px] border-[#131313] z-30 stage-swap">
-        <div class="space-y-3 max-w-4xl mx-auto">
-          <div class="flex items-start justify-between gap-3">
+      <!-- COMPACT FEEDBACK BANNER (Lives cleanly in Bottom Air Cushion on Mobile; Desktop preserves full SM-2 + Next) -->
+      <div id="feedback" class="hidden fixed md:absolute inset-x-0 bottom-0 p-3.5 sm:px-6 sm:py-4 border-t-[2px] border-[#131313] z-30 stage-swap">
+        <!-- 850ms GPU Auto-Next Countdown Bar -->
+        <div id="fb-auto-track" class="hidden absolute top-0 inset-x-0 h-[3px] bg-black/15 overflow-hidden" aria-hidden="true">
+          <div id="fb-auto-bar" class="fb-auto-bar-fill h-full w-full bg-[#131313]"></div>
+        </div>
+
+        <div class="space-y-2 sm:space-y-3 max-w-4xl mx-auto">
+          <div class="flex items-start justify-between gap-2.5 sm:gap-3">
             <div class="flex items-start gap-2.5 min-w-0 flex-1">
-              <div id="fb-icon" class="w-9 h-9 rounded-full border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5"></div>
+              <div id="fb-icon" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5"></div>
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <div id="fb-title" class="neo-display text-[17px] sm:text-[18px] leading-tight"></div>
+                  <div id="fb-title" class="neo-display text-[16px] sm:text-[18px] leading-tight"></div>
                   <span id="fb-xp-pill" class="kid-hide hidden px-2 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums"></span>
+                  <span id="fb-tap-cue" class="md:hidden micro-label font-bold opacity-75"></span>
                 </div>
                 <div id="fb-sub" class="selectable-text text-xs sm:text-sm font-bold leading-snug word-wrap-safe"></div>
+                <div id="fb-mascot-line" class="md:hidden text-[11.5px] font-bold leading-snug opacity-90 word-wrap-safe"></div>
                 <div id="fb-example-row" class="hidden flex items-center gap-1.5 flex-wrap pt-0.5">
                   <p id="fb-example" class="selectable-text text-xs leading-relaxed opacity-95 word-wrap-safe"></p>
-                  <button id="fb-speak-ex" type="button" aria-label="Nghe câu" title="1x"
-                    class="w-7 h-7 rounded-full bg-white text-[#131313] border border-[#131313] inline-flex items-center justify-center cursor-pointer shrink-0">
+                  <button id="fb-speak-ex" type="button" data-no-tap-next="true" aria-label="Nghe câu (chạm 2 lần để nghe chậm)" title="1x · 2× = 0.75x"
+                    class="smart-audio-trigger w-7 h-7 rounded-full bg-white text-[#131313] border border-[#131313] inline-flex items-center justify-center cursor-pointer shrink-0">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                  </button>
-                  <button id="fb-speak-ex-slow" type="button" aria-label="Nghe chậm 0.75x" title="0.75x"
-                    class="px-1.5 h-7 rounded-full bg-white text-[#131313] border border-[#131313] font-mono text-[10px] font-bold inline-flex items-center justify-center cursor-pointer shrink-0">
-                    0.75x
                   </button>
                 </div>
               </div>
             </div>
 
-            <button id="fb-next" type="button" onclick="nextQ()"
-              class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
+            <button id="fb-next" type="button" onclick="nextQ()" data-no-tap-next="true"
+              class="hidden md:inline-flex items-center justify-center neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
               Tiếp
             </button>
           </div>
 
-          <!-- 4 Compact SM-2 Difficulty Pills (1-4) -->
-          <div id="fb-srs-row" class="kid-hide grid grid-cols-4 gap-1.5">
+          <!-- 4 Compact SM-2 Difficulty Pills (Desktop; on mobile stays uncluttered so user never reaches to bottom edge) -->
+          <div id="fb-srs-row" class="kid-hide hidden md:grid grid-cols-4 gap-1.5" data-no-tap-next="true">
             <button type="button" data-srs-btn="1" onclick="rateCurrentSm2(1, true)"
               class="neo-btn-sm rounded-xl bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1 hover:bg-[#1C46F5] hover:text-white">
               <span class="kbd-hint hidden sm:inline font-mono text-[10px] opacity-60">1</span>
@@ -2359,51 +2494,49 @@
     </div>
   </div>
 
-  <!-- REPORT MODAL (#report-modal with SVG Confetti) -->
-  <div id="report-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <!-- 3-SECOND SCANNABLE REPORT MODAL (#report-modal with Celebratory Mascot + 3 KPIs + Thumb-Zone CTA) -->
+  <div id="report-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/65 z-50 hidden flex items-center justify-center p-4 pb-[max(72px,env(safe-area-inset-bottom))] sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="report-modal-title"
-      class="neo-sheet relative overflow-hidden bg-white border-t-[2px] sm:border-[1.5px] border-[#131313] rounded-t-[24px] sm:rounded-[24px] max-w-lg w-full p-5 sm:p-6 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[90dvh] flex flex-col">
+      class="neo-sheet relative overflow-hidden bg-white border-[2px] border-[#131313] rounded-[26px] max-w-md w-full p-5 sm:p-6 space-y-4 shadow-[5px_5px_0_#131313]">
       <!-- Confetti Layer (pointer-events-none) -->
-      <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden z-10" aria-hidden="true"></div>
+      <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden z-10" aria-hidden="true"></div>
 
-      <div class="relative z-20 text-center space-y-1.5 pt-2">
-        <h3 id="report-modal-title" class="neo-display text-[22px] text-[#131313]">TỔNG KẾT · <span id="rep-name">LÂM VŨ</span></h3>
-        <div class="flex items-center justify-center gap-1.5 flex-wrap pt-0.5">
+      <!-- Celebratory Mascot & Rank Header -->
+      <div class="relative z-20 flex flex-col items-center text-center space-y-1.5">
+        <div id="rep-mascot-slot" class="w-28 h-28 sm:w-32 sm:h-32 -mt-1"></div>
+        <p id="rep-mascot-quote" class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold text-[#131313] max-w-full"></p>
+        <h3 id="report-modal-title" class="neo-display text-[22px] text-[#131313] pt-0.5">HOÀN THÀNH · <span id="rep-name">LÂM VŨ</span></h3>
+        <div class="flex items-center justify-center gap-1.5 flex-wrap">
           <span id="rep-rank" class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">LV.01 Rookie</span>
           <span id="rep-rankup-badge" class="hidden px-2.5 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">LÊN HẠNG!</span>
         </div>
       </div>
 
-      <!-- 4 KPI Bento Strip -->
-      <div class="relative z-20 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-        <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
-          <div class="micro-label text-[#525252]">ĐIỂM</div>
-          <div id="rep-score" class="neo-display text-[20px] text-[#131313] tabular-nums mt-0.5">0/20</div>
-        </div>
+      <!-- Exactly 3 Standout KPIs: % Chính xác | Combo cao nhất | Số từ lên cấp -->
+      <div class="relative z-20 grid grid-cols-3 gap-2 text-center">
         <div class="bg-[#D2FF52] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
           <div class="micro-label text-[#131313]">CHÍNH XÁC</div>
-          <div id="rep-acc" class="neo-display text-[20px] text-[#131313] tabular-nums mt-0.5">0%</div>
-        </div>
-        <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
-          <div class="micro-label text-[#525252]">THỜI GIAN</div>
-          <div id="rep-time" class="neo-display text-[20px] text-[#131313] tabular-nums mt-0.5">00:00</div>
+          <div id="rep-acc" class="neo-display text-[22px] text-[#131313] tabular-nums mt-0.5">0%</div>
         </div>
         <div class="bg-[#1C46F5] border-[1.5px] border-[#131313] rounded-2xl p-2.5 text-white">
-          <div class="micro-label text-white/80">COMBO MAX</div>
-          <div id="rep-combo" class="neo-display text-[20px] text-[#D2FF52] tabular-nums mt-0.5">x0</div>
+          <div class="micro-label text-white/85">COMBO MAX</div>
+          <div id="rep-combo" class="neo-display text-[22px] text-[#D2FF52] tabular-nums mt-0.5">x0</div>
+        </div>
+        <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
+          <div class="micro-label text-[#525252]">LÊN CẤP</div>
+          <div id="rep-levelup-words" class="neo-display text-[22px] text-[#131313] tabular-nums mt-0.5">+0</div>
         </div>
       </div>
 
-      <div id="rep-list" class="relative z-20 overflow-y-auto thin-scroll space-y-1.5 flex-1 pr-1 min-h-[120px]"></div>
-
-      <div class="relative z-20 flex flex-col sm:flex-row gap-2">
-        <button id="btn-retry-wrong" type="button" onclick="retryWrongWords()"
-          class="hidden neo-btn flex-1 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
-          Ôn lại từ sai (<span id="wrong-cnt" class="tabular-nums">0</span>)
-        </button>
+      <!-- Primary CTA in Natural Thumb Zone -->
+      <div class="relative z-20 flex flex-col gap-2 pt-1">
         <button type="button" onclick="closeReport()"
-          class="neo-btn flex-1 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
-          Phiên mới
+          class="neo-btn w-full min-h-[52px] rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-sm font-extrabold cursor-pointer">
+          Học tiếp
+        </button>
+        <button id="btn-retry-wrong" type="button" onclick="retryWrongWords()"
+          class="hidden neo-btn w-full rounded-full bg-white border-[1.5px] border-[#131313] text-[#1C46F5] text-xs font-extrabold cursor-pointer">
+          Ôn lại từ sai (<span id="wrong-cnt" class="tabular-nums">0</span>)
         </button>
       </div>
     </div>
@@ -2503,14 +2636,16 @@
     let lastAnswerSnapshot = null;
 
     const SESSION_KEY = 'lvup_active_session_v1';
+    const AUTO_NEXT_KEY = 'lvup_auto_next_v1';
     const openModalIds = new Set();
     let mascotKbHidden = false;
     let isSubmittingChoice = false, isAdvancingQ = false, answeredCurrentQ = false, lastNavAt = 0;
+    let autoNextEnabled = true, autoNextTimerId = null, feedbackShownAt = 0, lastSwipeAt = 0;
 
     let questions = [], qIdx = 0, score = 0, elapsed = 0, timerId = null, records = [];
     let combo = 0, maxCombo = 0, hearts = 5, sessionStartRankLv = 1;
     let usedHintThisQ = false, hintRevealCount = 0, progHintStep = 0;
-    let sessionXpAwardedIds = new Set(), sessionRetryCounts = {};
+    let sessionXpAwardedIds = new Set(), sessionRetryCounts = {}, sessionLeveledUpWordIds = new Set();
     let speechRate = 1, audioCtx = null, recorder = null, activeMediaStream = null, chunks = [];
     let hasRecordedThisQ = false, speakWarnedThisQ = false;
     let spellPick = [], spellHist = [], sentPick = [], gridPick = null, gridMatched = 0, gridTargetCount = 4, cardFlipped = false;
@@ -2641,22 +2776,149 @@
       return { due: false, text: `${days}d` };
     }
 
-    // Compact 2-Speaker Pair (1x + 0.75x) — clean icon-first controls
+    // Single Clean Smart Speaker Button (1 tap = 1.0x, double-tap or long-press = 0.75x)
     function renderSpeakerPair(text, lang = 'en', stopProp = false) {
-      const sp = stopProp ? 'event.stopPropagation(); ' : '';
       const l = lang === 'zh' ? 'zh' : 'en';
       return `
-        <div class="inline-flex items-center gap-1.5">
-          <button type="button" onclick="${sp}speak('${escAttr(text)}', 1, '${l}')" aria-label="Nghe chuẩn" title="1x"
-            class="neo-btn-sm w-10 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] inline-flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
-            ${SVG_ICONS.speaker(15)}
-          </button>
-          <button type="button" onclick="${sp}speak('${escAttr(text)}', 0.75, '${l}')" aria-label="Nghe chậm 0.75x" title="0.75x"
-            class="neo-btn-sm inline-flex items-center gap-1 px-2.5 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] font-mono text-[11px] font-bold cursor-pointer hover:bg-[#D2FF52]">
-            ${SVG_ICONS.speaker(13)}
-            <span>0.75x</span>
-          </button>
-        </div>`;
+        <button type="button" data-smart-audio="custom" data-audio-text="${escHtml(text)}" data-audio-lang="${l}" data-audio-stop="${stopProp ? '1' : '0'}" data-no-tap-next="true"
+          aria-label="Nghe (chạm 2 lần hoặc giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x"
+          class="smart-audio-trigger neo-btn-sm w-10 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] inline-flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+          ${SVG_ICONS.speaker(15)}
+        </button>`;
+    }
+
+    // ---- Auto-Next Toggle & Persistence (Default ON, saved in localStorage) ----
+    function loadAutoNextSetting() {
+      try {
+        const saved = localStorage.getItem(AUTO_NEXT_KEY);
+        autoNextEnabled = saved === null ? true : saved === '1';
+      } catch (_) {
+        autoNextEnabled = true;
+      }
+      renderAutoNextButton();
+    }
+
+    function renderAutoNextButton() {
+      const btn = document.getElementById('btn-auto-next');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', autoNextEnabled ? 'true' : 'false');
+      btn.title = autoNextEnabled ? 'Auto-Next ⚡: BẬT' : 'Auto-Next ⚡: TẮT';
+      btn.className = autoNextEnabled
+        ? 'neo-btn-sm w-11 sm:w-9 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer transition-colors'
+        : 'neo-btn-sm w-11 sm:w-9 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/45 text-[#737373] flex items-center justify-center cursor-pointer transition-colors';
+    }
+
+    function toggleAutoNext() {
+      sfxPop();
+      autoNextEnabled = !autoNextEnabled;
+      try { localStorage.setItem(AUTO_NEXT_KEY, autoNextEnabled ? '1' : '0'); } catch (_) {}
+      renderAutoNextButton();
+      if (!autoNextEnabled) cancelAutoNextTimer();
+      showToast(autoNextEnabled ? '⚡ Auto-Next: BẬT' : '⚡ Auto-Next: TẮT');
+    }
+
+    function cancelAutoNextTimer() {
+      if (autoNextTimerId) {
+        clearTimeout(autoNextTimerId);
+        autoNextTimerId = null;
+      }
+      const track = document.getElementById('fb-auto-track');
+      const bar = document.getElementById('fb-auto-bar');
+      if (track) track.classList.add('hidden');
+      if (bar) bar.classList.remove('is-running');
+    }
+
+    function flashSlowAudioBadge(el) {
+      if (!el) return;
+      el.querySelectorAll('.smart-audio-badge').forEach(b => b.remove());
+      const badge = document.createElement('span');
+      badge.className = 'smart-audio-badge';
+      badge.textContent = '0.75x';
+      el.appendChild(badge);
+      setTimeout(() => badge.remove(), 860);
+    }
+
+    function resolveSmartAudioPayload(el) {
+      const kind = el.getAttribute('data-smart-audio');
+      const q = questions[qIdx];
+      if (kind === 'custom') {
+        return {
+          text: el.getAttribute('data-audio-text') || '',
+          lang: el.getAttribute('data-audio-lang') || 'en'
+        };
+      }
+      if (!q || !q.item) return { text: '', lang: 'en' };
+      const lang = q.item.lang || 'en';
+      if (kind === 'example') return { text: q.item.example || q.item.word, lang };
+      if (kind === 'word') return { text: q.item.word, lang };
+      return { text: q.mod === 6 ? q.item.example : q.item.word, lang };
+    }
+
+    function initSmartAudioDelegation() {
+      let holdTimer = null;
+      let holdTarget = null;
+      let holdFired = false;
+      let startX = 0, startY = 0;
+      let lastTapTarget = null;
+      let lastTapTime = 0;
+
+      const clearHold = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        holdTarget = null;
+      };
+
+      document.addEventListener('pointerdown', e => {
+        const trg = e.target && e.target.closest ? e.target.closest('[data-smart-audio]') : null;
+        if (!trg) return;
+        holdFired = false;
+        holdTarget = trg;
+        startX = e.clientX;
+        startY = e.clientY;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          if (holdTarget !== trg) return;
+          holdFired = true;
+          const payload = resolveSmartAudioPayload(trg);
+          if (payload.text) {
+            speak(payload.text, 0.75, payload.lang);
+            flashSlowAudioBadge(trg);
+          }
+        }, 420);
+      }, { passive: true });
+
+      document.addEventListener('pointermove', e => {
+        if (!holdTarget) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) clearHold();
+      }, { passive: true });
+
+      document.addEventListener('pointerup', clearHold, { passive: true });
+      document.addEventListener('pointercancel', clearHold, { passive: true });
+
+      document.addEventListener('click', e => {
+        const trg = e.target && e.target.closest ? e.target.closest('[data-smart-audio]') : null;
+        if (!trg) return;
+        if (trg.getAttribute('data-audio-stop') === '1') {
+          e.stopPropagation();
+        }
+        if (holdFired) {
+          holdFired = false;
+          e.preventDefault();
+          return;
+        }
+        const payload = resolveSmartAudioPayload(trg);
+        if (!payload.text) return;
+        const now = Date.now();
+        if (lastTapTarget === trg && now - lastTapTime <= 340) {
+          lastTapTime = 0;
+          lastTapTarget = null;
+          speak(payload.text, 0.75, payload.lang);
+          flashSlowAudioBadge(trg);
+        } else {
+          lastTapTarget = trg;
+          lastTapTime = now;
+          speak(payload.text, 1, payload.lang);
+        }
+      });
     }
 
     // ---- Organic Tactile Web Audio Sound Engine (Duolingo / Nintendo / Apple aesthetic) ----
@@ -2893,24 +3155,28 @@
       playOrganicNote({ freq: 580, endFreq: 660, startOffset: 0.032, dur: 0.06, attack: 0.006, peakGain: 0.06, lpfFreq: 2300, type: 'sine' });
     }
 
-    // Warm 2-note ascending marimba/kalimba chord, gently pitching up with combo streak
+    // Warm 2-note ascending musical chime, escalating cleanly along a major scale with combo streak (capped comfortably)
+    const COMBO_SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 9];
     function sfxOk(comboCount = 1) {
-      const step = Math.min(7, Math.max(0, (Number(comboCount) || 1) - 1));
-      const mult = Math.pow(2, step / 12);
-      const n1 = 523.25 * mult; // C5 base
-      const n2 = (comboCount >= 3 ? 783.99 : 659.25) * mult; // P5 on hot combo, M3 otherwise
-      playOrganicNote({ freq: n1, endFreq: n1 * 1.006, startOffset: 0, dur: 0.19, attack: 0.006, peakGain: 0.17, lpfFreq: 2550, type: 'sine', overtoneRatio: 2, overtoneGain: 0.22 });
-      playOrganicNote({ freq: n2, endFreq: n2 * 1.008, startOffset: 0.072, dur: 0.28, attack: 0.006, peakGain: 0.19, lpfFreq: 2800, type: 'sine', overtoneRatio: 2, overtoneGain: 0.24 });
+      const idx = Math.min(COMBO_SCALE_SEMITONES.length - 1, Math.max(0, (Number(comboCount) || 1) - 1));
+      const semitones = COMBO_SCALE_SEMITONES[idx];
+      const mult = Math.pow(2, semitones / 12);
+      const n1 = 523.25 * mult; // C5 -> A5 max
+      const n2 = (comboCount >= 3 ? 783.99 : 659.25) * mult;
+      const safeN2 = Math.min(1318.5, n2); // E6 ceiling so pitch never gets shrill
+      playOrganicNote({ freq: n1, endFreq: n1 * 1.005, startOffset: 0, dur: 0.18, attack: 0.006, peakGain: 0.16, lpfFreq: 2450, type: 'sine', overtoneRatio: 2, overtoneGain: 0.22 });
+      playOrganicNote({ freq: safeN2, endFreq: safeN2 * 1.007, startOffset: 0.068, dur: 0.27, attack: 0.006, peakGain: 0.18, lpfFreq: 2650, type: 'sine', overtoneRatio: 2, overtoneGain: 0.2 });
     }
 
-    // Kid Mode warm cheerful kalimba/celesta chime (combo-scaled, zero harshness)
+    // Kid Mode warm cheerful kalimba/celesta chime (combo-scaled along major scale, capped comfortably)
     function sfxKidDing(comboCount = 1) {
-      const step = Math.min(6, Math.max(0, (Number(comboCount) || 1) - 1));
-      const mult = Math.pow(2, step / 12);
-      const f1 = 783.99 * mult;
-      const f2 = 1046.5 * mult;
-      playOrganicNote({ freq: f1, endFreq: f1 * 1.005, startOffset: 0, dur: 0.16, attack: 0.006, peakGain: 0.16, lpfFreq: 3100, type: 'sine', overtoneRatio: 2, overtoneGain: 0.2 });
-      playOrganicNote({ freq: f2, endFreq: f2 * 1.005, startOffset: 0.07, dur: 0.34, attack: 0.006, peakGain: 0.2, lpfFreq: 3300, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18 });
+      const idx = Math.min(COMBO_SCALE_SEMITONES.length - 1, Math.max(0, (Number(comboCount) || 1) - 1));
+      const semitones = Math.min(7, COMBO_SCALE_SEMITONES[idx]);
+      const mult = Math.pow(2, semitones / 12);
+      const f1 = 659.25 * mult;
+      const f2 = Math.min(1396.9, 987.77 * mult);
+      playOrganicNote({ freq: f1, endFreq: f1 * 1.005, startOffset: 0, dur: 0.16, attack: 0.006, peakGain: 0.16, lpfFreq: 2800, type: 'sine', overtoneRatio: 2, overtoneGain: 0.2 });
+      playOrganicNote({ freq: f2, endFreq: f2 * 1.005, startOffset: 0.068, dur: 0.32, attack: 0.006, peakGain: 0.19, lpfFreq: 3000, type: 'sine', overtoneRatio: 2, overtoneGain: 0.18 });
     }
 
     // Soft muted warm 2-tap low wooden knock (no harsh buzzer)
@@ -3659,10 +3925,10 @@
       const vw = window.innerWidth;
       if (fb && !fb.classList.contains('hidden') && vw < 1280) {
         const fbRect = fb.getBoundingClientRect();
-        const dockBaseBottom = vw < 640 ? 82 : 22;
+        const dockBaseBottom = vw <= 768 ? 10 : 22;
         const dockBottomY = window.innerHeight - dockBaseBottom;
         const overlap = dockBottomY - fbRect.top;
-        mascotFbOffsetY = overlap > -8 ? -(overlap + 14) : 0;
+        mascotFbOffsetY = overlap > -6 ? -(overlap + 8) : 0;
       } else {
         mascotFbOffsetY = 0;
       }
@@ -3887,17 +4153,27 @@
       let kbBaselineH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
 
       const syncVirtualKeyboardVisibility = () => {
-        if (!window.visualViewport) return;
-        const vvH = window.visualViewport.height;
-        const activeTag = (document.activeElement && document.activeElement.tagName)
-          ? document.activeElement.tagName.toUpperCase()
-          : '';
+        const vv = window.visualViewport;
+        const vvH = vv ? vv.height : window.innerHeight;
+        const vvOffsetTop = vv ? vv.offsetTop : 0;
+        const active = document.activeElement;
+        const activeTag = (active && active.tagName) ? active.tagName.toUpperCase() : '';
         const inputFocused = ['INPUT', 'TEXTAREA'].includes(activeTag);
         if (!inputFocused && vvH > kbBaselineH) {
           kbBaselineH = vvH;
         }
-        const heightDrop = kbBaselineH - vvH;
-        const isKbOpen = heightDrop > 150;
+        const heightDrop = Math.max(0, kbBaselineH - vvH);
+        const rawKbBottom = Math.max(0, Math.round(window.innerHeight - vvH - vvOffsetTop));
+        const isMobile = window.innerWidth <= 768;
+        const isKbOpen = isMobile && (heightDrop > 120 || rawKbBottom > 120);
+
+        document.body.classList.toggle('kb-active', isKbOpen);
+        const kbOffsetPx = isKbOpen ? Math.max(0, rawKbBottom) : 0;
+        document.documentElement.style.setProperty('--kb-offset', `${kbOffsetPx}px`);
+        const dockBar = document.querySelector('.kb-dock-bar');
+        const dockBarH = (isKbOpen && dockBar) ? Math.round(dockBar.getBoundingClientRect().height) : 0;
+        document.documentElement.style.setProperty('--kb-fb-offset', `${kbOffsetPx + dockBarH}px`);
+
         if (isKbOpen !== mascotKbHidden) {
           mascotKbHidden = isKbOpen;
           if (mascotKbHidden) hideMascotBubble();
@@ -3912,12 +4188,13 @@
           mascotKbAvoid = true;
           updateMascotDockTransform();
           syncVirtualKeyboardVisibility();
-          if (window.innerWidth < 768 && typeof el.scrollIntoView === 'function') {
+          if (window.innerWidth <= 768 && typeof el.scrollIntoView === 'function') {
             setTimeout(() => {
+              syncVirtualKeyboardVisibility();
               if (document.activeElement === el) {
                 try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
               }
-            }, 260);
+            }, 240);
           }
         }
       });
@@ -3928,6 +4205,9 @@
           mascotKbAvoid = ['INPUT', 'TEXTAREA'].includes(tag);
           if (!mascotKbAvoid) {
             mascotKbHidden = false;
+            document.body.classList.remove('kb-active');
+            document.documentElement.style.setProperty('--kb-offset', '0px');
+            document.documentElement.style.setProperty('--kb-fb-offset', '0px');
             kbBaselineH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
           }
           updateMascotDockTransform();
@@ -3936,6 +4216,7 @@
       });
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', syncVirtualKeyboardVisibility);
+        window.visualViewport.addEventListener('scroll', syncVirtualKeyboardVisibility);
       }
       window.addEventListener('resize', () => {
         const activeTag = (document.activeElement && document.activeElement.tagName)
@@ -3944,6 +4225,9 @@
         if (!['INPUT', 'TEXTAREA'].includes(activeTag)) {
           kbBaselineH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
           mascotKbHidden = false;
+          document.body.classList.remove('kb-active');
+          document.documentElement.style.setProperty('--kb-offset', '0px');
+          document.documentElement.style.setProperty('--kb-fb-offset', '0px');
         }
         mascotDragOffset = { x: 0, y: 0 };
         syncMascotFeedbackClearance();
@@ -4834,16 +5118,29 @@
       const todayCount = getDueWords(lvl, tag, lang).length;
       const weakCount = getWeakWords(lvl, tag, lang).length;
 
-      const tCnt = document.getElementById('today-cnt');
       const wCnt = document.getElementById('weak-cnt');
-      if (tCnt) tCnt.textContent = todayCount;
       if (wCnt) wCnt.textContent = weakCount;
 
       const pToday = document.getElementById('pill-today');
+      const todayLbl = document.getElementById('today-cta-label');
       const pWeak = document.getElementById('pill-weak');
+      if (todayLbl) {
+        if (queueMode === 'TODAY') {
+          todayLbl.innerHTML = `ĐANG ÔN · <span id="today-cnt">${todayCount}</span> TỪ`;
+        } else if (todayCount > 0) {
+          todayLbl.innerHTML = `ÔN NGAY · <span id="today-cnt">${todayCount}</span> TỪ`;
+        } else {
+          todayLbl.innerHTML = `XONG · <span id="today-cnt">0</span> TỪ`;
+        }
+      } else {
+        const tCnt = document.getElementById('today-cnt');
+        if (tCnt) tCnt.textContent = todayCount;
+      }
       if (pToday) {
         pToday.className = queueMode === 'TODAY'
-          ? 'neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-[#131313] border-[1.5px] border-[#131313] text-[#D2FF52] text-xs font-extrabold cursor-pointer tabular-nums'
+          ? 'neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#131313] border-[1.5px] border-[#131313] text-[#D2FF52] text-xs font-extrabold cursor-pointer tabular-nums'
+          : todayCount > 0
+          ? 'neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums'
           : 'neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums hover:bg-[#D2FF52]';
       }
       if (pWeak) {
@@ -5646,12 +5943,19 @@
       document.body.classList.toggle('modal-open', openModalIds.size > 0);
     }
 
+    function syncMascotModalDuck() {
+      const shouldHide = openModalIds.has('report-modal') || openModalIds.has('settings-drawer');
+      document.getElementById('global-mascot-dock')?.classList.toggle('is-report-docked', shouldHide);
+    }
+
     function openAnimatedModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      cancelAutoNextTimer();
       stopRecordingCleanup();
       openModalIds.add(id);
       syncBodyModalScrollLock();
+      syncMascotModalDuck();
       el.classList.remove('hidden');
       requestAnimationFrame(() => el.classList.add('is-open'));
     }
@@ -5661,6 +5965,7 @@
       if (!el) return;
       openModalIds.delete(id);
       syncBodyModalScrollLock();
+      syncMascotModalDuck();
       el.classList.remove('is-open');
       setTimeout(() => {
         if (!el.classList.contains('is-open')) el.classList.add('hidden');
@@ -6003,6 +6308,7 @@
           elapsed,
           sessionStartRankLv,
           xpAwardedIds: [...sessionXpAwardedIds],
+          leveledUpWordIds: [...sessionLeveledUpWordIds],
           retryCounts: sessionRetryCounts || {},
           queue: questions.map(q => ({
             num: q.num,
@@ -6099,6 +6405,7 @@
         elapsed = Math.max(0, Number(data.elapsed) || 0);
         sessionStartRankLv = Number(data.sessionStartRankLv) || getLevelInfo().lv;
         sessionXpAwardedIds = new Set(Array.isArray(data.xpAwardedIds) ? data.xpAwardedIds : []);
+        sessionLeveledUpWordIds = new Set(Array.isArray(data.leveledUpWordIds) ? data.leveledUpWordIds : []);
         sessionRetryCounts = (data.retryCounts && typeof data.retryCounts === 'object') ? data.retryCounts : {};
         records = restoredRecords;
 
@@ -6118,6 +6425,7 @@
     }
 
     function startSession(customItems = null, silentBoot = false) {
+      cancelAutoNextTimer();
       stopRecordingCleanup();
       clearActiveSession();
       isSubmittingChoice = false;
@@ -6156,6 +6464,7 @@
       qIdx = 0; score = 0; elapsed = 0; records = [];
       combo = 0; maxCombo = 0; hearts = 5;
       sessionXpAwardedIds = new Set();
+      sessionLeveledUpWordIds = new Set();
       sessionRetryCounts = {};
       sessionStartRankLv = getLevelInfo().lv;
       updateComboUI(false);
@@ -6203,10 +6512,12 @@
     }
 
     function renderQ() {
+      cancelAutoNextTimer();
       stopRecordingCleanup();
       isSubmittingChoice = false;
       isAdvancingQ = false;
       answeredCurrentQ = false;
+      feedbackShownAt = 0;
       usedHintThisQ = false;
       hintRevealCount = 0;
       progHintStep = 0;
@@ -6323,29 +6634,24 @@
           const ans = isWord ? item.word : item.meaning;
           const opts = opts4(item, isWord ? 'word' : 'meaning');
           const head = mod === 1
-            ? `<div class="flex items-center justify-center gap-2.5">
-                <button type="button" onclick="speak('${escAttr(item.word)}', 1, '${item.lang}')" aria-label="Nghe"
-                  class="neo-btn w-20 h-20 rounded-3xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer hover:brightness-110">
-                  ${SVG_ICONS.speaker(32)}
-                </button>
-                <button type="button" onclick="speak('${escAttr(item.word)}', 0.75, '${item.lang}')" aria-label="Nghe chậm 0.75x" title="0.75x"
-                  class="neo-btn h-14 px-3.5 rounded-2xl bg-white border-[2px] border-[#131313] text-[#131313] font-mono text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer hover:bg-[#D2FF52]">
-                  ${SVG_ICONS.speaker(15)}
-                  <span>0.75x</span>
-                </button>
-              </div>`
+            ? `<button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe từ (chạm 2 lần hoặc giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x"
+                class="smart-audio-trigger neo-btn w-24 h-24 rounded-3xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex flex-col items-center justify-center gap-1 cursor-pointer hover:brightness-110">
+                ${SVG_ICONS.speaker(34)}
+                <span class="font-mono text-[10px] font-bold text-white/85">1x · 2× chậm</span>
+              </button>`
             : mod === 3
-            ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-5 sm:px-7 py-5 text-center space-y-1.5 max-w-full">
+            ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-5 sm:px-7 py-4 sm:py-5 text-center space-y-1.5 max-w-full w-full">
                 <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
                 ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
               </div>`
-            : `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left max-w-xl w-full">
+            : `<div data-smart-audio="example" data-no-tap-next="true" role="button" tabindex="0" aria-label="Nghe câu ví dụ (chạm 2 lần để nghe chậm 0.75x)"
+                class="smart-audio-trigger bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-4 sm:p-6 text-left max-w-xl w-full">
                 <p class="selectable-text kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed word-wrap-safe">"${highlightWordHTML(item.example, item.word)}"</p>
               </div>`;
 
           nextHtml = `
-            <div class="w-full max-w-2xl space-y-5 text-center">
-              <div class="flex justify-center">${head}</div>
+            <div class="w-full max-w-2xl space-y-4 sm:space-y-5 text-center">
+              <div class="q-prompt-box">${head}</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${opts.map((o, idx) => `
                   <button type="button" data-qkey="${KEYS[idx]}" onclick="pressChoice(this,'${escAttr(o)}','${escAttr(ans)}')"
@@ -6361,27 +6667,29 @@
           if (!letters.length) throw new Error('Không có ký tự để ghép.');
           const pool = [...letters].sort(() => Math.random() - 0.5);
           nextHtml = `
-            <div class="w-full max-w-xl space-y-5 text-center">
-              <div class="space-y-1">
-                <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
-                ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+            <div class="w-full max-w-xl space-y-4 sm:space-y-5 text-center">
+              <div class="q-prompt-box">
+                <div class="space-y-1">
+                  <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
+                  ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+                </div>
               </div>
-              <div id="spell-slots" class="min-h-[60px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-2"></div>
+              <div id="spell-slots" class="min-h-[58px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-2"></div>
               <div id="spell-pool" class="flex flex-wrap justify-center gap-2">
                 ${pool.map((c, i) => `<button type="button" id="sp-${i}" onclick="pickLetter('${escAttr(c)}','sp-${i}')"
                   class="neo-btn w-12 h-12 rounded-xl bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] font-mono font-bold text-lg cursor-pointer">${escHtml(c)}</button>`).join('')}
               </div>
               <div class="flex flex-wrap justify-center gap-2 pt-1">
-                <button type="button" onclick="hintMod2()"
+                <button type="button" onclick="hintMod2()" data-no-tap-next="true"
                   class="neo-btn inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
                   ${SVG_ICONS.spark}
                   <span>Gợi ý</span>
                 </button>
-                <button type="button" onclick="popLetter()"
+                <button type="button" onclick="popLetter()" data-no-tap-next="true"
                   class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
                   Xóa
                 </button>
-                <button type="button" onclick="submitAns(spellPick.join(''),'${escAttr(letters.join(''))}','letters')"
+                <button type="button" onclick="submitAns(spellPick.join(''),'${escAttr(letters.join(''))}','letters')" data-no-tap-next="true"
                   class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
                   Kiểm tra
                 </button>
@@ -6391,10 +6699,12 @@
           const blankHtml = blankWordInSentence(item.example, item.word);
           const opts = opts4(item, 'word');
           nextHtml = `
-            <div class="w-full max-w-2xl space-y-5 text-center">
-              <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 text-left space-y-2">
-                <p class="selectable-text kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed word-wrap-safe">"${blankHtml}"</p>
-                <p class="selectable-text text-xs sm:text-sm font-bold text-[#1C46F5] word-wrap-safe">${escHtml(item.meaning)}</p>
+            <div class="w-full max-w-2xl space-y-4 sm:space-y-5 text-center">
+              <div class="q-prompt-box">
+                <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-4 sm:p-6 text-left space-y-1.5 w-full">
+                  <p class="selectable-text kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed word-wrap-safe">"${blankHtml}"</p>
+                  <p class="selectable-text text-xs sm:text-sm font-bold text-[#1C46F5] word-wrap-safe">${escHtml(item.meaning)}</p>
+                </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${opts.map((o, idx) => `
@@ -6411,21 +6721,25 @@
           const shuf = [...words].sort(() => Math.random() - 0.5);
           nextHtml = `
             <div class="w-full max-w-2xl space-y-4 text-center">
-              <div class="flex items-center justify-center gap-2 flex-wrap text-sm font-bold text-[#525252]">
-                ${mod === 6 ? renderSpeakerPair(item.example, item.lang) : ''}
-                <span class="selectable-text word-wrap-safe"><span class="px-2.5 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] font-extrabold">${escHtml(item.word)}</span> · ${escHtml(item.meaning)}</span>
+              <div class="q-prompt-box">
+                <div class="flex items-center justify-center gap-2 flex-wrap text-sm font-bold text-[#525252]">
+                  ${mod === 6 ? renderSpeakerPair(item.example, item.lang) : ''}
+                  <button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe từ (chạm 2 lần để nghe chậm 0.75x)"
+                    class="smart-audio-trigger px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] font-extrabold cursor-pointer">${escHtml(item.word)}</button>
+                  <span class="selectable-text word-wrap-safe">${escHtml(item.meaning)}</span>
+                </div>
               </div>
-              <div id="sent-slots" class="min-h-[64px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-3 flex flex-wrap gap-2 items-center"></div>
+              <div id="sent-slots" class="min-h-[60px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-3 flex flex-wrap gap-2 items-center"></div>
               <div class="flex flex-wrap justify-center gap-2">
                 ${shuf.map((w, i) => `<button type="button" id="sc-${i}" onclick="pickChip('${escAttr(w)}','sc-${i}')"
                   class="neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#D2FF52] px-3.5 rounded-xl text-sm font-bold cursor-pointer max-w-full word-wrap-safe">${escHtml(w)}</button>`).join('')}
               </div>
               <div class="flex flex-wrap justify-center gap-2 pt-1">
-                <button type="button" onclick="undoChip()"
+                <button type="button" onclick="undoChip()" data-no-tap-next="true"
                   class="neo-btn px-4 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
                   Xóa
                 </button>
-                <button type="button" onclick="submitAns(sentPick.map(x => x.w).join(' '),'${escAttr(item.example)}','sentence')"
+                <button type="button" onclick="submitAns(sentPick.map(x => x.w).join(' '),'${escAttr(item.example)}','sentence')" data-no-tap-next="true"
                   class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
                   Kiểm tra
                 </button>
@@ -6444,7 +6758,7 @@
           const left = [...set].sort(() => Math.random() - 0.5);
           const right = [...set].sort(() => Math.random() - 0.5);
           nextHtml = `
-            <div class="w-full max-w-xl grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div class="w-full max-w-xl grid grid-cols-2 gap-2.5 sm:gap-3 pt-2">
               <div class="space-y-2.5 min-w-0">${left.map(v => `
                 <button type="button" id="gl-${v.id}" onclick="tapGrid('L',${v.id})"
                   class="neo-btn w-full min-w-0 bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-2.5 sm:p-3 font-extrabold text-sm flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
@@ -6461,63 +6775,56 @@
             </div>`;
         } else if (mod === 8) {
           nextHtml = `
-            <div class="w-full max-w-md space-y-5 text-center">
-              <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-5 sm:p-6 space-y-2">
-                <div class="flex items-center justify-center gap-2 flex-wrap">
-                  ${renderItemIcon(item.icon, 'text-2xl')}
-                  <div class="selectable-text neo-display kid-word vocab-word-fit-lg text-[#131313]">${escHtml(item.word)}</div>
+            <div class="w-full max-w-md space-y-4 sm:space-y-5 text-center">
+              <div class="q-prompt-box">
+                <div data-smart-audio="word" data-no-tap-next="true" role="button" tabindex="0" aria-label="Chạm để nghe chuẩn, chạm 2 lần hoặc giữ để nghe chậm 0.75x"
+                  class="smart-audio-trigger w-full bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-4 sm:p-6 space-y-1.5">
+                  <div class="flex items-center justify-center gap-2 flex-wrap">
+                    ${renderItemIcon(item.icon, 'text-2xl')}
+                    <div class="selectable-text neo-display kid-word vocab-word-fit-lg text-[#131313]">${escHtml(item.word)}</div>
+                  </div>
+                  ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+                  <div class="selectable-text text-sm font-bold text-[#131313] word-wrap-safe">${escHtml(item.meaning)}</div>
                 </div>
-                ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
-                <div class="selectable-text text-sm font-bold text-[#131313] word-wrap-safe">${escHtml(item.meaning)}</div>
               </div>
               <div class="flex items-center justify-center gap-2">
-                <button type="button" onclick="speak('${escAttr(item.word)}', 1, '${item.lang}')" aria-label="Nghe chuẩn"
-                  class="neo-btn w-14 rounded-2xl bg-white border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+                <button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe chuẩn (chạm 2 lần nghe chậm)"
+                  class="smart-audio-trigger neo-btn w-14 rounded-2xl bg-white border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
                   ${SVG_ICONS.speaker(18)}
                 </button>
-                <button type="button" onclick="speak('${escAttr(item.word)}', 0.75, '${item.lang}')" aria-label="Nghe chậm 0.75x"
-                  class="neo-btn px-3.5 rounded-2xl bg-white border-[1.5px] border-[#131313] text-[#131313] font-mono text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer hover:bg-[#D2FF52]">
-                  ${SVG_ICONS.speaker(14)}
-                  <span>0.75x</span>
-                </button>
-                <button id="rec-btn" type="button" onclick="toggleRec()"
+                <button id="rec-btn" type="button" onclick="toggleRec()" data-no-tap-next="true"
                   class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-2xl bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer">
                   ${SVG_ICONS.mic}
                   <span>Thu âm</span>
                 </button>
               </div>
               <audio id="rec-audio" controls class="hidden w-full h-10"></audio>
-              <button type="button" onclick="completeSpeakQ()"
+              <button type="button" onclick="completeSpeakQ()" data-no-tap-next="true"
                 class="neo-btn px-7 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
                 Xong
               </button>
             </div>`;
         } else if (mod === 9) {
           nextHtml = `
-            <div class="w-full max-w-md space-y-5 text-center">
-              <div class="flex items-center justify-center gap-2.5">
-                <button type="button" onclick="speak('${escAttr(item.word)}', 1, '${item.lang}')" aria-label="Nghe"
-                  class="neo-btn w-16 h-16 rounded-2xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer">
+            <div class="w-full max-w-md space-y-4 sm:space-y-5 text-center">
+              <div class="q-prompt-box gap-2.5">
+                <button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe (chạm 2 lần hoặc giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x"
+                  class="smart-audio-trigger neo-btn w-16 h-16 rounded-2xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer">
                   ${SVG_ICONS.speaker(26)}
                 </button>
-                <button type="button" onclick="speak('${escAttr(item.word)}', 0.75, '${item.lang}')" aria-label="Nghe chậm 0.75x"
-                  class="neo-btn h-12 px-3 rounded-2xl bg-white border-[2px] border-[#131313] text-[#131313] font-mono text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer hover:bg-[#D2FF52]">
-                  ${SVG_ICONS.speaker(14)}
-                  <span>0.75x</span>
-                </button>
+                <div class="kid-meaning font-extrabold text-base sm:text-lg text-[#131313] word-wrap-safe">${escHtml(item.meaning)}</div>
               </div>
-              <div class="kid-meaning font-extrabold text-base sm:text-lg text-[#131313]">${escHtml(item.meaning)}</div>
-              <input id="dict-inp" type="text" autocomplete="off" spellcheck="false" placeholder="..."
-                onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitAns(this.value,'${escAttr(item.word)}','word'); }"
+              <input id="dict-inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="..."
+                onkeydown="handleDictationKeydown(event)"
                 class="neo-input w-full px-4 py-3 text-center font-extrabold text-lg" />
-              <div class="flex flex-wrap justify-center gap-2">
-                <button type="button" onclick="hintMod9()"
+              <div class="kb-dock-bar flex items-center justify-center gap-2">
+                <button id="dict-hint-btn" type="button" onclick="hintMod9()" data-no-tap-next="true"
                   class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
                   ${SVG_ICONS.spark}
                   <span>Gợi ý</span>
                 </button>
-                <button type="button" onclick="submitAns(document.getElementById('dict-inp').value,'${escAttr(item.word)}','word')"
-                  class="neo-btn px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
+                <button id="dict-action-btn" type="button" onclick="handleDictationAction()" data-no-tap-next="true"
+                  class="neo-btn flex-1 sm:flex-none px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
                   Kiểm tra
                 </button>
               </div>
@@ -6525,10 +6832,10 @@
         } else if (mod === 11) {
           cardFlipped = false;
           nextHtml = `
-            <div class="w-full max-w-md space-y-5 text-center">
-              <div class="flip-scene w-full h-64 sm:h-72 cursor-pointer" onclick="flipCard()">
+            <div class="w-full max-w-md space-y-4 sm:space-y-5 text-center">
+              <div class="flip-scene w-full h-60 sm:h-72 cursor-pointer" onclick="flipCard()">
                 <div id="flash-card" class="flip-card relative w-full h-full">
-                  <!-- Front: Word + IPA/Pinyin + 2 compact speaker icons -->
+                  <!-- Front: Word + IPA/Pinyin + single smart speaker -->
                   <div class="flip-face absolute inset-0 bg-[#F7F7F7] border-[2px] border-[#131313] rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-3">
                     <div class="flex items-center justify-center gap-2 flex-wrap max-w-full">
                       ${renderItemIcon(item.icon, 'text-3xl')}
@@ -6537,7 +6844,7 @@
                     ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-sm sm:text-base text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
                     <div class="pt-1">${renderSpeakerPair(item.word, item.lang, true)}</div>
                   </div>
-                  <!-- Back: Meaning + Example + 2 compact speaker icons -->
+                  <!-- Back: Meaning + Example + single smart speaker -->
                   <div class="flip-face flip-back absolute inset-0 bg-[#D2FF52] border-[2px] border-[#131313] rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-3">
                     <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
                     <p class="selectable-text kid-sentence text-xs sm:text-sm font-semibold text-[#131313]/90 leading-relaxed word-wrap-safe">"${highlightWordHTML(item.example, item.word)}"</p>
@@ -6547,7 +6854,7 @@
               </div>
 
               <!-- 4 Compact SM-2 Rating Buttons (Hidden until card flipped!) -->
-              <div id="fc-srs-row" class="hidden grid grid-cols-4 gap-1.5 stage-swap">
+              <div id="fc-srs-row" class="hidden grid grid-cols-4 gap-1.5 stage-swap" data-no-tap-next="true">
                 <button type="button" onclick="rateFlashcard(1)"
                   class="neo-btn rounded-2xl bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1">
                   <span class="kbd-hint kid-hide hidden sm:inline font-mono text-[10px] opacity-75">1</span>
@@ -6596,8 +6903,8 @@
       }
     }
 
-    // ---- Successive Relearning (Re-queue missed/forgotten card 2–3 cards ahead, no infinite loop) ----
-    const MAX_RETRIES_PER_WORD = 5;
+    // ---- Wrong-Answer Retry at End of Round (loops until answered right) ----
+    const MAX_RETRIES_PER_WORD = 99;
 
     function scheduleRelearnCard(q) {
       if (!q || !q.item || q._requeued) return false;
@@ -6615,22 +6922,14 @@
       q._requeued = true;
       sessionRetryCounts[wordId] = curRetries + 1;
 
-      const remaining = questions.length - 1 - qIdx;
-      let insertAt;
-      if (remaining < 2) {
-        insertAt = questions.length;
-      } else {
-        const gap = remaining >= 3 ? (2 + Math.floor(Math.random() * 2)) : 2;
-        insertAt = Math.min(questions.length, qIdx + 1 + gap);
-      }
-
       const retryEntry = {
         num: questions.length + 1,
         mod: q.mod,
         item: q.item,
         isRetry: true
       };
-      questions.splice(insertAt, 0, retryEntry);
+      // Append to end of round so user masters every missed word before finishing
+      questions.push(retryEntry);
 
       // Refresh counter total immediately
       const counterEl = document.getElementById('q-counter');
@@ -6638,7 +6937,27 @@
       return true;
     }
 
-    // ---- 3-Step Progressive Hinting (Icon Lightbulb + Key H) ----
+    // ---- Mod 9 Dictation 2-Step Enter (1st Enter = Kiểm tra, 2nd Enter = Qua câu tiếp) ----
+    function handleDictationAction() {
+      const q = questions[qIdx];
+      if (!q || q.mod !== 9) return;
+      if (answeredCurrentQ) {
+        if (Date.now() - feedbackShownAt < 140) return;
+        nextQ();
+        return;
+      }
+      const inp = document.getElementById('dict-inp');
+      submitAns(inp ? inp.value : '', q.item.word, 'word');
+    }
+
+    function handleDictationKeydown(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      e.stopPropagation();
+      handleDictationAction();
+    }
+
+    // ---- Progressive Hinting (Press 1: First Letter + Length | Press 2: Context Example | Press 3: Reveal) ----
     function setHintButtonState(visible = true, active = false) {
       const btn = document.getElementById('btn-prog-hint');
       if (!btn) return;
@@ -6656,12 +6975,14 @@
         if (chars.length <= 1) return `_ · 1 chữ`;
         return `${chars[0]} ${chars.slice(1).map(() => '_').join(' ')} · ${chars.length} chữ`;
       }
-      return chars.map((ch, idx) => {
+      const letterCount = chars.filter(ch => /[A-Za-z0-9]/.test(ch)).length;
+      const masked = chars.map((ch, idx) => {
         if (idx === 0) return ch.toLowerCase();
         if (ch === ' ') return '\u00A0\u00A0';
         if (ch === '-' || ch === "'") return ch;
         return '_';
       }).join(' ');
+      return `${masked} · ${letterCount} chữ`;
     }
 
     function triggerProgressiveHint() {
@@ -6680,6 +7001,7 @@
       sfxPop();
 
       if (progHintStep === 1) {
+        // Step 1: First letter + word length
         const mask = buildStep1WordMask(item.word, itemLang);
         if (hintBar) {
           hintBar.innerHTML = `<span class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold tracking-wider text-[#131313]">${escHtml(mask)}</span>`;
@@ -6689,13 +7011,17 @@
         showMascotBubble(pickMascotLine('thinking'), 2800);
         setHintButtonState(true, true);
       } else if (progHintStep === 2) {
+        // Step 2: Context example sentence (blanked word for recall modes, or IPA + audio if sentence already visible)
         const mask = buildStep1WordMask(item.word, itemLang);
-        const phonetic = item.ipa || (itemLang === 'zh' ? '🔊' : `/${item.word.toLowerCase()}/`);
-        speak(item.word, 1, itemLang);
+        const alreadyShowsSentence = [4, 5, 6, 10].includes(q.mod);
+        const contextHtml = alreadyShowsSentence
+          ? `<span class="px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono text-xs font-bold text-[#131313]">${escHtml(item.ipa || item.meaning)}</span>`
+          : `<span class="px-3 py-1.5 rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-bold text-[#131313] text-left leading-snug max-w-full word-wrap-safe">"${blankWordInSentence(item.example, item.word)}"</span>`;
+        if (alreadyShowsSentence) speak(item.word, 1, itemLang);
         if (hintBar) {
           hintBar.innerHTML = `
-            <span class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold tracking-wider text-[#131313]">${escHtml(mask)}</span>
-            <span class="px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono text-xs sm:text-sm font-bold text-[#131313]">${escHtml(phonetic)}</span>`;
+            <span class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] font-mono text-xs font-bold tracking-wider text-[#131313]">${escHtml(mask)}</span>
+            ${contextHtml}`;
           hintBar.classList.remove('hidden');
         }
         setMascotState('thinking', 2200, 'hint');
@@ -6787,7 +7113,7 @@
     }
 
     // ---- Feedback Banner Renderer ----
-    function showFeedbackBanner({ ok, title, xpText, sub, item, activeQuality }) {
+    function showFeedbackBanner({ ok, title, xpText, sub, item, activeQuality, mascotQuote = '', willAutoNext = false }) {
       const fb = document.getElementById('feedback');
       const icon = document.getElementById('fb-icon');
       const next = document.getElementById('fb-next');
@@ -6795,23 +7121,35 @@
       const exRow = document.getElementById('fb-example-row');
       const exEl = document.getElementById('fb-example');
       const exBtn = document.getElementById('fb-speak-ex');
-      const exSlowBtn = document.getElementById('fb-speak-ex-slow');
+      const mascotLineEl = document.getElementById('fb-mascot-line');
+      const tapCueEl = document.getElementById('fb-tap-cue');
+      const autoTrack = document.getElementById('fb-auto-track');
+      const autoBar = document.getElementById('fb-auto-bar');
 
+      feedbackShownAt = Date.now();
       fb.classList.remove('hidden', 'bg-[#D2FF52]', 'text-[#131313]', 'bg-[#1C46F5]', 'text-white');
       if (ok) {
         fb.classList.add('bg-[#D2FF52]', 'text-[#131313]');
-        icon.className = 'w-9 h-9 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5 animate-bounce-tick';
+        icon.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5 animate-bounce-tick';
         icon.innerHTML = SVG_ICONS.check;
-        next.className = 'neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+        next.className = 'hidden md:inline-flex items-center justify-center neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
       } else {
         fb.classList.add('bg-[#1C46F5]', 'text-white');
-        icon.className = 'w-9 h-9 rounded-full bg-white text-[#1C46F5] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5';
+        icon.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#1C46F5] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5';
         icon.innerHTML = SVG_ICONS.cross;
-        next.className = 'neo-btn px-5 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+        next.className = 'hidden md:inline-flex items-center justify-center neo-btn px-5 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
       }
 
       document.getElementById('fb-title').textContent = title;
       document.getElementById('fb-sub').textContent = sub;
+
+      if (mascotLineEl) {
+        mascotLineEl.textContent = mascotQuote ? `🐸 ${mascotQuote}` : '';
+        mascotLineEl.classList.toggle('hidden', !mascotQuote);
+      }
+      if (tapCueEl) {
+        tapCueEl.textContent = willAutoNext ? '⚡ Tự chuyển...' : 'Chạm để tiếp →';
+      }
 
       if (xpText) {
         xpPill.textContent = xpText;
@@ -6820,14 +7158,45 @@
         xpPill.classList.add('hidden');
       }
 
-      if (item && item.example) {
+      // Show example sentence on wrong answers or desktop (keeps mobile correct banner ultra-compact)
+      const isCompactMobile = window.innerWidth <= 768;
+      if (item && item.example && (!ok || !isCompactMobile)) {
         const iLang = item.lang === 'zh' ? 'zh' : 'en';
         exEl.innerHTML = `"${highlightWordHTML(item.example, item.word)}"`;
-        if (exBtn) exBtn.onclick = () => speak(item.example, 1, iLang);
-        if (exSlowBtn) exSlowBtn.onclick = () => speak(item.example, 0.75, iLang);
+        if (exBtn) {
+          exBtn.setAttribute('data-smart-audio', 'custom');
+          exBtn.setAttribute('data-audio-text', item.example);
+          exBtn.setAttribute('data-audio-lang', iLang);
+          exBtn.setAttribute('data-audio-stop', '1');
+        }
         exRow.classList.remove('hidden');
       } else {
         exRow.classList.add('hidden');
+      }
+
+      // GPU 850ms Auto-Next progress bar
+      if (autoTrack && autoBar) {
+        autoBar.classList.remove('is-running');
+        if (willAutoNext) {
+          autoTrack.classList.remove('hidden');
+          void autoBar.offsetWidth;
+          autoBar.classList.add('is-running');
+        } else {
+          autoTrack.classList.add('hidden');
+        }
+      }
+
+      // Mod 9 keyboard-active polish: keep input focused (readOnly, not disabled) & morph action button to Next
+      const dictInp = document.getElementById('dict-inp');
+      const dictActionBtn = document.getElementById('dict-action-btn');
+      const dictHintBtn = document.getElementById('dict-hint-btn');
+      if (dictInp) dictInp.readOnly = true;
+      if (dictHintBtn) dictHintBtn.classList.add('hidden');
+      if (dictActionBtn) {
+        dictActionBtn.textContent = (profile.heartsMode && hearts <= 0) ? 'Tổng kết →' : 'Tiếp tục →';
+        dictActionBtn.className = ok
+          ? 'neo-btn flex-1 sm:flex-none px-6 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer'
+          : 'neo-btn flex-1 sm:flex-none px-6 rounded-full bg-[#1C46F5] text-white border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer';
       }
 
       // Highlight auto-selected SM-2 rating button
@@ -6839,7 +7208,15 @@
       });
 
       next.textContent = (profile.heartsMode && hearts <= 0) ? 'Tổng kết' : 'Tiếp';
-      requestAnimationFrame(syncMascotFeedbackClearance);
+      requestAnimationFrame(() => {
+        syncMascotFeedbackClearance();
+        if (document.body.classList.contains('kb-active')) {
+          const dockBar = document.querySelector('.kb-dock-bar');
+          const curKb = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--kb-offset') || '0', 10) || 0;
+          const dockH = dockBar ? Math.round(dockBar.getBoundingClientRect().height) : 0;
+          document.documentElement.style.setProperty('--kb-fb-offset', `${curKb + dockH}px`);
+        }
+      });
     }
 
     function triggerCorrectFlash() {
@@ -6882,9 +7259,14 @@
       };
 
       let earnedXp = 0;
+      const prevSrsLevel = Number(lastAnswerSnapshot.srs) || 1;
       const defaultQuality = ok ? 3 : 1;
       const sm2Res = applySm2Rating(q.item, defaultQuality, lastAnswerSnapshot);
+      if (sm2Res && sm2Res.nextSrs > prevSrsLevel) {
+        sessionLeveledUpWordIds.add(q.item.id);
+      }
 
+      const isMobileVw = window.innerWidth <= 768;
       if (ok) {
         score++;
         combo++;
@@ -6914,33 +7296,62 @@
         updateComboUI(true);
         launchMascotBurst();
 
+        let quote = '';
         if (nextLvAfterAns > prevLvBeforeAns) {
           setMascotState('complete', 2600, 'jump');
-          showMascotBubble(pickMascotLine('complete'), 3400);
+          quote = pickMascotLine('complete');
         } else if (hitGoal) {
           setMascotState('complete', 2600, 'bow');
-          showMascotBubble(pickMascotLine('complete'), 3400);
+          quote = pickMascotLine('complete');
         } else if (combo >= 3) {
           setMascotState('correct', 0, combo % 2 === 0 ? 'combo-heart' : 'combo-star');
-          showMascotBubble(pickMascotLine('correct'), 2800);
+          quote = pickMascotLine('correct');
         } else {
           const correctVars = ['normal', 'clap', 'faint'];
           setMascotState('correct', 1450, correctVars[score % correctVars.length]);
-          showMascotBubble(pickMascotLine('correct'), 2600);
+          quote = pickMascotLine('correct');
+        }
+        if (isMobileVw) {
+          hideMascotBubble();
+          triggerMascotLipSync(getGlobalMascotSvg(), 4);
+        } else {
+          showMascotBubble(quote, 2800);
         }
 
         const xpLabel = earnedXp > 0
           ? `+${earnedXp} XP · S${q.item.srs} · ${sm2Res.intervalText}`
           : `S${q.item.srs} · ${sm2Res.intervalText}`;
 
+        const willAutoNext = Boolean(autoNextEnabled && !(profile.heartsMode && hearts <= 0));
         showFeedbackBanner({
           ok: true,
           title: combo >= 3 ? `Combo x${combo}!` : 'Đúng!',
           xpText: xpLabel,
           sub: `${q.item.word}${q.item.ipa ? ` (${q.item.ipa})` : ''}: ${q.item.meaning}`,
           item: q.item,
-          activeQuality: 3
+          activeQuality: 3,
+          mascotQuote: quote,
+          willAutoNext
         });
+
+        cancelAutoNextTimer();
+        if (willAutoNext) {
+          const curIdxAtSchedule = qIdx;
+          const autoTrack = document.getElementById('fb-auto-track');
+          const autoBar = document.getElementById('fb-auto-bar');
+          if (autoTrack && autoBar) {
+            autoTrack.classList.remove('hidden');
+            autoBar.classList.remove('is-running');
+            void autoBar.offsetWidth;
+            autoBar.classList.add('is-running');
+          }
+          autoNextTimerId = setTimeout(() => {
+            autoNextTimerId = null;
+            if (answeredCurrentQ && qIdx === curIdxAtSchedule && openModalIds.size === 0 && !splashActive) {
+              nextQ(true);
+            }
+          }, 850);
+        }
       } else {
         combo = 0;
         updateComboUI(false);
@@ -6952,16 +7363,25 @@
         recordStudyActivity(0);
         sfxErr();
         triggerWrongShake();
+        const wrongQuote = pickMascotLine('wrong');
         setMascotState('wrong', 1800, records.length % 2 === 0 ? 'peek' : 'defend');
-        showMascotBubble(pickMascotLine('wrong'), 3000);
+        if (isMobileVw) {
+          hideMascotBubble();
+          triggerMascotLipSync(getGlobalMascotSvg(), 4);
+        } else {
+          showMascotBubble(wrongQuote, 3000);
+        }
 
+        cancelAutoNextTimer();
         showFeedbackBanner({
           ok: false,
           title: profile.heartsMode && hearts === 0 ? 'Hết tim!' : 'Chưa đúng',
           xpText: `S${q.item.srs} · ×${q.item.wrongCount}`,
           sub: `${ansVal} — ${q.item.meaning}`,
           item: q.item,
-          activeQuality: 1
+          activeQuality: 1,
+          mascotQuote: wrongQuote,
+          willAutoNext: false
         });
       }
 
@@ -6977,8 +7397,13 @@
       if (isAdvancingQ) return;
       const q = questions[qIdx];
       if (!q || !q.item) return;
+      cancelAutoNextTimer();
       sfxPop();
+      const prevSrsLevel = Number(lastAnswerSnapshot ? lastAnswerSnapshot.srs : q.item.srs) || 1;
       const res = applySm2Rating(q.item, quality, lastAnswerSnapshot);
+      if (res && res.nextSrs > prevSrsLevel) {
+        sessionLeveledUpWordIds.add(q.item.id);
+      }
       if (quality === 1) {
         scheduleRelearnCard(q);
       }
@@ -6999,7 +7424,11 @@
       const labels = { 1: 'Quên', 2: 'Khó', 3: 'Ổn', 4: 'Dễ' };
       records.push({ num: q.num, item: q.item, userVal: labels[quality] || 'Ổn', ansVal: q.item.meaning, ok });
 
+      const prevSrsLevel = Number(q.item.srs) || 1;
       const sm2Res = applySm2Rating(q.item, quality);
+      if (sm2Res && sm2Res.nextSrs > prevSrsLevel) {
+        sessionLeveledUpWordIds.add(q.item.id);
+      }
       if (ok) {
         score++;
         combo++;
@@ -7060,16 +7489,20 @@
     function pressChoice(btn, val, ans) {
       if (!btn || isSubmittingChoice || answeredCurrentQ || isAdvancingQ || !document.getElementById('feedback').classList.contains('hidden')) return;
       isSubmittingChoice = true;
-      document.querySelectorAll('.mcq-btn').forEach(b => { b.disabled = true; });
+      document.querySelectorAll('.mcq-btn').forEach(b => {
+        b.classList.add('is-answered-locked');
+        b.setAttribute('aria-disabled', 'true');
+      });
       btn.classList.add('is-pressed', 'animate-bounce-tick');
       setTimeout(() => {
         btn.classList.remove('is-pressed', 'animate-bounce-tick');
         isSubmittingChoice = false;
         submitAns(val, ans, 'choice');
-      }, 95);
+      }, 85);
     }
 
     function pickLetter(ch, id) {
+      if (answeredCurrentQ) return;
       sfxPop();
       spellPick.push(ch); spellHist.push(id);
       const btn = document.getElementById(id);
@@ -7080,7 +7513,7 @@
     }
 
     function popLetter() {
-      if (!spellPick.length) return;
+      if (answeredCurrentQ || !spellPick.length) return;
       sfxPop();
       spellPick.pop();
       const last = spellHist.pop();
@@ -7105,6 +7538,7 @@
     }
 
     function pickChip(w, id) {
+      if (answeredCurrentQ) return;
       sfxPop();
       sentPick.push({ w, id });
       const b = document.getElementById(id);
@@ -7113,6 +7547,7 @@
     }
 
     function removeChipAt(idx) {
+      if (answeredCurrentQ) return;
       const removed = sentPick.splice(idx, 1)[0];
       if (!removed) return;
       sfxPop();
@@ -7127,6 +7562,7 @@
     }
 
     function tapGrid(side, id) {
+      if (answeredCurrentQ) return;
       sfxPop();
       const el = document.getElementById(`${side === 'L' ? 'gl' : 'gr'}-${id}`);
       if (!el || el.style.visibility === 'hidden') return;
@@ -7178,6 +7614,7 @@
     function nextQ(fromInternal = false) {
       const now = Date.now();
       if (!fromInternal && (isAdvancingQ || now - lastNavAt < 180)) return;
+      cancelAutoNextTimer();
       lastNavAt = now;
       isAdvancingQ = true;
       const fbNextBtn = document.getElementById('fb-next');
@@ -7193,6 +7630,7 @@
     function skipQ() {
       const now = Date.now();
       if (isAdvancingQ || isSubmittingChoice || now - lastNavAt < 180) return;
+      cancelAutoNextTimer();
       lastNavAt = now;
       isAdvancingQ = true;
       stopAllSpeech();
@@ -7248,6 +7686,7 @@
     }
 
     function finishSession() {
+      cancelAutoNextTimer();
       stopAllSpeech();
       stopRecordingCleanup();
       clearInterval(timerId);
@@ -7260,48 +7699,56 @@
       const wrong = getWrongItems();
       const endRankLv = getLevelInfo().lv;
       const leveledUp = endRankLv > sessionStartRankLv;
+      const leveledWordsCount = sessionLeveledUpWordIds.size;
 
-      document.getElementById('rep-score').textContent = `${score}/${total}`;
-      document.getElementById('rep-acc').textContent = `${acc}%`;
-      document.getElementById('rep-time').textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
-      document.getElementById('rep-combo').textContent = `x${maxCombo}`;
-      document.getElementById('rep-rankup-badge').classList.toggle('hidden', !leveledUp);
-
-      document.getElementById('rep-list').innerHTML = records.length
-        ? records.map(r => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-bold ${
-              r.ok ? 'bg-[#F7F7F7] border-[#131313]' : 'bg-white border-[#1C46F5]'
-            }">
-              <span class="leading-relaxed break-words min-w-0">Q${r.num}. <b>${escHtml(r.item.word)}</b> <span class="text-[#525252] font-medium">(${escHtml(r.userVal)})</span></span>
-              <span class="shrink-0 px-2 py-0.5 rounded-full micro-label font-bold ${r.ok ? 'bg-[#D2FF52] text-[#131313]' : 'bg-[#1C46F5] text-white'}">${r.ok ? 'ĐÚNG' : escHtml(r.ansVal)}</span>
-            </div>`).join('')
-        : `<p class="text-center micro-label text-[#525252] py-4">Chưa có câu trả lời.</p>`;
+      const repAcc = document.getElementById('rep-acc');
+      const repCombo = document.getElementById('rep-combo');
+      const repLvWords = document.getElementById('rep-levelup-words');
+      if (repAcc) repAcc.textContent = `${acc}%`;
+      if (repCombo) repCombo.textContent = `x${maxCombo}`;
+      if (repLvWords) repLvWords.textContent = `+${leveledWordsCount}`;
+      document.getElementById('rep-rankup-badge')?.classList.toggle('hidden', !leveledUp);
 
       const retryBtn = document.getElementById('btn-retry-wrong');
-      if (wrong.length) {
-        retryBtn.classList.remove('hidden');
-        document.getElementById('wrong-cnt').textContent = wrong.length;
-      } else {
-        retryBtn.classList.add('hidden');
+      if (retryBtn) {
+        if (wrong.length) {
+          retryBtn.classList.remove('hidden');
+          const wc = document.getElementById('wrong-cnt');
+          if (wc) wc.textContent = wrong.length;
+        } else {
+          retryBtn.classList.add('hidden');
+        }
       }
 
       const progEl = document.getElementById('progress-fill');
       if (progEl) progEl.style.transform = 'scaleX(1)';
 
-      document.getElementById('confetti-layer').innerHTML = '';
+      const confEl = document.getElementById('confetti-layer');
+      if (confEl) confEl.innerHTML = '';
+
       const reportMascotState = ((records.length > 0 && acc >= 80) || leveledUp)
         ? 'complete'
         : (maxCombo >= 3 ? 'correct' : (isLateNightHour() ? 'late_night' : 'start'));
       const reportMascotVariant = reportMascotState === 'complete'
         ? (leveledUp ? 'jump' : 'bow')
         : (reportMascotState === 'correct' ? 'combo-star' : 'wave');
+
+      const repQuote = pickMascotLine('complete');
+      const repMascotSlot = document.getElementById('rep-mascot-slot');
+      const repMascotQuote = document.getElementById('rep-mascot-quote');
+      if (repMascotSlot) {
+        repMascotSlot.innerHTML = renderFrogMascot(reportMascotState, 'rep-', reportMascotVariant);
+      }
+      if (repMascotQuote) {
+        repMascotQuote.textContent = repQuote;
+      }
+
       setMascotMode('prominent');
       setMascotState(reportMascotState, 0, reportMascotVariant);
-      launchMascotBurst();
-      showMascotBubble(pickMascotLine('complete'), 3600);
+      hideMascotBubble();
 
       openAnimatedModal('report-modal');
-      if ((records.length > 0 && acc === 100) || leveledUp) {
+      if ((records.length > 0 && acc >= 80) || leveledUp) {
         setTimeout(launchConfetti, 140);
       }
     }
@@ -7554,9 +8001,95 @@
       document.querySelectorAll('.stagger-in').forEach(el => el.classList.remove('stagger-in'));
     }, 450);
 
+    // ---- Mobile One-Hand Study Gestures: Tap Anywhere to Next (280ms lock) + Swipe Left/Right (>= 55px) ----
+    function initMobileStudyGestures() {
+      const stageCard = document.getElementById('stage-card');
+      const feedbackEl = document.getElementById('feedback');
+      if (!stageCard) return;
+
+      const EXCLUDED_TAP_SELECTOR = [
+        '[data-no-tap-next]',
+        'button:not(.mcq-btn)',
+        'a',
+        'input',
+        'textarea',
+        'select',
+        'audio',
+        '#global-mascot-dock',
+        '#btn-prog-hint',
+        '#btn-auto-next',
+        '#fb-srs-row',
+        '#fb-next',
+        '#fb-speak-ex'
+      ].join(',');
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let trackingSwipe = false;
+
+      const onTouchStart = e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (splashActive || openModalIds.size > 0) return;
+        const t = e.target;
+        if (t && t.closest && t.closest('input, textarea, select, #global-mascot-dock')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        trackingSwipe = true;
+      };
+
+      const onTouchEnd = e => {
+        if (!trackingSwipe || !e.changedTouches || !e.changedTouches.length) return;
+        trackingSwipe = false;
+        if (splashActive || openModalIds.size > 0) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+
+        lastSwipeAt = Date.now();
+        const fbOpen = feedbackEl && !feedbackEl.classList.contains('hidden');
+        if (dx <= -55) {
+          // Swipe Left (>= 55px) after answering -> next question
+          if (answeredCurrentQ && fbOpen && Date.now() - feedbackShownAt >= 180) {
+            stageCard.classList.add('swipe-left-cue');
+            setTimeout(() => {
+              stageCard.classList.remove('swipe-left-cue');
+              nextQ();
+            }, 95);
+          }
+        } else if (dx >= 55) {
+          // Swipe Right (>= 55px) -> replay vocab audio
+          stageCard.classList.add('swipe-right-cue');
+          replayAudio(1);
+          setTimeout(() => stageCard.classList.remove('swipe-right-cue'), 130);
+        }
+      };
+
+      const onTapAnywhere = e => {
+        if (splashActive || openModalIds.size > 0) return;
+        if (!answeredCurrentQ || !feedbackEl || feedbackEl.classList.contains('hidden')) return;
+        // 280ms double-tap lock after result appears + ignore clicks right after swipe
+        const now = Date.now();
+        if (now - feedbackShownAt < 280) return;
+        if (now - lastSwipeAt < 360) return;
+        const target = e.target;
+        if (target && target.closest && target.closest(EXCLUDED_TAP_SELECTOR)) return;
+        nextQ();
+      };
+
+      [stageCard, feedbackEl].forEach(el => {
+        if (!el) return;
+        el.addEventListener('touchstart', onTouchStart, { passive: true });
+        el.addEventListener('touchend', onTouchEnd, { passive: true });
+        el.addEventListener('click', onTapAnywhere);
+      });
+    }
+
     initHybridTts();
     initAudioUnlock();
     initFrogMascots();
+    loadAutoNextSetting();
+    initSmartAudioDelegation();
+    initMobileStudyGestures();
     loadState();
     if (!tryRestoreActiveSession()) {
       startSession(null, true);
