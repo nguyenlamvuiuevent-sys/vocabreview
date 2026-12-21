@@ -68,13 +68,15 @@
       padding-top: 0;
       padding-left: 0;
       padding-right: 0;
-      padding-bottom: max(108px, calc(96px + env(safe-area-inset-bottom, 0px)));
+      padding-bottom: max(120px, calc(108px + env(safe-area-inset-bottom, 0px)));
     }
     body.kb-active {
       padding-bottom: 0 !important;
     }
+    html.modal-open,
     body.modal-open {
       overflow: hidden;
+      overscroll-behavior: none;
     }
     .ios-safe-top-bar {
       position: fixed;
@@ -683,6 +685,9 @@
       touch-action: none;
       cursor: grab;
     }
+    .mascot-global-btn > * {
+      pointer-events: none;
+    }
     .mascot-global-btn:active {
       cursor: grabbing;
     }
@@ -759,6 +764,126 @@
       pointer-events: auto;
       opacity: 1;
       transform: translate3d(var(--bubble-shift-x, 0px), 0, 0) scale(1);
+    }
+
+    /* Desktop-only bottom-bar clearance for floating corner frog */
+    @media (min-width: 769px) and (max-width: 1279px) {
+      .stage-bottom-actions {
+        padding-right: 114px;
+      }
+    }
+
+    /* Mobile Compact Horizontal Mascot Dock Bar (<= 768px: in-flow, locked 56px height, zero layout shift, zero overlap) */
+    .mobile-mascot-bar {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .mobile-mascot-bar {
+        display: flex;
+        align-items: center;
+        position: relative;
+        height: 56px;
+        min-height: 56px;
+        max-height: 56px;
+        width: 100%;
+        padding: 0 2px;
+        z-index: 15;
+        overflow: visible;
+      }
+      .mobile-mascot-bar .mascot-dock {
+        position: relative !important;
+        inset: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        z-index: 15 !important;
+        width: 100%;
+        height: 56px;
+        min-height: 56px;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 12px;
+        pointer-events: auto;
+        transform: none !important;
+        transform-origin: center left;
+        transition: opacity 180ms var(--ease-out-ui);
+      }
+      .mobile-mascot-bar .mascot-dock.is-kb-hidden,
+      .mobile-mascot-bar .mascot-dock.is-report-docked {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+      }
+      .mobile-mascot-bar .mascot-global-btn {
+        order: 1;
+        width: 44px !important;
+        height: 44px !important;
+        padding: 2px !important;
+        flex-shrink: 0;
+        transform: none !important;
+        transform-origin: center center;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .mobile-mascot-bar #mascot-burst-layer {
+        left: 0;
+        top: 0;
+        width: 44px;
+        height: 44px;
+        right: auto;
+        bottom: auto;
+      }
+      .mobile-mascot-bar .mascot-bubble {
+        order: 2;
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: calc(100% - 56px);
+        width: auto;
+        min-height: 36px;
+        max-height: 48px;
+        margin: 0 !important;
+        padding: 6px 10px 6px 12px;
+        border-radius: 14px;
+        border: 1.5px solid #131313;
+        box-shadow: 2px 2px 0 #131313;
+        font-size: 12.5px;
+        line-height: 1.32;
+        align-items: center;
+        gap: 6px;
+        transform-origin: left center;
+        transform: translate3d(-6px, 0, 0) scale(0.96);
+      }
+      .mobile-mascot-bar .mascot-bubble.is-visible {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      /* Left-pointing Neo-Editorial speech arrow towards the frog */
+      .mobile-mascot-bar .mascot-bubble::before {
+        content: '';
+        position: absolute;
+        left: -6px;
+        top: 50%;
+        width: 10px;
+        height: 10px;
+        background: #FFFFFF;
+        border-left: 1.5px solid #131313;
+        border-bottom: 1.5px solid #131313;
+        transform: translateY(-50%) rotate(45deg);
+      }
+      .mobile-mascot-bar #mascot-bubble-txt {
+        position: relative;
+        z-index: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.32;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mobile-mascot-bar .mascot-bubble-close {
+        display: none;
+      }
     }
 
     /* ---- AAA 3D-Depth 5-Beat Splash Intro: "Quản gia Ếch Đón VIP" (~3.05s, Every Reload, 60-30-10 LVUP! Cobalt Brand, 60fps GPU only) ---- */
@@ -2059,6 +2184,9 @@
       </div>
     </div>
 
+    <!-- MOBILE COMPACT HORIZONTAL FROG DOCK BAR (<= 768px: locked 56px height, zero overlap, zero layout shift) -->
+    <div id="mobile-mascot-bar" class="mobile-mascot-bar app-reveal-item" style="--reveal-idx:1"></div>
+
     <!-- MAIN AIRY STUDY STAGE BENTO CARD -->
     <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[420px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1;--reveal-idx:2">
       <!-- Kid Mode Confetti Layer (pointer-events-none) -->
@@ -2105,7 +2233,7 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5 pr-[72px] sm:pr-[96px] md:pr-[114px] xl:pr-0">
+        <div class="stage-bottom-actions flex items-center gap-1.5">
           <button type="button" onclick="skipQ()" data-no-tap-next="true"
             class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/40 hover:border-[#131313] text-xs font-bold text-[#131313] cursor-pointer">
             Bỏ qua
@@ -2545,10 +2673,10 @@
   <!-- GLOBAL PERSISTENT 60FPS INTERACTIVE FROG MASCOT OVERLAY -->
   <div id="global-mascot-layer" class="no-print fixed inset-0 pointer-events-none z-[60]">
     <div id="global-mascot-dock" class="mascot-dock" data-mode="study">
-      <div id="mascot-bubble" class="mascot-bubble" role="status" aria-live="polite">
+      <div id="mascot-bubble" class="mascot-bubble" role="status" aria-live="polite" onclick="if(isMobileMascotDocked()) hideMascotBubble(event)">
         <span id="mascot-bubble-txt" class="leading-[1.55] break-words">Dạ em ếch chào thiên tài! Vào việc nè~</span>
         <button type="button" onclick="hideMascotBubble(event)" aria-label="Đóng"
-          class="w-5 h-5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] inline-flex items-center justify-center text-[11px] font-extrabold shrink-0 cursor-pointer hover:bg-[#D2FF52]">×</button>
+          class="mascot-bubble-close w-5 h-5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] inline-flex items-center justify-center text-[11px] font-extrabold shrink-0 cursor-pointer hover:bg-[#D2FF52]">×</button>
       </div>
       <div id="mascot-burst-layer" class="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true"></div>
       <button id="global-mascot-btn" type="button" aria-label="Chú ếch LVUP!"
@@ -3897,9 +4025,38 @@
       }, beats * 2 * stepMs + 20));
     }
 
+    function isMobileMascotDocked() {
+      return window.innerWidth <= 768;
+    }
+
+    function syncMascotDockHost() {
+      const dock = document.getElementById('global-mascot-dock');
+      const mobileBar = document.getElementById('mobile-mascot-bar');
+      const desktopLayer = document.getElementById('global-mascot-layer');
+      if (!dock || !mobileBar || !desktopLayer) return;
+
+      const wantMobile = isMobileMascotDocked();
+      const targetParent = wantMobile ? mobileBar : desktopLayer;
+      if (dock.parentElement !== targetParent) {
+        targetParent.appendChild(dock);
+      }
+      if (wantMobile) {
+        mascotDragOffset = { x: 0, y: 0 };
+        mascotFbOffsetY = 0;
+        dock.style.transform = '';
+      } else {
+        syncMascotFeedbackClearance();
+      }
+    }
+
     function updateMascotDockTransform() {
       const dock = document.getElementById('global-mascot-dock');
       if (!dock) return;
+      if (isMobileMascotDocked()) {
+        dock.classList.remove('is-kb-avoid', 'is-kb-hidden');
+        dock.style.transform = '';
+        return;
+      }
       dock.classList.toggle('is-kb-avoid', mascotKbAvoid);
       dock.classList.toggle('is-kb-hidden', mascotKbHidden);
       const kbShiftY = mascotKbAvoid && !mascotKbHidden ? -Math.min(180, Math.round(window.innerHeight * 0.24)) : 0;
@@ -3923,10 +4080,14 @@
       const fb = document.getElementById('feedback');
       const dock = document.getElementById('global-mascot-dock');
       const vw = window.innerWidth;
+      if (vw <= 768) {
+        mascotFbOffsetY = 0;
+        if (dock) updateMascotDockTransform();
+        return;
+      }
       if (fb && !fb.classList.contains('hidden') && vw < 1280) {
         const fbRect = fb.getBoundingClientRect();
-        const dockBaseBottom = vw <= 768 ? 10 : 22;
-        const dockBottomY = window.innerHeight - dockBaseBottom;
+        const dockBottomY = window.innerHeight - 22;
         const overlap = dockBottomY - fbRect.top;
         mascotFbOffsetY = overlap > -6 ? -(overlap + 8) : 0;
       } else {
@@ -3939,6 +4100,7 @@
       const bubble = document.getElementById('mascot-bubble');
       if (!bubble) return;
       bubble.style.setProperty('--bubble-shift-x', '0px');
+      if (isMobileMascotDocked()) return;
       const rect = bubble.getBoundingClientRect();
       const pad = 12;
       let shiftX = 0;
@@ -4102,6 +4264,13 @@
 
       btn.addEventListener('pointerdown', e => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (isMobileMascotDocked()) {
+          dragging = true;
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          return;
+        }
         dragging = true;
         moved = false;
         startX = e.clientX;
@@ -4117,7 +4286,7 @@
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
         if (Math.hypot(dx, dy) >= 6) moved = true;
-        if (!moved) return;
+        if (!moved || isMobileMascotDocked()) return;
 
         // Clamp inside viewport bounds safely
         const maxLeft = -(window.innerWidth - 96);
@@ -4230,6 +4399,7 @@
           document.documentElement.style.setProperty('--kb-fb-offset', '0px');
         }
         mascotDragOffset = { x: 0, y: 0 };
+        syncMascotDockHost();
         syncMascotFeedbackClearance();
       });
     }
@@ -4241,6 +4411,15 @@
       mascotCurrentVariant = initial.variant;
       if (slot && !slot.querySelector('.frog-svg')) {
         slot.innerHTML = renderFrogMascot(initial.state, '', initial.variant);
+      }
+      syncMascotDockHost();
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(max-width: 768px)');
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', syncMascotDockHost);
+        } else if (typeof mq.addListener === 'function') {
+          mq.addListener(syncMascotDockHost);
+        }
       }
       initMascotDragAndTap();
       initMascotEyeTracking();
@@ -4421,6 +4600,9 @@
       if (confLayer) confLayer.innerHTML = '';
 
       mascotGreetBounce();
+      if (isMobileMascotDocked()) {
+        showMascotBubble(pickMascotLine('start', { blendLateNight: true }), 4200);
+      }
       if (triggerReveal) runAppStaggerReveal();
     }
 
@@ -4577,7 +4759,7 @@
           if (dstRect && dstRect.width > 0 && srcRect.width > 0) {
             const dx = (dstRect.left + dstRect.width * 0.5) - (srcRect.left + srcRect.width * 0.5);
             const dy = (dstRect.top + dstRect.height * 0.5) - (srcRect.top + srcRect.height * 0.5);
-            const scale = Math.max(0.36, Math.min(1.12, dstRect.width / srcRect.width));
+            const scale = Math.max(0.24, Math.min(1.12, dstRect.width / srcRect.width));
             void frogWrap.getBoundingClientRect();
             frogWrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
           } else {
@@ -5940,7 +6122,9 @@
 
     // ---- Modal Helpers (Background Scroll Lock + Mic Cleanup) ----
     function syncBodyModalScrollLock() {
-      document.body.classList.toggle('modal-open', openModalIds.size > 0);
+      const locked = openModalIds.size > 0;
+      document.documentElement.classList.toggle('modal-open', locked);
+      document.body.classList.toggle('modal-open', locked);
     }
 
     function syncMascotModalDuck() {
@@ -6232,8 +6416,8 @@
 
       const isTargetedQueue = Boolean(customItems?.length) || queueMode !== 'ALL';
       const count = isTargetedQueue
-        ? Math.min(20, Math.max(orderedPool.length, Math.min(12, orderedPool.length * 2)))
-        : 20;
+        ? Math.min(12, Math.max(orderedPool.length, Math.min(10, orderedPool.length * 2)))
+        : 10;
 
       const list = [];
       let prevMod = -1;
@@ -7311,12 +7495,7 @@
           setMascotState('correct', 1450, correctVars[score % correctVars.length]);
           quote = pickMascotLine('correct');
         }
-        if (isMobileVw) {
-          hideMascotBubble();
-          triggerMascotLipSync(getGlobalMascotSvg(), 4);
-        } else {
-          showMascotBubble(quote, 2800);
-        }
+        showMascotBubble(quote, 2800);
 
         const xpLabel = earnedXp > 0
           ? `+${earnedXp} XP · S${q.item.srs} · ${sm2Res.intervalText}`
@@ -7330,7 +7509,7 @@
           sub: `${q.item.word}${q.item.ipa ? ` (${q.item.ipa})` : ''}: ${q.item.meaning}`,
           item: q.item,
           activeQuality: 3,
-          mascotQuote: quote,
+          mascotQuote: '',
           willAutoNext
         });
 
@@ -7365,12 +7544,7 @@
         triggerWrongShake();
         const wrongQuote = pickMascotLine('wrong');
         setMascotState('wrong', 1800, records.length % 2 === 0 ? 'peek' : 'defend');
-        if (isMobileVw) {
-          hideMascotBubble();
-          triggerMascotLipSync(getGlobalMascotSvg(), 4);
-        } else {
-          showMascotBubble(wrongQuote, 3000);
-        }
+        showMascotBubble(wrongQuote, 3200);
 
         cancelAutoNextTimer();
         showFeedbackBanner({
@@ -7380,7 +7554,7 @@
           sub: `${ansVal} — ${q.item.meaning}`,
           item: q.item,
           activeQuality: 1,
-          mascotQuote: wrongQuote,
+          mascotQuote: '',
           willAutoNext: false
         });
       }
