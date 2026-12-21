@@ -1,69 +1,64 @@
 ---
 name: mascot-animator
-description: High-craft 60fps interactive SVG mascot animation system using anatomical <g> rigging, spring/overshoot physics, squash & stretch, organic idle loops, randomized blinking, cursor eye-tracking, and a 6-state reactive state machine.
+description: High-craft 60fps interactive SVG mascot animation system for LVUP! (Lam Vu's English Lab) using anatomical <g> rigging, phase-shifted follow-through physics, spring squash & stretch, randomized idle life, safe desktop/mobile eye tracking, 10 expression states, and typewriter-synced lip-sync.
 ---
 
-# Mascot Animator Skill (60fps Interactive SVG Rigging)
+# Mascot Animator Skill (LVUP! 60fps SVG Character Rigging)
 
-Use this skill whenever designing, rigging, animating, or hooking an interactive SVG character/mascot into a web application.
+Use this skill whenever designing, rigging, animating, or integrating the LVUP! Frog Mascot (or any interactive SVG UI mascot).
 
-## 1. Anatomical SVG Rigging (`<g>` Separation)
+## 1. Strict 60fps GPU Performance Discipline
+- **Animate ONLY `transform` and `opacity`.** Never animate `top`, `left`, `width`, `height`, `d`, `filter`, or `box-shadow` in continuous loops or reactions.
+- Always declare `transform-box: fill-box;` on every animated SVG `<g>` so percentage `transform-origin` resolves accurately to each anatomical joint across iOS Safari, Chrome, and Firefox.
+- Apply `will-change: transform` (or `transform, opacity`) only on actively animated rig layers.
+- Always honor `@media (prefers-reduced-motion: reduce)`: stop continuous idle/jump loops, disable typewriter streaming, and keep instant, clean static state swaps.
+- Pure vanilla HTML/CSS/JS only — zero external animation libraries or build tools so iOS Safari loads instantaneously.
 
-Always separate the mascot SVG into distinct semantic `<g>` groups so each body part moves independently around its natural anatomical joint:
+## 2. Anatomical SVG Rigging (`<g>` Layer Separation)
+Keep each visual layer cleanly separated with explicit semantic IDs and joint-accurate `transform-origin`:
+- `#frog-ripple` (`50% 50%`) — Water ripple rings expanding around the lily pad on landing, poke, or idle rustle.
+- `#frog-shadow` (`50% 50%`) — Contact shadow beneath the lily pad; scales and fades inversely with jump height.
+- `#frog-lotus` (`50% 100%`) — Floating lotus leaf; dips/tilts with phase-shifted follow-through (`80–120ms` behind body).
+- `#frog-body` (`50% 100%`) — Plump frog torso & head root for squash-and-stretch, plus `#frog-belly` (`50% 60%`) for slow organic belly/throat breathing.
+- `#frog-hands` — Independent left (`90% 35%`) and right (`10% 35%`) arms anchored at shoulders, plus contextual props (mini book, golden trophy).
+- `#frog-eyes` (`50% 50%`) — Sclera + `#frog-pupils` (`50% 50%`, twin white specular highlights) + `#frog-eyelids` (`50% 0%`, blink/wink/squint/determined brows).
+- `#frog-mouth` (`50% 50%`) — Expressive mouth shapes cross-faded cleanly by state + 2-frame talking shapes for lip-sync.
+- `#frog-blush` (`50% 50%`) — Rosy pink cheeks that scale/brighten with joy or embarrassment.
+- `#frog-fx` (`50% 50%`) — Non-blocking overlay FX (stars, confetti, combo halo, sweat drop, `?`/`?!`, `...`, lightbulb, focus/determined spark, crown, trophy, sunbeams, `Zzz` + moon).
 
-- `shadow`: Soft ground contact shadow beneath the mascot/base. Dynamically shrinks and lightens when the mascot jumps up (`scaleX` / `scaleY` + `opacity`).
-- `body`: Main torso/core. Anchored at the bottom (`transform-origin: 50% 90%`) for breathing and squash-and-stretch compression.
-- `limbs`: Left/right arms and legs (`arm-l`, `arm-r`, `legs`), each anchored precisely at the shoulder/hip joint.
-- `head`: Head silhouette + ear/eye bumps, anchored at the neck/base (`transform-origin: 50% 82%`) for natural tilts and nods.
-- `eyes`: Outer eye shapes and eyelids, anchored at vertical eye center (`transform-origin: 50% 50%`) for crisp `scaleY` blinks.
-- `pupils`: Inner pupils + crisp white specular highlights (`specular highlight` circles) inside `eyes` for smooth cursor-tracking (`translate3d`).
-- `mouth`: Expressive mouth variants per state, smoothly cross-faded via `opacity` + subtle `transform`.
+## 3. Game-Grade Motion Principles (Duolingo / Nintendo Feel)
+- **Anticipation:** Compress downward (`scaleX: 1.14–1.18, scaleY: 0.82–0.86`) before launching upward.
+- **Squash & Stretch + Spring Overshoot:** Never use `linear` or stiff `ease-in-out` for pops, taps, or jumps. Use `cubic-bezier(0.34, 1.56, 0.64, 1)` (`--ease-mascot-spring`).
+  - Tap reaction: `0%` neutral → `16%` squash (`scaleX: 1.18, scaleY: 0.82, translateY(4px)`) → `46%` spring overshoot (`scaleX: 0.88, scaleY: 1.14, translateY(-14px)`) → `72%` cushion (`scaleX: 1.07, scaleY: 0.94`) → `100%` settle.
+- **Phase-Shifted Follow-Through (`80–120ms` lag):**
+  1. `#frog-body` moves at `0ms`.
+  2. `#frog-lotus` dips/tilts at `+95ms` delay.
+  3. `#frog-shadow` contracts inversely at apex and widens on landing.
+  4. `#frog-ripple` expands outward at `+110ms` delay (`opacity: 0.72 → 0`).
+- **Idle Variance (Living Character):**
+  - Randomized blink interval `2.8s–5.5s` via `setTimeout`, with ~26% chance of a double-blink.
+  - Slow background belly/throat breathing (`~3.2s`).
+  - Occasional random side-glance or gentle lotus water rustle (`5.5s–9.5s`).
 
-### Mandatory CSS Transform Rules
-- Set `transform-box: fill-box;` on every animated `<g>` group so percentage `transform-origin` values resolve accurately to that group's bounding box across all browsers (Chrome, Safari/iOS, Firefox).
-- Set `will-change: transform;` (or `transform, opacity`) only on actively animated sub-groups.
-- Keep organic, cute, hand-drawn rounded shapes, rosy cheeks, and crisp white eye specular highlights — never flatten the character into stiff geometric primitives.
+## 4. Safe Eye Tracking & Typewriter Lip-Sync
+- **Desktop (`@media (hover: hover) and (pointer: fine)`):** Track `pointermove` via `requestAnimationFrame`, strictly clamping `#frog-pupils` travel within `±2.5px` so pupils never clip outside the sclera.
+- **Mobile / Touch:** Glance `#frog-pupils` toward the user's tapped answer/button (clamped `±2.5px` for `~900ms`), and gently direct gaze toward the study stage while thinking/reading.
+- **Typewriter Lip-Sync:** Stream speech-bubble text character-by-character while cycling `#frog-mouth` open/mid shapes on syllable beats; snap cleanly back to the current `data-state` mouth shape the instant typing completes.
 
-## 2. Performance Discipline (Strict 60fps)
+## 5. 10-State Expression Machine (`data-state`)
+Drive expressions via a single `data-state` attribute (plus optional `data-variant`) with zero SVG teardown:
+1. `ready` — Cheerful welcome wave, bright specular pupils, 3 `#CCFF00` stars.
+2. `reading` — Holding mini book, gentle left-right reading eye scan, soft smile.
+3. `thinking` — Contemplative `~` mouth, floating `...` dots (or lightbulb on hint; lotus nudge after 15s idle).
+4. `focus` — Slight forward lean, focused eyes + subtle brow, attentive posture during typing/building.
+5. `determined` — Confident angled brows, upbeat grin, clenched cheer pose, `#CCFF00` spark aura (weak/retry/low-hearts).
+6. `combo` — Joy jump with phase-shifted lotus dip, `^ ^` / `★ ★` / `♥ ♥` eyes, 3-color confetti + spinning cobalt halo.
+7. `confused` — Gentle side shake, glancing/wobbly eyes, sweat drop + `?` bounce on wrong answer.
+8. `retry` — Playful defending squint, encouraging cheer arms, `?!` bounce when retrying missed words.
+9. `late_night` — Droopy eyelids (`22:00–04:59`), slow nod-off + quick startle, yawn/smile cycle, crescent moon + `z z Z`.
+10. `trophy` — Celebratory double-hop, anime sparkle eyes, dropping gold crown, raised trophy cup + spinning sunrays.
 
-- **Animate ONLY `transform` and `opacity`.** Never animate `top`, `left`, `width`, `height`, `d`, `filter`, or `box-shadow` in continuous loops.
-- Always respect `@media (prefers-reduced-motion: reduce)` by disabling continuous motion loops and keeping clean static state transitions.
-- Use `requestAnimationFrame` for pointer eye-tracking and clamp pupil travel tightly (e.g. `±2.5px`) so pupils never clip outside the sclera/eyes. Pause pointer tracking on touch-only devices.
-
-## 3. Spring Physics & Squash-and-Stretch
-
-- **Never use `linear` or stiff `ease-in-out` for jumps, bounces, or reactions.**
-- Use **Spring / Overshoot Easing** `cubic-bezier(0.34, 1.56, 0.64, 1)` for energetic pops, jumps, speech bubbles, and expression changes.
-- Use **Anticipation → Squash & Stretch → Elastic Recovery** on every jump/tap:
-  1. `0% → 16%`: Anticipation squash (`translateY(4px) scale(1.18, 0.80)`) while shadow widens (`scale(1.12)`).
-  2. `16% → 48%`: Stretch launch (`translateY(-22px) scale(0.86, 1.18)`) while shadow shrinks & softens (`scale(0.68)`, `opacity: 0.45`).
-  3. `48% → 76%`: Landing squash (`translateY(3px) scale(1.12, 0.88)`).
-  4. `76% → 100%`: Spring settle (`translateY(0) scale(1, 1)`).
-
-## 4. Living Idle System
-
-A living mascot never looks frozen:
-- **Slow background breathing:** Infinite gentle torso/head cycle (`~3.2s`) using subtle `scale(0.985, 1.02)` and `translateY(-2.5px)`.
-- **Randomized JS blinking:** Schedule natural blinks via `setTimeout` at random intervals between `3000ms` and `6000ms`. Include a ~25% chance of a cute **double-blink** (`115ms` close → `95ms` open → `115ms` close).
-- **Micro head-tilt / glance:** Occasionally apply a gentle head tilt (`±4deg`) during idle, plus live cursor-following `pupils` on desktop.
-
-## 5. 6-State Reactive State Machine
-
-Drive the mascot via a single `data-state` attribute on the root SVG (zero DOM/SVG teardown):
-
-1. `idle` — Calm breathing (`3.2s`), randomized blinking (`3–6s`), cursor-following pupils, occasional gentle head tilt.
-2. `happy` — Cheerful squash-and-stretch hop, smiling arc mouth, upbeat arm wave (triggered on tap or small positive actions).
-3. `excited` — High-energy groove bounce, cool shades / sparkling stars, rhythmic wave (triggered on streaks / combos ≥ 3).
-4. `oops` — Gentle encouraging head-shake, rosy cheeks, comforting expression + warm cheer heart (triggered on wrong answers / errors).
-5. `thinking` — Curious tilted head, contemplative mouth, floating thought dots, soft beckoning arm (triggered after prolonged user inactivity `~18s`).
-6. `celebrate` — Big spring jump, golden crown/sparkles, star-lit eyes, mini celebratory particle burst (triggered on correct answers, level-ups, daily goals, session completion).
-
-## 6. Global Persistence & Non-Blocking UX
-
-- Mount the mascot in a top-level `position: fixed` overlay (`pointer-events: none` wrapper; `pointer-events: auto` on mascot & speech bubble) so it persists smoothly across all tabs, quizzes, modals, and drawers.
-- Adapt size & position smoothly by screen context:
-  - **Prominent / Overview / Report:** `110–130px` mobile, `130–160px` desktop.
-  - **Active Study / Quiz / Modal:** Compact corner `68–80px` mobile, `100–120px` desktop, safely clear of bottom docks and action buttons.
-- **Virtual keyboard & input avoidance:** Listen to `focusin`/`focusout` on inputs and `window.visualViewport` resize so the mascot automatically glides clear of mobile keyboards and active text fields.
-- **Optional gentle drag:** Allow pointer dragging with viewport clamping, distinguishing tap (`< 6px` movement) from drag (`>= 6px`).
-- **Micro Speech Bubble:** Short 1-sentence encouraging messages on tap or key events, with a tiny dismiss button (`×`) and automatic fade-out after `~3.5s`.
+## 6. LVUP! Bold Neo-Editorial & Responsive Dock Constraints
+- **Brand Palette:** Ink `#131313` crisp outlines (`4.2–4.4px` stroke), hard shadows (`2px–4px 0 #131313`), Cobalt `#1C46F5`, Lime `#CCFF00` / `#D2FF52`, soft white cards.
+- **Mobile Compact Dock Bar (`max-width: 768px`):** Lock `#mobile-mascot-bar` height strictly to `56px` (`min-height: 56px; max-height: 56px`) with `overflow: visible` on the bar, dock, button, and SVG so jumps and FX bursts never clip the frog's head AND never push `#stage-card` or overlap prompts on `390x844`.
+- **Desktop Floating Corner (`min-width: 769px`):** Anchor bottom-right with smooth drag (clamped to viewport), feedback-banner clearance, and `visualViewport` keyboard avoidance.

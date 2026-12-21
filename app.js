@@ -126,7 +126,12 @@ configureMascot({
     questions,
     combo,
     streakCount: Number(profile.streakCount) || 0,
-    splashActive
+    splashActive,
+    queueMode,
+    hearts,
+    heartsMode: Boolean(profile.heartsMode),
+    currentMod: Number(questions[qIdx]?.mod) || 1,
+    currentIsRetry: Boolean(questions[qIdx]?.isRetry)
   })
 });
 
@@ -1471,6 +1476,7 @@ function closeAnimatedModal(id) {
 function openDrawer(focusQuick = false) {
   sfxPop();
   setMascotMode('study');
+  setMascotState('reading', 0, 'default');
   mascotGreetBounce();
   vocabDirtyInDrawer = false;
   editingWordId = null;
@@ -1489,6 +1495,9 @@ function closeDrawer() {
   if (vocabDirtyInDrawer || !questions.length) {
     vocabDirtyInDrawer = false;
     startSession();
+  } else {
+    const rest = getRestMascotState();
+    setMascotState(rest.state, 0, rest.variant);
   }
 }
 
@@ -1948,9 +1957,14 @@ function startSession(customItems = null, silentBoot = false) {
   }
   setMascotMode('study');
   if (!silentBoot) {
-    const startState = isLateNightHour() ? 'late_night' : 'start';
-    setMascotState(startState, 1900, startState === 'start' ? (Math.random() < 0.35 ? 'bow' : 'wave') : 'default');
-    showMascotBubble(pickMascotLine('start', { blendLateNight: true }), 2800);
+    if (queueMode === 'WEAK') {
+      setMascotState('determined', 2000, 'default');
+      showMascotBubble(pickMascotLine('determined'), 2800);
+    } else {
+      const startState = isLateNightHour() ? 'late_night' : 'ready';
+      setMascotState(startState, 1900, startState === 'ready' ? (Math.random() < 0.35 ? 'bow' : 'wave') : 'default');
+      showMascotBubble(pickMascotLine('ready', { blendLateNight: true }), 2800);
+    }
   } else {
     const rest = getRestMascotState();
     setMascotState(rest.state, 0, rest.variant);
@@ -2383,6 +2397,12 @@ function renderQ() {
 
     // Background pre-fetch MP3 for current + next 2 words so speaker taps play synchronously with ZERO await
     prefetchUpcomingWords(questions, qIdx);
+
+    // Sync contextual mascot expression (reading / focus / determined / thinking / combo / late_night)
+    if (combo < 3 && !isLateNightHour()) {
+      const restState = getRestMascotState();
+      setMascotState(restState.state, 0, restState.variant);
+    }
 
     if ([1, 2, 6, 8, 9, 11].includes(mod)) {
       setTimeout(() => speak(mod === 6 ? item.example : item.word, 1, item.lang, true), 180);
@@ -2848,8 +2868,10 @@ function applyAnswerOutcome(q, ok, userVal, ansVal) {
     recordStudyActivity(profile, 0);
     sfxErr();
     triggerWrongShake();
-    const wrongQuote = pickMascotLine('wrong');
-    setMascotState('wrong', 1800, records.length % 2 === 0 ? 'peek' : 'defend');
+    const isRepeatMiss = q.isRetry || (Number(q.item.wrongStreak) || 0) >= 2;
+    const wrongState = isRepeatMiss ? 'retry' : 'confused';
+    const wrongQuote = pickMascotLine(wrongState);
+    setMascotState(wrongState, 1900, isRepeatMiss ? 'defend' : 'peek');
     showMascotBubble(wrongQuote, 3200);
 
     cancelAutoNextTimer();
@@ -2954,8 +2976,10 @@ function rateFlashcard(quality) {
     recordStudyActivity(profile, 0);
     sfxErr();
     triggerWrongShake();
-    setMascotState('wrong', 1700, records.length % 2 === 0 ? 'peek' : 'defend');
-    showMascotBubble(pickMascotLine('wrong'), 3000);
+    const isRepeatMiss = q.isRetry || (Number(q.item.wrongStreak) || 0) >= 2;
+    const wrongState = isRepeatMiss ? 'retry' : 'confused';
+    setMascotState(wrongState, 1750, isRepeatMiss ? 'defend' : 'peek');
+    showMascotBubble(pickMascotLine(wrongState), 3000);
   }
 
   saveVocab(false);
@@ -3207,11 +3231,11 @@ function finishSession() {
   if (confEl) confEl.innerHTML = '';
 
   const reportMascotState = ((records.length > 0 && acc >= 80) || leveledUp)
-    ? 'complete'
-    : (maxCombo >= 3 ? 'correct' : (isLateNightHour() ? 'late_night' : 'start'));
-  const reportMascotVariant = reportMascotState === 'complete'
+    ? 'trophy'
+    : (maxCombo >= 3 ? 'combo' : (isLateNightHour() ? 'late_night' : 'ready'));
+  const reportMascotVariant = reportMascotState === 'trophy'
     ? (leveledUp ? 'jump' : 'bow')
-    : (reportMascotState === 'correct' ? 'combo-star' : 'wave');
+    : (reportMascotState === 'combo' ? 'combo-star' : 'wave');
 
   const repQuote = pickMascotLine('complete');
   const repMascotSlot = document.getElementById('rep-mascot-slot');
@@ -3238,6 +3262,8 @@ function retryWrongWords() {
   hideMascotBubble();
   closeAnimatedModal('report-modal');
   startSession(wrong);
+  setMascotState('retry', 2200, 'defend');
+  showMascotBubble(pickMascotLine('retry'), 3000);
 }
 
 function closeReport() {
