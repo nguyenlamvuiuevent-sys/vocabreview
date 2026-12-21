@@ -376,24 +376,33 @@
 
     /* Mobile One-Hand Natural Thumb Zone (<= 768px) */
     @media (max-width: 768px) {
+      #global-mascot-layer {
+        display: none !important;
+      }
       .lvup-header {
-        padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
-        padding-bottom: 10px;
+        padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+        padding-bottom: 8px;
       }
       .lvup-header-metrics {
-        margin-top: 8px !important;
-        padding-top: 6px !important;
+        margin-top: 6px !important;
+        padding-top: 5px !important;
       }
       #stage-card {
-        padding: 13px 14px 12px !important;
-        min-height: 410px;
+        padding: 12px 13px 11px !important;
+        min-height: 360px;
+      }
+      body.kb-active #stage-card {
+        min-height: auto !important;
       }
       #stage {
         margin-top: 0 !important;
         margin-bottom: auto !important;
-        padding-top: 12px !important;
-        padding-bottom: 12px !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
         justify-content: flex-start !important;
+      }
+      .q-prompt-box {
+        min-height: 108px;
       }
       /* Feedback banner lives cleanly inside the Bottom Air Cushion (compact, non-blocking) */
       #feedback {
@@ -402,7 +411,7 @@
         right: 0;
         bottom: 0;
         padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px)) !important;
-        min-height: 92px;
+        min-height: 88px;
         transform: translate3d(0, calc(-1 * var(--kb-fb-offset, 0px)), 0);
         transition: transform 180ms var(--ease-neo), opacity 160ms ease;
         will-change: transform, opacity;
@@ -2141,29 +2150,29 @@
       </div>
     </header>
 
-    <!-- COMPACT QUEUE PILLS + 1-TAP SRS CTA + MODE SELECTOR -->
-    <div class="lvup-body-pad space-y-2.5 sm:space-y-3.5">
-    <div class="app-reveal-item flex items-center justify-between gap-2 flex-wrap px-0.5" style="--reveal-idx:1">
-      <div class="flex items-center gap-1.5 flex-wrap">
+    <!-- COMPACT QUEUE PILLS + 1-TAP SRS CTA + MODE SELECTOR (Single sleek row on 390px) -->
+    <div class="lvup-body-pad space-y-2 sm:space-y-3">
+    <div class="app-reveal-item flex items-center justify-between gap-1.5 flex-nowrap px-0.5" style="--reveal-idx:1">
+      <div class="flex items-center gap-1.5 min-w-0 shrink-0">
         <button id="pill-today" type="button" onclick="toggleQueueMode('TODAY')" data-no-tap-next="true"
-          class="neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums">
-          <span class="w-2 h-2 rounded-full bg-[#1C46F5] shrink-0" aria-hidden="true"></span>
+          class="neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#1C46F5] shrink-0" aria-hidden="true"></span>
           <span id="today-cta-label">ÔN NGAY · <span id="today-cnt">0</span> TỪ</span>
         </button>
         <button id="pill-weak" type="button" onclick="toggleQueueMode('WEAK')" data-no-tap-next="true"
-          class="neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums">
+          class="neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
           <span>Yếu · <span id="weak-cnt">0</span></span>
         </button>
         <button id="pill-lang-active" type="button" onclick="setLangFilter('ALL')" title="Bỏ lọc ngôn ngữ" data-no-tap-next="true"
-          class="hidden neo-btn-sm items-center gap-1 px-2.5 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white micro-label font-bold cursor-pointer">
+          class="hidden neo-btn-sm items-center gap-1 px-2 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white micro-label font-bold cursor-pointer shrink-0">
           <span id="pill-lang-txt">ZH</span>
           <span>×</span>
         </button>
       </div>
 
-      <div class="kid-hide flex items-center gap-1.5">
+      <div class="kid-hide flex items-center gap-1.5 min-w-0 shrink">
         <select id="mod-filter" aria-label="Dạng bài" onchange="this.blur(); startSession()" data-no-tap-next="true"
-          class="min-h-[44px] sm:min-h-[38px] max-w-[152px] bg-white border-[1.5px] border-[#131313] rounded-full px-3 py-1 text-xs font-bold leading-tight whitespace-nowrap truncate cursor-pointer">
+          class="h-[44px] sm:h-[38px] w-[112px] sm:w-auto sm:max-w-[155px] bg-white border-[1.5px] border-[#131313] rounded-full px-2.5 sm:px-3 py-0 text-xs font-bold leading-[40px] sm:leading-[34px] whitespace-nowrap truncate cursor-pointer">
           <option value="ALL">11 dạng</option>
           <option value="1">1. Nghe & chọn</option>
           <option value="2">2. Ghép chữ</option>
@@ -2178,7 +2187,7 @@
           <option value="11">11. Flashcard</option>
         </select>
         <button type="button" onclick="startSession()" title="Làm mới" aria-label="Làm mới" data-no-tap-next="true"
-          class="neo-btn-sm w-11 sm:w-9 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
+          class="neo-btn-sm w-11 sm:w-9 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52] shrink-0">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
       </div>
@@ -4026,7 +4035,7 @@
     }
 
     function isMobileMascotDocked() {
-      return window.innerWidth <= 768;
+      return window.matchMedia ? window.matchMedia('(max-width: 768px)').matches : window.innerWidth <= 768;
     }
 
     function syncMascotDockHost() {
@@ -5320,15 +5329,15 @@
       }
       if (pToday) {
         pToday.className = queueMode === 'TODAY'
-          ? 'neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#131313] border-[1.5px] border-[#131313] text-[#D2FF52] text-xs font-extrabold cursor-pointer tabular-nums'
+          ? 'neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3.5 rounded-full bg-[#131313] border-[1.5px] border-[#131313] text-[#D2FF52] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap'
           : todayCount > 0
-          ? 'neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums'
-          : 'neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums hover:bg-[#D2FF52]';
+          ? 'neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap'
+          : 'neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap hover:bg-[#D2FF52]';
       }
       if (pWeak) {
         pWeak.className = queueMode === 'WEAK'
-          ? 'neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer tabular-nums'
-          : 'neo-btn-sm inline-flex items-center gap-1.5 px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer tabular-nums hover:bg-[#D2FF52]';
+          ? 'neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap'
+          : 'neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap hover:bg-[#D2FF52]';
       }
 
       const langPill = document.getElementById('pill-lang-active');
