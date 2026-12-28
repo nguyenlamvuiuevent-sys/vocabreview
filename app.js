@@ -546,10 +546,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   frogWrap.style.willChange = 'transform, opacity';
   if (confLayer) confLayer.innerHTML = '';
 
-  const isLuna = rewards.selectedTheme === 'luna';
-  const welcomeLine = isLuna
-    ? 'Chào bạn! Cùng Kitty Luna học vui nhé!'
-    : 'Chào bạn! Cùng Teacher Bibi ôn từ nào!';
+  const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
 
   frogSlot.innerHTML = renderFrogMascot(quickThemeSwitch ? 'ready' : 'thinking', 'splash-', quickThemeSwitch ? 'wave' : 'idle');
   if (bubbleTxt) {
@@ -1172,7 +1169,7 @@ function openLunaGiftBox() {
     const repMascotSlot = document.getElementById('rep-mascot-slot');
     if (repMascotSlot) repMascotSlot.innerHTML = renderFrogMascot('trophy', 'rep-', 'jump');
     const repQuote = document.getElementById('rep-mascot-quote');
-    if (repQuote) repQuote.textContent = 'Yayyy! Bạn mở được 1 bé Gà Con siêu dễ thương!';
+    if (repQuote) repQuote.textContent = pickMascotLine('trophy');
     setMascotState('trophy', 0, 'jump');
 
     const canExchange = rewards.chicksCollected >= 10;
