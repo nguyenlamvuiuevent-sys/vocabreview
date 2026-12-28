@@ -125,15 +125,24 @@ let spellPick = [], spellHist = [], sentPick = [], gridPick = null, gridMatched 
 
 let isAddingWords = false;
 let splashActive = false;
+let autoSpeakTimer = null;
 let splashTimers = [];
 let splashRafIds = [];
 let splashKeyHandler = null;
 const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-b3', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
 
+function clearAutoSpeakTimer() {
+  if (autoSpeakTimer) {
+    clearTimeout(autoSpeakTimer);
+    autoSpeakTimer = null;
+  }
+}
+
 // Wire runtime hooks into audio & mascot modules (zero circular imports)
 configureAudio({
   isSoundEnabled: () => !(profile && profile.soundEnabled === false),
-  getPreferredAccent: () => (profile && profile.ttsAccent === 'UK' ? 'UK' : 'US')
+  getPreferredAccent: () => (profile && profile.ttsAccent === 'UK' ? 'UK' : 'US'),
+  isIntroActive: () => splashActive
 });
 
 configureMascot({
@@ -528,6 +537,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   }
 
   // Runs on EVERY load/reload, Logo Replay, and Theme Switch (zero reload, preserves all state!)
+  clearAutoSpeakTimer();
   clearSplashTimers();
   stopSplashAudio();
   hideMascotBubble();
@@ -2684,8 +2694,13 @@ function renderQ() {
       setMascotState(restState.state, 0, restState.variant);
     }
 
-    if ([1, 2, 8, 9, 11].includes(mod)) {
-      setTimeout(() => speak(item.word, 1, item.lang, true), 180);
+    clearAutoSpeakTimer();
+    if ([1, 2, 8, 9, 11].includes(mod) && !splashActive) {
+      autoSpeakTimer = setTimeout(() => {
+        autoSpeakTimer = null;
+        if (splashActive) return;
+        speak(item.word, 1, item.lang, true);
+      }, 180);
     }
     if (mod === 9) {
       setTimeout(() => document.getElementById('dict-inp')?.focus(), 160);

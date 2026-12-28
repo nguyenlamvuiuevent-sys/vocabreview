@@ -4,7 +4,8 @@ import { isCjk } from './data-default.js';
 // Runtime hooks injected by app.js (avoids circular imports)
 let audioConfig = {
   isSoundEnabled: () => true,
-  getPreferredAccent: () => 'US'
+  getPreferredAccent: () => 'US',
+  isIntroActive: () => false
 };
 
 export function configureAudio(config = {}) {
@@ -895,6 +896,9 @@ function playMp3UrlSync(url, isSlow, reqId, fallbackFn) {
 }
 
 export function speak(txt, customRate = null, lang = null, isAutoPlay = false) {
+  if (isAutoPlay && typeof audioConfig.isIntroActive === 'function' && audioConfig.isIntroActive()) {
+    return;
+  }
   const rawText = String(txt || '').trim();
   if (!rawText) return;
 
