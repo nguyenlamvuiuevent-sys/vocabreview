@@ -1646,12 +1646,12 @@ function deleteWord(id) {
 
 function clearVocab() {
   sfxPop();
-  if (!confirm('Xóa toàn bộ kho từ vựng?')) return;
+  if (!confirm('Bạn có chắc muốn xóa tất cả từ vựng không?')) return;
   vocab = [];
   editingWordId = null;
   saveVocab(true);
   sfxErr();
-  showToast('Đã xóa kho từ.');
+  showToast('Đã xóa tất cả từ vựng.');
 }
 
 function renderVocabList() {
