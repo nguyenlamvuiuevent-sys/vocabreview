@@ -33,7 +33,9 @@ import {
   exportVocabJSONFile,
   copyVocabJSONToClipboard,
   parseImportVocabJSON,
-  applyImportedVocab
+  applyImportedVocab,
+  loadRewardsStorage,
+  saveRewardsStorage
 } from './storage.js';
 
 import {
@@ -79,12 +81,23 @@ import {
   mascotGreetBounce,
   resetMascotIdleWatch,
   initFrogMascots,
-  setMascotState
+  setMascotState,
+  setMascotTheme,
+  getMascotTheme
 } from './mascot.js';
+
+import {
+  renderBrandIconSvg,
+  renderGiftBoxSvg
+} from './mascots-kids.js';
+
+import { launchFireworks } from './fireworks.js';
 
 // ---- Application Runtime State ----
 let vocab = [];
 let profile = { ...DEFAULT_PROFILE };
+let rewards = { chicksCollected: 0, trophiesCount: 0, selectedTheme: 'bibi' };
+let pendingGiftBox = null; // { opened: boolean, wonChick: boolean }
 let importLevel = 'KIDS';
 let importLang = 'en';
 let drawerFilter = 'ALL';
@@ -906,6 +919,9 @@ function saveProfile() {
 
 function loadState() {
   profile = loadProfileStorage();
+  rewards = loadRewardsStorage();
+  applyKidsTheme(rewards.selectedTheme, false);
+  renderRewardsUI();
   applyKidModeUI();
   renderLangFilterButtons();
   renderTtsAccentButtons();
@@ -913,6 +929,232 @@ function loadState() {
   vocab = loadVocabStorage();
   saveVocab(false);
   renderProfile();
+}
+
+// ---- Kids Themes (Teacher Bibi & Kitty Luna) & Chick-to-Trophy Rewards ----
+function applyKidsTheme(theme = 'bibi', persist = true) {
+  const safeTheme = theme === 'luna' ? 'luna' : 'bibi';
+  rewards.selectedTheme = safeTheme;
+  document.documentElement.setAttribute('data-theme', safeTheme);
+
+  const isLuna = safeTheme === 'luna';
+  const appName = isLuna ? 'Kitty Luna' : 'Teacher Bibi';
+  document.title = `${appName} — LVUP! English Review`;
+  document.getElementById('meta-theme-color')?.setAttribute('content', isLuna ? '#FFEAF3' : '#FFE869');
+
+  const brandLogo = document.getElementById('brand-logo-slot');
+  if (brandLogo) brandLogo.innerHTML = renderBrandIconSvg(safeTheme, 36);
+  const brandTitle = document.getElementById('brand-title');
+  if (brandTitle) brandTitle.textContent = appName;
+
+  const splashLogo = document.getElementById('splash-brand-logo');
+  if (splashLogo) splashLogo.innerHTML = renderBrandIconSvg(safeTheme, 40);
+  const splashTitle = document.getElementById('splash-brand-title');
+  if (splashTitle) {
+    splashTitle.textContent = appName;
+    splashTitle.setAttribute('aria-label', appName);
+  }
+
+  document.getElementById('hud-theme-bibi')?.setAttribute('aria-pressed', String(!isLuna));
+  document.getElementById('hud-theme-luna')?.setAttribute('aria-pressed', String(isLuna));
+
+  setMascotTheme(safeTheme);
+  if (persist) {
+    saveRewardsStorage(rewards);
+    sfxPop();
+    showMascotBubble(pickMascotLine('ready'), 2600);
+    showToast(isLuna ? 'Đã chuyển sang Kitty Luna!' : 'Đã chuyển sang Teacher Bibi!');
+  }
+}
+
+function renderRewardsUI() {
+  const chicks = Math.max(0, Number(rewards.chicksCollected) || 0);
+  const trophies = Math.max(0, Number(rewards.trophiesCount) || 0);
+  const displayProgress = Math.min(10, chicks);
+  const canExchange = chicks >= 10;
+
+  const hudChickIcon = document.getElementById('hud-chick-icon');
+  if (hudChickIcon && !hudChickIcon.innerHTML) hudChickIcon.innerHTML = SVG_ICONS.chick(15);
+  const hudTrophyIcon = document.getElementById('hud-trophy-icon');
+  if (hudTrophyIcon && !hudTrophyIcon.innerHTML) hudTrophyIcon.innerHTML = SVG_ICONS.trophy(15);
+
+  const hudChicksTxt = document.getElementById('hud-chicks-txt');
+  if (hudChicksTxt) hudChicksTxt.textContent = `${chicks}/10`;
+  const hudTrophiesTxt = document.getElementById('hud-trophies-txt');
+  if (hudTrophiesTxt) hudTrophiesTxt.textContent = String(trophies);
+
+  document.getElementById('rewards-pill')?.classList.toggle('is-ready-exchange', canExchange);
+
+  const settingsBadge = document.getElementById('settings-rewards-badge');
+  if (settingsBadge) settingsBadge.textContent = `${chicks}/10 · ${trophies} Cúp`;
+
+  // Modal contents
+  const progTxt = document.getElementById('rewards-progress-txt');
+  if (progTxt) progTxt.textContent = `${chicks} / 10`;
+  const progFill = document.getElementById('rewards-progress-fill');
+  if (progFill) progFill.style.transform = `scaleX(${Math.min(1, chicks / 10)})`;
+
+  const grid = document.getElementById('rewards-chick-grid');
+  if (grid) {
+    grid.innerHTML = Array.from({ length: 10 }, (_, idx) => {
+      const filled = idx < displayProgress;
+      return `<div class="chick-slot ${filled ? 'is-filled' : ''}" aria-label="${filled ? 'Đã có gà con' : 'Ô trống'}">${filled ? SVG_ICONS.chick(32) : `<span class="text-[11px] font-mono font-bold opacity-35">${idx + 1}</span>`}</div>`;
+    }).join('');
+  }
+
+  const bigTrophy = document.getElementById('rewards-trophy-big-icon');
+  if (bigTrophy) bigTrophy.innerHTML = SVG_ICONS.trophy(28);
+  const trophyCountEl = document.getElementById('rewards-trophy-count');
+  if (trophyCountEl) trophyCountEl.textContent = `${trophies} Cúp`;
+
+  const trophyBadges = document.getElementById('rewards-trophy-badges');
+  if (trophyBadges) {
+    const shown = Math.min(5, trophies);
+    trophyBadges.innerHTML = shown > 0
+      ? Array.from({ length: shown }, () => SVG_ICONS.trophy(20)).join('') + (trophies > 5 ? `<span class="text-xs font-extrabold">+${trophies - 5}</span>` : '')
+      : '<span class="text-[11px] font-bold opacity-50">Chưa có cúp</span>';
+  }
+
+  const exBtn = document.getElementById('btn-exchange-trophy');
+  if (exBtn) {
+    exBtn.disabled = !canExchange;
+    exBtn.innerHTML = canExchange
+      ? `${SVG_ICONS.trophy(18)}<span>Đổi 10 Gà Con → 1 Cúp Ngay!</span>`
+      : `${SVG_ICONS.chick(18)}<span>Cần thêm ${10 - chicks} Gà Con để đổi Cúp</span>`;
+  }
+}
+
+function openRewardsModal() {
+  closeAnimatedModal('settings-drawer');
+  renderRewardsUI();
+  openAnimatedModal('rewards-modal');
+}
+
+function closeRewardsModal() {
+  closeAnimatedModal('rewards-modal');
+}
+
+function exchangeChicksForTrophy() {
+  if ((Number(rewards.chicksCollected) || 0) < 10) {
+    sfxErr();
+    showToast(`Cần thêm ${10 - (Number(rewards.chicksCollected) || 0)} mô hình gà con nữa!`);
+    return;
+  }
+  rewards.chicksCollected = Math.max(0, (Number(rewards.chicksCollected) || 0) - 10);
+  rewards.trophiesCount = (Number(rewards.trophiesCount) || 0) + 1;
+  saveRewardsStorage(rewards);
+  renderRewardsUI();
+  sfxComplete();
+  launchFireworks({ theme: 'trophy', intensity: 'grand' });
+  setMascotState('trophy', 3000, 'jump');
+  showMascotBubble(`Chúc mừng! Bạn đã đổi được Cúp thứ ${rewards.trophiesCount}!!`, 3600);
+  showToast(`Đổi thành công! Tổng cộng: ${rewards.trophiesCount} Cúp vàng!`);
+}
+
+function renderReportRewardBox({ acc, answeredCount }) {
+  const box = document.getElementById('rep-reward-box');
+  if (!box) return;
+  const theme = rewards.selectedTheme;
+  box.classList.remove('hidden');
+
+  if (theme === 'luna') {
+    const wonChick = answeredCount > 0 && acc >= 80;
+    pendingGiftBox = { opened: false, wonChick };
+    box.style.backgroundColor = '#FFF5F9';
+    box.innerHTML = `
+      <div class="flex flex-col items-center gap-1.5">
+        <div class="micro-label font-bold text-[#DB2777]">HỘP QUÀ KITTY LUNA</div>
+        <button id="btn-open-giftbox" type="button" data-action="open-gift-box"
+          class="bg-transparent border-0 p-0 cursor-pointer flex flex-col items-center gap-1" aria-label="Mở hộp quà">
+          ${renderGiftBoxSvg(false, false)}
+          <span class="neo-btn-sm inline-flex items-center gap-1.5 px-4 rounded-full bg-[#FF6BA9] border-[1.5px] border-[#2B1B24] text-white text-xs font-extrabold">
+            Mở Quà Ngay!
+          </span>
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  // Teacher Bibi mode: 100% accuracy rewards +1 Chicken Figurine + Fireworks!
+  pendingGiftBox = null;
+  const earnedChick = answeredCount > 0 && acc === 100;
+  if (earnedChick) {
+    rewards.chicksCollected = (Number(rewards.chicksCollected) || 0) + 1;
+    saveRewardsStorage(rewards);
+    renderRewardsUI();
+    launchFireworks({ theme: 'bibi', intensity: 'grand' });
+  }
+
+  const canExchange = rewards.chicksCollected >= 10;
+  box.style.backgroundColor = '#FFF9D6';
+  box.innerHTML = earnedChick
+    ? `
+      <div class="flex flex-col items-center gap-1.5">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFE869] border border-[#231F18] micro-label font-extrabold text-[#231F18]">
+          ${SVG_ICONS.chick(15)}<span>HOÀN HẢO 100% · +1 MÔ HÌNH GÀ CON!</span>
+        </div>
+        <p class="text-xs font-bold text-[#231F18]">Bạn đang có <strong>${rewards.chicksCollected}/10</strong> mô hình gà con (${rewards.trophiesCount} Cúp).</p>
+        ${canExchange ? `<button type="button" data-action="exchange-trophy" class="neo-btn-sm px-4 rounded-full bg-[#3B82F6] border-[1.5px] border-[#231F18] text-white text-xs font-extrabold cursor-pointer">Đổi 10 Gà Con → 1 Cúp!</button>` : ''}
+      </div>
+    `
+    : `
+      <div class="flex flex-col items-center gap-1">
+        <div class="inline-flex items-center gap-1.5 micro-label font-extrabold text-[#231F18]">
+          ${SVG_ICONS.chick(15)}<span>MÔ HÌNH GÀ CON: ${rewards.chicksCollected}/10</span>
+        </div>
+        <p class="text-xs font-semibold text-[#525252]">Đạt <strong>100%</strong> ở vòng sau để Teacher Bibi thưởng mô hình gà con nhé!</p>
+      </div>
+    `;
+}
+
+function openLunaGiftBox() {
+  if (!pendingGiftBox || pendingGiftBox.opened) return;
+  pendingGiftBox.opened = true;
+  const box = document.getElementById('rep-reward-box');
+  if (!box) return;
+
+  if (pendingGiftBox.wonChick) {
+    rewards.chicksCollected = (Number(rewards.chicksCollected) || 0) + 1;
+    saveRewardsStorage(rewards);
+    renderRewardsUI();
+    sfxComplete();
+    launchFireworks({ theme: 'luna', intensity: 'normal' });
+
+    const repMascotSlot = document.getElementById('rep-mascot-slot');
+    if (repMascotSlot) repMascotSlot.innerHTML = renderFrogMascot('trophy', 'rep-', 'jump');
+    const repQuote = document.getElementById('rep-mascot-quote');
+    if (repQuote) repQuote.textContent = 'Yayyy! Bạn mở được 1 bé Gà Con siêu dễ thương!';
+    setMascotState('trophy', 0, 'jump');
+
+    const canExchange = rewards.chicksCollected >= 10;
+    box.innerHTML = `
+      <div class="flex flex-col items-center gap-1.5">
+        ${renderGiftBoxSvg(true, true)}
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFEAF3] border border-[#2B1B24] micro-label font-extrabold text-[#DB2777]">
+          ${SVG_ICONS.chick(15)}<span>+1 BÉ GÀ CON! (${rewards.chicksCollected}/10)</span>
+        </div>
+        ${canExchange ? `<button type="button" data-action="exchange-trophy" class="neo-btn-sm px-4 rounded-full bg-[#FF6BA9] border-[1.5px] border-[#2B1B24] text-white text-xs font-extrabold cursor-pointer">Đổi 10 Gà Con → 1 Cúp!</button>` : ''}
+      </div>
+    `;
+  } else {
+    sfxErr();
+    // Kitty Luna cries with animated SVG tear-drop reaction!
+    const repMascotSlot = document.getElementById('rep-mascot-slot');
+    if (repMascotSlot) repMascotSlot.innerHTML = renderFrogMascot('crying', 'rep-', 'cry');
+    const repQuote = document.getElementById('rep-mascot-quote');
+    const cryLine = pickMascotLine('crying');
+    if (repQuote) repQuote.textContent = cryLine;
+    setMascotState('crying', 0, 'cry');
+
+    box.innerHTML = `
+      <div class="flex flex-col items-center gap-1.5">
+        ${renderGiftBoxSvg(true, false)}
+        <p class="text-xs font-extrabold text-[#DB2777]">Huhu chưa có bé gà con nào trong hộp rồi...</p>
+        <p class="text-[11.5px] font-semibold text-[#525252]">Đạt từ <strong>80%</strong> trở lên để Luna tặng bé gà con nhé!</p>
+      </div>
+    `;
+  }
 }
 
 function saveVocab(markDirty = true) {
@@ -2805,6 +3047,9 @@ function applyAnswerOutcome(q, ok, userVal, ansVal) {
     triggerCorrectFlash();
     updateComboUI(true);
     launchMascotBurst();
+    if (rewards.selectedTheme === 'bibi') {
+      launchFireworks({ theme: 'bibi', intensity: combo >= 3 ? 'normal' : 'mini' });
+    }
 
     let quote = '';
     if (nextLvAfterAns > prevLvBeforeAns) {
@@ -2954,6 +3199,9 @@ function rateFlashcard(quality) {
     triggerCorrectFlash();
     updateComboUI(true);
     launchMascotBurst();
+    if (rewards.selectedTheme === 'bibi') {
+      launchFireworks({ theme: 'bibi', intensity: combo >= 3 ? 'normal' : 'mini' });
+    }
     if (nextLv > prevLv) {
       setMascotState('complete', 2400, 'jump');
       showMascotBubble(pickMascotLine('complete'), 3400);
@@ -3251,6 +3499,8 @@ function finishSession() {
   setMascotState(reportMascotState, 0, reportMascotVariant);
   hideMascotBubble();
 
+  renderReportRewardBox({ acc, answeredCount: records.length });
+
   openAnimatedModal('report-modal');
   if ((records.length > 0 && acc >= 80) || leveledUp) {
     setTimeout(launchConfetti, 140);
@@ -3424,6 +3674,16 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'close-import-modal') closeImportModal();
     else if (action === 'close-report') closeReport();
     else if (action === 'hide-mascot-bubble') hideMascotBubble(e);
+    else if (action === 'set-theme') applyKidsTheme(btn.dataset.theme || 'bibi', true);
+    else if (action === 'open-rewards') openRewardsModal();
+    else if (action === 'close-rewards') closeRewardsModal();
+    else if (action === 'exchange-trophy') exchangeChicksForTrophy();
+    else if (action === 'open-gift-box') openLunaGiftBox();
+  });
+
+  // Backdrop click to close rewards modal
+  on('rewards-modal', 'click', e => {
+    if (e.target === e.currentTarget) closeRewardsModal();
   });
 
   // Tag Filter Chips Delegation (#tag-chips-bar)

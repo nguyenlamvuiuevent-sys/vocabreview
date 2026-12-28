@@ -1,25 +1,32 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="bibi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="LVUP!" />
-  <meta name="application-name" content="LVUP!" />
+  <meta name="apple-mobile-web-app-title" content="Teacher Bibi" />
+  <meta name="application-name" content="Teacher Bibi" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1C46F5" />
+  <meta id="meta-theme-color" name="theme-color" content="#FFE869" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-  <title>LVUP! — Lam Vu's English Lab</title>
+  <title>Teacher Bibi — LVUP! English Review</title>
   <script>
     document.documentElement.classList.add('splash-pending');
+    try {
+      const rw = JSON.parse(localStorage.getItem('lvup_rewards_v1') || 'null');
+      if (rw && rw.selectedTheme === 'luna') {
+        document.documentElement.setAttribute('data-theme', 'luna');
+        document.getElementById('meta-theme-color')?.setAttribute('content', '#FFEAF3');
+      }
+    } catch (_) {}
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Lexend:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       future: {
@@ -111,30 +118,12 @@
           <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
         </div>
 
-        <!-- Beat 4 Kinetic 3D Logo Lockup: L-V-U-P-! + Diagonal #CCFF00 Shimmer -->
+        <!-- Beat 4 Kinetic 3D Logo Lockup -->
         <div id="splash-logo-wrap" class="splash-logo-wrap">
           <span class="splash-logo-shimmer" aria-hidden="true"></span>
-          <span class="brand-frog-logo w-10 h-10" aria-hidden="true">
-            <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="64" height="64" rx="22%" fill="#1C46F5" />
-              <g fill="#92EE3B">
-                <circle cx="21.5" cy="23.5" r="9.5" />
-                <circle cx="42.5" cy="23.5" r="9.5" />
-                <ellipse cx="32" cy="35.5" rx="21.5" ry="15" />
-              </g>
-              <circle cx="22" cy="25" r="4.1" fill="#131313" />
-              <circle cx="42" cy="25" r="4.1" fill="#131313" />
-              <circle cx="20.6" cy="23.6" r="1.45" fill="#FFFFFF" />
-              <circle cx="40.6" cy="23.6" r="1.45" fill="#FFFFFF" />
-              <path d="M25.5 38.5 Q32 43 38.5 38.5" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" />
-            </svg>
-          </span>
-          <span class="splash-kinetic-word neo-display text-[32px] sm:text-[38px] text-[#111111] uppercase tracking-tight" aria-label="LVUP!">
-            <span class="splash-kinetic-char" style="--ci:0">L</span>
-            <span class="splash-kinetic-char" style="--ci:1">V</span>
-            <span class="splash-kinetic-char" style="--ci:2">U</span>
-            <span class="splash-kinetic-char" style="--ci:3">P</span>
-            <span class="splash-kinetic-char text-[#1C46F5]" style="--ci:4">!</span>
+          <span id="splash-brand-logo" class="brand-frog-logo w-10 h-10" aria-hidden="true"></span>
+          <span id="splash-brand-title" class="splash-kinetic-word neo-display text-[26px] sm:text-[32px] text-[#231F18] tracking-tight" aria-label="Teacher Bibi">
+            Teacher Bibi
           </span>
         </div>
       </div>
@@ -153,83 +142,107 @@
   </div>
 
   <div class="no-print lvup-shell max-w-4xl w-full mx-auto space-y-2.5 sm:space-y-3.5 overflow-x-clip">
-    <!-- CLEAN NEO-EDITORIAL COBALT HEADER (3 Core Buttons + 1 Menu ⚙) -->
-    <header class="lvup-header hero-grid app-reveal-item stagger-in relative border-b-[1.5px] border-[#131313] text-white" style="--stagger:0;--reveal-idx:0">
+    <!-- KIDS-DESIGNED HEADER (Teacher Bibi Yellow / Kitty Luna White-Pink) -->
+    <header class="lvup-header hero-grid app-reveal-item stagger-in relative border-b-[1.5px] border-[#131313]" style="--stagger:0;--reveal-idx:0">
+      <!-- Kitty Luna Decorative Inline SVG Motifs: Sun, Clouds & Bow (Visible in Luna mode) -->
+      <div class="luna-motifs pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <svg class="luna-motif-sun" width="38" height="38" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="6.5" fill="#FFE869" stroke="#2B1B24" stroke-width="1.8"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M25.2 6.8l-2.1 2.1M8.9 23.1l-2.1 2.1" stroke="#FF9E1B" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="luna-motif-cloud-1" width="54" height="34" viewBox="0 0 44 28" fill="none"><path d="M12 24h21a7 7 0 0 0 1.4-13.86A9.5 9.5 0 0 0 16 7.5a7.5 7.5 0 0 0-7.2 5.4A5.8 5.8 0 0 0 12 24Z" fill="#FFFFFF" stroke="#FF9EC7" stroke-width="2" stroke-linejoin="round"/></svg>
+        <svg class="luna-motif-cloud-2" width="42" height="26" viewBox="0 0 44 28" fill="none"><path d="M12 24h21a7 7 0 0 0 1.4-13.86A9.5 9.5 0 0 0 16 7.5a7.5 7.5 0 0 0-7.2 5.4A5.8 5.8 0 0 0 12 24Z" fill="#FFFFFF" stroke="#FF9EC7" stroke-width="2" stroke-linejoin="round"/></svg>
+        <svg class="luna-motif-bow" width="28" height="20" viewBox="0 0 36 24" fill="none"><path d="M17 12C12 5 4 4 3 11c-1 6 6 9 14 2Z" fill="#FF9EC7" stroke="#2B1B24" stroke-width="1.8"/><path d="M19 12c5-7 13-8 14-1 1 6-6 9-14 2Z" fill="#FF9EC7" stroke="#2B1B24" stroke-width="1.8"/><circle cx="18" cy="12.5" r="3.2" fill="#FF6BA9" stroke="#2B1B24" stroke-width="1.8"/></svg>
+      </div>
+
       <div class="relative z-10 flex items-center justify-between gap-2">
-        <!-- Brand Left (Click Logo/LVUP! to Replay Splash Intro) -->
+        <!-- Brand Left (Click Logo to Replay Splash Intro) -->
         <div class="flex items-center gap-2 min-w-0">
-          <button id="btn-brand-replay" type="button" aria-label="Xem lại Intro LVUP!" title="LVUP!"
+          <button id="btn-brand-replay" type="button" aria-label="Xem lại Intro" title="Xem lại Intro"
             class="inline-flex items-center gap-2 min-w-0 cursor-pointer bg-transparent border-0 p-0 text-left rounded-xl">
-            <span class="brand-frog-logo w-8 h-8 sm:w-9 sm:h-9">
-              <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo LVUP!">
-                <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="5" />
-                <path d="M14 31 C13 18 28 16 30 25 Q32 26 34 25 C36 16 51 18 50 31 C54 37 52 50 32 50 C12 50 10 37 14 31 Z" fill="#1C46F5" stroke="#131313" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="25" cy="28" r="3.4" fill="#131313" />
-                <circle cx="39" cy="28" r="3.4" fill="#131313" />
-                <path d="M25 38 Q32 41.5 39 38" stroke="#131313" stroke-width="3.8" stroke-linecap="round" />
-              </svg>
-            </span>
-            <h1 class="neo-display text-[20px] sm:text-[26px] text-white uppercase tracking-tight shrink-0">LVUP!</h1>
+            <span id="brand-logo-slot" class="brand-frog-logo w-8 h-8 sm:w-9 sm:h-9 shrink-0"></span>
+            <h1 id="brand-title" class="neo-display text-[17px] sm:text-[23px] tracking-tight truncate">Teacher Bibi</h1>
           </button>
-          <span id="lv-rank-badge" class="kid-hide hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums shrink-0">
+          <span id="lv-rank-badge" class="kid-hide hidden md:inline-flex items-center px-2 py-0.5 rounded-full border border-[#131313] micro-label font-bold tabular-nums shrink-0 header-rank-pill">
             LV.01
           </span>
-          <button id="kid-active-pill" type="button" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold cursor-pointer shrink-0">
+          <button id="kid-active-pill" type="button" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#131313] micro-label font-bold cursor-pointer shrink-0 header-rank-pill">
             KID · Tắt
           </button>
         </div>
 
-        <!-- Core Actions Right: + Thêm, Kho, Menu ⚙ -->
+        <!-- Core Actions Right: Theme Switcher, + Thêm, Kho, Menu ⚙ -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Compact Theme / Mascot Switcher in Top HUD -->
+          <div id="hud-theme-switcher" class="theme-switcher-pill inline-flex items-center rounded-full p-0.5 border-[1.5px] border-[#131313]" role="group" aria-label="Chọn giao diện linh vật">
+            <button id="hud-theme-bibi" type="button" data-action="set-theme" data-theme="bibi" aria-pressed="true" title="Teacher Bibi (Gà Vàng)"
+              class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
+              Bibi
+            </button>
+            <button id="hud-theme-luna" type="button" data-action="set-theme" data-theme="luna" aria-pressed="false" title="Kitty Luna (Hồng Cute)"
+              class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
+              Luna
+            </button>
+          </div>
+
           <button type="button" data-action="open-drawer-quick" aria-label="Thêm từ"
-            class="neo-btn-sm inline-flex items-center gap-1.5 px-3 sm:px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer">
+            class="neo-btn-sm header-add-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-full border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             <span class="hidden sm:inline">Thêm</span>
           </button>
 
           <button type="button" data-action="open-drawer" aria-label="Kho từ"
-            class="neo-btn-sm inline-flex items-center gap-1.5 px-3 sm:px-3.5 rounded-full bg-white/15 border border-white/30 text-white text-xs font-bold cursor-pointer hover:bg-white/25">
+            class="neo-btn-sm header-kho-btn inline-flex items-center gap-1 px-2.5 sm:px-3 rounded-full border-[1.5px] text-xs font-bold cursor-pointer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-            <span class="tabular-nums">Kho <span id="vocab-count">0</span></span>
+            <span class="tabular-nums"><span id="vocab-count">0</span></span>
           </button>
 
           <button id="btn-menu" type="button" aria-label="Menu cài đặt" title="Menu"
-            class="neo-btn-sm w-11 sm:w-10 rounded-full bg-[#131313] border-[1.5px] border-white/30 text-[#D2FF52] flex items-center justify-center cursor-pointer hover:bg-black">
+            class="neo-btn-sm header-menu-btn w-10 rounded-full border-[1.5px] flex items-center justify-center cursor-pointer">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Compact Metrics & Progress Strip -->
-      <div class="lvup-header-metrics relative z-10 mt-2.5 pt-2 border-t border-white/15 space-y-1.5">
-        <div class="kid-hide flex items-center justify-between gap-1.5 flex-wrap micro-label font-bold tabular-nums">
+      <!-- Compact Metrics, Chicks -> Trophy Counter Pill & Progress Strip -->
+      <div class="lvup-header-metrics relative z-10 mt-2.5 pt-2 border-t header-divider space-y-1.5">
+        <div class="flex items-center justify-between gap-1.5 flex-wrap micro-label font-bold tabular-nums">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span id="q-counter" class="text-white/95">1/20</span>
-            <span class="text-white/40">·</span>
-            <span class="inline-flex items-center gap-0.5 text-[#D2FF52]">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
-              <span id="streak-txt">0D</span>
+            <!-- Compact Chicks -> Trophy Pill (Always visible, opens Reward Collection) -->
+            <button id="rewards-pill" type="button" data-action="open-rewards" title="Bộ sưu tập Gà Con & Cúp"
+              class="rewards-hud-pill inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-[1.5px] border-[#131313] cursor-pointer font-extrabold text-[11px] tabular-nums">
+              <span id="hud-chick-icon" class="inline-flex items-center"></span>
+              <span id="hud-chicks-txt">0/10</span>
+              <span class="opacity-60">→</span>
+              <span id="hud-trophy-icon" class="inline-flex items-center"></span>
+              <span id="hud-trophies-txt">0</span>
+            </button>
+
+            <span class="kid-hide inline-flex items-center gap-1.5">
+              <span id="q-counter">1/20</span>
+              <span class="opacity-40">·</span>
+              <span class="inline-flex items-center gap-0.5 header-streak-txt">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
+                <span id="streak-txt">0D</span>
+              </span>
+              <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full header-xp-pill">
+                <span id="total-xp-pill">0 XP</span>
+              </span>
+              <span id="hearts-wrap" class="inline-flex items-center gap-0.5"></span>
             </span>
-            <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#131313] text-[#D2FF52]">
-              <span id="total-xp-pill">0 XP</span>
-            </span>
-            <span id="hearts-wrap" class="inline-flex items-center gap-0.5"></span>
           </div>
 
-          <div class="flex items-center gap-1.5">
-            <span id="combo-badge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313]">
+          <div class="kid-hide flex items-center gap-1.5">
+            <span id="combo-badge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full border border-[#131313] header-rank-pill">
               <span id="combo-txt">x3</span>
             </span>
-            <span class="inline-flex items-center gap-1 text-white/90">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#D2FF52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span class="inline-flex items-center gap-1">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
               <span id="score-txt">0</span>
             </span>
-            <span id="timer-txt" class="text-white/80">10:00</span>
+            <span id="timer-txt" class="opacity-80">10:00</span>
           </div>
         </div>
 
-        <div class="h-2 bg-[#131313]/45 rounded-full overflow-hidden p-[2px]">
-          <div id="progress-fill" class="h-full bg-[#D2FF52] rounded-full progress-fill-smooth" style="transform: scaleX(0)"></div>
+        <div class="h-2 header-progress-track rounded-full overflow-hidden p-[2px]">
+          <div id="progress-fill" class="h-full header-progress-fill rounded-full progress-fill-smooth" style="transform: scaleX(0)"></div>
         </div>
       </div>
     </header>
@@ -284,6 +297,11 @@
     <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[420px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1;--reveal-idx:2">
       <!-- Kid Mode Confetti Layer (pointer-events-none) -->
       <div id="stage-confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true"></div>
+      <!-- Subtle Kitty Luna Corner Motifs (Visible in Luna mode only) -->
+      <div class="luna-stage-motifs pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <svg class="luna-stage-cloud" width="46" height="28" viewBox="0 0 44 28" fill="none"><path d="M12 24h21a7 7 0 0 0 1.4-13.86A9.5 9.5 0 0 0 16 7.5a7.5 7.5 0 0 0-7.2 5.4A5.8 5.8 0 0 0 12 24Z" fill="#FFEAF3" stroke="#FF9EC7" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="luna-stage-bow" width="24" height="16" viewBox="0 0 36 24" fill="none"><path d="M17 12C12 5 4 4 3 11c-1 6 6 9 14 2Z" fill="#FFEAF3" stroke="#FF9EC7" stroke-width="1.8"/><path d="M19 12c5-7 13-8 14-1 1 6-6 9-14 2Z" fill="#FFEAF3" stroke="#FF9EC7" stroke-width="1.8"/><circle cx="18" cy="12.5" r="3" fill="#FF9EC7"/></svg>
+      </div>
 
       <!-- Stage Top Row: Concise Mode Title + Retry Marker + ⚡ Auto-Next + 💡 Hint + Minimal Badges -->
       <div class="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[#E5E5E5]">
@@ -419,6 +437,26 @@
         <button type="button" data-action="close-settings" aria-label="Đóng"
           class="neo-btn-sm w-10 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Theme / Mascot Switcher (Teacher Bibi vs Kitty Luna) -->
+      <div class="bg-white border-[1.5px] border-[#131313] rounded-2xl p-3 space-y-2">
+        <div class="micro-label font-bold text-[#525252]">GIAO DIỆN & LINH VẬT</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="settings-theme-bibi" type="button" data-action="set-theme" data-theme="bibi"
+            class="neo-btn-sm rounded-xl px-2.5 text-xs font-extrabold cursor-pointer border-[1.5px] border-[#131313] flex items-center justify-center gap-1.5">
+            <span>Teacher Bibi</span>
+          </button>
+          <button id="settings-theme-luna" type="button" data-action="set-theme" data-theme="luna"
+            class="neo-btn-sm rounded-xl px-2.5 text-xs font-extrabold cursor-pointer border-[1.5px] border-[#131313] flex items-center justify-center gap-1.5">
+            <span>Kitty Luna</span>
+          </button>
+        </div>
+        <button type="button" data-action="open-rewards"
+          class="neo-btn-sm w-full rounded-xl px-3 text-xs font-extrabold cursor-pointer bg-[#FFFDF0] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center gap-2">
+          <span>Bộ sưu tập Gà Con & Cúp</span>
+          <span id="settings-rewards-badge" class="px-2 py-0.5 rounded-full bg-[#FFE869] border border-[#131313] text-[10px] font-extrabold tabular-nums">0/10</span>
         </button>
       </div>
 
@@ -748,6 +786,9 @@
         </div>
       </div>
 
+      <!-- Kid-Designed Reward / Gift Box Area (Teacher Bibi Chick Figurine / Kitty Luna Gift Box Unboxing) -->
+      <div id="rep-reward-box" class="relative z-20 hidden rounded-2xl border-[1.5px] border-[#131313] p-3 text-center space-y-2"></div>
+
       <!-- Primary CTA in Natural Thumb Zone -->
       <div class="relative z-20 flex flex-col gap-2 pt-1">
         <button type="button" data-action="close-report"
@@ -758,6 +799,63 @@
           class="hidden neo-btn w-full rounded-full bg-white border-[1.5px] border-[#131313] text-[#1C46F5] text-xs font-extrabold cursor-pointer">
           Ôn lại từ sai (<span id="wrong-cnt" class="tabular-nums">0</span>)
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REWARDS COLLECTION & CHICK-TO-TROPHY EXCHANGE MODAL (#rewards-modal) -->
+  <div id="rewards-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="rewards-modal-title"
+      class="neo-sheet bg-white border-t-[2px] sm:border-[2px] border-[#131313] rounded-t-[26px] sm:rounded-[26px] max-w-md w-full p-5 pb-[max(22px,env(safe-area-inset-bottom))] space-y-4 shadow-[5px_5px_0_#131313]">
+      <div class="sm:hidden flex justify-center -mt-1">
+        <span class="w-10 h-1 rounded-full bg-[#131313]/25"></span>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="micro-label font-bold text-[#525252]">BỘ SƯU TẬP PHẦN THƯỞNG</span>
+          <h3 id="rewards-modal-title" class="neo-display text-[21px] text-[#131313]">GÀ CON & CÚP VÀNG</h3>
+        </div>
+        <button type="button" data-action="close-rewards" aria-label="Đóng"
+          class="neo-btn-sm w-10 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Progress Bar: 0/10 Chicks -->
+      <div class="rewards-panel-box rounded-2xl border-[1.5px] border-[#131313] p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span>Mô hình Gà Con</span>
+          <span id="rewards-progress-txt" class="tabular-nums font-mono">0 / 10</span>
+        </div>
+        <div class="h-2.5 bg-white rounded-full border border-[#131313] overflow-hidden">
+          <div id="rewards-progress-fill" class="h-full rewards-progress-bar progress-fill-smooth" style="transform: scaleX(0)"></div>
+        </div>
+        <!-- 10 Chick Figurine Slots -->
+        <div id="rewards-chick-grid" class="grid grid-cols-5 gap-2 pt-1"></div>
+      </div>
+
+      <!-- Trophies Showcase -->
+      <div class="bg-[#FFFDF0] rounded-2xl border-[1.5px] border-[#131313] p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="rewards-trophy-big-icon" class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFE869] border-[1.5px] border-[#131313]"></span>
+          <div>
+            <div class="micro-label font-bold text-[#525252]">CÚP ĐÃ ĐỔI</div>
+            <div id="rewards-trophy-count" class="neo-display text-[22px] text-[#131313] tabular-nums">0 Cúp</div>
+          </div>
+        </div>
+        <div id="rewards-trophy-badges" class="flex items-center gap-1 flex-wrap justify-end max-w-[140px]"></div>
+      </div>
+
+      <!-- Dedicated Exchange 10 Chicks -> 1 Trophy CTA -->
+      <div class="space-y-2">
+        <button id="btn-exchange-trophy" type="button" data-action="exchange-trophy"
+          class="neo-btn w-full min-h-[50px] rounded-full border-[1.5px] border-[#131313] text-sm font-extrabold cursor-pointer flex items-center justify-center gap-2 transition-all">
+          <span>Đổi 10 Gà Con → 1 Cúp</span>
+        </button>
+        <p id="rewards-hint-txt" class="text-[11.5px] text-center font-semibold text-[#525252]">
+          Đạt 100% cùng Teacher Bibi hoặc mở hộp quà cùng Kitty Luna để sưu tập gà con!
+        </p>
       </div>
     </div>
   </div>

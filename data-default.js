@@ -4,7 +4,14 @@ export const STORAGE_KEYS = {
   PROFILE: 'lvup_profile_v1',
   VOCAB: 'mochinook_vocab_v2',
   SESSION: 'lvup_active_session_v1',
-  AUTO_NEXT: 'lvup_auto_next_v1'
+  AUTO_NEXT: 'lvup_auto_next_v1',
+  REWARDS: 'lvup_rewards_v1'
+};
+
+export const DEFAULT_REWARDS = {
+  chicksCollected: 0,
+  trophiesCount: 0,
+  selectedTheme: 'bibi' // 'bibi' | 'luna'
 };
 
 export const MAX_RETRIES_PER_WORD = 99;
@@ -47,7 +54,12 @@ export const SVG_ICONS = {
   check: `<svg class="fb-check-draw" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg>`,
   cross: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
   spark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>`,
-  alert: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`
+  alert: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
+  chick: (sz = 18) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14.5 6.5c0-2 1.8-3.2 3-2.2.8.7.6 2-.2 2.7 1.3-.9 2.9-.2 2.7 1.2-.2 1.2-1.4 1.6-2.5 1.5" fill="#FFE047" stroke="#231F18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="16" cy="18.5" rx="9.5" ry="9" fill="#FFE869" stroke="#231F18" stroke-width="2"/><path d="M6.5 18.5c-2.2-.8-2.6 2.8-.4 4" fill="#FFD426" stroke="#231F18" stroke-width="1.8" stroke-linecap="round"/><path d="M25.5 18.5c2.2-.8 2.6 2.8.4 4" fill="#FFD426" stroke="#231F18" stroke-width="1.8" stroke-linecap="round"/><circle cx="12.5" cy="16.2" r="1.5" fill="#231F18"/><circle cx="19.5" cy="16.2" r="1.5" fill="#231F18"/><ellipse cx="10.2" cy="18.5" rx="1.6" ry="1" fill="#FF9EC7" opacity="0.75"/><ellipse cx="21.8" cy="18.5" rx="1.6" ry="1" fill="#FF9EC7" opacity="0.75"/><path d="M14.2 18.2L16 20.6L17.8 18.2Z" fill="#FF8A2B" stroke="#231F18" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 27.3v2.2M19 27.3v2.2" stroke="#FF8A2B" stroke-width="2" stroke-linecap="round"/></svg>`,
+  trophy: (sz = 18) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M9 7H5.5a2 2 0 0 0-2 2v1.5A5.5 5.5 0 0 0 9 16" stroke="#231F18" stroke-width="2" stroke-linecap="round"/><path d="M23 7h3.5a2 2 0 0 1 2 2v1.5A5.5 5.5 0 0 1 23 16" stroke="#231F18" stroke-width="2" stroke-linecap="round"/><path d="M9 5.5h14v7.5a7 7 0 0 1-14 0V5.5Z" fill="#FFD426" stroke="#231F18" stroke-width="2" stroke-linejoin="round"/><path d="M16 19.8v4.7" stroke="#231F18" stroke-width="2.2" stroke-linecap="round"/><path d="M11 26.5h10l-1-2.5h-8l-1 2.5Z" fill="#FF9E1B" stroke="#231F18" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.5l1 2.1 2.3.3-1.7 1.6.4 2.3L16 13.7l-2 1.1.4-2.3-1.7-1.6 2.3-.3 1-2.1Z" fill="#FFFDF0"/></svg>`,
+  bow: (sz = 22) => `<svg width="${sz}" height="${sz}" viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17 12C12 5 4 4 3 11c-1 6 6 9 14 2Z" fill="#FF9EC7" stroke="#2B1B24" stroke-width="2" stroke-linejoin="round"/><path d="M19 12c5-7 13-8 14-1 1 6-6 9-14 2Z" fill="#FF9EC7" stroke="#2B1B24" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="12.5" r="3.4" fill="#FF6BA9" stroke="#2B1B24" stroke-width="2"/></svg>`,
+  sun: (sz = 24) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="16" r="6.5" fill="#FFE869" stroke="#2B1B24" stroke-width="2"/><path d="M16 3.5v3M16 25.5v3M3.5 16h3M25.5 16h3M7.2 7.2l2.1 2.1M22.7 22.7l2.1 2.1M24.8 7.2l-2.1 2.1M9.3 22.7l-2.1 2.1" stroke="#FF9E1B" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  cloud: (sz = 34) => `<svg width="${sz}" height="${Math.round(sz * 0.65)}" viewBox="0 0 44 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 24h21a7 7 0 0 0 1.4-13.86A9.5 9.5 0 0 0 16 7.5a7.5 7.5 0 0 0-7.2 5.4A5.8 5.8 0 0 0 12 24Z" fill="#FFFFFF" stroke="#FF9EC7" stroke-width="2" stroke-linejoin="round"/></svg>`
 };
 
 export const DEFAULT_PROFILE = {

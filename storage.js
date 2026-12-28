@@ -1,5 +1,5 @@
 // ---- Storage, SRS (SM-2 + S1-S5), Normalization & JSON Import/Export ----
-import { SEED, RANKS, DEFAULT_PROFILE, STORAGE_KEYS, isCjk } from './data-default.js';
+import { SEED, RANKS, DEFAULT_PROFILE, DEFAULT_REWARDS, STORAGE_KEYS, isCjk } from './data-default.js';
 
 export function getLocalDateKey(offsetDays = 0) {
   const d = new Date();
@@ -308,6 +308,36 @@ export function loadActiveSessionStorage() {
   } catch (_) {
     return null;
   }
+}
+
+// ---- Kids Rewards & Theme Persistence (lvup_rewards_v1) ----
+export function loadRewardsStorage() {
+  let rewards = { ...DEFAULT_REWARDS };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.REWARDS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        rewards.chicksCollected = Math.max(0, Math.floor(Number(parsed.chicksCollected) || 0));
+        rewards.trophiesCount = Math.max(0, Math.floor(Number(parsed.trophiesCount) || 0));
+        rewards.selectedTheme = parsed.selectedTheme === 'luna' ? 'luna' : 'bibi';
+      }
+    }
+  } catch (_) {
+    rewards = { ...DEFAULT_REWARDS };
+  }
+  return rewards;
+}
+
+export function saveRewardsStorage(rewards) {
+  try {
+    const safe = {
+      chicksCollected: Math.max(0, Math.floor(Number(rewards?.chicksCollected) || 0)),
+      trophiesCount: Math.max(0, Math.floor(Number(rewards?.trophiesCount) || 0)),
+      selectedTheme: rewards?.selectedTheme === 'luna' ? 'luna' : 'bibi'
+    };
+    localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(safe));
+  } catch (_) {}
 }
 
 // ---- Export, Copy & Safe Import JSON (lvup_vocab.json) ----

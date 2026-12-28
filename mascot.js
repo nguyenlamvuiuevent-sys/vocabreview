@@ -2,6 +2,21 @@
 // Explicit Rigging (#frog-ripple, #frog-shadow, #frog-lotus, #frog-body, #frog-belly, #frog-hands, #frog-eyes/#frog-pupils/#frog-eyelids, #frog-mouth, #frog-blush, #frog-fx)
 // Phase-shifted Follow-Through Physics, Spring Squash & Stretch, 10 Expression States, Safe Desktop/Mobile Eye-Tracking, Randomized Idle Life & Typewriter Lip-Sync
 import { sfxRibbit } from './audio.js';
+import { renderBibiMascot, renderLunaMascot, BIBI_LINES, LUNA_LINES } from './mascots-kids.js';
+
+let activeMascotTheme = 'bibi'; // 'bibi' | 'luna'
+
+export function getMascotTheme() {
+  return activeMascotTheme;
+}
+
+export function setMascotTheme(theme = 'bibi') {
+  activeMascotTheme = theme === 'luna' ? 'luna' : 'bibi';
+  const slot = document.getElementById('global-mascot-slot');
+  if (slot) {
+    slot.innerHTML = renderFrogMascot(mascotCurrentState, '', mascotCurrentVariant);
+  }
+}
 
 let mascotContextGetter = () => ({
   questions: [],
@@ -32,7 +47,8 @@ export const VALID_MASCOT_STATES = [
   'confused',    // 7. Bối rối
   'retry',       // 8. Thử lại
   'late_night',  // 9. Buồn ngủ học khuya
-  'trophy'       // 10. Nhận cúp
+  'trophy',      // 10. Nhận cúp
+  'crying'       // 11. Khóc (Kitty Luna khi chưa nhận được gà con)
 ];
 
 export const MASCOT_STATE_ALIAS = {
@@ -148,14 +164,15 @@ export function isLateNightHour() {
 export function pickMascotLine(group = 'ready', opts = {}) {
   const mappedGroup = LINE_GROUP_ALIAS[group] || group;
   const allowLateBlend = opts.blendLateNight !== false;
-  let pool = MASCOT_LINES[mappedGroup] ? [...MASCOT_LINES[mappedGroup]] : [...MASCOT_LINES.ready];
+  const bank = activeMascotTheme === 'luna' ? LUNA_LINES : BIBI_LINES;
+  let pool = bank[mappedGroup] ? [...bank[mappedGroup]] : [...bank.ready];
   if (mappedGroup === 'ready' && allowLateBlend && isLateNightHour()) {
     // Prioritize lateNight group during late-night study (22:00-04:59)
-    pool = Math.random() < 0.65 ? [...MASCOT_LINES.lateNight] : [...MASCOT_LINES.ready, ...MASCOT_LINES.lateNight];
+    pool = Math.random() < 0.65 ? [...bank.lateNight] : [...bank.ready, ...bank.lateNight];
   }
   const candidates = pool.filter(line => line !== lastMascotLine);
   const list = candidates.length ? candidates : pool;
-  const picked = list[Math.floor(Math.random() * list.length)] || MASCOT_LINES.ready[0];
+  const picked = list[Math.floor(Math.random() * list.length)] || bank.ready[0];
   lastMascotLine = picked;
   return picked;
 }
@@ -185,6 +202,16 @@ export function getRestMascotState() {
 }
 
 export function renderFrogMascot(state = 'thinking', idPrefix = '', variant = 'idle') {
+  const normalized = MASCOT_STATE_ALIAS[state] || state;
+  const safeState = VALID_MASCOT_STATES.includes(normalized) ? normalized : 'thinking';
+  const safeVar = variant || (safeState === 'thinking' ? 'idle' : 'default');
+  if (activeMascotTheme === 'luna') {
+    return renderLunaMascot(safeState, idPrefix, safeVar);
+  }
+  return renderBibiMascot(safeState, idPrefix, safeVar);
+}
+
+export function _legacyRenderFrogMascot(state = 'thinking', idPrefix = '', variant = 'idle') {
   const normalized = MASCOT_STATE_ALIAS[state] || state;
   const safeState = VALID_MASCOT_STATES.includes(normalized) ? normalized : 'thinking';
   const safeVar = variant || (safeState === 'thinking' ? 'idle' : 'default');
@@ -1096,19 +1123,7 @@ export function setMascotState(state = 'thinking', resetAfterMs = 0, variant = '
 
     const slot = document.getElementById('global-mascot-slot');
     if (slot) {
-      let svg = slot.querySelector('.frog-svg');
-      if (!svg) {
-        slot.innerHTML = renderFrogMascot(safeState, '', safeVariant);
-        svg = slot.querySelector('.frog-svg');
-      }
-      if (svg) {
-        if (svg.getAttribute('data-state') === safeState && ['ready', 'combo', 'confused', 'retry', 'determined', 'trophy'].includes(safeState)) {
-          svg.setAttribute('data-state', 'thinking');
-          void svg.getBoundingClientRect();
-        }
-        svg.setAttribute('data-state', safeState);
-        svg.setAttribute('data-variant', safeVariant);
-      }
+      slot.innerHTML = renderFrogMascot(safeState, '', safeVariant);
     }
 
     // Subtle mobile gaze toward study card when thinking/reading/focusing
