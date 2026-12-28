@@ -2709,3 +2709,56 @@ html[data-theme="luna"] .rewards-progress-bar { background-color: #FF6BA9; }
   border: 1.5px solid var(--border-strong);
   box-shadow: 0 3px 0 var(--border-strong);
 }
+
+/* ---- Themed Splash & Quick Theme-Switch Welcome Motifs ---- */
+.splash-geo-accent {
+  color: var(--primary);
+}
+.splash-luna-motifs {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+html[data-theme="luna"] .splash-luna-motifs {
+  display: block;
+}
+.splash-luna-sun {
+  position: absolute;
+  top: 10%;
+  right: 12%;
+  opacity: 0.85;
+  animation: lunaSunSpin 20s linear infinite;
+}
+.splash-luna-cloud-1 {
+  position: absolute;
+  top: 16%;
+  left: 10%;
+  opacity: 0.9;
+  animation: lunaCloudDrift 6s ease-in-out infinite;
+}
+.splash-luna-cloud-2 {
+  position: absolute;
+  bottom: 18%;
+  right: 12%;
+  opacity: 0.85;
+  animation: lunaCloudDrift 8s ease-in-out infinite reverse;
+}
+.splash-luna-bow {
+  position: absolute;
+  bottom: 20%;
+  left: 14%;
+  opacity: 0.8;
+  transform: rotate(-14deg);
+}
+html[data-theme] .splash-bubble {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--border-strong) !important;
+  box-shadow: 0 6px 20px var(--shadow-soft) !important;
+}
+html[data-theme] .splash-logo-wrap {
+  background-color: var(--surface) !important;
+  border-color: var(--border-strong) !important;
+  box-shadow: 0 6px 20px var(--shadow-soft) !important;
+}

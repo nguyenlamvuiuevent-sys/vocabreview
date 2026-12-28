@@ -508,7 +508,7 @@ function skipSplashIntro() {
   finishSplashOverlay(true, true);
 }
 
-function playSplashIntro(isReplay = false) {
+function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   const overlay = document.getElementById('splash-intro');
   const frogWrap = document.getElementById('splash-frog-wrap');
   const frogSlot = document.getElementById('splash-frog-slot');
@@ -520,7 +520,7 @@ function playSplashIntro(isReplay = false) {
     return;
   }
 
-  // Runs on EVERY load/reload (no sessionStorage block) and on Logo LVUP! Replay
+  // Runs on EVERY load/reload, Logo Replay, and Theme Switch (zero reload, preserves all state!)
   clearSplashTimers();
   stopSplashAudio();
   hideMascotBubble();
@@ -529,7 +529,7 @@ function playSplashIntro(isReplay = false) {
   }
   splashActive = true;
 
-  // Attempt instant AudioContext resume (synchronously unlock hardware audio on Replay click)
+  // Attempt instant AudioContext resume (synchronously unlock hardware audio on Replay/Switch click)
   if (isReplay) unlockAudio();
   else ensureAudioCtx();
 
@@ -546,10 +546,14 @@ function playSplashIntro(isReplay = false) {
   frogWrap.style.willChange = 'transform, opacity';
   if (confLayer) confLayer.innerHTML = '';
 
-  // Mount unified 9-layer frog SVG in Beat 1 behind-lotus peek state
-  frogSlot.innerHTML = renderFrogMascot('thinking', 'splash-', 'idle');
+  const isLuna = rewards.selectedTheme === 'luna';
+  const welcomeLine = isLuna
+    ? 'Chào bạn! Cùng Kitty Luna học vui nhé!'
+    : 'Chào bạn! Cùng Teacher Bibi ôn từ nào!';
+
+  frogSlot.innerHTML = renderFrogMascot(quickThemeSwitch ? 'ready' : 'thinking', 'splash-', quickThemeSwitch ? 'wave' : 'idle');
   if (bubbleTxt) {
-    bubbleTxt.textContent = pickMascotLine('start', { blendLateNight: false });
+    bubbleTxt.textContent = welcomeLine;
   }
 
   // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
@@ -567,13 +571,31 @@ function playSplashIntro(isReplay = false) {
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion) {
     const svg = frogSlot.querySelector('.frog-svg');
-    if (svg) svg.setAttribute('data-state', 'start');
+    if (svg) svg.setAttribute('data-state', 'ready');
     overlay.classList.add('is-b4');
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       overlay.classList.add('is-fading');
     }, 320));
     splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 520));
+    return;
+  }
+
+  // Snappy ~2.0s themed welcome animation when switching between Teacher Bibi & Kitty Luna
+  if (quickThemeSwitch) {
+    void overlay.offsetWidth;
+    overlay.classList.add('is-b4');
+    playSplashJingle3Track();
+    launchSplashConfetti();
+    launchFireworks({ theme: rewards.selectedTheme, intensity: 'mini' });
+    const svg = frogSlot.querySelector('.frog-svg');
+    if (svg) triggerMascotLipSync(svg, 5, 110);
+
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-fading');
+    }, 1700));
+    splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 2050));
     return;
   }
 
@@ -940,7 +962,9 @@ function loadState() {
 
 // ---- Kids Themes (Teacher Bibi & Kitty Luna) & Chick-to-Trophy Rewards ----
 function applyKidsTheme(theme = 'bibi', persist = true) {
+  const prevTheme = rewards.selectedTheme;
   const safeTheme = theme === 'luna' ? 'luna' : 'bibi';
+  const changed = prevTheme !== safeTheme;
   rewards.selectedTheme = safeTheme;
   document.documentElement.setAttribute('data-theme', safeTheme);
 
@@ -975,9 +999,12 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   renderHearts();
   if (persist) {
     saveRewardsStorage(rewards);
-    sfxPop();
-    showMascotBubble(pickMascotLine('ready'), 2600);
-    showToast(isLuna ? 'Đã chuyển sang Kitty Luna!' : 'Đã chuyển sang Teacher Bibi!');
+    if (changed) {
+      playSplashIntro(true, { quickThemeSwitch: true });
+    } else {
+      sfxPop();
+      showMascotBubble(pickMascotLine('ready'), 2600);
+    }
   }
 }
 
