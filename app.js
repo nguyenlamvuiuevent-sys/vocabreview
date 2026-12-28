@@ -326,7 +326,7 @@ function resolveSmartAudioPayload(el) {
   const lang = q.item.lang || 'en';
   if (kind === 'example') return { text: q.item.example || q.item.word, lang };
   if (kind === 'word') return { text: q.item.word, lang };
-  return { text: q.mod === 6 ? q.item.example : q.item.word, lang };
+  return { text: q.item.word, lang };
 }
 
 function initSmartAudioDelegation() {
@@ -2037,14 +2037,14 @@ function buildSessionList(customItems = null) {
   const list = [];
   let prevMod = -1;
   let prevWordId = null;
-  const allMods = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11];
+  const allMods = [1, 2, 3, 5, 7, 8, 9, 10, 11];
   let modBag = [];
 
   for (let i = 0; i < count; i++) {
     let chosenMod;
     if (mod !== 'ALL') {
       const parsedMod = Number(mod) || 1;
-      chosenMod = parsedMod === 4 ? 3 : parsedMod;
+      chosenMod = parsedMod === 4 ? 3 : (parsedMod === 6 ? 5 : parsedMod);
     } else {
       if (!modBag.length) {
         modBag = [...allMods].sort(() => Math.random() - 0.5);
@@ -2160,7 +2160,7 @@ function tryRestoreActiveSession() {
         const rawMod = Math.min(11, Math.max(1, Number(entry.mod) || 1));
         return {
           num: Number(entry.num) || 1,
-          mod: rawMod === 4 ? 3 : rawMod,
+          mod: rawMod === 4 ? 3 : (rawMod === 6 ? 5 : rawMod),
           item,
           isRetry: Boolean(entry.isRetry),
           _requeued: Boolean(entry._requeued)
@@ -2421,7 +2421,6 @@ function renderQ() {
       3: 'Chọn từ',
       4: 'Điền câu',
       5: 'Ghép câu',
-      6: 'Nghe ghép câu',
       7: 'Nối cặp',
       8: 'Luyện nói',
       9: 'Nghe chép',
@@ -2499,7 +2498,7 @@ function renderQ() {
             </button>
           </div>
         </div>`;
-    } else if (mod === 5 || mod === 6) {
+    } else if (mod === 5) {
       sentPick = [];
       const words = splitSentenceTokens(item.example, item.lang);
       const shuf = [...words].sort(() => Math.random() - 0.5);
@@ -2507,7 +2506,6 @@ function renderQ() {
         <div class="w-full max-w-2xl space-y-4 text-center">
           <div class="q-prompt-box">
             <div class="flex items-center justify-center gap-2 flex-wrap text-sm font-bold text-[#525252]">
-              ${mod === 6 ? renderSpeakerPair(item.example, item.lang) : ''}
               <button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe từ (chạm 2 lần để nghe chậm 0.75x)"
                 class="smart-audio-trigger px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] font-extrabold cursor-pointer">${escHtml(item.word)}</button>
               <span class="selectable-text word-wrap-safe">${escHtml(item.meaning)}</span>
@@ -2680,8 +2678,8 @@ function renderQ() {
       setMascotState(restState.state, 0, restState.variant);
     }
 
-    if ([1, 2, 6, 8, 9, 11].includes(mod)) {
-      setTimeout(() => speak(mod === 6 ? item.example : item.word, 1, item.lang, true), 180);
+    if ([1, 2, 8, 9, 11].includes(mod)) {
+      setTimeout(() => speak(item.word, 1, item.lang, true), 180);
     }
     if (mod === 9) {
       setTimeout(() => document.getElementById('dict-inp')?.focus(), 160);
@@ -3386,7 +3384,7 @@ function submitAns(userVal, ansVal, modeType = 'auto') {
     ok = String(userVal) === String(ansVal);
   } else if (modeType === 'letters' || q.mod === 2) {
     ok = normLetters(userVal) === normLetters(ansVal);
-  } else if (modeType === 'sentence' || q.mod === 5 || q.mod === 6) {
+  } else if (modeType === 'sentence' || q.mod === 5) {
     ok = normSentence(userVal) === normSentence(ansVal);
   } else if (modeType === 'word' || q.mod === 9) {
     ok = normWord(userVal) === normWord(ansVal);
@@ -3437,7 +3435,7 @@ function skipQ() {
 function replayAudio(customRate = 1) {
   const q = questions[qIdx];
   if (!q || !q.item) return;
-  const text = q.mod === 6 ? q.item.example : q.item.word;
+  const text = q.item.word;
   speak(text, customRate, q.item.lang || 'en');
 }
 
@@ -3887,7 +3885,7 @@ function initKeyboardShortcuts() {
       return;
     }
 
-    if (q.mod === 5 || q.mod === 6) {
+    if (q.mod === 5) {
       if (e.key === 'Backspace') { e.preventDefault(); undoChip(); }
       else if (e.key === 'Enter') { e.preventDefault(); submitAns(sentPick.map(x => x.w).join(' '), q.item.example, 'sentence'); }
     } else if (q.mod === 8) {

@@ -195,7 +195,7 @@ export function getRestMascotState() {
   if ([10, 11].includes(Number(currentMod))) {
     return { state: 'reading', variant: 'default' };
   }
-  if ([2, 5, 6, 9].includes(Number(currentMod))) {
+  if ([2, 5, 9].includes(Number(currentMod))) {
     return { state: 'focus', variant: 'default' };
   }
   return { state: 'thinking', variant: 'idle' };
