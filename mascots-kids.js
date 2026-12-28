@@ -5,103 +5,103 @@
 
 export const BIBI_LINES = {
   ready: [
-    'Bối ơi Bối à! Teacher BiBi xách túi tới rồi nè, ngồi yên 1 giây rồi vô học liền nha!',
-    'Alo Bối ơi, pin Bối đầy 100% chưa? Teacher BiBi chỉnh áo xanh sẵn sàng rồi đó!',
-    'Bối ơi! Đừng chạy vòng vòng nữa, bấm vào đây ôn từ với Teacher BiBi lẹ nào!'
+    'Bối ơi! Học lẹ nào!',
+    'Alo Bối! Sẵn sàng chưa?',
+    'Bối vô học với BiBi nha!'
   ],
   reading: [
-    'Bối ơi, gợi ý nè — đọc to lên một cái là nhớ liền á!',
-    'Bối bí rồi hả? Ngó nhỏ vô đây Teacher BiBi bật mí một xíu cho Bối nha!'
+    'Bối bí hả? Gợi ý nè!',
+    'Đọc to lên là nhớ, Bối!'
   ],
   thinking: [
-    'Bối bí rồi hả? Ngó nhỏ vô đây Teacher BiBi bật mí một xíu cho Bối nha!',
-    'Bối ơi, gợi ý nè — đọc to lên một cái là nhớ liền á!'
+    'Bối bí hả? Gợi ý nè!',
+    'Đọc to lên là nhớ, Bối!'
   ],
   focus: [
-    'Bối ơi! Đừng chạy vòng vòng nữa, bấm vào đây ôn từ với Teacher BiBi lẹ nào!',
-    'Alo Bối ơi, pin Bối đầy 100% chưa? Teacher BiBi chỉnh áo xanh sẵn sàng rồi đó!'
+    'Bối ơi! Học lẹ nào!',
+    'Alo Bối! Sẵn sàng chưa?'
   ],
   determined: [
-    'Khoan đã Bối! Teacher BiBi biết Bối biết từ này mà, bình tĩnh bấm lại nào!',
-    'Bối ơi! Đừng chạy vòng vòng nữa, bấm vào đây ôn từ với Teacher BiBi lẹ nào!'
+    'Bình tĩnh lại nè Bối!',
+    'Bối vô học với BiBi nha!'
   ],
   combo: [
-    'Trời ơi Bối đỉnh dữ vậy! Gà con sắp bay vào túi của Bối rồi đó!',
-    'Quá nhanh quá nguy hiểm luôn Bối ơi! Cứ đà này Teacher BiBi bắn pháo hoa mỏi tay mất!',
-    'Đúng rồi nha Bối! Nói nhiều mà làm bài cũng xịn ghê, tiếp tục nào!',
-    'Úi chà, Bối hôm nay ăn gì mà nhớ dai vậy ta? Cộng thêm 1 điểm ngầu cho Bối!'
+    'Đỉnh quá Bối ơi!',
+    'Quá nhanh luôn Bối!',
+    'Chuẩn rồi nha Bối!',
+    'Bối nhớ siêu ghê!'
   ],
   confused: [
-    'Ê ê Bối ơi, vội quá rồi nha! Hít thở sâu xong chọn lại nè, đừng để BiBi nhíu mày nha!',
-    'Bối ơi, đáp án đó hơi trật đường ray rồi! Nghĩ chậm lại 2 giây thôi là ra liền!',
-    'Khoan đã Bối! Teacher BiBi biết Bối biết từ này mà, bình tĩnh bấm lại nào!'
+    'Bối vội rồi, chọn lại nha!',
+    'Suýt đúng rồi Bối ơi!',
+    'Bình tĩnh lại nè Bối!'
   ],
   retry: [
-    'Khoan đã Bối! Teacher BiBi biết Bối biết từ này mà, bình tĩnh bấm lại nào!',
-    'Ê ê Bối ơi, vội quá rồi nha! Hít thở sâu xong chọn lại nè, đừng để BiBi nhíu mày nha!'
+    'Bình tĩnh lại nè Bối!',
+    'Bối vội rồi, chọn lại nha!'
   ],
   lateNight: [
-    'Xong bài rồi Bối ơi! Hôm nay Bối học siêu năng lượng, nghỉ tay xíu rồi quẩy tiếp nha!',
-    'Alo Bối ơi, pin Bối đầy 100% chưa? Teacher BiBi chỉnh áo xanh sẵn sàng rồi đó!'
+    'Xong bài rồi Bối ơi!',
+    'Alo Bối! Sẵn sàng chưa?'
   ],
   trophy: [
-    'BÙM! Pháo hoa nổ tưng bừng cho Bối luôn! Xứng đáng ôm thêm mô hình gà con nha Bối!',
-    'Bối ơi đủ gà con rồi! Teacher BiBi trao Cúp cho Bối nè, quá đã luôn!',
-    'Xong bài rồi Bối ơi! Hôm nay Bối học siêu năng lượng, nghỉ tay xíu rồi quẩy tiếp nha!'
+    'BÙM! Tuyệt vời Bối ơi!',
+    'Đủ gà rồi! Trao cúp Bối!',
+    'Xong bài rồi Bối ơi!'
   ],
   crying: [
-    'Khoan đã Bối! Teacher BiBi biết Bối biết từ này mà, bình tĩnh bấm lại nào!'
+    'Suýt đúng rồi Bối ơi!'
   ]
 };
 
 export const LUNA_LINES = {
   ready: [
-    'Suri ơi Suri à! Hôm nay trời nắng đẹp, Luna mới chỉnh chiếc nơ xinh xong là bay vô rủ Suri học liền nè!',
-    'Ê Suri ơi, hôm nay Suri có chuyện gì vui không kể Luna nghe với, xong mình ôn tiếng Anh nha!',
-    'Chào Suri nha! Đám mây kia mới nhắc Luna là tới giờ học rồi, vô nhanh không mặt trời chờ mỏi cổ đó!'
+    'Suri ơi! Học vui nha!',
+    'Hello Suri! Vô ôn bài nè!',
+    'Luna chờ Suri nãy giờ!'
   ],
   reading: [
-    'Từ này quen lắm luôn á Suri ơi, đọc to lên một cái là nhớ liền à!',
-    'Suri bí rồi hả? Lại gần đây Luna thì thầm nhỏ nhỏ gợi ý cho nè, đừng nói ai biết nha!'
+    'Luna thì thầm gợi ý Suri nè!',
+    'Từ này quen lắm, Suri ơi!'
   ],
   thinking: [
-    'Suri bí rồi hả? Lại gần đây Luna thì thầm nhỏ nhỏ gợi ý cho nè, đừng nói ai biết nha!',
-    'Từ này quen lắm luôn á Suri ơi, đọc to lên một cái là nhớ liền à!'
+    'Luna thì thầm gợi ý Suri nè!',
+    'Từ này quen lắm, Suri ơi!'
   ],
   focus: [
-    'Chào Suri nha! Đám mây kia mới nhắc Luna là tới giờ học rồi, vô nhanh không mặt trời chờ mỏi cổ đó!',
-    'Từ này quen lắm luôn á Suri ơi, đọc to lên một cái là nhớ liền à!'
+    'Suri ơi! Học vui nha!',
+    'Từ này quen lắm, Suri ơi!'
   ],
   determined: [
-    'Chưa trúng mất rồi Suri à, hít thở nhẹ một cái rồi thử lại với Luna nha!',
-    'Suri ơi Suri à! Hôm nay trời nắng đẹp, Luna mới chỉnh chiếc nơ xinh xong là bay vô rủ Suri học liền nè!'
+    'Suri thử lại lần nữa nha!',
+    'Nhìn kỹ xíu nè Suri!'
   ],
   combo: [
-    'Trời ơi Suri giỏi xỉu luôn á! Luna phải đi khoe với ông mặt trời mới được!',
-    'Đúng rồi nha Suri! Kiểu này chắc mấy bé gà con mê Suri lắm luôn đó!',
-    'Quá đỉnh luôn Suri ơi, Luna vui muốn nhảy tưng tưng trên mây luôn nè!',
-    'Ủa Suri nhớ bài siêu vậy? Bật mí bí kíp cho Luna với đi!'
+    'Suri giỏi xỉu luôn á!',
+    'Đúng rồi nha Suri!',
+    'Siêu quá Suri ơi!',
+    'Suri nhớ giỏi ghê!'
   ],
   confused: [
-    'Ui xíu nữa là đúng rồi Suri ơi! Đừng buồn nha, Luna ngồi đây chờ Suri chọn lại nè!',
-    'Hihi chắc hồi nãy Suri lỡ lo tám chuyện với Luna đúng không? Nhìn kỹ lại chọn đáp án đúng nha!',
-    'Chưa trúng mất rồi Suri à, hít thở nhẹ một cái rồi thử lại với Luna nha!'
+    'Suýt đúng rồi Suri ơi!',
+    'Suri thử lại lần nữa nha!',
+    'Nhìn kỹ xíu nè Suri!'
   ],
   retry: [
-    'Ui xíu nữa là đúng rồi Suri ơi! Đừng buồn nha, Luna ngồi đây chờ Suri chọn lại nè!',
-    'Chưa trúng mất rồi Suri à, hít thở nhẹ một cái rồi thử lại với Luna nha!'
+    'Suýt đúng rồi Suri ơi!',
+    'Suri thử lại lần nữa nha!'
   ],
   lateNight: [
-    'Ê Suri ơi, hôm nay Suri có chuyện gì vui không kể Luna nghe với, xong mình ôn tiếng Anh nha!',
-    'Suri ơi Suri à! Hôm nay trời nắng đẹp, Luna mới chỉnh chiếc nơ xinh xong là bay vô rủ Suri học liền nè!'
+    'Hello Suri! Vô ôn bài nè!',
+    'Luna chờ Suri nãy giờ!'
   ],
   trophy: [
-    'Suri ơi mở hộp quà nhanh lên! Tadaa — có một bé gà con siêu cưng dành cho Suri nè!',
-    'Chúc mừng Suri nha! Bé gà con này vào tủ cúp nằm chắc vui lắm luôn đó!'
+    'Tadaa! Gà con cho Suri nè!',
+    'Quà xinh của Suri đây!'
   ],
   crying: [
-    'Hu hu Suri ơi... bé gà con chạy mất tiêu rồi! Suri chơi lại cùng Luna để bắt bé khác nha!',
-    'Oa oa không chịu đâu, hôm nay chưa có gà con cho Suri... Đừng bỏ Luna nha, thử thêm một lượt nữa đi Suri!'
+    'Hu hu gà chạy mất rồi Suri!',
+    'Thử lại bắt gà nha Suri!'
   ]
 };
 

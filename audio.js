@@ -954,21 +954,30 @@ function probeIntroMp3Availability() {
 }
 probeIntroMp3Availability();
 
-function pickIntroVoice(theme) {
+function pickIntroVoice(role) {
   try {
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
 
-    if (theme === 'bibi') {
+    if (role === 'bibi-vi') {
+      // Teacher BiBi "Bối!": prefer Linh -> any vi-VN voice -> fallback Fred / Daniel
       const viVoices = voices.filter(v => /^vi/i.test(v.lang || ''));
-      const maleVi = viVoices.find(v => /(male|nam|minh|\ban\b|linh)/i.test(v.name || ''));
-      return maleVi || viVoices[0] || null;
+      const linh = viVoices.find(v => /linh/i.test(v.name || ''));
+      if (linh) return linh;
+      if (viVoices.length) return viVoices[0];
+      return voices.find(v => /(fred|daniel)/i.test(v.name || '')) || null;
     }
 
-    // Kitty Luna: prefer cute/natural female English voice
-    const enVoices = voices.filter(v => /^en(-|_)?(us|gb|au)/i.test(v.lang || ''));
-    const preferredNames = ['Samantha', 'Karen', 'Zira', 'Victoria', 'Google US English'];
+    if (role === 'bibi-en') {
+      const enVoices = voices.filter(v => /^en(-|_)?(us|gb)/i.test(v.lang || ''));
+      const friendlyMale = enVoices.find(v => /(fred|daniel|alex|aaron|google us english)/i.test(v.name || ''));
+      return friendlyMale || enVoices[0] || null;
+    }
+
+    // Kitty Luna "Hello Suri!": Samantha -> Karen -> Google US English -> any female English voice
+    const enVoices = voices.filter(v => /^en(-|_)?(us|gb)/i.test(v.lang || ''));
+    const preferredNames = ['Samantha', 'Karen', 'Google US English'];
     for (const pref of preferredNames) {
       const hit = enVoices.find(v => (v.name || '').toLowerCase().includes(pref.toLowerCase()));
       if (hit) return hit;
@@ -988,26 +997,51 @@ function speakIntroGreetingTts(theme) {
       synth.cancel();
     } catch (_) {}
 
-    const isLuna = theme === 'luna';
-    const u = new SpeechSynthesisUtterance(isLuna ? 'Hello Suri!' : 'Hello Bối!');
-    u.lang = isLuna ? 'en-US' : 'vi-VN';
-    u.pitch = isLuna ? 1.52 : 1.42;
-    u.rate = 1.1;
-    u.volume = 1;
+    if (theme === 'luna') {
+      const u = new SpeechSynthesisUtterance('Hello Suri!');
+      const chosen = pickIntroVoice('luna');
+      u.lang = (chosen && chosen.lang) ? chosen.lang : 'en-US';
+      if (chosen) u.voice = chosen;
+      u.pitch = 1.5;
+      u.rate = 1.08;
+      u.volume = 1;
 
-    const chosen = pickIntroVoice(theme);
-    if (chosen) {
-      u.voice = chosen;
-      if (chosen.lang) u.lang = chosen.lang;
+      activeSpeechUtterance = u;
+      window.__currentUtterance = u;
+      u.onend = u.onerror = () => {
+        if (activeSpeechUtterance === u) activeSpeechUtterance = null;
+        if (window.__currentUtterance === u) window.__currentUtterance = null;
+      };
+      synth.speak(u);
+      return;
     }
 
-    activeSpeechUtterance = u;
-    window.__currentUtterance = u;
-    u.onend = u.onerror = () => {
-      if (activeSpeechUtterance === u) activeSpeechUtterance = null;
-      if (window.__currentUtterance === u) window.__currentUtterance = null;
+    // Teacher BiBi: "Hello, Bối!" split into 2 sequential utterances so "Bối!" uses vi-VN properly
+    const u1 = new SpeechSynthesisUtterance('Hello,');
+    const enVoice = pickIntroVoice('bibi-en');
+    u1.lang = (enVoice && enVoice.lang) ? enVoice.lang : 'en-US';
+    if (enVoice) u1.voice = enVoice;
+    u1.pitch = 1.4;
+    u1.rate = 1.08;
+    u1.volume = 1;
+
+    const u2 = new SpeechSynthesisUtterance('Bối!');
+    const viVoice = pickIntroVoice('bibi-vi');
+    u2.lang = 'vi-VN';
+    if (viVoice) u2.voice = viVoice;
+    u2.pitch = 1.45;
+    u2.rate = 1.05;
+    u2.volume = 1;
+
+    activeSpeechUtterance = u2;
+    window.__currentUtterance = u2;
+    u2.onend = u2.onerror = () => {
+      if (activeSpeechUtterance === u2) activeSpeechUtterance = null;
+      if (window.__currentUtterance === u2) window.__currentUtterance = null;
     };
-    synth.speak(u);
+
+    synth.speak(u1);
+    synth.speak(u2);
   } catch (_) {
     // Fail silently if speechSynthesis is unsupported or blocked
   }
