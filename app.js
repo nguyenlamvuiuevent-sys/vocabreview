@@ -246,6 +246,12 @@ function showToast(msg) {
   }, 2800);
 }
 
+function shouldShowIpa(item) {
+  if (!item || !item.ipa) return false;
+  if (profile.kidMode) return false;
+  return String(item.level || '').toUpperCase() === 'ADULT';
+}
+
 function renderItemIcon(icon, sizeClass = 'text-xl', showFallback = false) {
   const val = String(icon || '').trim();
   const fallbackHtml = `<span class="w-8 h-8 rounded-xl bg-white border border-[#131313]/30 text-[#131313] inline-flex items-center justify-center shrink-0" aria-hidden="true">${SVG_ICONS.fallbackWord}</span>`;
@@ -1704,7 +1710,7 @@ function renderVocabList() {
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="selectable-text font-extrabold text-sm text-[#131313] word-wrap-safe">${escHtml(v.word)}</span>
-              ${v.ipa ? `<span class="selectable-text font-mono text-[11px] text-[#525252] word-wrap-safe">${escHtml(v.ipa)}</span>` : ''}
+              ${shouldShowIpa(v) ? `<span class="selectable-text font-mono text-[11px] text-[#525252] word-wrap-safe">${escHtml(v.ipa)}</span>` : ''}
               ${vLang === 'zh' ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5] text-white font-mono text-[10px] font-bold">ZH</span>` : ''}
               <span class="px-1.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] font-mono text-[10px] font-bold">S${v.srs || 1}</span>
               ${(v.wrongCount || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5]/15 text-[#1C46F5] font-mono text-[10px] font-bold">×${v.wrongCount}</span>` : ''}
@@ -1820,7 +1826,7 @@ function printVocabA4(mode = 'worksheet') {
     <tr>
       <td style="text-align:center;font-weight:700">${i + 1}</td>
       <td><b>${escHtml(v.word)}</b>${v.lang === 'zh' ? ' <span style="font-size:9px">[ZH]</span>' : ''}</td>
-      <td style="font-family:'IBM Plex Mono',monospace;font-size:10px">${escHtml(v.ipa || '')}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:10px">${shouldShowIpa(v) ? escHtml(v.ipa) : ''}</td>
       <td><span class="print-blank"></span></td>
       <td>${blankForPrint(v.example, v.word)}</td>
     </tr>`).join('');
@@ -2445,7 +2451,7 @@ function renderQ() {
         : mod === 3
         ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-5 sm:px-7 py-4 sm:py-5 text-center space-y-1.5 max-w-full w-full">
             <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
-            ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+            ${shouldShowIpa(item) ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
           </div>`
         : `<div data-smart-audio="example" data-no-tap-next="true" role="button" tabindex="0" aria-label="Nghe câu ví dụ (chạm 2 lần để nghe chậm 0.75x)"
             class="smart-audio-trigger bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-4 sm:p-6 text-left max-w-xl w-full">
@@ -2474,7 +2480,7 @@ function renderQ() {
           <div class="q-prompt-box">
             <div class="space-y-1">
               <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>
-              ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+              ${shouldShowIpa(item) ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
             </div>
           </div>
           <div id="spell-slots" class="min-h-[58px] bg-[#F7F7F7] border-[1.5px] border-dashed border-[#131313] rounded-2xl p-2.5 flex flex-wrap justify-center items-center gap-2"></div>
@@ -2565,7 +2571,7 @@ function renderQ() {
                 ${renderItemIcon(item.icon, 'text-2xl')}
                 <div class="selectable-text neo-display kid-word vocab-word-fit-lg text-[#131313]">${escHtml(item.word)}</div>
               </div>
-              ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+              ${shouldShowIpa(item) ? `<div class="selectable-text kid-ipa font-mono text-xs sm:text-sm text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
               <div class="selectable-text text-sm font-bold text-[#131313] word-wrap-safe">${escHtml(item.meaning)}</div>
             </div>
           </div>
@@ -2622,7 +2628,7 @@ function renderQ() {
                   ${renderItemIcon(item.icon, 'text-3xl')}
                   <div class="selectable-text neo-display kid-word vocab-word-fit-lg text-[#131313]">${escHtml(item.word)}</div>
                 </div>
-                ${item.ipa ? `<div class="selectable-text kid-ipa font-mono text-sm sm:text-base text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
+                ${shouldShowIpa(item) ? `<div class="selectable-text kid-ipa font-mono text-sm sm:text-base text-[#525252] word-wrap-safe">${escHtml(item.ipa)}</div>` : ''}
                 <div class="pt-1">${renderSpeakerPair(item.word, item.lang, true)}</div>
               </div>
               <!-- Back: Meaning + Example + single smart speaker -->
@@ -2800,7 +2806,7 @@ function triggerProgressiveHint() {
     const mask = buildStep1WordMask(item.word, itemLang);
     const alreadyShowsSentence = [4, 5, 6, 10].includes(q.mod);
     const contextHtml = alreadyShowsSentence
-      ? `<span class="px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono text-xs font-bold text-[#131313]">${escHtml(item.ipa || item.meaning)}</span>`
+      ? `<span class="px-3 py-1 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] font-mono text-xs font-bold text-[#131313]">${escHtml(shouldShowIpa(item) ? item.ipa : item.meaning)}</span>`
       : `<span class="px-3 py-1.5 rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-bold text-[#131313] text-left leading-snug max-w-full word-wrap-safe">"${blankWordInSentence(item.example, item.word)}"</span>`;
     if (alreadyShowsSentence) speak(item.word, 1, itemLang);
     if (hintBar) {
@@ -3109,7 +3115,7 @@ function applyAnswerOutcome(q, ok, userVal, ansVal) {
       ok: true,
       title: combo >= 3 ? `Combo x${combo}!` : 'Đúng!',
       xpText: xpLabel,
-      sub: `${q.item.word}${q.item.ipa ? ` (${q.item.ipa})` : ''}: ${q.item.meaning}`,
+      sub: `${q.item.word}${shouldShowIpa(q.item) ? ` (${q.item.ipa})` : ''}: ${q.item.meaning}`,
       item: q.item,
       activeQuality: 3,
       mascotQuote: '',

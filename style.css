@@ -2066,7 +2066,7 @@ body.kid-mode .kid-sentence {
   line-height: 1.5 !important;
 }
 body.kid-mode .kid-ipa {
-  font-size: 1.1rem !important;
+  display: none !important;
 }
 body.kid-mode .mcq-btn {
   padding: 1.05rem 1.2rem !important;
