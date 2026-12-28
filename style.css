@@ -14,7 +14,7 @@ html, body {
   overscroll-behavior-x: none;
   background-color: var(--bg);
   color: var(--ink);
-  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -166,17 +166,17 @@ input, textarea, .selectable-text {
 }
 
 .neo-display {
-  font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Baloo 2', 'Quicksand', sans-serif;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  letter-spacing: -0.01em;
+  line-height: 1.28;
 }
 
 .micro-label {
-  font-family: 'IBM Plex Mono', 'Be Vietnam Pro', ui-monospace, monospace;
+  font-family: 'Quicksand', 'IBM Plex Mono', sans-serif;
   font-size: 11px;
   line-height: 1.35;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
@@ -2178,11 +2178,19 @@ html[data-theme="luna"] {
 html[data-theme] body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: 'Nunito', 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+  font-synthesis-weight: none;
 }
 
 html[data-theme] .neo-display {
-  font-family: 'Lexend', 'Nunito', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Baloo 2', 'Quicksand', sans-serif;
+}
+
+html[data-theme] .mascot-bubble,
+html[data-theme] .splash-bubble,
+html[data-theme] #rep-mascot-quote,
+html[data-theme] #fb-mascot-line {
+  font-family: 'Mali', 'Quicksand', cursive, sans-serif;
 }
 
 html[data-theme] .ios-safe-top-bar {
