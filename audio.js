@@ -932,3 +932,106 @@ export function speak(txt, customRate = null, lang = null, isAutoPlay = false) {
   // Layer 2 (Synchronous): instant iOS-safe SpeechSynthesis
   fallbackToTTS();
 }
+
+// ---- Theme-Switch / Welcome Intro Voice Greetings (Teacher BiBi & Kitty Luna) ----
+const INTRO_MP3_URLS = {
+  bibi: './assets/bibi-hello-boi.mp3',
+  luna: './assets/luna-hello-suri.mp3'
+};
+const introMp3State = { bibi: 'unknown', luna: 'unknown' };
+
+function probeIntroMp3Availability() {
+  if (typeof fetch !== 'function') return;
+  ['bibi', 'luna'].forEach(key => {
+    fetch(INTRO_MP3_URLS[key], { method: 'HEAD' })
+      .then(res => { introMp3State[key] = res && res.ok ? 'ok' : 'missing'; })
+      .catch(() => { introMp3State[key] = 'missing'; });
+  });
+}
+probeIntroMp3Availability();
+
+function pickIntroVoice(theme) {
+  try {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+
+    if (theme === 'bibi') {
+      const viVoices = voices.filter(v => /^vi/i.test(v.lang || ''));
+      const maleVi = viVoices.find(v => /(male|nam|minh|\ban\b|linh)/i.test(v.name || ''));
+      return maleVi || viVoices[0] || null;
+    }
+
+    // Kitty Luna: prefer cute/natural female English voice
+    const enVoices = voices.filter(v => /^en(-|_)?(us|gb|au)/i.test(v.lang || ''));
+    const preferredNames = ['Samantha', 'Karen', 'Zira', 'Victoria', 'Google US English'];
+    for (const pref of preferredNames) {
+      const hit = enVoices.find(v => (v.name || '').toLowerCase().includes(pref.toLowerCase()));
+      if (hit) return hit;
+    }
+    const femaleEn = enVoices.find(v => /(female|woman|girl|samantha|karen|zira|victoria|moira|tessa|fiona|ava|allison|susan|jenny|aria)/i.test(v.name || ''));
+    return femaleEn || enVoices[0] || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function speakIntroGreetingTts(theme) {
+  try {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+    const synth = window.speechSynthesis;
+    try {
+      synth.cancel();
+    } catch (_) {}
+
+    const isLuna = theme === 'luna';
+    const u = new SpeechSynthesisUtterance(isLuna ? 'Hello Suri!' : 'Hello Bối!');
+    u.lang = isLuna ? 'en-US' : 'vi-VN';
+    u.pitch = isLuna ? 1.52 : 1.42;
+    u.rate = 1.1;
+    u.volume = 1;
+
+    const chosen = pickIntroVoice(theme);
+    if (chosen) {
+      u.voice = chosen;
+      if (chosen.lang) u.lang = chosen.lang;
+    }
+
+    activeSpeechUtterance = u;
+    window.__currentUtterance = u;
+    u.onend = u.onerror = () => {
+      if (activeSpeechUtterance === u) activeSpeechUtterance = null;
+      if (window.__currentUtterance === u) window.__currentUtterance = null;
+    };
+    synth.speak(u);
+  } catch (_) {
+    // Fail silently if speechSynthesis is unsupported or blocked
+  }
+}
+
+export function playIntroVoiceGreeting(theme = 'bibi', fromUserGesture = true) {
+  try {
+    if (!audioConfig.isSoundEnabled()) return;
+    const safeTheme = theme === 'luna' ? 'luna' : 'bibi';
+    const mp3Url = INTRO_MP3_URLS[safeTheme];
+
+    if (fromUserGesture) {
+      unlockAudio(introMp3State[safeTheme] === 'ok');
+    }
+
+    const reqId = ++ttsRequestSeq;
+    const fallbackFn = () => speakIntroGreetingTts(safeTheme);
+
+    if (introMp3State[safeTheme] === 'missing') {
+      fallbackFn();
+      return;
+    }
+
+    playMp3UrlSync(mp3Url, false, reqId, () => {
+      introMp3State[safeTheme] = 'missing';
+      fallbackFn();
+    });
+  } catch (_) {
+    // Fail silently without blocking intro animation
+  }
+}

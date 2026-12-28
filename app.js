@@ -61,7 +61,8 @@ import {
   stopAllSpeech,
   prefetchDictionaryAudio,
   prefetchUpcomingWords,
-  speak
+  speak,
+  playIntroVoiceGreeting
 } from './audio.js';
 
 import {
@@ -583,6 +584,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     void overlay.offsetWidth;
     overlay.classList.add('is-b4');
     playSplashJingle3Track();
+    playIntroVoiceGreeting(rewards.selectedTheme, true);
     launchSplashConfetti();
     launchFireworks({ theme: rewards.selectedTheme, intensity: 'mini' });
     const svg = frogSlot.querySelector('.frog-svg');
@@ -638,6 +640,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
     playSplashJingle3Track();
+    playIntroVoiceGreeting(rewards.selectedTheme, isReplay);
   }, 1480));
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
