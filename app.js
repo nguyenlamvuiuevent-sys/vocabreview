@@ -88,7 +88,8 @@ import {
 
 import {
   renderBrandIconSvg,
-  renderGiftBoxSvg
+  renderGiftBoxSvg,
+  renderMedalSvg
 } from './mascots-kids.js';
 
 import { launchFireworks } from './fireworks.js';
@@ -400,7 +401,7 @@ function launchKidStageConfetti() {
   if (!layer) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   layer.innerHTML = '';
-  const colors = ['#D2FF52', '#1C46F5', '#FFD84D', '#8CEB34', '#FFFFFF'];
+  const colors = ['#FFD84D', '#4D96FF', '#FF6FAE', '#FFEAF3', '#FFFFFF'];
   const frag = Array.from({ length: 18 }, (_, i) => {
     const dx = Math.round((Math.random() - 0.5) * 260);
     const dy = Math.round(-45 - Math.random() * 80);
@@ -433,7 +434,7 @@ function launchSplashConfetti() {
   if (!layer) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // 20 Neo-Editorial 3D geometric confetti pieces in strict 4 brand colors (Deep Cobalt, #CCFF00, White, #111111)
-  const colors = ['#CCFF00', '#FFFFFF', '#102B9E', '#111111'];
+  const colors = ['#FFD84D', '#FFFFFF', '#4D96FF', '#FF6FAE'];
   layer.innerHTML = Array.from({ length: 20 }, (_, i) => {
     const angle = (-Math.PI * 0.94) + (Math.PI * 0.88 * (i / 19)) + (Math.random() - 0.5) * 0.14;
     const speed = 82 + (i % 5) * 20;
@@ -741,9 +742,11 @@ function renderHearts() {
     wrap.innerHTML = '';
     return;
   }
+  const activeColor = rewards.selectedTheme === 'luna' ? '#FF6FAE' : '#F59E0B';
+  const inactiveColor = rewards.selectedTheme === 'luna' ? 'rgba(90,58,74,0.28)' : 'rgba(74,59,31,0.28)';
   wrap.innerHTML = Array.from({ length: 5 }, (_, i) => {
     const active = i < hearts;
-    return `<svg width="12" height="12" viewBox="0 0 24 24" fill="${active ? '#D2FF52' : 'none'}" stroke="${active ? '#D2FF52' : 'rgba(255,255,255,0.4)'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+    return `<svg width="12" height="12" viewBox="0 0 24 24" fill="${active ? activeColor : 'none'}" stroke="${active ? activeColor : inactiveColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
   }).join('');
 }
 
@@ -919,6 +922,10 @@ function saveProfile() {
 
 function loadState() {
   profile = loadProfileStorage();
+  if (profile.langFilter === 'zh') {
+    profile.langFilter = 'ALL';
+    saveProfileStorage(profile);
+  }
   rewards = loadRewardsStorage();
   applyKidsTheme(rewards.selectedTheme, false);
   renderRewardsUI();
@@ -940,7 +947,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   const isLuna = safeTheme === 'luna';
   const appName = isLuna ? 'Kitty Luna' : 'Teacher Bibi';
   document.title = `${appName} — LVUP! English Review`;
-  document.getElementById('meta-theme-color')?.setAttribute('content', isLuna ? '#FFEAF3' : '#FFE869');
+  document.getElementById('meta-theme-color')?.setAttribute('content', isLuna ? '#FFEAF3' : '#FFD84D');
 
   const brandLogo = document.getElementById('brand-logo-slot');
   if (brandLogo) brandLogo.innerHTML = renderBrandIconSvg(safeTheme, 36);
@@ -955,10 +962,17 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
     splashTitle.setAttribute('aria-label', appName);
   }
 
+  // Mini SVG avatars inside Game-Style Settings Drawer
+  const setBibiAv = document.getElementById('settings-bibi-avatar');
+  if (setBibiAv && !setBibiAv.innerHTML) setBibiAv.innerHTML = renderBrandIconSvg('bibi', 42);
+  const setLunaAv = document.getElementById('settings-luna-avatar');
+  if (setLunaAv && !setLunaAv.innerHTML) setLunaAv.innerHTML = renderBrandIconSvg('luna', 42);
+
   document.getElementById('hud-theme-bibi')?.setAttribute('aria-pressed', String(!isLuna));
   document.getElementById('hud-theme-luna')?.setAttribute('aria-pressed', String(isLuna));
 
   setMascotTheme(safeTheme);
+  renderHearts();
   if (persist) {
     saveRewardsStorage(rewards);
     sfxPop();
@@ -988,32 +1002,39 @@ function renderRewardsUI() {
   const settingsBadge = document.getElementById('settings-rewards-badge');
   if (settingsBadge) settingsBadge.textContent = `${chicks}/10 · ${trophies} Cúp`;
 
-  // Modal contents
+  // Multi-Tier Display Cabinet contents
   const progTxt = document.getElementById('rewards-progress-txt');
   if (progTxt) progTxt.textContent = `${chicks} / 10`;
   const progFill = document.getElementById('rewards-progress-fill');
   if (progFill) progFill.style.transform = `scaleX(${Math.min(1, chicks / 10)})`;
 
-  const grid = document.getElementById('rewards-chick-grid');
-  if (grid) {
-    grid.innerHTML = Array.from({ length: 10 }, (_, idx) => {
-      const filled = idx < displayProgress;
-      return `<div class="chick-slot ${filled ? 'is-filled' : ''}" aria-label="${filled ? 'Đã có gà con' : 'Ô trống'}">${filled ? SVG_ICONS.chick(32) : `<span class="text-[11px] font-mono font-bold opacity-35">${idx + 1}</span>`}</div>`;
-    }).join('');
-  }
-
-  const bigTrophy = document.getElementById('rewards-trophy-big-icon');
-  if (bigTrophy) bigTrophy.innerHTML = SVG_ICONS.trophy(28);
   const trophyCountEl = document.getElementById('rewards-trophy-count');
   if (trophyCountEl) trophyCountEl.textContent = `${trophies} Cúp`;
 
-  const trophyBadges = document.getElementById('rewards-trophy-badges');
-  if (trophyBadges) {
-    const shown = Math.min(5, trophies);
-    trophyBadges.innerHTML = shown > 0
-      ? Array.from({ length: shown }, () => SVG_ICONS.trophy(20)).join('') + (trophies > 5 ? `<span class="text-xs font-extrabold">+${trophies - 5}</span>` : '')
-      : '<span class="text-[11px] font-bold opacity-50">Chưa có cúp</span>';
+  // Tier 1: Trophies & Medals Showcase Shelf (5 collectible spots)
+  const trophyShelf = document.getElementById('rewards-trophy-shelf');
+  if (trophyShelf) {
+    trophyShelf.innerHTML = Array.from({ length: 5 }, (_, idx) => {
+      const unlocked = idx < trophies;
+      const isMedalSlot = idx % 2 === 1;
+      const iconHtml = isMedalSlot
+        ? renderMedalSvg(34, !unlocked)
+        : SVG_ICONS.trophy(34);
+      return `<div class="cabinet-slot ${unlocked ? 'is-filled' : 'is-locked'}" title="${unlocked ? (isMedalSlot ? 'Huy chương đã mở khóa' : 'Cúp vàng đã mở khóa') : 'Chưa mở khóa'}">${iconHtml}</div>`;
+    }).join('');
   }
+
+  // Tier 2 & 3: 10 Chicken Figurines across 2 wooden/pastel shelves (5 per shelf)
+  const renderChickSlots = (startIdx, count) => Array.from({ length: count }, (_, offset) => {
+    const idx = startIdx + offset;
+    const filled = idx < displayProgress;
+    return `<div class="cabinet-slot ${filled ? 'is-filled' : 'is-locked'}" aria-label="${filled ? 'Đã có gà con' : 'Ô trống'}">${SVG_ICONS.chick(32)}</div>`;
+  }).join('');
+
+  const shelf1 = document.getElementById('rewards-chick-shelf-1');
+  if (shelf1) shelf1.innerHTML = renderChickSlots(0, 5);
+  const shelf2 = document.getElementById('rewards-chick-shelf-2');
+  if (shelf2) shelf2.innerHTML = renderChickSlots(5, 5);
 
   const exBtn = document.getElementById('btn-exchange-trophy');
   if (exBtn) {
@@ -1304,25 +1325,29 @@ function parseRawEntry(rawLine, lang = 'en') {
   let manualMeaning = '';
   let manualIpa = '';
 
-  // Support "word: meaning" or "word - meaning"
+  // Support "word: meaning", "word | meaning", or "word - meaning"
   const colonIdx = noNum.indexOf(':') > 0 ? noNum.indexOf(':') : noNum.indexOf('：');
+  const pipeIdx = noNum.indexOf('|');
   const dashMatch = noNum.match(/\s+[–—-]\s+/);
   if (colonIdx > 0) {
     wordPart = noNum.slice(0, colonIdx);
     manualMeaning = noNum.slice(colonIdx + 1).trim();
+  } else if (pipeIdx > 0) {
+    wordPart = noNum.slice(0, pipeIdx);
+    manualMeaning = noNum.slice(pipeIdx + 1).trim();
   } else if (dashMatch && dashMatch.index > 0) {
     wordPart = noNum.slice(0, dashMatch.index);
     manualMeaning = noNum.slice(dashMatch.index + dashMatch[0].length).trim();
   }
 
-  // Optional inline Pinyin/IPA in parentheses or brackets: "你好 (nǐ hǎo)"
+  // Optional inline IPA in parentheses or brackets
   const parenMatch = wordPart.match(/[\(\[]([^\)\]]+)[\)\]]/);
   if (parenMatch) {
     manualIpa = parenMatch[1].trim();
     wordPart = wordPart.replace(parenMatch[0], '').trim();
   }
 
-  const detectedLang = lang === 'zh' || isCjk(wordPart) ? 'zh' : 'en';
+  const detectedLang = 'en';
   const word = cleanRawWord(wordPart, detectedLang);
   if (!word) return null;
   return { word, manualMeaning, manualIpa, lang: detectedLang };
@@ -1427,7 +1452,7 @@ function splitBulkInput(rawText) {
   for (const line of lines) {
     const t = line.trim();
     if (!t) continue;
-    if (t.includes(':') || t.includes('：') || /\s+[–—-]\s+/.test(t)) {
+    if (t.includes(':') || t.includes('：') || t.includes('|') || /\s+[–—-]\s+/.test(t)) {
       rawTokens.push(t);
     } else {
       t.split(/[,，]/).forEach(part => {
@@ -1472,14 +1497,14 @@ async function bulkAdd() {
     });
     ta.value = '';
     if (added > 0 && duplicates > 0) showToast(`+${added} từ · Bỏ qua ${duplicates} trùng.`);
-    else if (added > 0) showToast(`+${added} từ (${importLang.toUpperCase()}).`);
+    else if (added > 0) showToast(`Đã thêm +${added} từ mới!`);
     else if (duplicates > 0) showToast(`Trùng ${duplicates} từ.`);
   } finally {
     isAddingWords = false;
     btn.disabled = false;
     if (qBtn) qBtn.disabled = false;
     if (qInp) qInp.disabled = false;
-    btn.innerHTML = `<span>Thêm loạt</span>`;
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>+ Thêm từ</span>`;
   }
 }
 
@@ -1727,7 +1752,7 @@ function openDrawer(focusQuick = false) {
   renderTagChips();
   renderVocabList();
   openAnimatedModal('vocab-modal');
-  if (focusQuick) setTimeout(() => document.getElementById('quick-word')?.focus(), 140);
+  if (focusQuick) setTimeout(() => document.getElementById('bulk-words')?.focus(), 140);
 }
 
 function closeDrawer() {
@@ -1985,13 +2010,14 @@ function buildSessionList(customItems = null) {
   const list = [];
   let prevMod = -1;
   let prevWordId = null;
-  const allMods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const allMods = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11];
   let modBag = [];
 
   for (let i = 0; i < count; i++) {
     let chosenMod;
     if (mod !== 'ALL') {
-      chosenMod = Number(mod) || 1;
+      const parsedMod = Number(mod) || 1;
+      chosenMod = parsedMod === 4 ? 3 : parsedMod;
     } else {
       if (!modBag.length) {
         modBag = [...allMods].sort(() => Math.random() - 0.5);
@@ -2001,7 +2027,7 @@ function buildSessionList(customItems = null) {
       }
       chosenMod = modBag.shift();
       if (chosenMod === prevMod) {
-        chosenMod = (chosenMod % 11) + 1;
+        chosenMod = allMods[(allMods.indexOf(chosenMod) + 1) % allMods.length];
       }
     }
     prevMod = chosenMod;
@@ -2104,9 +2130,10 @@ function tryRestoreActiveSession() {
       .map(entry => {
         const item = byId.get(String(entry.itemId));
         if (!item) return null;
+        const rawMod = Math.min(11, Math.max(1, Number(entry.mod) || 1));
         return {
           num: Number(entry.num) || 1,
-          mod: Math.min(11, Math.max(1, Number(entry.mod) || 1)),
+          mod: rawMod === 4 ? 3 : rawMod,
           item,
           isRetry: Boolean(entry.isRetry),
           _requeued: Boolean(entry._requeued)
@@ -2443,26 +2470,6 @@ function renderQ() {
               class="neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs font-extrabold cursor-pointer">
               Kiểm tra
             </button>
-          </div>
-        </div>`;
-    } else if (mod === 4) {
-      const blankHtml = blankWordInSentence(item.example, item.word);
-      const opts = opts4(item, 'word');
-      nextHtml = `
-        <div class="w-full max-w-2xl space-y-4 sm:space-y-5 text-center">
-          <div class="q-prompt-box">
-            <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl p-4 sm:p-6 text-left space-y-1.5 w-full">
-              <p class="selectable-text kid-sentence font-bold text-base sm:text-xl text-[#131313] leading-relaxed word-wrap-safe">"${blankHtml}"</p>
-              <p class="selectable-text text-xs sm:text-sm font-bold text-[#1C46F5] word-wrap-safe">${escHtml(item.meaning)}</p>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            ${opts.map((o, idx) => `
-              <button type="button" data-qkey="${KEYS[idx]}" data-action="press-choice" data-val="${escHtml(o)}" data-ans="${escHtml(item.word)}"
-                class="mcq-btn neo-btn bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-3.5 sm:p-4 font-bold text-sm sm:text-base text-left flex items-center gap-3 cursor-pointer min-w-0">
-                <span class="kbd-hint kid-hide hidden sm:flex w-7 h-7 rounded-lg bg-[#131313] text-[#D2FF52] font-mono text-xs font-bold items-center justify-center shrink-0">${KEYS[idx]}</span>
-                <span class="text-[#131313] word-wrap-safe min-w-0">${escHtml(o)}</span>
-              </button>`).join('')}
           </div>
         </div>`;
     } else if (mod === 5 || mod === 6) {

@@ -1,13 +1,13 @@
 {
-  "name": "LVUP! — Lam Vu's English Lab",
+  "name": "Teacher Bibi & Kitty Luna — LVUP!",
   "short_name": "LVUP!",
-  "description": "Ứng dụng ôn từ vựng thông minh EN/ZH với SRS, Flashcard và 11 dạng bài tập.",
+  "description": "Ứng dụng ôn từ vựng tiếng Anh thông minh với SRS, Flashcard và 10 dạng bài tập.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F7F7F7",
-  "theme_color": "#1C46F5",
+  "background_color": "#FFFDF0",
+  "theme_color": "#FFD84D",
   "icons": [
     {
       "src": "icon.png",
