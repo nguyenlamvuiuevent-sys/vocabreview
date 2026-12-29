@@ -288,8 +288,13 @@ export function renderBibiMascot(state = 'thinking', idPrefix = '', variant = 'i
         </g>
       </g>
 
-      <!-- Expressive Hand-Drawn FX Layer -->
+      <!-- Expressive Hand-Drawn FX Layer + Speaking Sound Waves -->
       <g class="g-fx">
+        <g class="mascot-speech-waves" aria-hidden="true">
+          <path class="sw-1" d="M111 50 Q117 56 111 62" stroke="${ink}" stroke-width="2.3" stroke-linecap="round" fill="none" />
+          <path class="sw-2" d="M117 45 Q125 56 117 67" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" fill="none" />
+          <path class="sw-3" d="M123 40 Q133 56 123 72" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" fill="none" />
+        </g>
         ${isConfused ? `
           <g class="mascot-sweat-q" transform="translate(100, 18)">
             <path d="M6 2 C11 2, 13 6, 9 9 C7 10.5, 7 12, 7 13.5" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none" />
@@ -459,6 +464,11 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
       </g>
 
       <g class="g-fx">
+        <g class="mascot-speech-waves" aria-hidden="true">
+          <path class="sw-1" d="M112 56 Q118 62 112 68" stroke="${ink}" stroke-width="2.3" stroke-linecap="round" fill="none" />
+          <path class="sw-2" d="M118 51 Q126 62 118 73" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" fill="none" />
+          <path class="sw-3" d="M124 46 Q134 62 124 78" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" fill="none" />
+        </g>
         ${isConfused ? `
           <g class="mascot-sweat-q" transform="translate(102, 22)">
             <path d="M6 2 C11 2, 13 6, 9 9 C7 10.5, 7 12, 7 13.5" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none" />
@@ -528,14 +538,16 @@ export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 
 
         <!-- Sporty Tilted Red Baseball Cap (Playful Boy Monkey Accessory) -->
         <g transform="translate(68, 30) rotate(-10)">
-          <!-- Cap Dome -->
-          <path d="M-24 6 C-24 -12, 24 -12, 24 6 Z" fill="#E63946" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" />
-          <!-- Top Cap Button -->
-          <circle cx="0" cy="-9" r="3.2" fill="#B91C1C" stroke="${ink}" stroke-width="1.8" />
-          <!-- Cute White Sporty Badge Dot on Front -->
-          <circle cx="-4" cy="-1" r="3.4" fill="#FFFDF5" />
-          <!-- Cap Brim (Visor tilted to the right) -->
-          <path d="M-24 5 C-8 2, 16 1, 34 6 C32 12, 14 11, -22 9 Z" fill="#B91C1C" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" />
+          <g class="paimon-cap">
+            <!-- Cap Dome -->
+            <path d="M-24 6 C-24 -12, 24 -12, 24 6 Z" fill="#E63946" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" />
+            <!-- Top Cap Button -->
+            <circle cx="0" cy="-9" r="3.2" fill="#B91C1C" stroke="${ink}" stroke-width="1.8" />
+            <!-- Cute White Sporty Badge Dot on Front -->
+            <circle cx="-4" cy="-1" r="3.4" fill="#FFFDF5" />
+            <!-- Cap Brim (Visor tilted to the right) -->
+            <path d="M-24 5 C-8 2, 16 1, 34 6 C32 12, 14 11, -22 9 Z" fill="#B91C1C" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" />
+          </g>
         </g>
 
         <!-- Expressions: Eyes + Blush + Mouth -->
@@ -579,6 +591,14 @@ export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 
         <!-- Right Arm -->
         <g class="g-hand-right">
           <path d="M94 88 C106 89, 111 98, 103 104 C98 107, 92 101, 92 96" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
+        </g>
+      </g>
+
+      <g class="g-fx">
+        <g class="mascot-speech-waves" aria-hidden="true">
+          <path class="sw-1" d="M113 54 Q119 60 113 66" stroke="${ink}" stroke-width="2.3" stroke-linecap="round" fill="none" />
+          <path class="sw-2" d="M119 49 Q127 60 119 71" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" fill="none" />
+          <path class="sw-3" d="M125 44 Q135 60 125 76" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" fill="none" />
         </g>
       </g>
     </svg>

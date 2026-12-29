@@ -899,6 +899,12 @@ export function speak(txt, customRate = null, lang = null, isAutoPlay = false) {
   const reqId = ++ttsRequestSeq;
   stopAllSpeech();
 
+  // Notify active mascots to animate rhythmic speaking + hand-drawn sound waves
+  try {
+    const estMs = Math.max(700, Math.min(2600, Math.round((rawText.length * 75) / Math.max(0.65, effectiveRate))));
+    window.dispatchEvent(new CustomEvent('4lingo:speaking', { detail: { durationMs: estMs } }));
+  } catch (_) {}
+
   const fallbackToTTS = () => speakTTS(rawText, isSlow, targetLang, reqId);
 
   // Layer 1 (Synchronous — ZERO await): play immediately if MP3 was already pre-fetched

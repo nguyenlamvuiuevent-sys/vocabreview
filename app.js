@@ -1364,6 +1364,48 @@ function renderMascotAmbient(theme = 'bibi') {
 }
 
 // ---- Kids Themes (Default LVUP!, Teacher BiBi & Kitty Luna) & Chick-to-Trophy Rewards ----
+let mascotSpeakAnimTimer = null;
+function triggerVisibleMascotsSpeaking(durationMs = 1100) {
+  const svgs = [
+    document.querySelector('#hub-mascot-slot .frog-svg'),
+    document.querySelector('#global-mascot-slot .frog-svg')
+  ].filter(Boolean);
+  if (!svgs.length) return;
+  if (mascotSpeakAnimTimer) clearTimeout(mascotSpeakAnimTimer);
+  svgs.forEach(svg => {
+    svg.classList.add('is-speaking');
+    triggerMascotLipSync(svg, Math.max(3, Math.round(durationMs / 170)), 110);
+  });
+  mascotSpeakAnimTimer = setTimeout(() => {
+    svgs.forEach(svg => svg.classList.remove('is-speaking'));
+    mascotSpeakAnimTimer = null;
+  }, Math.max(600, Number(durationMs) || 1100));
+}
+
+function spawnMascotSvgBurst(anchorEl, count = 5) {
+  if (!anchorEl) return;
+  const host = anchorEl.parentElement || anchorEl;
+  const icons = [ICONS.sparkle(15), ICONS.heart(14), ICONS.star(15)];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'mascot-tap-fx-particle';
+    const ang = (-145 + (i * (110 / Math.max(1, count - 1)))) * (Math.PI / 180);
+    const dist = 48 + Math.random() * 28;
+    p.style.setProperty('--tx', `${Math.round(Math.cos(ang) * dist)}px`);
+    p.style.setProperty('--ty', `${Math.round(Math.sin(ang) * dist - 18)}px`);
+    p.style.setProperty('--tdel', `${i * 40}ms`);
+    p.innerHTML = icons[i % icons.length];
+    host.appendChild(p);
+    setTimeout(() => p.remove(), 760);
+  }
+}
+
+window.addEventListener('4lingo:speaking', e => {
+  triggerVisibleMascotsSpeaking(e?.detail?.durationMs || 1100);
+});
+
+let hubTapReactionIdx = 0;
+
 function applyKidsTheme(theme = 'bibi', persist = true) {
   const prevTheme = rewards.selectedTheme;
   const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
@@ -1416,6 +1458,14 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   renderMascotAmbient(safeTheme);
   renderProfile();
   renderHearts();
+  const hubMascot = document.getElementById('hub-mascot-slot');
+  if (hubMascot) {
+    hubMascot.classList.remove('is-theme-spring');
+    void hubMascot.offsetWidth;
+    hubMascot.classList.add('is-theme-spring');
+    setTimeout(() => hubMascot.classList.remove('is-theme-spring'), 620);
+    if (changed) spawnMascotSvgBurst(hubMascot, 5);
+  }
   if (persist) {
     saveRewardsStorage(rewards);
     if (changed) {
@@ -4660,11 +4710,15 @@ function bindStaticAndDelegatedEvents() {
       }
     } else if (action === 'tap-hub-mascot') {
       const frame = document.getElementById('hub-mascot-slot');
+      const reactions = ['is-tap-hop', 'is-tap-spin', 'is-tap-wave'];
+      const chosen = reactions[hubTapReactionIdx % reactions.length];
+      hubTapReactionIdx++;
       if (frame) {
-        frame.classList.remove('is-hopped');
+        frame.classList.remove('is-hopped', 'is-tap-hop', 'is-tap-spin', 'is-tap-wave');
         void frame.offsetWidth;
-        frame.classList.add('is-hopped');
-        setTimeout(() => frame.classList.remove('is-hopped'), 560);
+        frame.classList.add(chosen);
+        spawnMascotSvgBurst(frame, 5);
+        setTimeout(() => frame.classList.remove(chosen), 640);
       }
       sfxRibbit();
       const qEl = document.getElementById('hub-mascot-quote');

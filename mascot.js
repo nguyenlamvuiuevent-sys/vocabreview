@@ -266,6 +266,13 @@ export function _legacyRenderFrogMascot(state = 'thinking', idPrefix = '', varia
         <!-- Cute rounded frog head with M-eye domes -->
         <path d="M40 60 C38 40 61 36 64 49 Q70 51 76 49 C79 36 102 40 100 60 C105 69 98 81 70 81 C42 81 35 69 40 60 Z"
           fill="#8CEB34" stroke="#131313" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Ferb's Cute 2-Leaf Green Sprout (Sways in the breeze!) -->
+        <g class="ferb-sprout">
+          <path d="M70 49 Q70 39 70 34" stroke="#2E6F20" stroke-width="3" stroke-linecap="round" />
+          <path d="M70 36 C64 28, 56 30, 58 37 C60 41, 67 40, 70 36 Z" fill="#A3E635" stroke="#131313" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M70 35 C76 27, 84 29, 82 36 C80 40, 73 39, 70 35 Z" fill="#84CC16" stroke="#131313" stroke-width="2.2" stroke-linejoin="round" />
+        </g>
         <ellipse cx="70" cy="76" rx="26" ry="7" fill="#8CEB34" />
 
         <!-- 5. #frog-hands: Independent left/right arms anchored at shoulders + contextual reading book & trophy cup -->
@@ -407,7 +414,13 @@ export function _legacyRenderFrogMascot(state = 'thinking', idPrefix = '', varia
       </g>
 
       <!-- 9. #frog-fx: All expressive FX overlays -->
+      <!-- 5. #frog-fx: Hand-drawn ambient FX + Speaking Sound Waves -->
       <g id="${p}frog-fx" class="g-fx-layer">
+        <g class="mascot-speech-waves" aria-hidden="true">
+          <path class="sw-1" d="M111 58 Q117 64 111 70" stroke="#2E3440" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path class="sw-2" d="M117 53 Q125 64 117 75" stroke="#2E3440" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          <path class="sw-3" d="M123 48 Q133 64 123 80" stroke="#2E3440" stroke-width="2" stroke-linecap="round" fill="none" />
+        </g>
         <!-- Trophy: Rotating 8-ray golden + #CCFF00 sunbeams -->
         <g class="fx-var fx-sunrays">
           <line x1="70" y1="6" x2="70" y2="18" stroke="#FFD84D" stroke-width="3.4" stroke-linecap="round" />
