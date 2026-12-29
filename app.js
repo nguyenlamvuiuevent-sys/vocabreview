@@ -47,7 +47,10 @@ import {
   parseImportVocabJSON,
   applyImportedVocab,
   loadRewardsStorage,
-  saveRewardsStorage
+  saveRewardsStorage,
+  loadTrophyCollection,
+  saveTrophyCollection,
+  incrementCumulativeChicks
 } from './storage.js';
 
 import {
@@ -1151,16 +1154,15 @@ function renderHomeHubUI() {
 
   const hubGotSub = document.getElementById('hub-got-sub');
   const hubGotEnergy = document.getElementById('hub-got-energy');
-  const recKey = theme === 'bibi' ? 'bibi' : (theme === 'luna' ? 'luna' : (theme === 'paimon' ? 'rio' : 'bo'));
   if (hubGotSub) {
     const recs = loadTowerRecords();
-    const best = recs?.[recKey]?.floors ?? 0;
+    const best = recs.floors || 0;
     hubGotSub.textContent = totalCount === 0
       ? 'Add words to play · Nạp từ để chơi'
-      : `Xây tháp · Best Record: ${best} floors`;
+      : `Xây tháp · Best: ${best} floors`;
   }
   if (hubGotEnergy) {
-    hubGotEnergy.textContent = formatChickBadgeText(recKey);
+    hubGotEnergy.textContent = formatChickBadgeText();
   }
 
   const startLbl = document.getElementById('hub-start-label');
@@ -1462,32 +1464,42 @@ function renderChibiCollectibleSvg(kind) {
 }
 
 function buildShelfCatalog(chicks, trophies) {
+  const trophyStore = loadTrophyCollection();
+  const totalChicksEarned = Math.max(trophyStore.totalChicksEarned, chicks);
+  const persistedIds = new Set(trophyStore.unlockedIds || []);
   const wordsCount = vocab.length;
   const streak = Number(profile.streakCount) || 0;
   const xp = Number(profile.xp) || 0;
   const recs = loadTowerRecords();
-  const maxTower = Math.max(recs.bo?.floors || 0, recs.rio?.floors || 0, recs.bibi?.floors || 0, recs.luna?.floors || 0);
+  const maxTower = Math.max(recs.floors || 0, recs.bo?.floors || 0, recs.rio?.floors || 0, recs.bibi?.floors || 0, recs.luna?.floors || 0);
   const kinds = ['trophy', 'medal', 'diamond', 'sprout', 'book', 'cake', 'chick', 'star', 'crown', 'rainbow', 'rocket', 'banana', 'frog', 'bibi', 'luna', 'paimon'];
   const items = [];
+  const newlyUnlocked = [];
   for (let p = 1; p <= 5; p++) {
     for (let i = 0; i < 20; i++) {
       const idx = (p - 1) * 20 + i;
+      const itemId = `shelf_${idx + 1}`;
       const kind = kinds[idx % kinds.length];
-      let unlocked = false;
+      let unlocked = persistedIds.has(itemId);
       let label = `Món #${idx + 1}`;
-      let hint = `Đạt ${idx * 25 + 25} XP để mở khóa`;
-      if (idx === 0) { unlocked = wordsCount >= 1; label = 'Hạt Giống Đầu Tiên'; hint = 'Có ít nhất 1 từ vựng trong kho'; }
-      else if (idx === 1) { unlocked = chicks >= 1 || trophies >= 1; label = 'Chú Gà Đầu Tiên'; hint = 'Sưu tầm 1 chú gà con'; }
-      else if (idx === 2) { unlocked = trophies >= 1; label = 'Cúp Vàng Đệ Nhất'; hint = 'Đổi 10 Gà Con lấy 1 Cúp'; }
-      else if (idx === 3) { unlocked = streak >= 1; label = 'Ngọn Lửa Chăm Chỉ'; hint = 'Học ít nhất 1 ngày'; }
-      else if (idx === 4) { unlocked = wordsCount >= 8; label = 'Sách Phép Từ Vựng'; hint = 'Sở hữu từ 8 từ vựng trở lên'; }
-      else if (idx === 5) { unlocked = maxTower >= 5; label = 'Bánh Ngọt Xây Tháp'; hint = 'Đạt 5 tầng trong God of Tower'; }
-      else if (idx === 6) { unlocked = xp >= 50; label = 'Kim Cương Học Tập'; hint = 'Tích lũy 50 XP'; }
-      else if (idx === 7) { unlocked = maxTower >= 10; label = 'Tên Lửa 10 Tầng'; hint = 'Đạt 10 tầng trong God of Tower'; }
-      else if (idx < 12) { unlocked = idx < 8 + Math.min(4, Math.floor(xp / 40)); label = ['Ếch Ferb', 'Gà BiBi', 'Mèo Luna', 'Khỉ Paimon'][idx - 8]; hint = `Đạt ${(idx - 7) * 40} XP để mở khóa linh vật mini`; }
-      else { unlocked = xp >= idx * 30 || trophies >= Math.floor(idx / 6); label = `Bộ Sưu Tập #${idx + 1}`; hint = `Tích lũy ${idx * 30} XP hoặc ${Math.floor(idx / 6)} Cúp`; }
-      items.push({ page: p, kind, unlocked, label, hint });
+      let hint = `Tích lũy ${idx * 25 + 25} XP để mở khóa`;
+      if (idx === 0) { unlocked = unlocked || wordsCount >= 1; label = 'Hạt Giống Đầu Tiên'; hint = 'Có ít nhất 1 từ vựng trong kho'; }
+      else if (idx === 1) { unlocked = unlocked || totalChicksEarned >= 1 || chicks >= 1 || trophies >= 1; label = 'Chú Gà Đầu Tiên'; hint = 'Hoàn thành 1 phiên học để nhận 1 chú gà'; }
+      else if (idx === 2) { unlocked = unlocked || totalChicksEarned >= 3 || trophies >= 1; label = 'Cúp Vàng Đệ Nhất'; hint = 'Tích lũy 3 chú gà hoặc đổi 1 Cúp'; }
+      else if (idx === 3) { unlocked = unlocked || streak >= 1; label = 'Ngọn Lửa Chăm Chỉ'; hint = 'Học ít nhất 1 ngày'; }
+      else if (idx === 4) { unlocked = unlocked || wordsCount >= 8; label = 'Sách Phép Từ Vựng'; hint = 'Sở hữu từ 8 từ vựng trở lên'; }
+      else if (idx === 5) { unlocked = unlocked || maxTower >= 5; label = 'Bánh Ngọt Xây Tháp'; hint = 'Đạt 5 tầng trong God of Tower'; }
+      else if (idx === 6) { unlocked = unlocked || totalChicksEarned >= 5 || xp >= 50; label = 'Kim Cương Học Tập'; hint = 'Tích lũy 5 chú gà hoặc 50 XP'; }
+      else if (idx === 7) { unlocked = unlocked || maxTower >= 10; label = 'Tên Lửa 10 Tầng'; hint = 'Đạt 10 tầng trong God of Tower'; }
+      else if (idx < 12) { unlocked = unlocked || totalChicksEarned >= (idx - 7) * 2 || xp >= (idx - 7) * 40; label = ['Ếch Ferb', 'Gà BiBi', 'Mèo Luna', 'Khỉ Paimon'][idx - 8]; hint = `Tích lũy ${(idx - 7) * 2} chú gà để mở khóa linh vật mini`; }
+      else { unlocked = unlocked || totalChicksEarned >= Math.ceil(idx / 2) || xp >= idx * 30 || trophies >= Math.floor(idx / 6); label = `Bộ Sưu Tập #${idx + 1}`; hint = `Tích lũy ${Math.ceil(idx / 2)} chú gà hoặc ${idx * 30} XP`; }
+      if (unlocked && !persistedIds.has(itemId)) newlyUnlocked.push(itemId);
+      items.push({ id: itemId, page: p, kind, unlocked, label, hint });
     }
+  }
+  // Persist newly unlocked IDs immediately so unlocked trophies never re-lock
+  if (newlyUnlocked.length) {
+    saveTrophyCollection({ totalChicksEarned, unlockedIds: newlyUnlocked });
   }
   return items;
 }
@@ -4233,10 +4245,10 @@ function finishSession() {
   clearInterval(timerId);
   clearActiveSession();
   sfxComplete();
-  // Award +1 Chick Energy (+3 God of Tower plays) with lively chick reward burst + chirp!
-  const finishTheme = rewards.selectedTheme || 'bibi';
-  const finishRecKey = finishTheme === 'bibi' ? 'bibi' : (finishTheme === 'luna' ? 'luna' : (finishTheme === 'paimon' ? 'rio' : 'bo'));
-  addChickEnergy(finishRecKey, 1);
+  // Persist cumulative chicks (lvup_trophy_collection_v1) + chick energy plays (lvup_chick_energy_v1) immediately!
+  incrementCumulativeChicks(1);
+  addChickEnergy(null, 1);
+  buildShelfCatalog(rewards.chicksCollected || 0, rewards.trophiesCount || 0);
   sfxChirp();
   launchChickRewardBurst();
   showToast('🐤 +1 Chú Gà (+3 lượt chơi God of Tower)!');

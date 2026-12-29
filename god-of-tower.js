@@ -132,7 +132,11 @@ export function loadTowerRecords() {
     bo: { ...DEFAULT_RECORDS.bo },
     rio: { ...DEFAULT_RECORDS.rio },
     bibi: { ...DEFAULT_RECORDS.bibi },
-    luna: { ...DEFAULT_RECORDS.luna }
+    luna: { ...DEFAULT_RECORDS.luna },
+    floors: 0,
+    score: 0,
+    population: 0,
+    achievedAt: ''
   };
   try {
     const raw = localStorage.getItem(RECORDS_STORAGE_KEY);
@@ -145,6 +149,10 @@ export function loadTowerRecords() {
           if (parsed[k].name) base[k].name = String(parsed[k].name);
         }
       }
+      if (Number.isFinite(Number(parsed.floors))) base.floors = Math.max(0, Math.floor(Number(parsed.floors)));
+      if (Number.isFinite(Number(parsed.score))) base.score = Math.max(0, Math.floor(Number(parsed.score)));
+      if (Number.isFinite(Number(parsed.population))) base.population = Math.max(0, Math.floor(Number(parsed.population)));
+      if (parsed.achievedAt) base.achievedAt = String(parsed.achievedAt);
     }
   } catch (_) {}
   return base;
@@ -152,41 +160,59 @@ export function loadTowerRecords() {
 
 function saveTowerRecords(records) {
   try {
-    localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records));
+    const prev = loadTowerRecords();
+    const merged = {
+      ...prev,
+      ...records,
+      floors: Math.max(prev.floors || 0, Number(records?.floors) || 0),
+      score: Math.max(prev.score || 0, Number(records?.score) || 0),
+      population: Math.max(prev.population || 0, Number(records?.population) || 0),
+      achievedAt: records?.achievedAt || prev.achievedAt || ''
+    };
+    localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(merged));
   } catch (_) {}
 }
 
-function loadHistoryStore() {
+// Unified Single-Device Play History (lvup_god_of_tower_history_v1 — shared across all mascot themes)
+function loadUnifiedHistory() {
+  const fallback = { bestRecord: null, history: [] };
   try {
     const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+
+    // Already unified shape
+    if (Array.isArray(parsed.history)) {
+      return {
+        bestRecord: parsed.bestRecord && typeof parsed.bestRecord === 'object' ? parsed.bestRecord : null,
+        history: parsed.history.slice(0, MAX_HISTORY_ITEMS)
+      };
+    }
+
+    // Safe one-time merge from legacy per-profile keys (bo/rio/bibi/luna) so zero history is lost
+    let mergedBest = null;
+    const mergedHist = [];
+    for (const k of ['bo', 'rio', 'bibi', 'luna']) {
+      const slot = parsed[k];
+      if (!slot || typeof slot !== 'object') continue;
+      if (slot.bestRecord && (!mergedBest || (slot.bestRecord.floors || 0) > (mergedBest.floors || 0))) {
+        mergedBest = slot.bestRecord;
+      }
+      if (Array.isArray(slot.history)) mergedHist.push(...slot.history);
+    }
+    return { bestRecord: mergedBest, history: mergedHist.slice(0, MAX_HISTORY_ITEMS) };
   } catch (_) {
-    return {};
+    return fallback;
   }
 }
 
-function saveHistoryStore(store) {
-  try {
-    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(store));
-  } catch (_) {}
+function getProfileHistory() {
+  return loadUnifiedHistory();
 }
 
-function getProfileHistory(recKey) {
-  const store = loadHistoryStore();
-  const entry = store[recKey];
-  if (entry && typeof entry === 'object') {
-    return {
-      bestRecord: entry.bestRecord || null,
-      history: Array.isArray(entry.history) ? entry.history : []
-    };
-  }
-  return { bestRecord: null, history: [] };
-}
-
-function recordGameRunToHistory(recKey, run) {
-  const store = loadHistoryStore();
-  const prev = getProfileHistory(recKey);
+function recordGameRunToHistory(_recKey, run) {
+  const prev = loadUnifiedHistory();
   const nowStr = formatDateTime(new Date());
 
   const item = {
@@ -199,7 +225,7 @@ function recordGameRunToHistory(recKey, run) {
 
   let bestRecord = prev.bestRecord;
   let isNewBest = false;
-  if (!bestRecord || run.floors > bestRecord.floors || (run.floors === bestRecord.floors && run.population > (bestRecord.population || 0))) {
+  if (!bestRecord || run.floors > bestRecord.floors || (run.floors === bestRecord.floors && run.score > (bestRecord.score || 0))) {
     bestRecord = {
       floors: run.floors,
       score: run.score,
@@ -210,57 +236,75 @@ function recordGameRunToHistory(recKey, run) {
   }
 
   const nextHistory = [item, ...prev.history].slice(0, MAX_HISTORY_ITEMS);
-  store[recKey] = { bestRecord, history: nextHistory };
-  saveHistoryStore(store);
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ bestRecord, history: nextHistory }));
+  } catch (_) {}
+
+  // Sync unified best record into lvup_god_of_tower_records_v1 immediately
+  if (bestRecord && bestRecord.floors > 0) {
+    const recs = loadTowerRecords();
+    recs.floors = Math.max(recs.floors || 0, bestRecord.floors);
+    recs.score = Math.max(recs.score || 0, bestRecord.score || 0);
+    recs.population = Math.max(recs.population || 0, bestRecord.population || 0);
+    recs.achievedAt = bestRecord.achievedAt || recs.achievedAt || nowStr;
+    saveTowerRecords(recs);
+  }
+
   return { bestRecord, history: nextHistory, isNewBest };
 }
 
-// ---- Chick Energy System (lvup_chick_energy_v1 · 1 Chick = 3 Plays) ----
-function loadChickEnergyStore() {
+// ---- Unified Single-Device Chick Energy System (lvup_chick_energy_v1 · 1 Chick = 3 Plays) ----
+export function getChickEnergy() {
   try {
     const raw = localStorage.getItem(CHICK_ENERGY_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    if (!raw) {
+      return { plays: PLAYS_PER_CHICK, chickPlaysLeft: PLAYS_PER_CHICK, chicks: 1, currentChickPlays: PLAYS_PER_CHICK };
+    }
+    const parsed = JSON.parse(raw);
+    let plays = PLAYS_PER_CHICK;
+    if (typeof parsed === 'number' && Number.isFinite(parsed)) {
+      plays = Math.max(0, Math.floor(parsed));
+    } else if (parsed && typeof parsed === 'object') {
+      if (parsed.chickPlaysLeft !== undefined && Number.isFinite(Number(parsed.chickPlaysLeft))) {
+        plays = Math.max(0, Math.floor(Number(parsed.chickPlaysLeft)));
+      } else {
+        // Safe merge from legacy per-profile keys (never reset to 0)
+        const vals = ['bo', 'rio', 'bibi', 'luna']
+          .map(k => Number(parsed[k]))
+          .filter(v => Number.isFinite(v) && v >= 0);
+        plays = vals.length ? Math.max(...vals) : PLAYS_PER_CHICK;
+      }
+    }
+    const chicks = Math.ceil(plays / PLAYS_PER_CHICK);
+    const currentChickPlays = plays === 0 ? 0 : (((plays - 1) % PLAYS_PER_CHICK) + 1);
+    return { plays, chickPlaysLeft: plays, chicks, currentChickPlays };
   } catch (_) {
-    return {};
+    return { plays: PLAYS_PER_CHICK, chickPlaysLeft: PLAYS_PER_CHICK, chicks: 1, currentChickPlays: PLAYS_PER_CHICK };
   }
 }
 
-function saveChickEnergyStore(store) {
+function saveChickPlaysLeft(plays) {
+  const safe = Math.max(0, Math.floor(Number(plays) || 0));
   try {
-    localStorage.setItem(CHICK_ENERGY_STORAGE_KEY, JSON.stringify(store));
+    localStorage.setItem(CHICK_ENERGY_STORAGE_KEY, JSON.stringify({ chickPlaysLeft: safe }));
   } catch (_) {}
+  return getChickEnergy();
 }
 
-export function getChickEnergy(recKey = 'bibi') {
-  const store = loadChickEnergyStore();
-  // Brand-new profile starts with 1 starter Chick (3 plays) so kids can try right away
-  const rawPlays = store[recKey] !== undefined ? Number(store[recKey]) : PLAYS_PER_CHICK;
-  const plays = Math.max(0, Math.floor(Number.isFinite(rawPlays) ? rawPlays : PLAYS_PER_CHICK));
-  const chicks = Math.ceil(plays / PLAYS_PER_CHICK);
-  const currentChickPlays = plays === 0 ? 0 : (((plays - 1) % PLAYS_PER_CHICK) + 1);
-  return { plays, chicks, currentChickPlays };
+export function addChickEnergy(_recKey = null, chicksCount = 1) {
+  const cur = getChickEnergy().plays;
+  return saveChickPlaysLeft(cur + Math.max(1, Math.floor(chicksCount)) * PLAYS_PER_CHICK);
 }
 
-export function addChickEnergy(recKey = 'bibi', chicksCount = 1) {
-  const store = loadChickEnergyStore();
-  const cur = getChickEnergy(recKey).plays;
-  store[recKey] = cur + Math.max(1, Math.floor(chicksCount)) * PLAYS_PER_CHICK;
-  saveChickEnergyStore(store);
-  return getChickEnergy(recKey);
-}
-
-function consumeChickPlay(recKey = 'bibi') {
-  const cur = getChickEnergy(recKey).plays;
+function consumeChickPlay() {
+  const cur = getChickEnergy().plays;
   if (cur <= 0) return false;
-  const store = loadChickEnergyStore();
-  store[recKey] = cur - 1;
-  saveChickEnergyStore(store);
+  saveChickPlaysLeft(cur - 1);
   return true;
 }
 
-export function formatChickBadgeText(recKey = 'bibi') {
-  const { plays, chicks, currentChickPlays } = getChickEnergy(recKey);
+export function formatChickBadgeText() {
+  const { plays, chicks, currentChickPlays } = getChickEnergy();
   if (plays <= 0) return '🐤 0/3';
   return chicks > 1 ? `🐤 ${currentChickPlays}/3 (+${chicks - 1})` : `🐤 ${currentChickPlays}/3`;
 }
@@ -511,13 +555,12 @@ function cacheDom() {
 }
 
 function renderBestAndHistoryUI(bestEl, listEl) {
-  const recKey = getRecordKeyForTheme(getActiveTheme());
-  const { bestRecord, history } = getProfileHistory(recKey);
-  const fallbackBest = state.records?.[recKey]?.floors ?? 0;
+  const { bestRecord, history } = getProfileHistory();
+  const recs = loadTowerRecords();
+  const bestFloors = Math.max(bestRecord?.floors || 0, recs.floors || 0);
 
   if (bestEl) {
-    const shownFloors = bestRecord && bestRecord.floors > 0 ? bestRecord.floors : fallbackBest;
-    bestEl.innerHTML = `🏆 Best: <strong>${shownFloors} floors</strong><span class="bilingual-sub">Kỷ lục</span>`;
+    bestEl.innerHTML = `🏆 Best: <strong>${bestFloors} floors</strong><span class="bilingual-sub">Kỷ lục</span>`;
   }
 
   if (listEl) {
@@ -1085,8 +1128,14 @@ function handleBlockLanding(drop) {
         spawnFloatText(`🚀 VƯỢT ${rival.name.toUpperCase()} RỒI!`, state.baseX, topWorld.y - 82, '#FFE066', 1.22);
       }
     }
-    if (state.records[recKey] && state.floor > state.records[recKey].floors) {
-      state.records[recKey].floors = state.floor;
+    if (state.records && state.floor > (state.records.floors || 0)) {
+      state.records.floors = state.floor;
+      state.records.score = Math.max(state.records.score || 0, state.score);
+      state.records.population = Math.max(state.records.population || 0, state.population);
+      state.records.achievedAt = formatDateTime(new Date());
+      if (state.records[recKey] && state.floor > state.records[recKey].floors) {
+        state.records[recKey].floors = state.floor;
+      }
       state.newRecordAchieved = true;
       saveTowerRecords(state.records);
       sfxMilestone();

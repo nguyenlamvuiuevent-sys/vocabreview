@@ -324,6 +324,61 @@ export function saveActiveSessionStorage(payload) {
   try { localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(payload)); } catch (_) {}
 }
 
+// ---- Unified Single-Device Trophy & Cumulative Chicks Persistence (lvup_trophy_collection_v1) ----
+const TROPHY_COLLECTION_KEY = 'lvup_trophy_collection_v1';
+
+export function loadTrophyCollection() {
+  const fallback = { totalChicksEarned: 0, unlockedIds: [] };
+  try {
+    const raw = localStorage.getItem(TROPHY_COLLECTION_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    const total = Number(parsed.totalChicksEarned);
+    const ids = Array.isArray(parsed.unlockedIds)
+      ? [...new Set(parsed.unlockedIds.map(x => String(x)).filter(Boolean))]
+      : [];
+    return {
+      totalChicksEarned: Number.isFinite(total) && total >= 0 ? Math.floor(total) : 0,
+      unlockedIds: ids
+    };
+  } catch (_) {
+    return fallback;
+  }
+}
+
+export function saveTrophyCollection(data) {
+  try {
+    const prev = loadTrophyCollection();
+    const nextTotal = Math.max(
+      prev.totalChicksEarned,
+      Number.isFinite(Number(data?.totalChicksEarned)) ? Math.floor(Number(data.totalChicksEarned)) : 0
+    );
+    const incomingIds = Array.isArray(data?.unlockedIds) ? data.unlockedIds.map(String).filter(Boolean) : [];
+    const mergedIds = [...new Set([...prev.unlockedIds, ...incomingIds])];
+    const payload = { totalChicksEarned: nextTotal, unlockedIds: mergedIds };
+    localStorage.setItem(TROPHY_COLLECTION_KEY, JSON.stringify(payload));
+    return payload;
+  } catch (_) {
+    return loadTrophyCollection();
+  }
+}
+
+export function incrementCumulativeChicks(delta = 1) {
+  const prev = loadTrophyCollection();
+  const nextTotal = prev.totalChicksEarned + Math.max(0, Math.floor(Number(delta) || 0));
+  const milestoneIds = [];
+  if (nextTotal >= 1) milestoneIds.push('chick_1');
+  if (nextTotal >= 3) milestoneIds.push('chick_3');
+  if (nextTotal >= 5) milestoneIds.push('chick_5');
+  if (nextTotal >= 10) milestoneIds.push('chick_10');
+  if (nextTotal >= 20) milestoneIds.push('chick_20');
+  return saveTrophyCollection({
+    totalChicksEarned: nextTotal,
+    unlockedIds: [...prev.unlockedIds, ...milestoneIds]
+  });
+}
+
 export function loadActiveSessionStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
