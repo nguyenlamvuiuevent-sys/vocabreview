@@ -3016,3 +3016,262 @@ html[data-theme] .neo-btn:active {
   .header-menu-btn { width: 38px !important; }
   #mod-filter { padding-right: 22px !important; }
 }
+
+
+/* ==========================================================================
+   COZY NOTEBOOK & SOFT PASTEL OVERHAUL (3 THEMES + 2-PAGE ALBUM + SUNBURST)
+   - BiBi: Warm Sunny Yellow + Sky Blue
+   - Luna: Soft Pastel Pink + Pastel Mint Green
+   - Default: Cozy Clean Notebook (Periwinkle + Warm Cream + Mint)
+   ========================================================================== */
+
+html[data-theme="bibi"] {
+  --ink: #47361C;
+  --muted: #7D6948;
+  --bg: #F6FAFF;
+  --surface: #FFFFFF;
+  --surface-soft: #EBF5FF;
+  --surface-panel: #F8FBFF;
+  --accent: #FFE77A;
+  --accent-soft: #FFF5C2;
+  --secondary-pastel: #D9EEFF;
+  --primary: #2596FF;
+  --primary-ink: #FFFFFF;
+  --header-bg: #FFE77A;
+  --header-ink: #47361C;
+  --header-grid: rgba(37, 150, 255, 0.08);
+  --border: #B9D9F8;
+  --border-strong: #5E9CE6;
+  --shadow-soft: rgba(37, 150, 255, 0.14);
+  --backdrop: rgba(45, 58, 82, 0.36);
+  --album-bg: #EBF5FF;
+}
+
+html[data-theme="luna"] {
+  --ink: #4C2E40;
+  --muted: #866177;
+  --bg: #FFFBFD;
+  --surface: #FFFFFF;
+  --surface-soft: #ECFDF5;
+  --surface-panel: #FFF8FB;
+  --accent: #FFD9EC;
+  --accent-soft: #FFEAF4;
+  --secondary-pastel: #CCFBF1;
+  --primary: #FF75B5;
+  --primary-ink: #FFFFFF;
+  --header-bg: #FFD9EC;
+  --header-ink: #4C2E40;
+  --header-grid: rgba(52, 211, 153, 0.1);
+  --border: #F3B8D8;
+  --border-strong: #D47AA9;
+  --shadow-soft: rgba(255, 117, 181, 0.16);
+  --backdrop: rgba(76, 46, 64, 0.34);
+  --album-bg: #F0FDF9;
+}
+
+html[data-theme="default"] {
+  --ink: #2B3044;
+  --muted: #646E8A;
+  --bg: #F8F9FE;
+  --surface: #FFFFFF;
+  --surface-soft: #EEF2FF;
+  --surface-panel: #F6F8FF;
+  --accent: #FFF3B0;
+  --accent-soft: #FFF8D6;
+  --secondary-pastel: #D1FAE5;
+  --primary: #5B7CFA;
+  --primary-ink: #FFFFFF;
+  --header-bg: #5B7CFA;
+  --header-ink: #FFFFFF;
+  --header-grid: rgba(255, 255, 255, 0.12);
+  --border: #CBD5F1;
+  --border-strong: #4A63C9;
+  --shadow-soft: rgba(91, 124, 250, 0.15);
+  --backdrop: rgba(43, 48, 68, 0.38);
+  --album-bg: #EEF2FF;
+}
+
+/* Luna Mint-Green Accent Touches (Progress, Badges, Streak & Splash) */
+html[data-theme="luna"] .header-progress-fill {
+  background: linear-gradient(90deg, #34D399 0%, #FF75B5 100%) !important;
+}
+html[data-theme="luna"] .nb-streak-card {
+  background-color: #D1FAE5;
+  color: #065F46;
+  border-color: #6EE7B7;
+}
+html[data-theme="luna"] .splash-bg {
+  background: radial-gradient(circle at 25% 25%, #ECFDF5 0%, #FFEAF3 52%, #FFD6E8 100%) !important;
+}
+html[data-theme="bibi"] .nb-streak-card {
+  background-color: #FFF3B0;
+  color: #854D0E;
+  border-color: #F5C443;
+}
+html[data-theme="bibi"] .splash-bg {
+  background: radial-gradient(circle at 30% 25%, #EBF5FF 0%, #FFF3B0 55%, #FFE77A 100%) !important;
+}
+html[data-theme="default"] .nb-streak-card {
+  background-color: #FFF3B0;
+  color: #78350F;
+  border-color: #F5C443;
+}
+html[data-theme="default"] .splash-bg {
+  background: radial-gradient(circle at 30% 25%, #8BA4FF 0%, #5B7CFA 58%, #425FD1 100%) !important;
+}
+html[data-theme="default"] .header-xp-pill {
+  background-color: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+}
+html[data-theme="default"] .header-add-btn {
+  background-color: #FFF3B0 !important;
+  color: #2B3044 !important;
+  border-color: #2B3044 !important;
+}
+html[data-theme="default"] .header-progress-fill {
+  background-color: #FFF3B0 !important;
+}
+
+/* ---- Cozy Notebook Profile & Postcard Strip ---- */
+.notebook-card {
+  background-color: var(--surface);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 24px;
+  box-shadow: 0 6px 18px var(--shadow-soft);
+  padding-top: 16px !important;
+}
+.notebook-rings {
+  position: absolute;
+  top: -7px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.notebook-rings span {
+  width: 11px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: var(--bg);
+  border: 2px solid var(--border-strong);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.nb-avatar {
+  background-color: var(--accent-soft);
+  border: 2px solid var(--border-strong);
+}
+.nb-streak-card {
+  border: 2px solid var(--border);
+  border-bottom-width: 3.5px;
+}
+
+/* ---- Flat Pastel 2-Column Quick Cards ---- */
+.pastel-quick-card {
+  min-height: 42px;
+  border: 2px solid var(--border-strong) !important;
+  border-bottom-width: 4px !important;
+  transition: transform 100ms ease, border-bottom-width 100ms ease;
+}
+.pastel-quick-card:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px !important;
+}
+.pastel-quick-card.is-pastel-a {
+  background-color: var(--accent) !important;
+  color: var(--ink) !important;
+}
+.pastel-quick-card.is-pastel-b {
+  background-color: var(--secondary-pastel) !important;
+  color: var(--ink) !important;
+}
+
+/* ---- Soft Rounded Study Card ---- */
+html[data-theme] #stage-card {
+  border-radius: 28px !important;
+  border: 2px solid var(--border) !important;
+  border-bottom-width: 5px !important;
+  box-shadow: 0 10px 26px var(--shadow-soft) !important;
+}
+
+/* ---- 2-Page Collectible Album / Scrapbook Trophy Cabinet ---- */
+.album-spread {
+  background-color: var(--album-bg);
+  border: 2px solid var(--border-strong);
+  box-shadow: inset 0 2px 10px var(--shadow-soft);
+}
+.album-page {
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 3px 10px var(--shadow-soft);
+}
+.album-card {
+  border-radius: 16px;
+  padding: 8px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1.5px solid var(--border);
+  border-bottom-width: 3px;
+  transition: transform 180ms var(--ease-spring);
+}
+.album-card.pastel-0 { background-color: #FFF8D6; }
+.album-card.pastel-1 { background-color: #ECFDF5; }
+.album-card.pastel-2 { background-color: #EBF5FF; }
+.album-card.pastel-3 { background-color: #FFEAF4; }
+.album-card.pastel-4 { background-color: #F3E8FF; }
+
+.album-card.is-locked {
+  background-color: #F8FAFC !important;
+  border-style: dashed;
+  border-bottom-width: 1.5px;
+}
+.album-mystery-q {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.18);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  opacity: 0.7;
+}
+.album-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---- 60fps Celebration Sunburst inside Report / Reward Modal ---- */
+.report-celebration-card {
+  box-shadow: 0 16px 40px var(--shadow-soft) !important;
+}
+.report-sunburst {
+  position: absolute;
+  top: -85px;
+  left: 50%;
+  width: 340px;
+  height: 340px;
+  margin-left: -170px;
+  border-radius: 999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--accent-soft) 0deg 15deg,
+    transparent 15deg 30deg
+  );
+  opacity: 0.55;
+  z-index: 0;
+  animation: reportSunSpin 24s linear infinite;
+}
+@keyframes reportSunSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

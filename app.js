@@ -926,6 +926,14 @@ function renderProfile() {
 
   const streakTxt = document.getElementById('streak-txt');
   if (streakTxt) streakTxt.textContent = `${profile.streakCount || 0}D`;
+
+  // Sync Cozy Notebook Profile & Streak Postcard Strip
+  const nbName = document.getElementById('nb-student-name');
+  if (nbName) nbName.textContent = name;
+  const nbRank = document.getElementById('nb-rank-pill');
+  if (nbRank) nbRank.textContent = `LV.${String(lv).padStart(2, '0')}`;
+  const nbStreak = document.getElementById('nb-streak-val');
+  if (nbStreak) nbStreak.textContent = `${profile.streakCount || 0} ngày`;
   const totalXpEl = document.getElementById('total-xp-pill');
   if (totalXpEl) totalXpEl.textContent = `${totalPoints} XP`;
 
@@ -994,6 +1002,8 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
 
   const brandLogo = document.getElementById('brand-logo-slot');
   if (brandLogo) brandLogo.innerHTML = renderBrandIconSvg(safeTheme, 36);
+  const nbAvatar = document.getElementById('nb-mascot-avatar');
+  if (nbAvatar) nbAvatar.innerHTML = renderBrandIconSvg(safeTheme, 34);
   const brandTitle = document.getElementById('brand-title');
   if (brandTitle) brandTitle.textContent = appName;
 
@@ -1062,24 +1072,26 @@ function renderRewardsUI() {
   const trophyCountEl = document.getElementById('rewards-trophy-count');
   if (trophyCountEl) trophyCountEl.textContent = `${trophies} Cúp`;
 
-  // Tier 1: Trophies & Medals Showcase Shelf (5 collectible spots)
+  // Page 1: 6 Collectible Trophies & Medals with pastel cards, 3 stars & mystery ? locks
   const trophyShelf = document.getElementById('rewards-trophy-shelf');
   if (trophyShelf) {
-    trophyShelf.innerHTML = Array.from({ length: 5 }, (_, idx) => {
+    const starSvg = (filled) => `<svg width="10" height="10" viewBox="0 0 24 24" fill="${filled ? '#F59E0B' : 'none'}" stroke="${filled ? '#B45309' : '#CBD5E1'}" stroke-width="2.2"><path d="M12 2l3 6.2 6.8 1-4.9 4.8 1.2 6.8L12 17.6 5.9 20.8l1.2-6.8L2.2 9.2l6.8-1L12 2z"/></svg>`;
+    trophyShelf.innerHTML = Array.from({ length: 6 }, (_, idx) => {
       const unlocked = idx < trophies;
       const isMedalSlot = idx % 2 === 1;
-      const iconHtml = isMedalSlot
-        ? renderMedalSvg(34, !unlocked)
-        : SVG_ICONS.trophy(34);
-      return `<div class="cabinet-slot ${unlocked ? 'is-filled' : 'is-locked'}" title="${unlocked ? (isMedalSlot ? 'Huy chương đã mở khóa' : 'Cúp vàng đã mở khóa') : 'Chưa mở khóa'}">${iconHtml}</div>`;
+      const iconHtml = unlocked
+        ? (isMedalSlot ? renderMedalSvg(34, false) : SVG_ICONS.trophy(34))
+        : `<span class="album-mystery-q" aria-hidden="true">?</span>`;
+      const starsHtml = `<span class="album-stars">${starSvg(unlocked)}${starSvg(unlocked)}${starSvg(unlocked)}</span>`;
+      return `<div class="album-card pastel-${idx % 5} ${unlocked ? '' : 'is-locked'}" title="${unlocked ? (isMedalSlot ? 'Huy hiệu đã mở khóa' : 'Cúp vàng đã mở khóa') : 'Chưa mở khóa'}">${iconHtml}${starsHtml}</div>`;
     }).join('');
   }
 
-  // Tier 2 & 3: 10 Chicken Figurines across 2 wooden/pastel shelves (5 per shelf)
+  // Page 2: 10 Baby Chick Collectible Cards (5 per row, pastel frames & mystery ? locks)
   const renderChickSlots = (startIdx, count) => Array.from({ length: count }, (_, offset) => {
     const idx = startIdx + offset;
     const filled = idx < displayProgress;
-    return `<div class="cabinet-slot ${filled ? 'is-filled' : 'is-locked'}" aria-label="${filled ? 'Đã có gà con' : 'Ô trống'}">${SVG_ICONS.chick(32)}</div>`;
+    return `<div class="album-card pastel-${idx % 5} ${filled ? '' : 'is-locked'}" aria-label="${filled ? 'Đã có gà con' : 'Chưa mở khóa'}">${filled ? SVG_ICONS.chick(28) : '<span class="album-mystery-q" style="width:26px;height:26px;font-size:14px">?</span>'}</div>`;
   }).join('');
 
   const shelf1 = document.getElementById('rewards-chick-shelf-1');

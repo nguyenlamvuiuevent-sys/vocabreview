@@ -267,41 +267,71 @@
       </div>
     </header>
 
-    <!-- COMPACT QUEUE PILLS + 1-TAP SRS CTA + MODE SELECTOR (Single sleek row on 390px) -->
-    <div class="lvup-body-pad space-y-2 sm:space-y-3">
-    <div class="app-reveal-item flex items-center justify-between gap-1.5 flex-nowrap px-0.5" style="--reveal-idx:1">
-      <div class="flex items-center gap-1.5 min-w-0 shrink-0">
-        <button id="pill-today" type="button" data-no-tap-next="true"
-          class="neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3.5 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#1C46F5] shrink-0" aria-hidden="true"></span>
-          <span id="today-cta-label">ÔN NGAY · <span id="today-cnt">0</span> TỪ</span>
-        </button>
-        <button id="pill-weak" type="button" data-no-tap-next="true"
-          class="neo-btn-sm inline-flex items-center gap-1 px-2.5 sm:px-3 rounded-full bg-white border-[1.5px] border-[#131313] text-[#131313] text-[11px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
-          <span>Yếu · <span id="weak-cnt">0</span></span>
-        </button>
-      </div>
+    <!-- COZY NOTEBOOK PROFILE CARD + 2-COL FLAT PASTEL QUICK CARDS + MODE SELECTOR -->
+    <div class="lvup-body-pad space-y-2.5 sm:space-y-3">
+      <!-- Notebook Postcard Profile Strip (with binder ring details + Mascot Avatar + Streak) -->
+      <section id="notebook-profile-strip" class="notebook-card app-reveal-item relative px-3.5 py-2.5 sm:px-4 sm:py-3" style="--reveal-idx:1">
+        <div class="notebook-rings" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="flex items-center justify-between gap-2.5 flex-wrap">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="nb-mascot-avatar" class="nb-avatar w-10 h-10 rounded-2xl inline-flex items-center justify-center shrink-0"></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="nb-student-name" class="neo-display text-[15px] sm:text-[16px] theme-ink truncate">Lâm Vũ</span>
+                <span id="nb-rank-pill" class="px-2 py-0.5 rounded-full theme-badge-accent micro-label font-extrabold">LV.01</span>
+              </div>
+              <div class="text-[11.5px] font-semibold theme-muted">Sổ tay từ vựng mỗi ngày</div>
+            </div>
+          </div>
 
-      <div class="kid-hide flex items-center gap-1.5 min-w-0 shrink">
-        <select id="mod-filter" aria-label="Dạng bài" data-no-tap-next="true"
-          class="h-[44px] sm:h-[38px] w-[112px] sm:w-auto sm:max-w-[155px] bg-white border-[1.5px] border-[#131313] rounded-full px-2.5 sm:px-3 py-0 text-xs font-bold leading-[40px] sm:leading-[34px] whitespace-nowrap truncate cursor-pointer">
-          <option value="ALL">9 dạng</option>
-          <option value="1">1. Nghe & chọn</option>
-          <option value="2">2. Ghép chữ</option>
-          <option value="3">3. Chọn từ</option>
-          <option value="5">4. Ghép câu</option>
-          <option value="7">5. Nối cặp</option>
-          <option value="8">6. Luyện nói</option>
-          <option value="9">7. Nghe chép</option>
-          <option value="10">8. Ngữ cảnh</option>
-          <option value="11">9. Flashcard</option>
-        </select>
-        <button type="button" data-action="start-session" title="Làm mới" aria-label="Làm mới" data-no-tap-next="true"
-          class="neo-btn-sm w-11 sm:w-9 rounded-full bg-white border-[1.5px] border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52] shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-        </button>
-      </div>
-    </div>
+          <!-- Highlighted Streak Postcard Badge -->
+          <div class="nb-streak-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.7 4.2-3 6.8-3 11a5.5 5.5 0 0 0 11 0c0-3.2-1.6-5.8-3.8-7.8-.4 2-1.5 3.1-2.6 3.6.6-2.4.5-4.8-1.6-6.8Z"/></svg>
+            <div class="leading-none">
+              <div id="nb-streak-val" class="neo-display text-[15px] tabular-nums">0 ngày</div>
+              <div class="text-[9.5px] font-bold opacity-75">STREAK</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flat Pastel 2-Column Quick Mode / Action Cards + Mode Selector -->
+        <div class="mt-2.5 pt-2.5 border-t border-dashed theme-divider flex items-center justify-between gap-2 flex-wrap">
+          <div class="grid grid-cols-2 gap-1.5 flex-1 min-w-[205px]">
+            <button id="pill-today" type="button" data-no-tap-next="true"
+              class="pastel-quick-card is-pastel-a neo-btn-sm inline-flex items-center justify-center gap-1.5 px-2.5 rounded-2xl text-[11.5px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity="0.25"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
+              <span id="today-cta-label">ÔN NGAY · <span id="today-cnt">0</span> TỪ</span>
+            </button>
+            <button id="pill-weak" type="button" data-no-tap-next="true"
+              class="pastel-quick-card is-pastel-b neo-btn-sm inline-flex items-center justify-center gap-1.5 px-2.5 rounded-2xl text-[11.5px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>
+              <span>Từ yếu · <span id="weak-cnt">0</span></span>
+            </button>
+          </div>
+
+          <div class="kid-hide flex items-center gap-1.5 shrink-0">
+            <select id="mod-filter" aria-label="Dạng bài" data-no-tap-next="true"
+              class="h-[42px] sm:h-[38px] w-[116px] sm:w-auto sm:max-w-[155px] theme-input rounded-2xl px-2.5 sm:px-3 py-0 text-xs font-bold whitespace-nowrap truncate cursor-pointer">
+              <option value="ALL">9 dạng</option>
+              <option value="1">1. Nghe & chọn</option>
+              <option value="2">2. Ghép chữ</option>
+              <option value="3">3. Chọn từ</option>
+              <option value="5">4. Ghép câu</option>
+              <option value="7">5. Nối cặp</option>
+              <option value="8">6. Luyện nói</option>
+              <option value="9">7. Nghe chép</option>
+              <option value="10">8. Ngữ cảnh</option>
+              <option value="11">9. Flashcard</option>
+            </select>
+            <button type="button" data-action="start-session" title="Làm mới" aria-label="Làm mới" data-no-tap-next="true"
+              class="neo-btn-sm theme-btn-soft w-10 sm:w-9 rounded-2xl flex items-center justify-center cursor-pointer shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
 
     <!-- MOBILE COMPACT HORIZONTAL FROG DOCK BAR (<= 768px: locked 56px height, zero overlap, zero layout shift) -->
     <div id="mobile-mascot-bar" class="mobile-mascot-bar app-reveal-item" style="--reveal-idx:1"></div>
@@ -738,8 +768,9 @@
   <!-- 3-SECOND SCANNABLE REPORT MODAL (#report-modal with Celebratory Mascot + 3 KPIs + Thumb-Zone CTA) -->
   <div id="report-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/65 z-50 hidden flex items-center justify-center p-4 pb-[max(72px,env(safe-area-inset-bottom))] sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="report-modal-title"
-      class="neo-sheet relative overflow-hidden bg-white border-[2px] border-[#131313] rounded-[26px] max-w-md w-full p-5 sm:p-6 space-y-4 shadow-[5px_5px_0_#131313]">
-      <!-- Confetti Layer (pointer-events-none) -->
+      class="neo-sheet report-celebration-card relative overflow-hidden bg-white border-[2px] theme-border rounded-[28px] max-w-md w-full p-5 sm:p-6 space-y-4">
+      <!-- 60fps CSS Celebration Sunburst + Confetti Layer (pointer-events-none) -->
+      <div class="report-sunburst pointer-events-none" aria-hidden="true"></div>
       <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden z-10" aria-hidden="true"></div>
 
       <!-- Celebratory Mascot & Rank Header -->
@@ -786,18 +817,18 @@
     </div>
   </div>
 
-  <!-- TROPHY & MEDAL SHOWCASE CABINET MODAL (#rewards-modal) -->
+  <!-- 2-PAGE COLLECTIBLE ALBUM / TROPHY CABINET MODAL (#rewards-modal) -->
   <div id="rewards-modal" class="no-print neo-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="rewards-modal-title"
-      class="neo-sheet trophy-cabinet-modal border-t-[2px] sm:border-[2px] theme-border rounded-t-[26px] sm:rounded-[26px] max-w-md w-full p-5 pb-[max(22px,env(safe-area-inset-bottom))] space-y-3.5 max-h-[92dvh] overflow-y-auto thin-scroll">
+      class="neo-sheet trophy-cabinet-modal border-t-[2px] sm:border-[2px] theme-border rounded-t-[28px] sm:rounded-[28px] max-w-2xl w-full p-5 pb-[max(22px,env(safe-area-inset-bottom))] space-y-4 max-h-[92dvh] overflow-y-auto thin-scroll">
       <div class="sm:hidden flex justify-center -mt-1">
         <span class="w-10 h-1 rounded-full opacity-25 bg-current"></span>
       </div>
 
       <div class="flex items-center justify-between gap-2">
         <div>
-          <span class="micro-label font-bold theme-accent-text">TỦ TRƯNG BÀY</span>
-          <h3 id="rewards-modal-title" class="neo-display text-[20px] theme-ink">HUY CHƯƠNG & CÚP</h3>
+          <span class="micro-label font-extrabold theme-accent-text">SỔ SƯU TẦM PHẦN THƯỞNG</span>
+          <h3 id="rewards-modal-title" class="neo-display text-[21px] theme-ink">TỦ CÚP & BỘ SƯU TẬP</h3>
         </div>
         <button type="button" data-action="close-rewards" aria-label="Đóng"
           class="neo-btn-sm theme-btn-soft w-10 rounded-full flex items-center justify-center cursor-pointer">
@@ -805,42 +836,39 @@
         </button>
       </div>
 
-      <!-- MULTI-TIER WOODEN/PASTEL DISPLAY CABINET -->
-      <div class="cabinet-frame rounded-2xl p-3 space-y-3">
-        <!-- Tier 1: Trophies & Medals Showcase Shelf -->
-        <div class="cabinet-tier">
-          <div class="flex items-center justify-between px-1 mb-1.5">
-            <span class="micro-label font-extrabold theme-ink">TẦNG 1 · CÚP & HUY CHƯƠNG</span>
-            <span id="rewards-trophy-count" class="px-2 py-0.5 rounded-full theme-badge-accent text-[10.5px] font-extrabold tabular-nums">0 Cúp</span>
+      <!-- OPEN 2-PAGE NOTEBOOK ALBUM SPREAD -->
+      <div class="album-spread grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-[22px]">
+        <!-- Left Page: Trophies & Medals with 3 Stars & Mystery ? Locks -->
+        <div class="album-page rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="micro-label font-extrabold theme-ink">TRANG 1 · CÚP & HUY HIỆU</span>
+            <span id="rewards-trophy-count" class="px-2.5 py-0.5 rounded-full theme-badge-accent text-[10.5px] font-extrabold tabular-nums">0 Cúp</span>
           </div>
-          <div id="rewards-trophy-shelf" class="cabinet-shelf-items grid grid-cols-5 gap-1.5 px-1.5 pt-1 pb-2"></div>
-          <div class="cabinet-ledge" aria-hidden="true"></div>
+          <div id="rewards-trophy-shelf" class="grid grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Tier 2 & 3: 10 Chicken Figurines Display Shelves -->
-        <div class="cabinet-tier">
-          <div class="flex items-center justify-between px-1 mb-1.5">
-            <span class="micro-label font-extrabold theme-ink">TẦNG 2 & 3 · MÔ HÌNH GÀ CON</span>
+        <!-- Right Page: 10 Baby Chick Collectible Cards (0/10) -->
+        <div class="album-page rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="micro-label font-extrabold theme-ink">TRANG 2 · GÀ CON SƯU TẦM</span>
             <span id="rewards-progress-txt" class="text-[11px] font-mono font-extrabold tabular-nums theme-ink">0 / 10</span>
           </div>
-          <div class="h-2 bg-white/90 rounded-full border theme-border overflow-hidden mb-2 mx-1">
-            <div id="rewards-progress-fill" class="h-full rewards-progress-bar progress-fill-smooth" style="transform: scaleX(0)"></div>
+          <div class="h-2.5 bg-white/90 rounded-full border theme-border overflow-hidden">
+            <div id="rewards-progress-fill" class="h-full rewards-progress-bar progress-glossy-fill progress-fill-smooth" style="transform: scaleX(0)"></div>
           </div>
-          <div id="rewards-chick-shelf-1" class="cabinet-shelf-items grid grid-cols-5 gap-1.5 px-1.5 pt-1 pb-2"></div>
-          <div class="cabinet-ledge mb-2.5" aria-hidden="true"></div>
-          <div id="rewards-chick-shelf-2" class="cabinet-shelf-items grid grid-cols-5 gap-1.5 px-1.5 pt-1 pb-2"></div>
-          <div class="cabinet-ledge" aria-hidden="true"></div>
+          <div id="rewards-chick-shelf-1" class="grid grid-cols-5 gap-1.5"></div>
+          <div id="rewards-chick-shelf-2" class="grid grid-cols-5 gap-1.5"></div>
         </div>
       </div>
 
       <!-- Dedicated Exchange 10 Chicks -> 1 Trophy CTA -->
       <div class="space-y-2">
         <button id="btn-exchange-trophy" type="button" data-action="exchange-trophy"
-          class="neo-btn w-full min-h-[50px] rounded-full text-sm font-extrabold cursor-pointer flex items-center justify-center gap-2 transition-all">
+          class="neo-btn w-full min-h-[52px] rounded-2xl text-sm font-extrabold cursor-pointer flex items-center justify-center gap-2 transition-all">
           <span>Đổi 10 Gà Con → 1 Cúp</span>
         </button>
         <p id="rewards-hint-txt" class="text-[11.5px] text-center font-semibold theme-muted">
-          Đạt 100% cùng Teacher Bibi hoặc mở hộp quà cùng Kitty Luna để lấp đầy tủ trưng bày nhé!
+          Đạt 100% cùng Teacher BiBi hoặc mở hộp quà cùng Kitty Luna để mở khóa toàn bộ trang sổ sưu tầm nhé!
         </p>
       </div>
     </div>
