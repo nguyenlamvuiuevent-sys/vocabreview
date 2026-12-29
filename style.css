@@ -4806,28 +4806,28 @@ html[data-theme="luna"] {
   --header-ink: #4D383D;
 }
 
-/* Theme 4: Paimon (Rio) — Citrus-Sea Palette (#FFA62B, #F8E6A0/#FFFDF5, #86C5FF, #2E5AA7) */
+/* Theme 4: Paimon (Rio) — Soft Pastel Palette (#EE964B, #EBEBD3, #F4D35E, #083D77) */
 html[data-theme="paimon"] {
-  --flat-bg: #FFA62B;
-  --flat-dim: #EE931B;
-  --flat-ghost: rgba(255, 253, 245, 0.28);
-  --flat-card: #FFFDF5;
-  --flat-card-soft: #F8E6A0;
+  --flat-bg: #EE964B;
+  --flat-dim: #DE853B;
+  --flat-ghost: rgba(235, 235, 211, 0.28);
+  --flat-card: #FAF9F0;
+  --flat-card-soft: #EBEBD3;
   --flat-on-bg: #FFFFFF;
-  --flat-ink: #2E5AA7;
-  --flat-muted: #4C6FA8;
-  --flat-accent: #86C5FF;
-  --flat-cta: #2E5AA7;
+  --flat-ink: #083D77;
+  --flat-muted: #355B8A;
+  --flat-accent: #F4D35E;
+  --flat-cta: #083D77;
   --flat-cta-ink: #FFFFFF;
-  --bg: #FFA62B;
-  --ink: #2E5AA7;
-  --muted: #4C6FA8;
-  --surface: #FFFDF5;
-  --surface-soft: #F8E6A0;
-  --accent: #86C5FF;
-  --primary: #2E5AA7;
+  --bg: #EE964B;
+  --ink: #083D77;
+  --muted: #355B8A;
+  --surface: #EBEBD3;
+  --surface-soft: #EBEBD3;
+  --accent: #F4D35E;
+  --primary: #EE964B;
   --primary-ink: #FFFFFF;
-  --header-bg: #FFA62B;
+  --header-bg: #EE964B;
   --header-ink: #FFFFFF;
 }
 html[data-theme="paimon"] #hud-theme-paimon,

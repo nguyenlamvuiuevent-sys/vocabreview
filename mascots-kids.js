@@ -493,7 +493,7 @@ export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 
   const isCelebrate = safeState === 'combo' || safeState === 'trophy';
   const isCry = safeState === 'confused' || safeState === 'crying' || safeState === 'retry';
   const isSleepy = safeState === 'late_night';
-  const ink = '#2E5AA7';
+  const ink = '#083D77';
 
   return `
     <svg class="frog-svg paimon-svg" data-theme="paimon" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paimon (${safeState})">
@@ -503,7 +503,7 @@ export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 
       <g class="paimon-tail">
         <path d="M96 103 C114 102, 123 86, 118 69 C115 58, 122 48, 126 44" stroke="#4BA3FF" stroke-width="7.5" stroke-linecap="round" fill="none" />
         <path d="M96 103 C114 102, 123 86, 118 69 C115 58, 122 48, 126 44" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.55" />
-        <path d="M126 32 L129 39 L136 40 L130.5 44.5 L132 51.5 L126 48 L120 51.5 L121.5 44.5 L116 40 L123 39 Z" fill="#FFA62B" stroke="${ink}" stroke-width="2" stroke-linejoin="round" />
+        <path d="M126 32 L129 39 L136 40 L130.5 44.5 L132 51.5 L126 48 L120 51.5 L121.5 44.5 L116 40 L123 39 Z" fill="#F4D35E" stroke="${ink}" stroke-width="2" stroke-linejoin="round" />
       </g>
 
       <g class="g-body">
@@ -571,11 +571,11 @@ export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 
           <path d="M59 67 Q68 77 77 67" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" fill="none" />
         `}
 
-        <!-- Left Arm + Yellow Banana Companion! -->
+        <!-- Left Arm + Soft Pastel Yellow Banana Companion -->
         <g class="g-hand-left">
           <path d="M42 88 C30 89, 24 98, 32 104 C38 108, 44 102, 44 96" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
-          <path d="M19 88 C16 74, 29 66, 36 74 C31 76, 26 83, 28 92 C24 94, 20 92, 19 88 Z" fill="#FFA62B" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
-          <path d="M22 86 C21 79, 26 74, 31 75" stroke="#F8E6A0" stroke-width="2" stroke-linecap="round" />
+          <path d="M19 88 C16 74, 29 66, 36 74 C31 76, 26 83, 28 92 C24 94, 20 92, 19 88 Z" fill="#F4D35E" stroke="#083D77" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M22 86 C21 79, 26 74, 31 75" stroke="#EBEBD3" stroke-width="2" stroke-linecap="round" />
         </g>
 
         <!-- Right Arm -->
@@ -589,9 +589,9 @@ export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 
 
 export function renderBrandIconSvg(theme = 'bibi', size = 36) {
   if (theme === 'paimon') {
-    const ink = '#2E5AA7';
+    const ink = '#083D77';
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Paimon">
-      <rect x="3" y="3" width="58" height="58" rx="18" fill="#FFA62B" stroke="${ink}" stroke-width="3.2" />
+      <rect x="3" y="3" width="58" height="58" rx="18" fill="#EE964B" stroke="${ink}" stroke-width="3.2" />
       <circle cx="15" cy="32" r="7.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.4" />
       <circle cx="49" cy="32" r="7.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.4" />
       <circle cx="32" cy="34" r="18" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" />

@@ -19,7 +19,7 @@
       const rw = JSON.parse(localStorage.getItem('lvup_rewards_v1') || 'null');
       const th = rw && ['default', 'bibi', 'luna', 'paimon'].includes(rw.selectedTheme) ? rw.selectedTheme : 'bibi';
       document.documentElement.setAttribute('data-theme', th);
-      const col = th === 'luna' ? '#F8C5CC' : (th === 'paimon' ? '#FFA62B' : (th === 'default' ? '#7AB556' : '#7BB6F4'));
+      const col = th === 'luna' ? '#F8C5CC' : (th === 'paimon' ? '#EE964B' : (th === 'default' ? '#7AB556' : '#7BB6F4'));
       document.getElementById('meta-theme-color')?.setAttribute('content', col);
     } catch (_) {}
     // Hard inline failsafe (1.5s): never trap user on Splash Intro if boot script stalls

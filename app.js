@@ -1330,7 +1330,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   const isPaimon = safeTheme === 'paimon';
   const appName = isLuna ? 'Kitty Luna' : (isPaimon ? 'Paimon' : (isDefault ? 'Ferb' : 'Teacher BiBi'));
   const splashSub = isLuna ? 'Kitty Luna · Suri' : (isPaimon ? 'Paimon · Rio' : (isDefault ? 'Ferb · Bo' : 'Teacher BiBi · Bối'));
-  const themeColor = isLuna ? '#F6C1C9' : (isPaimon ? '#FFA62B' : (isDefault ? '#7AB556' : '#7BB6F4'));
+  const themeColor = isLuna ? '#F6C1C9' : (isPaimon ? '#EE964B' : (isDefault ? '#7AB556' : '#7BB6F4'));
   document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 

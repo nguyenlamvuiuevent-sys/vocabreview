@@ -69,20 +69,20 @@ const THEME_PALETTES = {
     ]
   },
   paimon: {
-    citySky: ['#FFA62B', '#F8E6A0', '#FFFDF5'],
-    cloudSky: ['#86C5FF', '#B8DFFF', '#F8E6A0'],
-    sunsetSky: ['#2E5AA7', '#EE8B43', '#F8E6A0'],
-    spaceSky: ['#102145', '#1F3E7A', '#2E5AA7'],
-    groundTop: '#86C5FF',
-    groundBot: '#2E5AA7',
-    treeColor: '#2E5AA7',
-    citySilhouette: 'rgba(46, 90, 167, 0.2)',
-    flagLine: 'rgba(46, 90, 167, 0.45)',
+    citySky: ['#EE964B', '#F4D35E', '#EBEBD3'],
+    cloudSky: ['#86C5FF', '#EBEBD3', '#F4D35E'],
+    sunsetSky: ['#083D77', '#EE964B', '#F4D35E'],
+    spaceSky: ['#06274D', '#083D77', '#265B96'],
+    groundTop: '#F4D35E',
+    groundBot: '#EE964B',
+    treeColor: '#083D77',
+    citySilhouette: 'rgba(8, 61, 119, 0.18)',
+    flagLine: 'rgba(8, 61, 119, 0.45)',
     mascotType: 'paimon',
     blocks: [
-      { body: '#4BA3FF', shade: '#2E5AA7', topLip: '#FFFDF5', bottomEdge: '#1E3C73', frame: '#FFA62B', glass: '#F8E6A0', glassSheen: '#FFFDF5' },
-      { body: '#2E5AA7', shade: '#1F4180', topLip: '#F8E6A0', bottomEdge: '#13284F', frame: '#FFA62B', glass: '#86C5FF', glassSheen: '#E3F4FF' },
-      { body: '#5FB4FF', shade: '#3578C9', topLip: '#FFFDF5', bottomEdge: '#1E3C73', frame: '#EE931B', glass: '#F8E6A0', glassSheen: '#FFFFFF' }
+      { body: '#4BA3FF', shade: '#083D77', topLip: '#EBEBD3', bottomEdge: '#083D77', frame: '#F4D35E', glass: '#EBEBD3', glassSheen: '#FFFFFF' },
+      { body: '#083D77', shade: '#052A54', topLip: '#F4D35E', bottomEdge: '#041D3B', frame: '#EE964B', glass: '#86C5FF', glassSheen: '#E3F4FF' },
+      { body: '#5FB4FF', shade: '#2464A8', topLip: '#EBEBD3', bottomEdge: '#083D77', frame: '#F4D35E', glass: '#EBEBD3', glassSheen: '#FFFFFF' }
     ]
   }
 };
