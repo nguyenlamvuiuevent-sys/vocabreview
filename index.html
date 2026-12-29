@@ -994,30 +994,34 @@
     </div>
   </div>
 
-  <!-- VOCAB MODAL (#vocab-modal: EN-Only + Single Bulk-Add Input Only) -->
+  <!-- VOCAB MODAL (#vocab-modal: Clean, Scrollable 3-Zone Vocab Manager) -->
   <div id="vocab-modal" class="no-print neo-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 pt-[max(14px,env(safe-area-inset-top))] sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title"
-      class="neo-sheet game-menu-panel vocab-sheet-solid border-t-[2px] sm:border-[1.5px] theme-border rounded-t-[24px] sm:rounded-[24px] max-w-3xl w-full p-4 sm:p-5 max-h-[calc(100dvh-max(14px,env(safe-area-inset-top)))] pb-[max(16px,env(safe-area-inset-bottom))] flex flex-col gap-3">
-      <div class="sm:hidden flex justify-center -mt-1">
+      class="neo-sheet game-menu-panel vocab-sheet-solid vocab-modal-dialog border-t-[2px] sm:border-[1.5px] theme-border rounded-t-[24px] sm:rounded-[24px] max-w-2xl w-full p-4 sm:p-5 pb-[max(16px,env(safe-area-inset-bottom))] flex flex-col gap-3">
+      <div class="sm:hidden flex justify-center -mt-1 shrink-0">
         <span class="w-10 h-1 rounded-full opacity-25 bg-current"></span>
       </div>
 
-      <div class="vocab-modal-header flex items-center justify-between gap-2 pb-1">
-        <h3 id="vocab-modal-title" class="neo-display text-[21px] theme-ink">KHO TỪ VỰNG</h3>
-        <button type="button" data-action="close-drawer" aria-label="Xong" title="Xong"
-          class="neo-btn-sm ui-icon-btn theme-btn-primary w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      <!-- 1. Compact Header (Title + Total Count + Close ✕) -->
+      <div class="vocab-modal-header flex items-center justify-between gap-2 pb-1 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 id="vocab-modal-title" class="neo-display text-[20px] sm:text-[21px] theme-ink truncate">KHO TỪ VỰNG</h3>
+          <span class="px-2 py-0.5 rounded-full theme-btn-soft text-[11px] font-extrabold tabular-nums shrink-0">(<span id="vocab-modal-count">0</span>)</span>
+        </div>
+        <button type="button" data-action="close-drawer" aria-label="Đóng" title="Đóng"
+          class="neo-btn-sm ui-icon-btn theme-btn-soft w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <!-- SINGLE BULK-ADD BOX (1 or many English words) + Collapsible Optional Fields -->
-      <div class="game-menu-card rounded-2xl p-3.5 space-y-2.5">
-        <textarea id="bulk-words" rows="3" placeholder="Dán 1 hoặc nhiều từ (mỗi dòng hoặc dấu phẩy)... vd: apple : quả táo"
-          class="w-full p-3 rounded-xl theme-input text-sm font-semibold focus:outline-none resize-y leading-relaxed"></textarea>
+      <!-- 2. Compact Add Words Box (~72px textarea + single clean action row) -->
+      <div class="game-menu-card rounded-2xl p-3 space-y-2 shrink-0">
+        <textarea id="bulk-words" rows="2" placeholder="Dán từ mới (mỗi dòng 1 từ, vd: apple : quả táo)"
+          class="vocab-bulk-input w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold focus:outline-none resize-none leading-snug"></textarea>
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <details class="vocab-opts-details flex-1 min-w-[160px]">
+          <details class="vocab-opts-details flex-1 min-w-[130px]">
             <summary class="text-xs font-extrabold theme-muted cursor-pointer select-none inline-flex items-center gap-1 py-1">
-              <span>Tùy chọn thêm (Kids / Tag)</span>
+              <span>Tùy chọn</span>
             </summary>
             <div class="mt-2 pt-2 border-t theme-divider flex flex-wrap items-center gap-2">
               <div class="inline-flex gap-1">
@@ -1030,50 +1034,34 @@
                   Adult
                 </button>
               </div>
-              <input id="import-tag-input" type="text" maxlength="28" placeholder="Tag (vd: Animals, TOEIC)"
-                class="flex-1 min-w-[120px] min-h-[38px] px-3 py-1 rounded-xl theme-input text-xs font-semibold focus:outline-none" />
+              <input id="import-tag-input" type="text" maxlength="28" placeholder="Tag (vd: Animals)"
+                class="flex-1 min-w-[110px] min-h-[36px] px-3 py-1 rounded-xl theme-input text-xs font-semibold focus:outline-none" />
             </div>
           </details>
 
           <div class="flex items-center gap-2 shrink-0">
             <button id="btn-clear-vocab" type="button" data-action="clear-vocab" aria-label="Xóa tất cả từ vựng" title="Xóa hết"
-              class="neo-btn-sm ui-icon-btn vocab-danger-btn w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+              class="neo-btn-sm ui-icon-btn vocab-danger-btn w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
             <button id="btn-gen" type="button" aria-label="Thêm từ mới" title="Thêm từ"
-              class="neo-btn-sm theme-btn-primary min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-full text-xs font-extrabold cursor-pointer shrink-0">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-              <span>Thêm</span>
+              class="neo-btn-sm theme-btn-primary min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 rounded-full text-xs font-extrabold cursor-pointer shrink-0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Thêm từ</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Compact 5-Column SRS Bar Chart -->
-      <div class="game-menu-card rounded-2xl p-3 pb-3.5 flex flex-col justify-between gap-2 overflow-visible">
-        <div class="flex items-center justify-between">
-          <span class="micro-label font-bold theme-muted">TIẾN ĐỘ SRS S1–S5</span>
-          <span id="srs-due-summary" class="px-2.5 py-0.5 rounded-full theme-badge-accent micro-label font-bold tabular-nums">0 HÔM NAY</span>
-        </div>
-        <div id="srs-mini-chart" class="grid grid-cols-5 gap-2 items-end min-h-[68px] pt-2 pb-1 overflow-visible"></div>
+      <!-- 3. Slim Search + Single Horizontal Filter Chip Row -->
+      <div class="space-y-2 shrink-0">
+        <input id="search-vocab" type="search" placeholder="Tìm từ..."
+          class="w-full min-h-[38px] px-3.5 py-1.5 rounded-full theme-input text-xs font-semibold focus:outline-none" />
+        <div id="tag-chips-bar" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 no-scrollbar"></div>
       </div>
 
-      <!-- Search + Level Filter + 1-Click Tag Chips (EN-Only) -->
-      <div class="space-y-2">
-        <input id="search-vocab" type="search" placeholder="Tìm từ tiếng Anh, nghĩa..."
-          class="w-full min-h-[42px] px-3.5 py-1.5 rounded-full theme-input text-xs font-semibold focus:outline-none" />
-        <div class="grid grid-cols-3 gap-1.5 w-full">
-          <button id="flt-ALL" type="button" class="neo-btn-sm min-h-[40px] px-2.5 rounded-full micro-label font-bold theme-pill-active cursor-pointer">All</button>
-          <button id="flt-KIDS" type="button" class="neo-btn-sm min-h-[40px] px-2.5 rounded-full micro-label font-bold theme-btn-soft cursor-pointer">Kids</button>
-          <button id="flt-ADULT" type="button" class="neo-btn-sm min-h-[40px] px-2.5 rounded-full micro-label font-bold theme-btn-soft cursor-pointer">Adult</button>
-        </div>
-
-        <!-- 1-Click Tag Filter Chips -->
-        <div id="tag-chips-bar" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 no-scrollbar"></div>
-      </div>
-
-      <!-- Vocab Items List -->
-      <div id="vocab-list" class="overflow-y-auto thin-scroll space-y-2 pr-1 flex-1 min-h-[160px]"></div>
+      <!-- 4. Scrollable Vocab List (flex: 1; min-height: 0; overflow-y: auto) -->
+      <div id="vocab-list" class="vocab-list-scroll thin-scroll space-y-2 pr-1"></div>
     </div>
   </div>
 

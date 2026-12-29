@@ -6340,6 +6340,39 @@ button,
   background-color: var(--flat-card, #FFFFFF) !important;
   color: var(--flat-ink, #2E3440);
 }
+.vocab-modal-dialog {
+  display: flex;
+  flex-direction: column;
+  height: 88dvh;
+  max-height: 88dvh;
+  overflow: hidden;
+}
+.vocab-bulk-input {
+  height: 72px;
+  min-height: 72px;
+  max-height: 72px;
+}
+.vocab-list-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.vocab-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+.vocab-dot-ok {
+  background-color: #22C55E;
+}
+.vocab-dot-due {
+  background-color: #F59E0B;
+}
+.vocab-dot-weak {
+  background-color: #EF4444;
+}
 #vocab-list {
   position: relative;
   z-index: 2;

@@ -1745,6 +1745,8 @@ function saveVocab(markDirty = true) {
   }
   const vc = document.getElementById('vocab-count');
   if (vc) vc.textContent = vocab.length;
+  const vmc = document.getElementById('vocab-modal-count');
+  if (vmc) vmc.textContent = vocab.length;
   renderTagFilterDropdown();
   renderSrsChart();
   renderTagChips();
@@ -1781,25 +1783,30 @@ function renderSrsChart() {
 function renderTagChips() {
   const bar = document.getElementById('tag-chips-bar');
   if (!bar) return;
+  const vmc = document.getElementById('vocab-modal-count');
+  if (vmc) vmc.textContent = vocab.length;
   const tags = [...new Set(vocab.map(v => v.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const dueCount = getDueWords(vocab).length;
   const weakCount = getWeakWords(vocab).length;
+  const kidsCount = vocab.filter(v => v.level === 'KIDS').length;
+  const adultCount = vocab.filter(v => v.level === 'ADULT').length;
   const chips = [
-    { key: 'ALL', label: `Tất cả · ${vocab.length}` },
-    { key: '__DUE__', label: `Hôm nay · ${dueCount}` },
-    { key: '__WEAK__', label: `Từ yếu · ${weakCount}` },
+    { key: 'ALL', label: `Tất cả (${vocab.length})` },
+    { key: '__DUE__', label: `Hôm nay (${dueCount})` },
+    { key: '__WEAK__', label: `Từ yếu (${weakCount})` },
+    { key: '__KIDS__', label: `Kids (${kidsCount})` },
+    { key: '__ADULT__', label: `Adult (${adultCount})` },
     ...tags.map(t => ({ key: t, label: t }))
   ];
-  if (!['ALL', '__DUE__', '__WEAK__'].includes(drawerTagFilter) && !tags.includes(drawerTagFilter)) {
+  const specialKeys = ['ALL', '__DUE__', '__WEAK__', '__KIDS__', '__ADULT__'];
+  if (!specialKeys.includes(drawerTagFilter) && !tags.includes(drawerTagFilter)) {
     drawerTagFilter = 'ALL';
   }
   bar.innerHTML = chips.map(ch => {
     const active = drawerTagFilter === ch.key;
     return `<button type="button" data-tag-chip="${escHtml(ch.key)}"
-      class="neo-btn-sm shrink-0 min-h-[38px] px-3 rounded-full micro-label font-bold whitespace-nowrap cursor-pointer ${
-        active
-          ? 'bg-[#1C46F5] text-white border border-[#131313]'
-          : 'bg-white text-[#131313] border border-[#131313]/35 hover:border-[#131313]'
+      class="neo-btn-sm shrink-0 min-h-[34px] px-3 rounded-full text-[11px] font-extrabold whitespace-nowrap cursor-pointer ${
+        active ? 'theme-pill-active' : 'theme-btn-soft'
       }">${escHtml(ch.label)}</button>`;
   }).join('');
 }
@@ -2180,7 +2187,9 @@ function renderVocabList() {
     if (drawerLangFilter !== 'ALL' && (v.lang || 'en') !== drawerLangFilter) return false;
     if (drawerTagFilter === '__DUE__' && !isDueToday(v)) return false;
     if (drawerTagFilter === '__WEAK__' && !isWeakWord(v)) return false;
-    if (!['ALL', '__DUE__', '__WEAK__'].includes(drawerTagFilter) && (v.tag || '') !== drawerTagFilter) return false;
+    if (drawerTagFilter === '__KIDS__' && v.level !== 'KIDS') return false;
+    if (drawerTagFilter === '__ADULT__' && v.level !== 'ADULT') return false;
+    if (!['ALL', '__DUE__', '__WEAK__', '__KIDS__', '__ADULT__'].includes(drawerTagFilter) && (v.tag || '') !== drawerTagFilter) return false;
     if (q && !(v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q) || (v.ipa || '').toLowerCase().includes(q) || (v.tag || '').toLowerCase().includes(q))) return false;
     return true;
   });
@@ -2230,32 +2239,32 @@ function renderVocabList() {
         </div>`;
     }
 
+    const dotClass = isWeakWord(v)
+      ? 'vocab-dot-weak'
+      : (dueInfo.due ? 'vocab-dot-due' : 'vocab-dot-ok');
+
     return `
-      <div class="vocab-item-card relative z-[1] bg-white border-[1.5px] border-[#131313] rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="vocab-item-card relative z-[1] bg-white border-[1.5px] rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          ${renderItemIcon(v.icon, 'text-lg')}
+          <span class="vocab-status-dot ${dotClass} shrink-0" aria-hidden="true"></span>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="selectable-text font-extrabold text-sm theme-ink word-wrap-safe">${escHtml(v.word)}</span>
+              <span class="selectable-text font-extrabold text-[14.5px] theme-ink leading-snug word-wrap-safe">${escHtml(v.word)}</span>
               ${shouldShowIpa(v) ? `<span class="selectable-text font-mono text-[11px] theme-muted word-wrap-safe">${escHtml(v.ipa)}</span>` : ''}
-              ${vLang === 'zh' ? `<span class="px-1.5 py-0.5 rounded-full theme-btn-primary font-mono text-[10px] font-bold">ZH</span>` : ''}
-              <span class="px-1.5 py-0.5 rounded-full theme-badge-accent font-mono text-[10px] font-bold">S${v.srs || 1}</span>
-              ${(v.wrongCount || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded-full vocab-wrong-pill font-mono text-[10px] font-bold">×${v.wrongCount}</span>` : ''}
-              <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${dueInfo.due ? 'theme-btn-accent' : 'theme-btn-soft'}">${dueInfo.text}</span>
             </div>
-            <p class="selectable-text text-xs font-semibold theme-muted leading-relaxed word-wrap-safe mt-0.5">${escHtml(v.meaning)}</p>
+            <p class="selectable-text text-xs font-semibold theme-muted leading-snug word-wrap-safe mt-0.5">${escHtml(v.meaning)}</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-action="speak-vocab" data-word="${escHtml(v.word)}" data-lang="${vLang}" aria-label="Nghe ${escHtml(v.word)}"
+          <button type="button" data-action="speak-vocab" data-word="${escHtml(v.word)}" data-lang="${vLang}" aria-label="Nghe ${escHtml(v.word)}" title="Nghe"
             class="vocab-action-btn rounded-full flex items-center justify-center cursor-pointer">
-            ${SVG_ICONS.speaker(14)}
+            ${SVG_ICONS.speaker(15)}
           </button>
-          <button type="button" data-action="start-edit-word" data-id="${v.id}" aria-label="Sửa ${escHtml(v.word)}"
+          <button type="button" data-action="start-edit-word" data-id="${v.id}" aria-label="Sửa ${escHtml(v.word)}" title="Sửa"
             class="vocab-action-btn vocab-edit-btn rounded-full flex items-center justify-center cursor-pointer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
-          <button type="button" data-action="delete-word" data-id="${v.id}" aria-label="Xóa ${escHtml(v.word)}"
+          <button type="button" data-action="delete-word" data-id="${v.id}" aria-label="Xóa ${escHtml(v.word)}" title="Xóa"
             class="vocab-action-btn rounded-full flex items-center justify-center cursor-pointer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
           </button>
