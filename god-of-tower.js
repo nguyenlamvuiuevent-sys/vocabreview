@@ -1672,7 +1672,7 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
 
   if (opts.floorNumber) {
     c.fillStyle = 'rgba(255, 255, 255, 0.88)';
-    c.font = '800 9.5px "Quicksand", sans-serif';
+    c.font = '700 10px "Quicksand", "Be Vietnam Pro", sans-serif';
     c.textAlign = 'right';
     c.fillText(`T${opts.floorNumber}`, hw - 6, hh - 6);
   }
@@ -1780,7 +1780,7 @@ function drawRecordFlags(c, palette) {
     c.restore();
 
     const label = `🚩 ${rec.name}: ${rec.floors} tầng`;
-    c.font = '700 11px "Quicksand", sans-serif';
+    c.font = '700 11px "Quicksand", "Be Vietnam Pro", sans-serif';
     const tw = c.measureText(label).width;
     const pillW = tw + 16;
     const pillH = 22;
@@ -1946,7 +1946,7 @@ function drawScene() {
     const alpha = clamp(ft.life / ft.maxLife, 0, 1);
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.font = `800 ${Math.round(19 * ft.scale)}px "Baloo 2", "Quicksand", sans-serif`;
+    ctx.font = `800 ${Math.round(19 * ft.scale)}px "Baloo 2", "Quicksand", "Be Vietnam Pro", sans-serif`;
     ctx.textAlign = 'center';
     ctx.lineWidth = 4.2;
     ctx.strokeStyle = 'rgba(20, 26, 38, 0.8)';

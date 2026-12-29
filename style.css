@@ -726,7 +726,7 @@ input, textarea, .selectable-text {
   display: inline-flex;
   align-items: flex-start;
   gap: 8px;
-  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif;
   font-size: 12.5px;
   line-height: 1.5;
   font-weight: 700;
@@ -1049,7 +1049,7 @@ html.splash-pending #splash-intro.is-hidden {
   padding: 12px 16px;
   max-width: min(300px, 84vw);
   text-align: center;
-  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif;
   font-size: 13.5px;
   line-height: 1.5;
   font-weight: 800;
@@ -1149,7 +1149,7 @@ html.splash-pending #splash-intro.is-hidden {
   color: #111111;
   border: 2.5px solid #111111;
   box-shadow: 4px 4px 0 #111111;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Baloo 2', 'Quicksand', 'Be Vietnam Pro', sans-serif;
   font-size: 25px;
   font-weight: 800;
   line-height: 1;
@@ -1438,7 +1438,7 @@ html.splash-pending #splash-intro.is-hidden {
   transform: translateX(-50%);
   z-index: 15;
   color: rgba(255, 255, 255, 0.74);
-  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif;
   font-size: 12px;
   line-height: 1.5;
   font-weight: 600;
@@ -3363,13 +3363,13 @@ html[data-theme="default"] {
   --album-bg: #E6F1FA;
 }
 
-/* ---- Bilingual Cute Typography (DynaPuff for EN/Numbers + Baloo 2 / Mali / Quicksand for 100% VN Safe) ---- */
+/* ---- 100% Vietnamese-Safe Cute Typography (Baloo 2 + Quicksand + Be Vietnam Pro + Mali) ---- */
 html[data-theme] body {
   background-color: var(--bg) !important;
   background-image: radial-gradient(var(--paper-dot) 1.35px, transparent 1.35px) !important;
   background-size: 20px 20px !important;
   color: var(--ink) !important;
-  font-family: 'Quicksand', 'Mali', system-ui, sans-serif !important;
+  font-family: 'Quicksand', 'Be Vietnam Pro', system-ui, sans-serif !important;
   font-synthesis-weight: none;
 }
 
@@ -3379,7 +3379,8 @@ html[data-theme] #splash-brand-title,
 html[data-theme] .vocab-word-fit,
 html[data-theme] .vocab-word-fit-lg,
 html[data-theme] .streak-callout {
-  font-family: 'DynaPuff', 'Baloo 2', 'Quicksand', sans-serif !important;
+  font-family: 'Baloo 2', 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+  line-height: 1.35;
   letter-spacing: 0.01em;
 }
 
@@ -4730,8 +4731,8 @@ html[data-theme="luna"] .hub-th-luna { background: #A5C858; color: #2E3422; }
    ========================================================================== */
 
 :root {
-  --font-display: 'Baloo 2', 'Quicksand', system-ui, sans-serif;
-  --font-body: 'Quicksand', system-ui, -apple-system, sans-serif;
+  --font-display: 'Baloo 2', 'Quicksand', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-body: 'Quicksand', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 }
 
 html[data-theme="default"] {
@@ -4846,14 +4847,17 @@ html[data-theme="paimon"] .hub-th-paimon {
 }
 
 /* Global Typography & Even Flat Canvas */
+html, body, button, input, textarea, select {
+  font-family: var(--font-body) !important;
+}
 html, body {
   background-color: var(--flat-bg) !important;
   background-image: none !important;
   color: var(--flat-ink);
-  font-family: var(--font-body) !important;
 }
 .neo-display, .font-display, h1, h2, h3 {
   font-family: var(--font-display) !important;
+  line-height: 1.35;
 }
 
 /* Strip ALL 3D Shadows, Thick Black Borders & Paper/Washi Clutter Globally */
@@ -5597,19 +5601,22 @@ body.is-god-of-tower #global-mascot-layer {
   opacity: 0.7;
 }
 
-/* Shared Bilingual Subtitle (EN primary, VI subtle underneath) */
+/* Shared Bilingual Subtitle (EN primary, VI subtle underneath — VN-safe line-height >= 1.35) */
 .bilingual-sub {
   display: block;
+  font-family: 'Be Vietnam Pro', 'Quicksand', sans-serif;
   font-size: 10.5px;
   font-weight: 600;
   opacity: 0.62;
-  line-height: 1.2;
+  line-height: 1.38;
   margin-top: 1px;
 }
 .bilingual-sub-inline {
+  font-family: 'Be Vietnam Pro', 'Quicksand', sans-serif;
   font-size: 10.5px;
   font-weight: 600;
   opacity: 0.62;
+  line-height: 1.38;
 }
 .finch-nav-item .bilingual-sub {
   font-size: 9px;
