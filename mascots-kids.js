@@ -107,51 +107,51 @@ export const LUNA_LINES = {
 
 export const PAIMON_LINES = {
   ready: [
-    'Chào Rio nha! Paimon quậy tới rồi đây, học mau không Paimon khóc nhè đó!',
-    'Rio ơi! Chia cho Paimon miếng chuối rồi học bài nha!',
-    'Học lẹ đi Rio ơi, chán quá là Paimon lăn ra ăn vạ á!',
-    'Aaa Rio vào rồi! Hôm nay mình phá đảo từ vựng nha!',
-    'Paimon buồn ngủ quá… Rio học 5 từ đánh thức Paimon đi!'
+    'Á! Chào Rio nha! Paimon quậy tới rồi đây, mau lên không Paimon khóc nhè đó!',
+    'Nè nè Rio ơi! Chia cho Paimon miếng chuối rồi học bài mau lên!',
+    'Ôi! Học lẹ đi Rio ơi, chán quá là Paimon lăn ra ăn vạ ngay bây giờ á!',
+    'Waaa! Rio vào rồi! Mau lên, hôm nay mình phá đảo từ vựng nha!',
+    'Á! Paimon buồn ngủ quá… Rio học 5 từ đánh thức Paimon mau lên!'
   ],
   reading: [
-    'Đọc kỹ câu ví dụ nha Rio, Paimon nhìn lén phụ cho nè!',
-    'Từ này dễ ợt à Rio ơi, ăn một miếng chuối là nhớ liền!'
+    'Nè nè! Đọc kỹ câu ví dụ nha Rio, Paimon nhìn lén phụ cho nè!',
+    'Ôi! Từ này dễ ợt à Rio ơi, ăn miếng chuối là nhớ liền!'
   ],
   thinking: [
-    'Rio ơi! Chia cho Paimon miếng chuối rồi học bài nha!',
-    'Nghĩ nhanh đi Rio ơi, không Paimon nhảy tưng tưng bây giờ á!'
+    'Nè nè Rio ơi! Nghĩ nhanh lên, không Paimon nhảy tưng tưng bây giờ á!',
+    'Á! Chọn đi Rio ơi! Chia Paimon miếng chuối rồi chọn nha!'
   ],
   focus: [
-    'Suỵt! Rio đang tập trung, Paimon lắc đuôi cổ vũ nha!',
-    'Aaa Rio vào rồi! Hôm nay mình phá đảo từ vựng nha!'
+    'Suỵt! Ôi Rio đang tập trung siêu ngầu, Paimon lắc đuôi cổ vũ nha!',
+    'Mau lên Rio ơi! Chút xíu nữa là phá đảo rồi!'
   ],
   determined: [
-    'Không chịu thua đâu Rio ơi! Làm lại cho oách nào!',
-    'Học lẹ đi Rio ơi, chán quá là Paimon lăn ra ăn vạ á!'
+    'Á! Không chịu thua đâu Rio ơi! Làm lại cho oách mau lên!',
+    'Nè nè! Lần này quyết thắng nha Rio, Paimon cổ vũ hết ga!'
   ],
   combo: [
-    'Quá đỉnh luôn Rio ơi! Thưởng cho quả chuối nè!',
-    'Hay quá xá! Paimon hết khóc rồi!',
-    'Waaa Rio siêu đỉnh! Paimon nhảy cẫng lên luôn nè!'
+    'Waaa! Quá đỉnh luôn Rio ơi! Thưởng ngay quả chuối siêu to nè!',
+    'Á! Hay quá xá! Paimon hết khóc rồi, nhảy cẫng lên luôn nè!',
+    'Ôi trời ơi! Rio siêu đỉnh! Quậy tung bảng điểm luôn rồi!'
   ],
   confused: [
-    'Hu hu… sai mất rồi, Rio cố lại đi đừng làm Paimon khóc!',
-    'Hic, xém đúng rồi á Rio ơi!'
+    'Á! Hu hu… sai mất rồi, Rio cố lại mau lên đừng làm Paimon khóc!',
+    'Ôi! Hic, xém đúng rồi á Rio ơi!'
   ],
   retry: [
-    'Hic, xém đúng rồi á Rio ơi! Chọn lại phát ăn ngay nè!',
-    'Hu hu… Rio sửa lại đi cho Paimon cười nào!'
+    'Nè nè! Hic, xém đúng rồi á Rio ơi! Chọn lại phát ăn ngay mau lên!',
+    'Á! Hu hu… Rio sửa lại đi cho Paimon cười toe toét nào!'
   ],
   lateNight: [
-    'Paimon buồn ngủ quá… Rio học 5 từ đánh thức Paimon đi!',
-    'Khuya rồi mà Rio vẫn chăm ghê, Paimon ôm chuối cổ vũ nè!'
+    'Ôi! Khuya rồi mà Rio vẫn chăm ghê, học nhanh rồi đi ngủ nha!',
+    'Á! Paimon buồn ngủ quá… Rio học 5 từ đánh thức Paimon mau lên!'
   ],
   trophy: [
-    'Quá đỉnh luôn Rio ơi! Thưởng cho cả nải chuối với hoa xinh nè!',
-    'Hay quá xá! Paimon hết khóc rồi, Rio vô địch!'
+    'Waaa! Quá đỉnh luôn Rio ơi! Thưởng cả nải chuối với hoa xinh nè!',
+    'Á! Hay quá xá! Paimon hết khóc rồi, Rio vô địch muôn năm!'
   ],
   crying: [
-    'Hu hu… sai mất rồi, Rio cố lại đi đừng làm Paimon khóc!'
+    'Á! Hu hu… sai mất rồi, Rio cố lại mau lên đừng làm Paimon khóc!'
   ]
 };
 

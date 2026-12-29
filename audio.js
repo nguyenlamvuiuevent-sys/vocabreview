@@ -954,16 +954,76 @@ function speakIntroGreetingTts(theme) {
     const isLuna = theme === 'luna';
     const isDefault = theme === 'default';
     const isPaimon = theme === 'paimon';
+
+    // Ferb (Bo): super high-pitched sassy voice (pitch 1.8, rate 1.15) with clear "Bo" pronunciation
+    if (isDefault) {
+      const enVoice = pickIntroVoice('bibi');
+      const allVoices = synth.getVoices ? synth.getVoices() : [];
+      const viVoice = allVoices.find(v => /^vi\b/i.test(v.lang || '')) || null;
+
+      if (viVoice) {
+        const u1 = new SpeechSynthesisUtterance('Hello');
+        u1.lang = (enVoice && enVoice.lang) ? enVoice.lang : 'en-US';
+        if (enVoice) u1.voice = enVoice;
+        u1.pitch = 1.8;
+        u1.rate = 1.15;
+        u1.volume = 1;
+
+        activeSpeechUtterance = u1;
+        window.__currentUtterance = u1;
+        u1.onend = () => {
+          try {
+            const u2 = new SpeechSynthesisUtterance('Bo!');
+            u2.lang = viVoice.lang || 'vi-VN';
+            u2.voice = viVoice;
+            u2.pitch = 1.8;
+            u2.rate = 1.15;
+            u2.volume = 1;
+            activeSpeechUtterance = u2;
+            window.__currentUtterance = u2;
+            u2.onend = u2.onerror = () => {
+              if (activeSpeechUtterance === u2) activeSpeechUtterance = null;
+              if (window.__currentUtterance === u2) window.__currentUtterance = null;
+            };
+            synth.speak(u2);
+          } catch (_) {}
+        };
+        u1.onerror = () => {
+          if (activeSpeechUtterance === u1) activeSpeechUtterance = null;
+          if (window.__currentUtterance === u1) window.__currentUtterance = null;
+        };
+        synth.speak(u1);
+        return;
+      }
+
+      // Fallback when vi-VN voice is unavailable: "Hello Bor!" (en-GB) or "Hello Boe!" (en-US)
+      const isGb = Boolean(enVoice && /^en-GB/i.test(enVoice.lang || ''));
+      const u = new SpeechSynthesisUtterance(isGb ? 'Hello Bor!' : 'Hello Boe!');
+      u.lang = (enVoice && enVoice.lang) ? enVoice.lang : 'en-US';
+      if (enVoice) u.voice = enVoice;
+      u.pitch = 1.8;
+      u.rate = 1.15;
+      u.volume = 1;
+      activeSpeechUtterance = u;
+      window.__currentUtterance = u;
+      u.onend = u.onerror = () => {
+        if (activeSpeechUtterance === u) activeSpeechUtterance = null;
+        if (window.__currentUtterance === u) window.__currentUtterance = null;
+      };
+      synth.speak(u);
+      return;
+    }
+
     const greetingText = isLuna
       ? 'Hello Suri!'
-      : (isPaimon ? 'Hello Rio!' : (isDefault ? 'Hello Bo!' : 'Hello Boey!'));
+      : (isPaimon ? 'Yaaaa! Hello Rio!' : 'Hello Boey!');
     const u = new SpeechSynthesisUtterance(greetingText);
-    const chosen = pickIntroVoice((isDefault || isPaimon) ? 'bibi' : theme);
+    const chosen = pickIntroVoice(isPaimon ? 'bibi' : theme);
     u.lang = (chosen && chosen.lang) ? chosen.lang : 'en-US';
     if (chosen) u.voice = chosen;
-    // Paimon (Rio): lively kid voice (1.45, 1.10); Ferb (Bo): youngest cute boy voice (1.35, 1.08)
-    u.pitch = isPaimon ? 1.45 : (isDefault ? 1.35 : (isLuna ? 1.85 : 1.75));
-    u.rate = isPaimon ? 1.1 : (isDefault ? 1.08 : (isLuna ? 1.02 : 1.05));
+    // Paimon (Rio): loud, hyper energetic kid voice (pitch 1.65, rate 1.28)
+    u.pitch = isPaimon ? 1.65 : (isLuna ? 1.85 : 1.75);
+    u.rate = isPaimon ? 1.28 : (isLuna ? 1.02 : 1.05);
     u.volume = 1;
 
     activeSpeechUtterance = u;

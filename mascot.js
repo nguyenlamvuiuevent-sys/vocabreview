@@ -68,47 +68,47 @@ export const MASCOT_STATE_ALIAS = {
 
 export const MASCOT_LINES = {
   ready: [
-    'Chào Bo! Ferb ngồi lá sen chờ Bo nãy giờ nè!',
-    'Bo ơi! Học xíu đi rồi Ferb nhảy tặng một điệu nha!',
-    'Ốp ộp! Bo tới là cả cái ao vui hẳn lên luôn á!',
-    'Bo cố lên nha, Ferb cổ vũ hết mình luôn!'
+    'Chào Bo nha! Ferb ngồi lá sen chờ muốn mọc rễ luôn rồi đó!',
+    'Ơ kìa Bo tới rồi hả? Học 5 phút thôi, đừng để Ferb phải nhắc nè!',
+    'Ốp ộp! Không học là Ferb giận, mà học giỏi là Ferb khen liền á Bo!',
+    'Bo ơi, chứng minh cho cả cái ao thấy Bo đỉnh cỡ nào đi!'
   ],
   reading: [
-    'Đọc kỹ câu ví dụ nha Bo, đáp án trốn ở đó á!',
-    'Mở sách ra xem cùng Ferb nào Bo!'
+    'Đọc kỹ câu ví dụ đi Bo, đáp án lộ liễu ở đó luôn á!',
+    'Mở sách ra xem cùng Ferb nè Bo, dễ ợt à!'
   ],
   thinking: [
-    'Bo cố lên nha, Ferb cổ vũ hết mình luôn!',
-    'Bấm gợi ý đi Bo, Ferb hứa giữ bí mật~'
+    'Nghĩ gì mà lâu dữ vậy Bo? Bấm gợi ý đi, Ferb không mách ai đâu~',
+    'Cứ mạnh dạn chọn đi Bo, Ferb đứng sau chống lưng cho!'
   ],
   focus: [
-    'Tập trung cao độ nha Bo! Ferb ngồi im trên lá sen cổ vũ nè!',
-    'Từng chữ một, chuẩn không cần chỉnh luôn Bo!'
+    'Suỵt! Bo đang bật chế độ thiên tài, Ferb ngồi im xem diễn nè!',
+    'Từng chữ một nha Bo, đừng để sai mấy lỗi nhỏ xíu đó!'
   ],
   determined: [
-    'Ốp ộp! Chế độ chiến binh bật rồi, xử đẹp từ này nha Bo!',
-    'Bo cố lên nha, Ferb cổ vũ hết mình luôn!'
+    'Ốp ộp! Không phục hả Bo? Xử đẹp từ này cho Ferb coi!',
+    'Lần này mà đúng nữa là Ferb bái Bo làm sư phụ luôn!'
   ],
   combo: [
-    'Đỉnh quá Bo ơi! Đúng rồi nè!',
-    'Ộp ộp! Chuẩn không cần chỉnh luôn Bo!',
-    'Bo nhớ siêu dữ vậy trời! Ferb vỗ tay rát màng luôn!'
+    'Ủa Bo ăn gì mà thông minh dữ vậy trời? Đỉnh quá!',
+    'Ộp ộp! Chuẩn không cần chỉnh luôn Bo ơi, Ferb nể nhẹ nha!',
+    'Giỏi cỡ này ai chơi lại Bo nữa, vỗ tay rát cả chân màng!'
   ],
   confused: [
-    'Hông sao đâu Bo, thử lại phát nữa là ăn ngay!',
-    'Suýt trúng rồi á Bo ơi!'
+    'Trượt tay xíu thôi đúng không Bo? Ferb vờ như chưa thấy nha~',
+    'Suýt trúng rồi á Bo ơi! Nhìn kỹ thêm 1 giây là ăn chắc!'
   ],
   retry: [
-    'Hông sao đâu Bo, thử lại phát nữa là ăn ngay!',
-    'Suýt trúng rồi á Bo ơi! Làm lại cho oách nha!'
+    'Từ này dám làm khó Bo hả? Bấm lại cho nó biết mặt đi Bo!',
+    'Thử lại phát nữa đi Bo, sai lần này nữa là Ferb trêu đó nha~'
   ],
   lateNight: [
-    'Khuya rồi vẫn học, Bo chăm chỉ quá trời! Nhớ ngủ sớm nha!',
-    'Ốp ộp! Bo tới là cả cái ao vui hẳn lên luôn á!'
+    'Khuya rồi vẫn chăm ghê, Bo đỉnh thiệt nhưng nhớ ngủ sớm nha!',
+    'Ốp ộp! Giờ này vẫn ghé ao thăm Ferb, cảm động muốn xỉu luôn Bo!'
   ],
   trophy: [
-    'Đỉnh quá Bo ơi! Xong bài rồi, Ferb nhảy ăn mừng nè!',
-    'Ộp ộp! Bo vô địch luôn rồi, mai nhớ ghé chơi với Ferb nha!'
+    'Xong bài rồi! Bo đỉnh lưu từ vựng luôn, mai nhớ quay lại nha!',
+    'Ộp ộp! Lên cấp rồi Bo ơi, nổi tiếng đừng quên Ferb trên lá sen nha!'
   ]
 };
 
