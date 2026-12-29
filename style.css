@@ -6965,3 +6965,89 @@ html[data-theme="default"] .splash-wm-cute-fill { fill: #F4FBE8; }
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   GLOBAL MODAL / POPUP SOLID BACKGROUNDS & Z-INDEX LAYERING (ALL 4 THEMES)
+   ========================================================================== */
+#global-mascot-layer {
+  z-index: 20 !important;
+}
+.home-hub-screen {
+  position: relative;
+  z-index: 10;
+}
+
+/* All modal/popup/drawer backdrops sit cleanly ABOVE Home Hub, Header, Mascot & Bottom Nav */
+#guide-modal,
+#vocab-modal,
+#settings-drawer,
+#rewards-modal,
+#import-modal,
+#report-modal,
+#study-filter-sheet {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  z-index: 9000 !important;
+  background: rgba(15, 23, 42, 0.56) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#photo-booth-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  z-index: 9100 !important;
+  background: rgba(15, 23, 42, 0.64) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#pb-ios-fallback {
+  z-index: 9200 !important;
+}
+#toast-region {
+  z-index: 9300 !important;
+}
+
+/* Enforce 100% SOLID opaque card background across ALL 4 themes (Ferb, BiBi, Luna, Paimon) */
+#guide-modal .guide-modal-card,
+#vocab-modal .vocab-modal-dialog,
+#settings-drawer .game-menu-panel,
+#import-modal .neo-sheet,
+#report-modal .neo-sheet,
+#study-filter-sheet .study-sheet-card {
+  position: relative;
+  z-index: 9010;
+  opacity: 1 !important;
+  background-color: var(--flat-card, #FFFBF2) !important;
+  color: var(--flat-ink, #2E3440);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.26);
+  max-height: 88dvh;
+}
+#guide-modal .guide-modal-card,
+#import-modal .neo-sheet,
+#report-modal .neo-sheet,
+#study-filter-sheet .study-sheet-card {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#rewards-modal .shelf-modal-frame {
+  position: relative;
+  z-index: 9010;
+  opacity: 1 !important;
+  background-color: var(--flat-card, #FFFBF2) !important;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.26);
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+#photo-booth-modal .pb-shell,
+#photo-booth-modal .pb-card {
+  position: relative;
+  z-index: 9110;
+  opacity: 1 !important;
+}
+#photo-booth-modal .pb-card {
+  background-color: var(--flat-card, #FFFBF2) !important;
+}
