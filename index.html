@@ -186,6 +186,144 @@
     <div class="splash-skip-hint">Chạm hoặc bấm Space để bỏ qua</div>
   </div>
 
+  <!-- WELCOME / HOME HUB (Warm Hand-Drawn Postcard & Spiral Notebook Hub) -->
+  <section id="home-hub" class="no-print home-hub-screen hidden" aria-label="Trang chào mừng và hồ sơ học tập">
+    <div class="home-hub-inner max-w-md sm:max-w-lg w-full mx-auto space-y-4">
+      <!-- Top Mini Bar: Brand + Instant 3-Theme / Mascot Switcher -->
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" data-action="replay-intro" class="inline-flex items-center gap-2 bg-transparent border-0 p-0 cursor-pointer text-left">
+          <span id="hub-mini-logo" class="brand-frog-logo w-8 h-8"></span>
+          <span class="neo-display text-[19px] tracking-tight theme-ink">LVUP!</span>
+        </button>
+        <div class="theme-switcher-pill inline-flex items-center rounded-full p-0.5 border-[2px]" role="group" aria-label="Đổi mascot và giao diện">
+          <button type="button" data-action="set-theme" data-theme="default" class="hub-th-btn hub-th-default px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">LVUP</button>
+          <button type="button" data-action="set-theme" data-theme="bibi" class="hub-th-btn hub-th-bibi px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">BiBi</button>
+          <button type="button" data-action="set-theme" data-theme="luna" class="hub-th-btn hub-th-luna px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Luna</button>
+        </div>
+      </div>
+
+      <!-- 1. POSTCARD MASCOT PROFILE CARD (Paperclip + Postmark Stamp + Theme Doodles) -->
+      <article class="hub-postcard relative p-4 sm:p-5">
+        <!-- Decorative Top Paperclip & Washi Tape -->
+        <span class="hub-washi-top" aria-hidden="true"></span>
+        <svg class="hub-paperclip" width="24" height="44" viewBox="0 0 24 44" fill="none" aria-hidden="true">
+          <path d="M16 10 V31 C16 36 8 36 8 31 V9 C8 4 18 4 18 10 V28 C18 32 11 32 11 28 V14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Faint Hand-Drawn Postmark Stamp (Top-Right) -->
+        <svg class="hub-postmark" width="68" height="68" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+          <circle cx="36" cy="36" r="28" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <circle cx="36" cy="36" r="21" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 29 Q20 24 32 29 T56 29 M12 43 Q24 38 36 43 T60 43" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <text x="36" y="39" text-anchor="middle" fill="currentColor" font-size="8.5" font-weight="800" font-family="monospace">LVUP POST</text>
+        </svg>
+
+        <!-- Per-Theme Subtle Corner Doodles (Lotus / Star+Pencil / Heart+Cloud+Bow) -->
+        <div id="hub-theme-doodles" class="hub-theme-doodles pointer-events-none" aria-hidden="true"></div>
+
+        <div class="relative z-10 flex items-center gap-3.5 sm:gap-4">
+          <button id="hub-mascot-slot" type="button" data-action="tap-hub-mascot" aria-label="Chạm vào mascot"
+            class="hub-mascot-frame w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center cursor-pointer p-1"></button>
+
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 id="hub-student-name" class="neo-display text-[22px] sm:text-[24px] leading-tight theme-ink truncate">Bối</h2>
+              <button type="button" data-action="edit-profile-note" aria-label="Sửa tên" title="Sửa tên"
+                class="w-7 h-7 rounded-full inline-flex items-center justify-center bg-transparent border-0 theme-muted cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="hub-level-pill" class="hub-pill-accent px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums">LV.01</span>
+              <span id="hub-words-stat" class="hub-pill-soft px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums">0 / 0 từ</span>
+            </div>
+            <p id="hub-mascot-quote" class="font-hand text-[13px] font-bold leading-snug theme-ink opacity-90 pt-0.5">
+              Bối ơi! Học lẹ nào!
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. PROMINENT STREAK BAR (Tap to inspect Today's Goal) -->
+      <div class="space-y-2">
+        <button id="btn-hub-streak" type="button" data-action="toggle-hub-goal" aria-expanded="false"
+          class="hub-streak-bar neo-btn w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="hub-streak-icon w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.7 4.2-3 6.8-3 11a5.5 5.5 0 0 0 11 0c0-3.2-1.6-5.8-3.8-7.8-.4 2-1.5 3.1-2.6 3.6.6-2.4.5-4.8-1.6-6.8Z"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold uppercase tracking-wide opacity-75">Chuỗi học liên tục</div>
+              <div id="hub-streak-count" class="neo-display text-[18px] leading-tight tabular-nums">0 ngày liên tiếp</div>
+            </div>
+          </div>
+          <span class="hub-streak-chip px-2.5 py-1 text-[11px] font-extrabold shrink-0">Mục tiêu ▾</span>
+        </button>
+
+        <!-- Collapsible Quick Daily Goal Card -->
+        <div id="hub-daily-goal-pop" class="hub-goal-pop hidden px-4 py-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span>Mục tiêu hôm nay</span>
+            <span id="hub-daily-goal-txt" class="tabular-nums">0 / 20 câu (0%)</span>
+          </div>
+          <div class="h-3 rounded-full overflow-hidden border-[1.8px] border-current bg-white/70 p-[1.5px]">
+            <div id="hub-daily-goal-fill" class="h-full rounded-full progress-fill-smooth" style="background:var(--hub-cta-bg, var(--primary));transform:scaleX(0)"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-bold opacity-80">
+            <span id="hub-due-hint">0 từ cần ôn hôm nay</span>
+            <span id="hub-xp-hint">0 XP tích lũy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PRIMARY & SECONDARY ACTION AREA (Thumb-Friendly One-Hand CTAs) -->
+      <div class="hub-cta-area space-y-2.5">
+        <button id="btn-hub-start" type="button" data-action="hub-start-study"
+          class="hub-primary-cta neo-btn w-full py-3.5 px-5 flex items-center justify-center gap-2.5 text-[17px] font-extrabold cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          <span>Bắt đầu học</span>
+        </button>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-action="open-rewards"
+            class="hub-sec-btn neo-btn-sm py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-[11.5px] font-extrabold cursor-pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span>Thành tựu</span>
+          </button>
+          <button type="button" data-action="open-drawer"
+            class="hub-sec-btn neo-btn-sm py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-[11.5px] font-extrabold cursor-pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>Kho từ</span>
+          </button>
+          <button type="button" data-action="open-settings"
+            class="hub-sec-btn neo-btn-sm py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-[11.5px] font-extrabold cursor-pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Cài đặt</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. SPIRAL NOTEBOOK ACHIEVEMENTS SHELF (3-Column Featured Badges -> Opens Trophy Cabinet) -->
+      <section class="hub-spiral-book relative pt-5 pb-4 px-3.5 sm:px-4">
+        <!-- Horizontal Spiral Punched Holes Row -->
+        <div class="hub-spiral-holes" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5">
+            <span class="neo-display text-[15px] theme-ink">Sổ Sưu Tập & Thành Tựu</span>
+          </div>
+          <button type="button" data-action="open-rewards" class="text-[11.5px] font-extrabold theme-ink opacity-80 hover:opacity-100 bg-transparent border-0 cursor-pointer">
+            Xem tủ cúp →
+          </button>
+        </div>
+
+        <div id="hub-badges-grid" class="grid grid-cols-3 gap-2.5"></div>
+      </section>
+    </div>
+  </section>
+
   <div class="no-print lvup-shell max-w-4xl w-full mx-auto space-y-2.5 sm:space-y-3.5 overflow-x-clip">
     <!-- KIDS-DESIGNED HEADER (Teacher Bibi Yellow / Kitty Luna White-Pink) -->
     <header class="lvup-header hero-grid app-reveal-item stagger-in relative border-b-[1.5px] border-[#131313]" style="--stagger:0;--reveal-idx:0">
@@ -253,7 +391,7 @@
       <!-- Gamified Duolingo-Style Top Progress Bar + Close (✕) + Streak / Energy -->
       <div class="lvup-header-metrics relative z-10 mt-2.5 pt-2 border-t header-divider space-y-2">
         <div class="flex items-center gap-2">
-          <button type="button" data-action="finish-session" aria-label="Kết thúc lượt học" title="Kết thúc / Xem kết quả"
+          <button type="button" data-action="exit-to-home" aria-label="Thoát về Trang chào mừng" title="Thoát về Trang chào mừng"
             class="header-close-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0 font-extrabold text-sm">
             ✕
           </button>

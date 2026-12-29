@@ -883,6 +883,9 @@ function setLangFilter(lang) {
 
 function openSettingsDrawer() {
   sfxPop();
+  if (typeof silentBoot === 'undefined' || !silentBoot) {
+    document.body.classList.remove('is-home-hub');
+  }
   document.body.classList.add('is-study-active');
   document.body.classList.remove('home-drawer-open');
   const homeToggleBtn = document.getElementById('btn-toggle-home-card');
@@ -972,6 +975,144 @@ function renderProfile() {
 
   renderHearts();
   updateQueuePills();
+  renderHomeHubUI();
+}
+
+// ---- Welcome / Home Hub (Postcard Profile + Streak + Spiral Notebook Achievements) ----
+function renderHomeHubUI() {
+  const hub = document.getElementById('home-hub');
+  if (!hub) return;
+  const theme = rewards.selectedTheme || 'bibi';
+  const name = getDisplayStudentName();
+  const { lv, totalPoints } = getLevelInfo(profile, vocab);
+  const learnedCount = vocab.filter(v => (Number(v.srs) || 1) >= 2).length;
+  const totalCount = vocab.length;
+  const streak = Number(profile.streakCount) || 0;
+  const goalTarget = Math.max(1, Number(profile.dailyGoal) || 20);
+  const dailyDone = Number(profile.dailyDone) || 0;
+  const dailyPct = Math.min(100, Math.round((dailyDone / goalTarget) * 100));
+  const dueCount = getDueWords(vocab, 'ALL', 'ALL', 'ALL').length;
+
+  const miniLogo = document.getElementById('hub-mini-logo');
+  if (miniLogo) miniLogo.innerHTML = renderBrandIconSvg(theme, 32);
+
+  const mascotSlot = document.getElementById('hub-mascot-slot');
+  if (mascotSlot) {
+    mascotSlot.innerHTML = renderFrogMascot('ready', 'hub-', 'wave');
+  }
+
+  const nameEl = document.getElementById('hub-student-name');
+  if (nameEl) nameEl.textContent = name;
+  const lvEl = document.getElementById('hub-level-pill');
+  if (lvEl) lvEl.textContent = `LV.${String(lv).padStart(2, '0')}`;
+  const wordsEl = document.getElementById('hub-words-stat');
+  if (wordsEl) wordsEl.textContent = `${learnedCount} / ${totalCount} từ`;
+  const quoteEl = document.getElementById('hub-mascot-quote');
+  if (quoteEl) quoteEl.textContent = pickMascotLine('ready', { blendLateNight: false });
+
+  const streakEl = document.getElementById('hub-streak-count');
+  if (streakEl) streakEl.textContent = `${streak} ngày liên tiếp`;
+
+  const goalTxt = document.getElementById('hub-daily-goal-txt');
+  if (goalTxt) goalTxt.textContent = `${dailyDone} / ${goalTarget} câu (${dailyPct}%)`;
+  const goalFill = document.getElementById('hub-daily-goal-fill');
+  if (goalFill) goalFill.style.transform = `scaleX(${dailyPct / 100})`;
+  const dueHint = document.getElementById('hub-due-hint');
+  if (dueHint) dueHint.textContent = `${dueCount} từ cần ôn hôm nay`;
+  const xpHint = document.getElementById('hub-xp-hint');
+  if (xpHint) xpHint.textContent = `${totalPoints} XP tích lũy`;
+
+  // Per-Theme Subtle Postcard Corner Doodles
+  const doodlesEl = document.getElementById('hub-theme-doodles');
+  if (doodlesEl) {
+    if (theme === 'default') {
+      doodlesEl.innerHTML = `
+        <svg class="absolute bottom-2 right-3" width="54" height="32" viewBox="0 0 54 32" fill="none">
+          <path d="M8 22 C8 12 22 8 34 12 C44 15 48 22 44 26 C38 30 16 30 8 22 Z" fill="#B9C255" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M26 20 L42 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M4 28 Q16 25 28 28 T50 28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3" stroke-linecap="round"/>
+        </svg>`;
+    } else if (theme === 'bibi') {
+      doodlesEl.innerHTML = `
+        <svg class="absolute bottom-2 right-3" width="52" height="36" viewBox="0 0 52 36" fill="none">
+          <path d="M12 6 L14 11 L19 13 L14 15 L12 20 L10 15 L5 13 L10 11 Z" fill="#FFF789" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M28 28 L44 12 L48 16 L32 32 L25 34 Z" fill="#B6D6FF" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>`;
+    } else {
+      doodlesEl.innerHTML = `
+        <svg class="absolute bottom-2 right-3" width="56" height="36" viewBox="0 0 56 36" fill="none">
+          <path d="M14 26 C14 26 7 21 7 16.5 C7 14.2 8.8 12.6 11 12.6 C12.3 12.6 13.4 13.3 14 14.3 C14.6 13.3 15.7 12.6 17 12.6 C19.2 12.6 21 14.2 21 16.5 C21 21 14 26 14 26 Z" fill="#FFC9C9" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M30 28 H47 A6 6 0 0 0 48 16.2 A7.5 7.5 0 0 0 34 15 A5.5 5.5 0 0 0 30 28 Z" fill="#FFFFFF" stroke="currentColor" stroke-width="1.6"/>
+        </svg>`;
+    }
+  }
+
+  // 3-Column Spiral Notebook Featured Achievements (Tap any -> Trophy Cabinet)
+  const badgesGrid = document.getElementById('hub-badges-grid');
+  if (badgesGrid) {
+    const chicks = Number(rewards.chicksCollected) || 0;
+    const trophies = Number(rewards.trophiesCount) || 0;
+    const featured = [
+      {
+        title: 'Gà Con',
+        sub: `${chicks}/10`,
+        unlocked: chicks > 0,
+        icon: renderChickFigurineSvg(34)
+      },
+      {
+        title: 'Cúp Vàng',
+        sub: `${trophies} cúp`,
+        unlocked: trophies > 0,
+        icon: renderTrophySvg(34)
+      },
+      {
+        title: 'Chăm Chỉ',
+        sub: `${streak} ngày`,
+        unlocked: streak > 0,
+        icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 4 L19.4 11.2 L27 12.3 L21.5 17.7 L22.8 25.3 L16 21.7 L9.2 25.3 L10.5 17.7 L5 12.3 L12.6 11.2 Z" fill="var(--hub-accent)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`
+      }
+    ];
+    badgesGrid.innerHTML = featured.map(b => `
+      <button type="button" data-action="open-rewards" class="hub-badge-card ${b.unlocked ? '' : 'is-locked'}">
+        <div class="w-10 h-10 flex items-center justify-center">${b.unlocked ? b.icon : '<span class="neo-display text-[22px] opacity-45">?</span>'}</div>
+        <div class="text-[11.5px] font-extrabold leading-tight">${b.title}</div>
+        <div class="text-[10.5px] font-bold opacity-75 tabular-nums">${b.sub}</div>
+      </button>
+    `).join('');
+  }
+}
+
+function exitToHomeHub() {
+  clearAutoSpeakTimer();
+  clearAutoNextTimer();
+  stopSplashAudio();
+  try { stopAllSpeech(); } catch (_) {}
+  stopRecordingCleanup();
+  if (sessionTimer) {
+    clearInterval(sessionTimer);
+    sessionTimer = null;
+  }
+  saveActiveSession();
+  saveVocab(false);
+  saveProfileStorage(profile);
+
+  document.body.classList.remove('is-study-active', 'home-drawer-open', 'kb-active');
+  document.body.classList.add('is-home-hub');
+  renderHomeHubUI();
+  sfxPop();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function enterStudyFromHomeHub() {
+  sfxPop();
+  document.body.classList.remove('is-home-hub');
+  if (!session.length || qIdx >= session.length) {
+    startSession();
+  } else {
+    document.body.classList.add('is-study-active');
+    startSessionTimerFromElapsed();
+    renderQ();
+  }
 }
 
 function renderTagFilterDropdown() {
@@ -1839,6 +1980,9 @@ function closeAnimatedModal(id) {
 
 function openDrawer(focusQuick = false) {
   sfxPop();
+  if (typeof silentBoot === 'undefined' || !silentBoot) {
+    document.body.classList.remove('is-home-hub');
+  }
   document.body.classList.add('is-study-active');
   document.body.classList.remove('home-drawer-open');
   const homeToggleBtn = document.getElementById('btn-toggle-home-card');
@@ -2397,7 +2541,10 @@ function tryRestoreActiveSession() {
     records = restoredRecords;
 
     updateQueuePills();
-    document.body.classList.add('is-study-active');
+    if (typeof silentBoot === 'undefined' || !silentBoot) {
+    document.body.classList.remove('is-home-hub');
+  }
+  document.body.classList.add('is-study-active');
   document.body.classList.remove('home-drawer-open');
   const homeToggleBtn = document.getElementById('btn-toggle-home-card');
   if (homeToggleBtn) {
@@ -2446,6 +2593,9 @@ function startSession(customItems = null, silentBoot = false) {
         </div>
       </div>`;
     return;
+  }
+  if (typeof silentBoot === 'undefined' || !silentBoot) {
+    document.body.classList.remove('is-home-hub');
   }
   document.body.classList.add('is-study-active');
   document.body.classList.remove('home-drawer-open');
@@ -3955,6 +4105,30 @@ function bindStaticAndDelegatedEvents() {
     const action = btn.dataset.action;
     if (action === 'open-drawer-quick') openDrawer(true);
     else if (action === 'open-drawer') openDrawer(false);
+    else if (action === 'open-settings') openSettingsDrawer();
+    else if (action === 'replay-intro') playSplashIntro(true);
+    else if (action === 'exit-to-home') exitToHomeHub();
+    else if (action === 'hub-start-study') enterStudyFromHomeHub();
+    else if (action === 'toggle-hub-goal') {
+      const pop = document.getElementById('hub-daily-goal-pop');
+      const tgBtn = document.getElementById('btn-hub-streak');
+      if (pop) {
+        const hidden = pop.classList.toggle('hidden');
+        if (tgBtn) tgBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+        sfxPop();
+      }
+    } else if (action === 'tap-hub-mascot') {
+      const frame = document.getElementById('hub-mascot-slot');
+      if (frame) {
+        frame.classList.remove('is-hopped');
+        void frame.offsetWidth;
+        frame.classList.add('is-hopped');
+        setTimeout(() => frame.classList.remove('is-hopped'), 560);
+      }
+      sfxRibbit();
+      const qEl = document.getElementById('hub-mascot-quote');
+      if (qEl) qEl.textContent = pickMascotLine('combo');
+    }
     else if (action === 'start-session') startSession();
     else if (action === 'skip-q') skipQ();
     else if (action === 'finish-session') finishSession();

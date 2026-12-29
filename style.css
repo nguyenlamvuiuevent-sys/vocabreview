@@ -4379,3 +4379,236 @@ html, body {
     will-change: transform;
   }
 }
+
+
+/* ==========================================================================
+   WELCOME / HOME HUB (Warm Hand-Drawn Postcard & Spiral Notebook Hub)
+   Auto-syncs across Default (Frog/Lotus), Teacher BiBi (Yellow/Sky) & Kitty Luna (Pink/Mint)
+   ========================================================================== */
+
+html[data-theme="default"] {
+  --hub-bg: #F2F7F0;
+  --hub-card: #FFFDF7;
+  --hub-accent: #B9C255;
+  --hub-secondary: #DCECD7;
+  --hub-cta-bg: #6DA352;
+  --hub-cta-ink: #FFFFFF;
+  --hub-spiral-ring: #5798D7;
+}
+html[data-theme="bibi"] {
+  --hub-bg: #F9FCFF;
+  --hub-card: #FFFDF0;
+  --hub-accent: #FFF789;
+  --hub-secondary: #B6D6FF;
+  --hub-cta-bg: #5F9EF4;
+  --hub-cta-ink: #FFFFFF;
+  --hub-spiral-ring: #5F9EF4;
+}
+html[data-theme="luna"] {
+  --hub-bg: #FFF5F5;
+  --hub-card: #FFFFFF;
+  --hub-accent: #FFC9C9;
+  --hub-secondary: #E3F0B5;
+  --hub-cta-bg: #A5C858;
+  --hub-cta-ink: #2E3422;
+  --hub-spiral-ring: #FBC5C5;
+}
+
+/* Toggle Study Shell vs Home Hub cleanly */
+body.is-home-hub .lvup-shell,
+body.is-home-hub #global-mascot-layer,
+body.is-home-hub footer {
+  display: none !important;
+}
+body.is-home-hub #home-hub {
+  display: block !important;
+}
+
+.home-hub-screen {
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--hub-bg, var(--bg));
+  background-image: radial-gradient(var(--paper-dot) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Theme Switcher Active Pills inside Home Hub */
+html[data-theme="default"] .hub-th-default { background: #6DA352; color: #FFFFFF; }
+html[data-theme="bibi"] .hub-th-bibi { background: #5F9EF4; color: #FFFFFF; }
+html[data-theme="luna"] .hub-th-luna { background: #A5C858; color: #2E3422; }
+
+/* 1. Postcard Profile Card */
+.hub-postcard {
+  background: var(--hub-card, #FFFFFF);
+  border: 2.4px solid var(--ink);
+  border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px;
+  box-shadow: 4px 4px 0 var(--ink);
+  overflow: visible;
+}
+.hub-washi-top {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 84px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: var(--washi-a);
+  border: 1.5px dashed var(--ink);
+  border-radius: 4px;
+  opacity: 0.88;
+  pointer-events: none;
+}
+.hub-paperclip {
+  position: absolute;
+  top: -16px;
+  left: 18px;
+  color: var(--ink);
+  opacity: 0.78;
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+.hub-postmark {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: var(--ink);
+  opacity: 0.14;
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+.hub-theme-doodles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0.28;
+}
+.hub-mascot-frame {
+  background: var(--hub-secondary, var(--accent-soft));
+  border: 2.2px solid var(--ink);
+  border-radius: 22px 18px 24px 16px / 18px 22px 16px 24px;
+  box-shadow: 3px 3px 0 var(--ink);
+  animation: nbAvatarFloat 3.4s ease-in-out infinite;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hub-mascot-frame.is-hopped {
+  animation: nbAvatarHop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.hub-pill-accent {
+  background: var(--hub-accent);
+  color: var(--ink);
+  border: 1.8px solid var(--ink);
+  border-radius: 999px;
+}
+.hub-pill-soft {
+  background: var(--hub-secondary);
+  color: var(--ink);
+  border: 1.8px solid var(--ink);
+  border-radius: 999px;
+}
+
+/* 2. Prominent Streak Bar */
+.hub-streak-bar {
+  background: var(--hub-accent);
+  color: var(--ink);
+  border: 2.4px solid var(--ink);
+  border-radius: 20px 16px 22px 18px / 18px 22px 16px 20px;
+}
+.hub-streak-icon {
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+.hub-streak-chip {
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 1.8px solid var(--ink);
+  border-radius: 999px;
+}
+.hub-goal-pop {
+  background: var(--hub-card);
+  color: var(--ink);
+  border: 2px dashed var(--ink);
+  border-radius: 18px;
+}
+
+/* 3. Primary & Secondary CTAs */
+.hub-primary-cta {
+  min-height: 56px;
+  background: var(--hub-cta-bg) !important;
+  color: var(--hub-cta-ink) !important;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 22px 18px 24px 18px / 18px 24px 18px 22px !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+}
+.hub-sec-btn {
+  min-height: 58px;
+  background: var(--hub-card) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 18px 15px 18px 16px / 16px 18px 15px 18px !important;
+}
+
+/* 4. Spiral Notebook Achievements Section */
+.hub-spiral-book {
+  background: var(--hub-card);
+  border: 2.4px solid var(--ink);
+  border-radius: 18px 22px 20px 18px / 20px 18px 22px 20px;
+  box-shadow: 4px 4px 0 var(--ink);
+  margin-top: 18px !important;
+}
+.hub-spiral-holes {
+  position: absolute;
+  top: -11px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.hub-spiral-holes span {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--hub-bg);
+  border: 2px solid var(--ink);
+}
+.hub-spiral-holes span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 5px;
+  height: 13px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--hub-spiral-ring);
+  border: 1.8px solid var(--ink);
+}
+.hub-badge-card {
+  background: var(--hub-secondary);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 16px 14px 18px 15px / 15px 18px 14px 16px;
+  box-shadow: 2px 2px 0 var(--ink);
+  padding: 10px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.hub-badge-card.is-locked {
+  background: var(--hub-bg);
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.78;
+}
