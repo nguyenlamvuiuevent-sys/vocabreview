@@ -8,10 +8,11 @@
 }
 
 * { box-sizing: border-box; }
-html, body {
-  overflow-x: clip;
-  overscroll-behavior-y: none;
-  overscroll-behavior-x: none;
+html {
+  min-height: 100dvh;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   background-color: var(--bg);
   color: var(--ink);
   font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
@@ -20,6 +21,14 @@ html, body {
 }
 body {
   min-height: 100dvh;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: visible;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   padding-top: 0;
   padding-left: 0;
   padding-right: 0;
@@ -4268,11 +4277,19 @@ input, textarea, select, #dict-inp {
   font-size: max(16px, 1rem) !important;
 }
 
-/* Smooth touch scrolling on study stage & match pairs — never hard overflow:hidden */
-html, body {
+/* Smooth native scrolling on desktop & mobile — single root scrollbox on html, never double-trap on body */
+html {
   min-height: 100dvh;
+  height: auto;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+}
+body {
+  min-height: 100dvh;
+  height: auto;
+  overflow-y: visible;
+  overflow-x: hidden;
 }
 #stage-card {
   overflow-x: clip;
@@ -4420,22 +4437,25 @@ body.is-home-hub #global-mascot-layer,
 body.is-home-hub footer {
   display: none !important;
 }
+body.is-home-hub {
+  padding: 0 !important;
+}
 body.is-home-hub #home-hub {
   display: block !important;
 }
 
 .home-hub-screen {
   min-height: 100dvh;
+  height: auto;
   width: 100%;
   background-color: var(--hub-bg, var(--bg));
   background-image: radial-gradient(var(--paper-dot) 1.5px, transparent 1.5px);
   background-size: 20px 20px;
   padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
   padding-left: max(14px, env(safe-area-inset-left, 0px));
   padding-right: max(14px, env(safe-area-inset-right, 0px));
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
 }
 
 /* Theme Switcher Active Pills inside Home Hub */
@@ -4949,8 +4969,8 @@ html[data-theme] .splash-skip-hint {
   background-color: var(--flat-bg) !important;
   background-image: none !important;
   color: var(--flat-on-bg);
-  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 108px);
 }
 
 .finch-top-pill,

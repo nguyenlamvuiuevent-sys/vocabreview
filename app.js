@@ -4498,13 +4498,13 @@ function initKeyboardShortcuts() {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (e.target && e.target.isContentEditable)) return;
 
-    // Block ALL shortcuts whenever ANY modal or drawer is open
+    // Block ALL shortcuts whenever ANY modal or drawer is open, or on Home Hub (let Space/arrows scroll natively)
     const modalOpen =
       !document.getElementById('vocab-modal').classList.contains('hidden') ||
       !document.getElementById('report-modal').classList.contains('hidden') ||
       !document.getElementById('import-modal').classList.contains('hidden') ||
       !document.getElementById('settings-drawer').classList.contains('hidden');
-    if (modalOpen) return;
+    if (modalOpen || document.body.classList.contains('is-home-hub')) return;
 
     const fbOpen = !document.getElementById('feedback').classList.contains('hidden');
     if (fbOpen) {
