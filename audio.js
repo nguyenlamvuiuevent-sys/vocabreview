@@ -965,76 +965,85 @@ function pickIntroVoice(theme) {
   }
 }
 
+const MASCOT_VOICE = {
+  ferb: { lang: 'en-US', pitch: 1.3, rate: 1.05, volume: 1.0 }
+};
+
+let cachedFerbVoice = null;
+let lastFerbSpeakAt = 0;
+
+function getFerbVoice(synth) {
+  try {
+    const voices = synth && synth.getVoices ? synth.getVoices() : [];
+    if (cachedFerbVoice && voices.some(v => v.voiceURI === cachedFerbVoice.voiceURI)) {
+      return cachedFerbVoice;
+    }
+    if (!voices.length) return cachedFerbVoice;
+    const enUs = voices.filter(v => /^en-US/i.test(v.lang || ''));
+    const enAny = voices.filter(v => /^en\b/i.test(v.lang || ''));
+    const pool = enUs.length ? enUs : enAny;
+    const preferred = ['Aaron', 'Samantha', 'Alex', 'Google US English', 'Daniel'];
+    for (const name of preferred) {
+      const hit = pool.find(v => (v.name || '').toLowerCase().includes(name.toLowerCase()));
+      if (hit) {
+        cachedFerbVoice = hit;
+        return cachedFerbVoice;
+      }
+    }
+    cachedFerbVoice = pool[0] || voices[0] || null;
+    return cachedFerbVoice;
+  } catch (_) {
+    return cachedFerbVoice;
+  }
+}
+
+export function speakAsFerb(text = 'Hello Bo!') {
+  try {
+    if (!audioConfig.isSoundEnabled()) return;
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+    const now = Date.now();
+    if (now - lastFerbSpeakAt < 500) return;
+    lastFerbSpeakAt = now;
+
+    const synth = window.speechSynthesis;
+    try { synth.cancel(); } catch (_) {}
+
+    const u = new SpeechSynthesisUtterance(String(text || 'Hello Bo!'));
+    const voice = getFerbVoice(synth);
+    u.lang = MASCOT_VOICE.ferb.lang;
+    if (voice) u.voice = voice;
+    u.pitch = MASCOT_VOICE.ferb.pitch;
+    u.rate = MASCOT_VOICE.ferb.rate;
+    u.volume = MASCOT_VOICE.ferb.volume;
+
+    activeSpeechUtterance = u;
+    window.__currentUtterance = u;
+    u.onend = u.onerror = () => {
+      if (activeSpeechUtterance === u) activeSpeechUtterance = null;
+      if (window.__currentUtterance === u) window.__currentUtterance = null;
+    };
+    synth.speak(u);
+  } catch (_) {}
+}
+
 function speakIntroGreetingTts(theme) {
   try {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
     const synth = window.speechSynthesis;
-    try {
-      synth.cancel();
-    } catch (_) {}
 
     const isLuna = theme === 'luna';
     const isDefault = theme === 'default';
     const isPaimon = theme === 'paimon';
 
-    // Ferb (Bo): super high-pitched sassy voice (pitch 1.8, rate 1.15) with clear "Bo" pronunciation
+    // Ferb (Bo): strictly 1 cached voice, 1 utterance, 500ms anti-double-trigger guard
     if (isDefault) {
-      const enVoice = pickIntroVoice('bibi');
-      const allVoices = synth.getVoices ? synth.getVoices() : [];
-      const viVoice = allVoices.find(v => /^vi\b/i.test(v.lang || '')) || null;
-
-      if (viVoice) {
-        const u1 = new SpeechSynthesisUtterance('Hello');
-        u1.lang = (enVoice && enVoice.lang) ? enVoice.lang : 'en-US';
-        if (enVoice) u1.voice = enVoice;
-        u1.pitch = 1.3;
-        u1.rate = 1.08;
-        u1.volume = 1;
-
-        activeSpeechUtterance = u1;
-        window.__currentUtterance = u1;
-        u1.onend = () => {
-          try {
-            const u2 = new SpeechSynthesisUtterance('Bo!');
-            u2.lang = viVoice.lang || 'vi-VN';
-            u2.voice = viVoice;
-            u2.pitch = 1.3;
-            u2.rate = 1.08;
-            u2.volume = 1;
-            activeSpeechUtterance = u2;
-            window.__currentUtterance = u2;
-            u2.onend = u2.onerror = () => {
-              if (activeSpeechUtterance === u2) activeSpeechUtterance = null;
-              if (window.__currentUtterance === u2) window.__currentUtterance = null;
-            };
-            synth.speak(u2);
-          } catch (_) {}
-        };
-        u1.onerror = () => {
-          if (activeSpeechUtterance === u1) activeSpeechUtterance = null;
-          if (window.__currentUtterance === u1) window.__currentUtterance = null;
-        };
-        synth.speak(u1);
-        return;
-      }
-
-      // Fallback when vi-VN voice is unavailable: "Hello Bor!" (en-GB) or "Hello Boe!" (en-US)
-      const isGb = Boolean(enVoice && /^en-GB/i.test(enVoice.lang || ''));
-      const u = new SpeechSynthesisUtterance(isGb ? 'Hello Bor!' : 'Hello Boe!');
-      u.lang = (enVoice && enVoice.lang) ? enVoice.lang : 'en-US';
-      if (enVoice) u.voice = enVoice;
-      u.pitch = 1.3;
-      u.rate = 1.08;
-      u.volume = 1;
-      activeSpeechUtterance = u;
-      window.__currentUtterance = u;
-      u.onend = u.onerror = () => {
-        if (activeSpeechUtterance === u) activeSpeechUtterance = null;
-        if (window.__currentUtterance === u) window.__currentUtterance = null;
-      };
-      synth.speak(u);
+      speakAsFerb('Hello Bo!');
       return;
     }
+
+    try {
+      synth.cancel();
+    } catch (_) {}
 
     const greetingText = isLuna
       ? 'Hello Suri!'
