@@ -20,6 +20,7 @@ import {
 import {
   cleanRawWord,
   fallbackEx,
+  isValidExample,
   formatDueLabel,
   applySm2Rating,
   normalizeVocabItem,
@@ -2563,25 +2564,84 @@ function completeSpeakQ() {
   submitAns('ok', 'ok', 'exact');
 }
 
-// ---- Session & Quiz Engine (All 11 Modes Preserved + EN/ZH + Queue Pills) ----
-function opts4(target, key) {
-  const sameLang = vocab.filter(v => (v.lang || 'en') === (target.lang || 'en'));
-  const source = sameLang.length >= 2 ? sameLang : vocab;
-  const pool = [...new Set(source.map(v => v[key]).filter(Boolean))];
-  const set = new Set([target[key]]);
-  let guard = 0;
-  while (set.size < Math.min(4, pool.length) && guard < 100) {
-    set.add(pool[Math.floor(Math.random() * pool.length)]);
-    guard++;
-  }
-  if (set.size < 4) {
-    const allPool = [...new Set(vocab.map(v => v[key]).filter(Boolean))];
-    while (set.size < Math.min(4, allPool.length) && guard < 160) {
-      set.add(allPool[Math.floor(Math.random() * allPool.length)]);
-      guard++;
+// ---- Clean MCQ Distractor Builder (No truncation, no duplicates, no substring overlap) ----
+function normalizeOptionKey(val) {
+  return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function isCleanOptionText(val) {
+  const s = String(val || '').trim();
+  if (!s) return false;
+  if (s.includes('...') || s.includes('…')) return false;
+  if (s.toLowerCase() === 'chưa có nghĩa') return false;
+  return true;
+}
+
+function overlapsExistingOption(candidateNorm, chosenNorms) {
+  for (const existing of chosenNorms) {
+    if (candidateNorm === existing) return true;
+    if (candidateNorm.length >= 3 && existing.length >= 3) {
+      if (candidateNorm.includes(existing) || existing.includes(candidateNorm)) return true;
     }
   }
-  return [...set].sort(() => Math.random() - 0.5).slice(0, 4);
+  return false;
+}
+
+function opts4(target, key) {
+  const targetVal = String(target?.[key] || '').trim();
+  const targetNorm = normalizeOptionKey(targetVal);
+  const chosen = [targetVal];
+  const chosenNorms = [targetNorm];
+
+  const sameLang = vocab.filter(v => v && v.id !== target.id && (v.lang || 'en') === (target.lang || 'en'));
+  const otherLang = vocab.filter(v => v && v.id !== target.id && (v.lang || 'en') !== (target.lang || 'en'));
+  const shuffledSources = [
+    ...sameLang.sort(() => Math.random() - 0.5),
+    ...otherLang.sort(() => Math.random() - 0.5)
+  ];
+
+  // Strict pass: distinct items, clean text, no duplicate or substring overlap
+  for (const v of shuffledSources) {
+    if (chosen.length >= 4) break;
+    const cand = String(v[key] || '').trim();
+    if (!isCleanOptionText(cand)) continue;
+    const norm = normalizeOptionKey(cand);
+    if (overlapsExistingOption(norm, chosenNorms)) continue;
+    chosen.push(cand);
+    chosenNorms.push(norm);
+  }
+
+  // Fallback pass (if vocab is very small): still strictly unique & no "..."
+  if (chosen.length < 4) {
+    for (const v of shuffledSources) {
+      if (chosen.length >= 4) break;
+      const cand = String(v[key] || '').trim();
+      if (!isCleanOptionText(cand)) continue;
+      const norm = normalizeOptionKey(cand);
+      if (chosenNorms.includes(norm)) continue;
+      chosen.push(cand);
+      chosenNorms.push(norm);
+    }
+  }
+
+  return chosen.sort(() => Math.random() - 0.5).slice(0, 4);
+}
+
+function validateMcqOptions(opts, answer) {
+  if (!Array.isArray(opts) || opts.length < 2) return false;
+  const ansNorm = normalizeOptionKey(answer);
+  if (!ansNorm || String(answer).includes('...') || String(answer).includes('…')) return false;
+  const seen = new Set();
+  let hasAnswer = false;
+  for (const o of opts) {
+    const s = String(o || '').trim();
+    if (!s || s.includes('...') || s.includes('…')) return false;
+    const n = normalizeOptionKey(s);
+    if (seen.has(n)) return false;
+    seen.add(n);
+    if (n === ansNorm) hasAnswer = true;
+  }
+  return hasAnswer;
 }
 
 function splitSentenceTokens(example, lang = 'en') {
@@ -2671,7 +2731,10 @@ function buildSessionList(customItems = null) {
       chosenItem = candidates[idx] || orderedPool[0];
     }
     prevWordId = chosenItem.id;
-    list.push({ num: i + 1, mod: chosenMod, item: chosenItem });
+    // Never schedule example-dependent modes (5: Sentence Scramble, 10: Context Cloze) if word lacks a real valid example
+    const hasRealEx = isValidExample(chosenItem.example, chosenItem.word, chosenItem.lang || 'en');
+    const safeMod = (!hasRealEx && (chosenMod === 5 || chosenMod === 10 || chosenMod === 4)) ? 1 : chosenMod;
+    list.push({ num: i + 1, mod: safeMod, item: chosenItem });
   }
   return list;
 }
@@ -3020,15 +3083,19 @@ function renderQ() {
       throw new Error('Thiếu dữ liệu từ vựng.');
     }
 
-    const mod = Number(qEntry.mod) || 1;
+    const rawMod = Number(qEntry.mod) || 1;
     const rawItem = qEntry.item;
     const itemLang = rawItem.lang === 'zh' || isCjk(rawItem.word) ? 'zh' : 'en';
+    const rawEx = String(rawItem.example || '').trim();
+    const validEx = isValidExample(rawEx, rawItem.word, itemLang) ? rawEx : '';
+    // Pre-render sanity check: if example mode lacks a real valid example, fallback cleanly to direct Word -> Meaning
+    let mod = (!validEx && (rawMod === 5 || rawMod === 10 || rawMod === 4)) ? 1 : rawMod;
     const item = {
       id: rawItem.id || qIdx + 1,
       word: String(rawItem.word || '').trim() || 'Word',
       ipa: String(rawItem.ipa || '').trim(),
       meaning: String(rawItem.meaning || '').trim() || 'Chưa có nghĩa',
-      example: String(rawItem.example || '').trim() || fallbackEx(rawItem.word || 'word', rawItem.level || 'ADULT', itemLang),
+      example: validEx,
       level: rawItem.level === 'KIDS' ? 'KIDS' : 'ADULT',
       lang: itemLang,
       srs: Math.min(5, Math.max(1, Number(rawItem.srs) || 1)),
@@ -3093,15 +3160,25 @@ function renderQ() {
     let nextHtml = '';
 
     if (mod === 1 || mod === 3 || mod === 10) {
-      const isWord = mod === 3;
-      const ans = isWord ? item.word : item.meaning;
-      const opts = opts4(item, isWord ? 'word' : 'meaning');
+      let isWord = mod === 3;
+      let ans = isWord ? item.word : item.meaning;
+      let opts = opts4(item, isWord ? 'word' : 'meaning');
+      // Sanity check: ensure clean, non-truncated, unique options; fallback to direct Word -> Meaning if needed
+      if (!validateMcqOptions(opts, ans)) {
+        mod = 1;
+        isWord = false;
+        ans = item.meaning;
+        opts = opts4(item, 'meaning');
+      }
       const head = mod === 1
-        ? `<button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe từ (chạm 2 lần hoặc giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x"
-            class="smart-audio-trigger neo-btn w-24 h-24 rounded-3xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex flex-col items-center justify-center gap-1 cursor-pointer hover:brightness-110">
-            ${SVG_ICONS.speaker(34)}
-            <span class="font-mono text-[10px] font-bold text-white/85">1x · 2× chậm</span>
-          </button>`
+        ? `<div class="flex flex-col items-center gap-2.5 w-full">
+            <button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe từ (chạm 2 lần hoặc giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x"
+              class="smart-audio-trigger neo-btn px-5 py-3 rounded-3xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] inline-flex items-center justify-center gap-2.5 cursor-pointer hover:brightness-110">
+              ${SVG_ICONS.speaker(24)}
+              <span class="neo-display text-xl sm:text-2xl text-white">${escHtml(item.word)}</span>
+            </button>
+            <div class="text-xs font-bold opacity-70">What does "${escHtml(item.word)}" mean? <span class="bilingual-sub-inline">"${escHtml(item.word)}" nghĩa là gì?</span></div>
+          </div>`
         : mod === 3
         ? `<div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-3xl px-5 sm:px-7 py-4 sm:py-5 text-center space-y-1.5 max-w-full w-full">
             <div class="selectable-text neo-display kid-meaning vocab-word-fit text-[#131313]">${escHtml(item.meaning)}</div>

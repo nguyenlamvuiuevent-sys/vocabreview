@@ -25,18 +25,40 @@ export function cleanRawWord(raw, lang = 'en') {
     .trim();
 }
 
-export function fallbackEx(word, level, lang = 'en') {
+const LEGACY_TEMPLATE_PATTERNS = [
+  /^look at the .+ today\.?$/i,
+  /^we practiced using .+ in a real conversation\.?$/i,
+  /^kids like to .+ together\.?$/i,
+  /^this little friend is .+\.?$/i,
+  /^i like .+\.?$/i,
+  /^我们一起练习[“"].+[”"]。?$/
+];
+
+export function isTemplateExample(example) {
+  const s = String(example || '').trim();
+  if (!s) return true;
+  return LEGACY_TEMPLATE_PATTERNS.some(re => re.test(s));
+}
+
+export function isValidExample(example, word, lang = 'en') {
+  const s = String(example || '').trim();
   const w = String(word || '').trim();
+  if (!s || !w) return false;
+  if (s.includes('...') || s.includes('…')) return false;
+  if (isTemplateExample(s)) return false;
   if (lang === 'zh' || isCjk(w)) {
-    return `我们一起练习“${w}”。`;
+    return s.length >= Math.max(4, w.length + 1) && s.includes(w);
   }
-  const low = w.toLowerCase();
-  if (level === 'KIDS') {
-    if (/^(run|jump|sing|dance|swim|fly|read|play)$/.test(low)) return `Kids like to ${low} together.`;
-    if (/^(happy|sad|big|small|fast|slow|cute|kind)$/.test(low)) return `This little friend is ${low}.`;
-    return `Look at the ${low} today.`;
-  }
-  return `We practiced using ${w} in a real conversation.`;
+  const tokens = s.split(/\s+/).filter(Boolean);
+  if (tokens.length < 3) return false;
+  const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordRe = new RegExp(`\\b${escaped}(?:s|es|ed|ing)?\\b`, 'i');
+  return wordRe.test(s);
+}
+
+// Keep export name for backward compatibility, but NEVER generate fake template sentences
+export function fallbackEx() {
+  return '';
 }
 
 export function formatDueLabel(nextReviewAt) {
@@ -141,12 +163,14 @@ export function normalizeVocabItem(raw, fallbackIdx = 0) {
     ? numId
     : (Date.now() + fallbackIdx * 31 + Math.floor(Math.random() * 9999));
   const defaultPhonetic = detectedLang === 'zh' ? '' : `/${word.toLowerCase()}/`;
+  const rawExample = String(raw.example || '').trim();
+  const cleanExample = isValidExample(rawExample, word, detectedLang) ? rawExample : '';
   return {
     id: safeId,
     word,
     ipa: String(raw.ipa !== undefined ? raw.ipa : defaultPhonetic).trim() || defaultPhonetic,
     meaning: String(raw.meaning || 'Chưa có nghĩa').trim() || 'Chưa có nghĩa',
-    example: String(raw.example || fallbackEx(word, level, detectedLang)).trim() || fallbackEx(word, level, detectedLang),
+    example: cleanExample,
     level,
     lang: detectedLang,
     srs: srsNum,

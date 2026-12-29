@@ -778,15 +778,25 @@ function generateQuizQuestion() {
   let isTrue = Math.random() < 0.5;
   let shownMeaning = trueMeaning;
 
+  const trueNorm = trueMeaning.toLowerCase().replace(/\s+/g, ' ');
   const otherMeanings = list
-    .filter(v => v !== picked && String(v.meaning || '').trim() && String(v.meaning || '').trim().toLowerCase() !== trueMeaning.toLowerCase())
+    .filter(v => {
+      if (v === picked) return false;
+      const m = String(v.meaning || '').trim();
+      if (!m || m.includes('...') || m.includes('…')) return false;
+      const mn = m.toLowerCase().replace(/\s+/g, ' ');
+      if (mn === trueNorm || mn === 'chưa có nghĩa') return false;
+      if (mn.length >= 3 && trueNorm.length >= 3 && (mn.includes(trueNorm) || trueNorm.includes(mn))) return false;
+      return true;
+    })
     .map(v => String(v.meaning).trim());
 
   if (!isTrue && otherMeanings.length > 0) {
     shownMeaning = otherMeanings[Math.floor(Math.random() * otherMeanings.length)];
-  } else if (!isTrue && otherMeanings.length === 0) {
-    const fallbacks = ['quả táo đỏ', 'ngôi nhà nhỏ', 'bầu trời xanh', 'quyển sách mới'];
-    shownMeaning = fallbacks.find(f => f.toLowerCase() !== trueMeaning.toLowerCase()) || 'một đồ vật khác';
+  } else if (!isTrue) {
+    // Only 1 distinct word in vocab: show True meaning instead of inventing fake decoys
+    isTrue = true;
+    shownMeaning = trueMeaning;
   }
 
   return { wordObj: picked, shownMeaning, isTrue };
