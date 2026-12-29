@@ -359,8 +359,8 @@ function sfxMilestone() {
   });
 }
 
-// Cute "chíp chíp!" double chirp when consuming 1 Chick Energy play
-function sfxChirp() {
+// Cute "chíp chíp!" double chirp when consuming or earning 1 Chick Energy
+export function sfxChirp() {
   playTowerTone({ freq: 1080, endFreq: 1560, dur: 0.065, peak: 0.13, type: 'sine', offset: 0 });
   playTowerTone({ freq: 1180, endFreq: 1680, dur: 0.075, peak: 0.13, type: 'sine', offset: 0.09 });
 }
@@ -459,6 +459,8 @@ let state = {
   fallingResidents: [], // startled mini-characters slipping out when drop is dangerously off-center
   feverEmbers: [], // rising golden sparkles during Perfect x3+ Fever streak
   passedRivals: new Set(),
+  mascotMoodTimer: 0,
+  mascotMood: 'idle', // 'idle' | 'cheer' | 'sweat' | 'record'
 
   // Current Quiz
   quiz: null,
@@ -1110,16 +1112,26 @@ function handleBlockLanding(drop) {
     sfxPerfect(state.perfectCombo);
     pulseHaptic([14, 24, 18]);
     triggerShake(5.2, 0.095);
-    spawnSeamFlash(landPos.x, seamY, BLOCK_W + 14);
-    spawnParticles(landPos.x, seamY, '#FFF3B0', 14, 195);
-    spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 150);
+    state.mascotMood = state.newRecordAchieved ? 'record' : 'cheer';
+    state.mascotMoodTimer = 1.6;
+    spawnSeamFlash(landPos.x, seamY, BLOCK_W + 16);
+    // Lateral contact-edge sparks from both left & right corners
+    spawnParticles(landPos.x - BLOCK_W * 0.45, seamY, '#FFF3B0', 9, 200);
+    spawnParticles(landPos.x + BLOCK_W * 0.45, seamY, '#FFF3B0', 9, 200);
+    spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 155);
     const label = state.perfectCombo >= 2 ? `x${state.perfectCombo} PERFECT!` : '+1 PERFECT!';
     spawnFloatText(label, landPos.x, landPos.y - 28, '#FFF3B0', 1.18);
   } else {
     sfxLandSoft();
     pulseHaptic(12);
     triggerShake(4, 0.085);
-    spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 115);
+    if (isNearMiss) {
+      state.mascotMood = 'sweat';
+      state.mascotMoodTimer = 1.5;
+    }
+    // Soft lateral dust puffs at both contact corners
+    spawnParticles(landPos.x - BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 5, 95);
+    spawnParticles(landPos.x + BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 5, 95);
     if (!isNearMiss) {
       spawnFloatText(`+${newResidents} 👥`, landPos.x, landPos.y - 22, '#FFFFFF', 0.98);
     }
@@ -1353,6 +1365,12 @@ function updatePhysics(dt) {
     em.y += em.vy * dt;
     em.life -= dt;
     if (em.life <= 0 || em.y < -20) state.feverEmbers.splice(i, 1);
+  }
+
+  // Corner mascot mood decay
+  if (state.mascotMoodTimer > 0) {
+    state.mascotMoodTimer = Math.max(0, state.mascotMoodTimer - dt);
+    if (state.mascotMoodTimer === 0) state.mascotMood = 'idle';
   }
 
   // Red parachute mascot flyby on miss
@@ -1979,6 +1997,47 @@ function drawScene() {
     ctx.restore();
   }
 
+  // Live Reactive Corner Mascot (bottom-left: cheers on Perfect/Record, sweats when tower sways hard!)
+  if (state.phase === 'SWING' || state.phase === 'DROPPING' || state.phase === 'QUIZ') {
+    const reactiveMood = state.mascotMoodTimer > 0
+      ? state.mascotMood
+      : (state.swayAmp >= 0.085 ? 'sweat' : 'idle');
+    const mx = 36;
+    const my = viewH - 52;
+    const t = state.pendulumTime;
+    const bounceY = reactiveMood === 'cheer' || reactiveMood === 'record'
+      ? -Math.abs(Math.sin(t * 11)) * 10
+      : (reactiveMood === 'sweat' ? Math.sin(t * 28) * 1.6 : Math.sin(t * 3.2) * 2.5);
+    const shakeX2 = reactiveMood === 'sweat' ? Math.sin(t * 34) * 2.2 : 0;
+
+    ctx.save();
+    ctx.translate(mx + shakeX2, my + bounceY);
+    // Soft badge backing so mascot pops against any sky/ground
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.beginPath();
+    ctx.arc(0, 4, 21, 0, Math.PI * 2);
+    ctx.fill();
+    drawMiniMascotHead(ctx, palette, 1.15);
+
+    // Sweat drop when tower wobbles hard or near-miss
+    if (reactiveMood === 'sweat') {
+      const dropY = -10 + ((t * 16) % 9);
+      ctx.fillStyle = '#4DABF7';
+      ctx.beginPath();
+      ctx.moveTo(14, dropY - 5);
+      ctx.quadraticCurveTo(18, dropY + 1, 14, dropY + 3);
+      ctx.quadraticCurveTo(10, dropY + 1, 14, dropY - 5);
+      ctx.fill();
+    } else if (reactiveMood === 'cheer' || reactiveMood === 'record') {
+      // Celebratory sparkle above head
+      ctx.fillStyle = '#FFE066';
+      ctx.font = '800 13px "Baloo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(reactiveMood === 'record' ? '👑' : '✨', 0, -18);
+    }
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 
@@ -2033,6 +2092,8 @@ function resetGameState() {
   state.fallingResidents = [];
   state.feverEmbers = [];
   state.passedRivals = new Set();
+  state.mascotMoodTimer = 0;
+  state.mascotMood = 'idle';
   state.parachuteMascot = null;
   state.quiz = null;
   state.quizLocked = false;

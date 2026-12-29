@@ -14,7 +14,8 @@ import {
   loadTowerRecords,
   getChickEnergy,
   addChickEnergy,
-  formatChickBadgeText
+  formatChickBadgeText,
+  sfxChirp
 } from './god-of-tower.js';
 
 import {
@@ -4214,6 +4215,17 @@ function getWrongItems() {
   return [...map.values()];
 }
 
+function launchChickRewardBurst() {
+  try {
+    const el = document.createElement('div');
+    el.className = 'chick-reward-flyer';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<span class="chick-fly-icon">🐤</span><span>+1 Chú Gà · +3 lượt!</span>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1450);
+  } catch (_) {}
+}
+
 function finishSession() {
   cancelAutoNextTimer();
   stopAllSpeech();
@@ -4221,10 +4233,12 @@ function finishSession() {
   clearInterval(timerId);
   clearActiveSession();
   sfxComplete();
-  // Award +1 Chick Energy (+3 God of Tower plays) on completing a Study Session
+  // Award +1 Chick Energy (+3 God of Tower plays) with lively chick reward burst + chirp!
   const finishTheme = rewards.selectedTheme || 'bibi';
   const finishRecKey = finishTheme === 'bibi' ? 'bibi' : (finishTheme === 'luna' ? 'luna' : (finishTheme === 'paimon' ? 'rio' : 'bo'));
   addChickEnergy(finishRecKey, 1);
+  sfxChirp();
+  launchChickRewardBurst();
   showToast('🐤 +1 Chú Gà (+3 lượt chơi God of Tower)!');
   renderProfile();
 
