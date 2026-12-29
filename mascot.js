@@ -11,7 +11,7 @@ export function getMascotTheme() {
 }
 
 export function setMascotTheme(theme = 'bibi') {
-  activeMascotTheme = theme === 'luna' ? 'luna' : 'bibi';
+  activeMascotTheme = ['default', 'bibi', 'luna'].includes(theme) ? theme : 'bibi';
   const slot = document.getElementById('global-mascot-slot');
   if (slot) {
     slot.innerHTML = renderFrogMascot(mascotCurrentState, '', mascotCurrentVariant);
@@ -164,7 +164,9 @@ export function isLateNightHour() {
 export function pickMascotLine(group = 'ready', opts = {}) {
   const mappedGroup = LINE_GROUP_ALIAS[group] || group;
   const allowLateBlend = opts.blendLateNight !== false;
-  const bank = activeMascotTheme === 'luna' ? LUNA_LINES : BIBI_LINES;
+  const bank = activeMascotTheme === 'luna'
+    ? LUNA_LINES
+    : (activeMascotTheme === 'default' ? MASCOT_LINES : BIBI_LINES);
   let pool = bank[mappedGroup] ? [...bank[mappedGroup]] : [...bank.ready];
   if (mappedGroup === 'ready' && allowLateBlend && isLateNightHour()) {
     // Prioritize lateNight group during late-night study (22:00-04:59)
@@ -205,6 +207,9 @@ export function renderFrogMascot(state = 'thinking', idPrefix = '', variant = 'i
   const normalized = MASCOT_STATE_ALIAS[state] || state;
   const safeState = VALID_MASCOT_STATES.includes(normalized) ? normalized : 'thinking';
   const safeVar = variant || (safeState === 'thinking' ? 'idle' : 'default');
+  if (activeMascotTheme === 'default') {
+    return _legacyRenderFrogMascot(safeState, idPrefix, safeVar);
+  }
   if (activeMascotTheme === 'luna') {
     return renderLunaMascot(safeState, idPrefix, safeVar);
   }

@@ -311,6 +311,10 @@ export function loadActiveSessionStorage() {
 }
 
 // ---- Kids Rewards & Theme Persistence (lvup_rewards_v1) ----
+function normalizeThemeId(val) {
+  return ['default', 'bibi', 'luna'].includes(val) ? val : 'bibi';
+}
+
 export function loadRewardsStorage() {
   let rewards = { ...DEFAULT_REWARDS };
   try {
@@ -320,7 +324,7 @@ export function loadRewardsStorage() {
       if (parsed && typeof parsed === 'object') {
         rewards.chicksCollected = Math.max(0, Math.floor(Number(parsed.chicksCollected) || 0));
         rewards.trophiesCount = Math.max(0, Math.floor(Number(parsed.trophiesCount) || 0));
-        rewards.selectedTheme = parsed.selectedTheme === 'luna' ? 'luna' : 'bibi';
+        rewards.selectedTheme = normalizeThemeId(parsed.selectedTheme);
       }
     }
   } catch (_) {
@@ -334,7 +338,7 @@ export function saveRewardsStorage(rewards) {
     const safe = {
       chicksCollected: Math.max(0, Math.floor(Number(rewards?.chicksCollected) || 0)),
       trophiesCount: Math.max(0, Math.floor(Number(rewards?.trophiesCount) || 0)),
-      selectedTheme: rewards?.selectedTheme === 'luna' ? 'luna' : 'bibi'
+      selectedTheme: normalizeThemeId(rewards?.selectedTheme)
     };
     localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(safe));
   } catch (_) {}

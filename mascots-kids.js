@@ -322,6 +322,22 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
 }
 
 export function renderBrandIconSvg(theme = 'bibi', size = 36) {
+  if (theme === 'default') {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo LVUP!">
+      <rect x="3" y="3" width="58" height="58" rx="18" fill="#1C46F5" stroke="#131313" stroke-width="3.4" />
+      <g fill="#92EE3B" stroke="#131313" stroke-width="2.2">
+        <circle cx="22" cy="24" r="8.5" />
+        <circle cx="42" cy="24" r="8.5" />
+        <ellipse cx="32" cy="36" rx="20" ry="14" />
+      </g>
+      <circle cx="22.5" cy="25" r="3.6" fill="#131313" />
+      <circle cx="41.5" cy="25" r="3.6" fill="#131313" />
+      <circle cx="21.3" cy="23.8" r="1.2" fill="#FFFFFF" />
+      <circle cx="40.3" cy="23.8" r="1.2" fill="#FFFFFF" />
+      <path d="M26 39 Q32 43 38 39" fill="none" stroke="#131313" stroke-width="2.6" stroke-linecap="round" />
+    </svg>`;
+  }
+
   if (theme === 'luna') {
     const ink = '#5A3A4A';
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Kitty Luna">

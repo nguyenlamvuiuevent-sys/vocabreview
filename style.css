@@ -2770,3 +2770,249 @@ html[data-theme] .splash-logo-wrap {
   border-color: var(--border-strong) !important;
   box-shadow: 0 6px 20px var(--shadow-soft) !important;
 }
+
+
+/* ==========================================================================
+   LVUP! DEFAULT THEME (3RD THEME) + GAMIFIED TACTILE 3D DUOLINGO-STYLE UI
+   ========================================================================== */
+
+html[data-theme="default"] {
+  --ink: #131313;
+  --muted: #525252;
+  --bg: #F7F7F7;
+  --surface: #FFFFFF;
+  --surface-soft: #EEF2FF;
+  --surface-panel: #F7F7F7;
+  --accent: #D2FF52;
+  --accent-soft: #E8FFA3;
+  --primary: #1C46F5;
+  --primary-ink: #FFFFFF;
+  --header-bg: #1C46F5;
+  --header-ink: #FFFFFF;
+  --header-grid: rgba(255, 255, 255, 0.12);
+  --border: #CBD5E1;
+  --border-strong: #131313;
+  --shadow-soft: rgba(19, 19, 19, 0.16);
+  --backdrop: rgba(19, 19, 19, 0.55);
+  --cabinet-bg: #EEF2FF;
+  --ledge-top: #93C5FD;
+  --ledge-bottom: #3B82F6;
+  --lime: #D2FF52;
+  --cobalt: #1C46F5;
+}
+
+html[data-theme="default"] #hud-theme-default {
+  background-color: #1C46F5;
+  color: #FFFFFF;
+}
+html[data-theme="default"] #settings-theme-default {
+  background-color: #EEF2FF;
+  border: 2px solid #1C46F5;
+  box-shadow: 0 0 0 3px rgba(28, 70, 245, 0.22);
+}
+html[data-theme="default"] .lvup-header .header-streak-txt { color: #D2FF52; }
+html[data-theme="default"] .header-close-btn {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+html[data-theme="default"] .splash-bg {
+  background: radial-gradient(circle at 50% 35%, #3B64FF 0%, #1C46F5 60%, #102B9E 100%) !important;
+}
+html[data-theme="default"] .header-progress-fill {
+  background-color: #D2FF52;
+}
+html[data-theme="default"] .header-xp-pill {
+  background-color: #131313 !important;
+  color: #D2FF52 !important;
+}
+html[data-theme="default"] .header-add-btn {
+  background-color: #D2FF52 !important;
+  color: #131313 !important;
+}
+
+/* ---- Standalone 100dvh Fallback & Safe-Area Polish ---- */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.splash-overlay {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---- Header Close Button (✕) & Glossy Thick Progress Bar ---- */
+.header-close-btn {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  transition: transform 120ms ease;
+}
+.header-close-btn:active {
+  transform: scale(0.92);
+}
+
+.progress-glossy-fill {
+  position: relative;
+  overflow: hidden;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
+}
+.progress-glossy-fill::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 36%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+/* Radiant Golden Streak Progress Bar & Badge (3+, 5+, 10+ IN A ROW!) */
+#progress-track-wrap.is-streak-glow {
+  box-shadow: 0 0 0 2px #F59E0B, 0 0 14px rgba(245, 158, 11, 0.48);
+}
+#progress-track-wrap.is-streak-glow .progress-glossy-fill {
+  background: linear-gradient(90deg, #F59E0B 0%, #FFD84D 55%, #FBBF24 100%) !important;
+}
+.streak-in-row-pill {
+  background: linear-gradient(135deg, #FFD84D 0%, #F59E0B 100%) !important;
+  color: #4A3B1F !important;
+  border-color: #92400E !important;
+  font-weight: 800;
+  animation: streakPillPop 420ms var(--ease-spring);
+}
+@keyframes streakPillPop {
+  0% { transform: scale(0.75); }
+  65% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ---- Question Type Badge ("TỪ MỚI", "ÔN TẬP", "THỬ THÁCH KHÓ") ---- */
+.q-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--accent);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+.q-type-badge.is-review {
+  background-color: var(--surface-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.q-type-badge.is-hard {
+  background-color: #FFE4E6;
+  color: #BE123C;
+  border-color: #E11D48;
+}
+
+/* ---- Dashed Underline on Keywords / New Words ---- */
+#stage mark {
+  background-color: var(--accent-soft) !important;
+  color: var(--ink) !important;
+  border: none !important;
+  border-bottom: 2px dashed var(--primary) !important;
+  border-radius: 4px 4px 0 0 !important;
+  padding: 0 4px !important;
+}
+
+/* ---- True 3D Tactile Buttons (Duolingo-style press-down physics!) ---- */
+html[data-theme] .mcq-btn,
+html[data-theme] .neo-btn {
+  border-width: 2px !important;
+  border-bottom-width: 4px !important;
+  transition: transform 90ms ease, border-bottom-width 90ms ease, background-color 140ms ease;
+}
+html[data-theme] .mcq-btn:active,
+html[data-theme] .neo-btn:active {
+  transform: translateY(2px) !important;
+  border-bottom-width: 2px !important;
+}
+#spell-slots,
+#sent-slots {
+  border-width: 2px !important;
+  border-style: dashed !important;
+  border-color: var(--border) !important;
+  background-color: var(--surface-soft) !important;
+}
+
+/* ---- Tactile Bottom Feedback Drawer (#feedback) ---- */
+#feedback {
+  padding-bottom: max(16px, calc(12px + env(safe-area-inset-bottom, 0px))) !important;
+  border-top-width: 2.5px !important;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.14);
+}
+#feedback.fb-is-ok {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border-top-color: var(--primary) !important;
+}
+#feedback.fb-is-wrong {
+  background-color: #FFF1F2 !important;
+  color: #881337 !important;
+  border-top-color: #E11D48 !important;
+}
+#feedback.fb-is-wrong .fb-next-cta {
+  background-color: #E11D48 !important;
+  color: #FFFFFF !important;
+  border-color: #9F1239 !important;
+}
+#feedback.fb-is-ok .fb-next-cta {
+  background-color: var(--primary) !important;
+  color: var(--primary-ink) !important;
+  border-color: var(--border-strong) !important;
+}
+@media (max-width: 768px) {
+  #feedback .fb-next-cta {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  #feedback .flex.items-start.justify-between {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ---- 60fps Streak Celebration Callout (PERFECT! / AWESOME! / 5 IN A ROW!) ---- */
+.streak-callout {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFD84D 0%, #F59E0B 100%);
+  color: #4A3B1F;
+  border: 2px solid #4A3B1F;
+  font-family: 'Baloo 2', 'Quicksand', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+  animation: streakCalloutFloat 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes streakCalloutFloat {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, 0px) scale(1.08); }
+  75% { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -26px) scale(0.95); }
+}
+
+/* ---- Ultra-Clean 360px Android & 390px iPhone Header Fit ---- */
+@media (max-width: 420px) {
+  #brand-title { display: none; }
+  .theme-sw-btn { padding-left: 7px !important; padding-right: 7px !important; font-size: 10.5px !important; }
+  .header-add-btn, .header-kho-btn { padding-left: 9px !important; padding-right: 9px !important; }
+  .header-menu-btn { width: 38px !important; }
+  #mod-filter { padding-right: 22px !important; }
+}

@@ -976,18 +976,21 @@ function loadState() {
   renderProfile();
 }
 
-// ---- Kids Themes (Teacher Bibi & Kitty Luna) & Chick-to-Trophy Rewards ----
+// ---- Kids Themes (Default LVUP!, Teacher BiBi & Kitty Luna) & Chick-to-Trophy Rewards ----
 function applyKidsTheme(theme = 'bibi', persist = true) {
   const prevTheme = rewards.selectedTheme;
-  const safeTheme = theme === 'luna' ? 'luna' : 'bibi';
+  const safeTheme = ['default', 'bibi', 'luna'].includes(theme) ? theme : 'bibi';
   const changed = prevTheme !== safeTheme;
   rewards.selectedTheme = safeTheme;
   document.documentElement.setAttribute('data-theme', safeTheme);
 
   const isLuna = safeTheme === 'luna';
-  const appName = isLuna ? 'Kitty Luna' : 'Teacher Bibi';
-  document.title = `${appName} — LVUP! English Review`;
-  document.getElementById('meta-theme-color')?.setAttribute('content', isLuna ? '#FFEAF3' : '#FFD84D');
+  const isDefault = safeTheme === 'default';
+  const appName = isLuna ? 'Kitty Luna' : (isDefault ? 'LVUP!' : 'Teacher BiBi');
+  const splashSub = isLuna ? 'Kitty Luna' : (isDefault ? "Lam Vu's English Lab" : 'Teacher BiBi');
+  const themeColor = isLuna ? '#FFEAF3' : (isDefault ? '#1C46F5' : '#FFD84D');
+  document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
+  document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 
   const brandLogo = document.getElementById('brand-logo-slot');
   if (brandLogo) brandLogo.innerHTML = renderBrandIconSvg(safeTheme, 36);
@@ -998,17 +1001,22 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   if (splashLogo) splashLogo.innerHTML = renderBrandIconSvg(safeTheme, 40);
   const splashTitle = document.getElementById('splash-brand-title');
   if (splashTitle) {
-    splashTitle.textContent = appName;
-    splashTitle.setAttribute('aria-label', appName);
+    splashTitle.textContent = 'LVUP!';
+    splashTitle.setAttribute('aria-label', 'LVUP!');
   }
+  const splashSubEl = document.getElementById('splash-brand-sub');
+  if (splashSubEl) splashSubEl.textContent = splashSub;
 
-  // Mini SVG avatars inside Game-Style Settings Drawer
+  // Mini SVG avatars inside Game-Style Settings Drawer (all 3 themes)
+  const setDefAv = document.getElementById('settings-default-avatar');
+  if (setDefAv && !setDefAv.innerHTML) setDefAv.innerHTML = renderBrandIconSvg('default', 40);
   const setBibiAv = document.getElementById('settings-bibi-avatar');
-  if (setBibiAv && !setBibiAv.innerHTML) setBibiAv.innerHTML = renderBrandIconSvg('bibi', 42);
+  if (setBibiAv && !setBibiAv.innerHTML) setBibiAv.innerHTML = renderBrandIconSvg('bibi', 40);
   const setLunaAv = document.getElementById('settings-luna-avatar');
-  if (setLunaAv && !setLunaAv.innerHTML) setLunaAv.innerHTML = renderBrandIconSvg('luna', 42);
+  if (setLunaAv && !setLunaAv.innerHTML) setLunaAv.innerHTML = renderBrandIconSvg('luna', 40);
 
-  document.getElementById('hud-theme-bibi')?.setAttribute('aria-pressed', String(!isLuna));
+  document.getElementById('hud-theme-default')?.setAttribute('aria-pressed', String(isDefault));
+  document.getElementById('hud-theme-bibi')?.setAttribute('aria-pressed', String(safeTheme === 'bibi'));
   document.getElementById('hud-theme-luna')?.setAttribute('aria-pressed', String(isLuna));
 
   setMascotTheme(safeTheme);
@@ -2293,18 +2301,39 @@ function startSession(customItems = null, silentBoot = false) {
   renderQ();
 }
 
+function showStreakCallout(label) {
+  const el = document.getElementById('streak-callout');
+  if (!el) return;
+  el.textContent = label;
+  el.classList.remove('hidden');
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  clearTimeout(el._hideTid);
+  el._hideTid = setTimeout(() => el.classList.add('hidden'), 1120);
+}
+
 function updateComboUI(animate = true) {
   const badge = document.getElementById('combo-badge');
   const txt = document.getElementById('combo-txt');
+  const trackWrap = document.getElementById('progress-track-wrap');
+  if (trackWrap) trackWrap.classList.toggle('is-streak-glow', combo >= 3);
   if (!badge) return;
   if (combo >= 3) {
-    if (txt) txt.textContent = `x${combo}`;
+    if (txt) txt.textContent = `${combo} IN A ROW!`;
     badge.classList.remove('hidden');
     badge.classList.add('inline-flex');
     if (animate) {
       badge.classList.remove('combo-pop');
       void badge.offsetWidth;
       badge.classList.add('combo-pop');
+      if (combo === 3 || combo === 5 || combo === 10 || (combo > 10 && combo % 5 === 0)) {
+        const calloutText = combo >= 10
+          ? `${combo} IN A ROW!`
+          : (combo === 5 ? '5 IN A ROW!' : (combo === 3 ? 'AWESOME!' : 'PERFECT!'));
+        showStreakCallout(calloutText);
+        launchKidConfetti();
+      }
     }
   } else {
     badge.classList.add('hidden');
@@ -2445,6 +2474,20 @@ function renderQ() {
     };
     const titleEl = document.getElementById('mod-title');
     if (titleEl) titleEl.textContent = titles[mod] || titles[1];
+
+    const qTypeBadge = document.getElementById('q-type-badge');
+    if (qTypeBadge) {
+      qTypeBadge.classList.remove('is-review', 'is-hard');
+      if (qEntry.isRetry || (Number(item.wrongStreak) || 0) >= 2 || (Number(item.wrongCount) || 0) > 0) {
+        qTypeBadge.textContent = 'THỬ THÁCH KHÓ';
+        qTypeBadge.classList.add('is-hard');
+      } else if ((Number(item.srs) || 1) <= 1) {
+        qTypeBadge.textContent = 'TỪ MỚI';
+      } else {
+        qTypeBadge.textContent = 'ÔN TẬP';
+        qTypeBadge.classList.add('is-review');
+      }
+    }
 
     let nextHtml = '';
 
@@ -2933,17 +2976,19 @@ function showFeedbackBanner({ ok, title, xpText, sub, item, activeQuality, masco
   const autoBar = document.getElementById('fb-auto-bar');
 
   feedbackShownAt = Date.now();
-  fb.classList.remove('hidden', 'bg-[#D2FF52]', 'text-[#131313]', 'bg-[#1C46F5]', 'text-white');
+  fb.classList.remove('hidden', 'fb-is-ok', 'fb-is-wrong', 'bg-[#D2FF52]', 'text-[#131313]', 'bg-[#1C46F5]', 'text-white');
   if (ok) {
-    fb.classList.add('bg-[#D2FF52]', 'text-[#131313]');
-    icon.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5 animate-bounce-tick';
+    fb.classList.add('fb-is-ok');
+    icon.className = 'w-9 h-9 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5 animate-bounce-tick';
     icon.innerHTML = SVG_ICONS.check;
-    next.className = 'hidden md:inline-flex items-center justify-center neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+    next.textContent = 'TIẾP TỤC';
+    next.className = 'fb-next-cta inline-flex items-center justify-center neo-btn px-5 rounded-2xl text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
   } else {
-    fb.classList.add('bg-[#1C46F5]', 'text-white');
-    icon.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#1C46F5] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0 mt-0.5';
+    fb.classList.add('fb-is-wrong');
+    icon.className = 'w-9 h-9 rounded-full bg-[#E11D48] text-white border-[1.5px] border-[#9F1239] flex items-center justify-center shrink-0 mt-0.5';
     icon.innerHTML = SVG_ICONS.cross;
-    next.className = 'hidden md:inline-flex items-center justify-center neo-btn px-5 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
+    next.textContent = 'ĐÃ HIỂU · TIẾP TỤC';
+    next.className = 'fb-next-cta inline-flex items-center justify-center neo-btn px-5 rounded-2xl text-xs sm:text-sm font-extrabold cursor-pointer shrink-0';
   }
 
   document.getElementById('fb-title').textContent = title;
@@ -4032,3 +4077,10 @@ if (!tryRestoreActiveSession()) {
   startSession(null, true);
 }
 playSplashIntro(false);
+
+// ---- Standalone PWA Network-First Service Worker Registration ----
+if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

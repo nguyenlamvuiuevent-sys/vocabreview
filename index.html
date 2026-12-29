@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Teacher Bibi" />
-  <meta name="application-name" content="Teacher Bibi" />
+  <meta name="apple-mobile-web-app-title" content="LVUP!" />
+  <meta name="application-name" content="LVUP!" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta id="meta-theme-color" name="theme-color" content="#FFE869" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-  <title>Teacher Bibi — LVUP! English Review</title>
+  <meta id="meta-theme-color" name="theme-color" content="#FFD84D" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <title>LVUP! — Lam Vu's English Lab</title>
   <script>
     document.documentElement.classList.add('splash-pending');
     try {
       const rw = JSON.parse(localStorage.getItem('lvup_rewards_v1') || 'null');
-      if (rw && rw.selectedTheme === 'luna') {
-        document.documentElement.setAttribute('data-theme', 'luna');
-        document.getElementById('meta-theme-color')?.setAttribute('content', '#FFEAF3');
-      }
+      const th = rw && ['default', 'bibi', 'luna'].includes(rw.selectedTheme) ? rw.selectedTheme : 'bibi';
+      document.documentElement.setAttribute('data-theme', th);
+      const col = th === 'luna' ? '#FFEAF3' : (th === 'default' ? '#1C46F5' : '#FFD84D');
+      document.getElementById('meta-theme-color')?.setAttribute('content', col);
     } catch (_) {}
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -126,13 +126,16 @@
           <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
         </div>
 
-        <!-- Beat 4 Kinetic 3D Logo Lockup -->
+        <!-- Beat 4 Kinetic 3D Logo Lockup: LVUP! + Theme Subtitle -->
         <div id="splash-logo-wrap" class="splash-logo-wrap">
           <span class="splash-logo-shimmer" aria-hidden="true"></span>
           <span id="splash-brand-logo" class="brand-frog-logo w-10 h-10" aria-hidden="true"></span>
-          <span id="splash-brand-title" class="splash-kinetic-word neo-display text-[26px] sm:text-[32px] text-[#231F18] tracking-tight" aria-label="Teacher Bibi">
-            Teacher Bibi
-          </span>
+          <div class="flex flex-col text-left leading-none">
+            <span id="splash-brand-title" class="splash-kinetic-word neo-display text-[28px] sm:text-[34px] tracking-tight" aria-label="LVUP!">
+              LVUP!
+            </span>
+            <span id="splash-brand-sub" class="micro-label font-extrabold opacity-75">Teacher BiBi</span>
+          </div>
         </div>
       </div>
     </div>
@@ -176,13 +179,17 @@
           </button>
         </div>
 
-        <!-- Core Actions Right: Theme Switcher, + Thêm, Kho, Menu ⚙ -->
+        <!-- Core Actions Right: 3-Theme Switcher, + Thêm, Kho, Menu ⚙ -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Compact Theme / Mascot Switcher in Top HUD -->
+          <!-- Compact 3-Theme / Mascot Switcher in Top HUD -->
           <div id="hud-theme-switcher" class="theme-switcher-pill inline-flex items-center rounded-full p-0.5 border-[1.5px] border-[#131313]" role="group" aria-label="Chọn giao diện linh vật">
-            <button id="hud-theme-bibi" type="button" data-action="set-theme" data-theme="bibi" aria-pressed="true" title="Teacher Bibi (Gà Vàng)"
+            <button id="hud-theme-default" type="button" data-action="set-theme" data-theme="default" aria-pressed="false" title="LVUP! Default (Ếch Xanh)"
               class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
-              Bibi
+              LVUP
+            </button>
+            <button id="hud-theme-bibi" type="button" data-action="set-theme" data-theme="bibi" aria-pressed="true" title="Teacher BiBi (Gà Vàng)"
+              class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
+              BiBi
             </button>
             <button id="hud-theme-luna" type="button" data-action="set-theme" data-theme="luna" aria-pressed="false" title="Kitty Luna (Hồng Cute)"
               class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
@@ -209,37 +216,46 @@
         </div>
       </div>
 
-      <!-- Compact Metrics, Chicks -> Trophy Counter Pill & Progress Strip -->
-      <div class="lvup-header-metrics relative z-10 mt-2.5 pt-2 border-t header-divider space-y-1.5">
-        <div class="flex items-center justify-between gap-1.5 flex-wrap micro-label font-bold tabular-nums">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <!-- Compact Chicks -> Trophy Pill (Always visible, opens Reward Collection) -->
-            <button id="rewards-pill" type="button" data-action="open-rewards" title="Bộ sưu tập Gà Con & Cúp"
-              class="rewards-hud-pill inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-[1.5px] border-[#131313] cursor-pointer font-extrabold text-[11px] tabular-nums">
-              <span id="hud-chick-icon" class="inline-flex items-center"></span>
-              <span id="hud-chicks-txt">0/10</span>
-              <span class="opacity-60">→</span>
-              <span id="hud-trophy-icon" class="inline-flex items-center"></span>
-              <span id="hud-trophies-txt">0</span>
-            </button>
+      <!-- Gamified Duolingo-Style Top Progress Bar + Close (✕) + Streak / Energy -->
+      <div class="lvup-header-metrics relative z-10 mt-2.5 pt-2 border-t header-divider space-y-2">
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="finish-session" aria-label="Kết thúc lượt học" title="Kết thúc / Xem kết quả"
+            class="header-close-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0 font-extrabold text-sm">
+            ✕
+          </button>
 
-            <span class="kid-hide inline-flex items-center gap-1.5">
-              <span id="q-counter">1/20</span>
-              <span class="opacity-40">·</span>
-              <span class="inline-flex items-center gap-0.5 header-streak-txt">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
-                <span id="streak-txt">0D</span>
-              </span>
-              <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full header-xp-pill">
-                <span id="total-xp-pill">0 XP</span>
-              </span>
-              <span id="hearts-wrap" class="inline-flex items-center gap-0.5"></span>
-            </span>
+          <div id="progress-track-wrap" class="flex-1 h-3.5 header-progress-track rounded-full overflow-hidden p-[2px] relative">
+            <div id="progress-fill" class="h-full header-progress-fill progress-glossy-fill rounded-full progress-fill-smooth" style="transform: scaleX(0)"></div>
           </div>
 
-          <div class="kid-hide flex items-center gap-1.5">
-            <span id="combo-badge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full border border-[#131313] header-rank-pill">
-              <span id="combo-txt">x3</span>
+          <!-- Compact Chicks -> Trophy Pill (Always visible, opens Trophy Cabinet) -->
+          <button id="rewards-pill" type="button" data-action="open-rewards" title="Tủ trưng bày Huy chương & Cúp"
+            class="rewards-hud-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-[1.5px] cursor-pointer font-extrabold text-[11px] tabular-nums shrink-0">
+            <span id="hud-chick-icon" class="inline-flex items-center"></span>
+            <span id="hud-chicks-txt">0/10</span>
+            <span class="opacity-60">→</span>
+            <span id="hud-trophy-icon" class="inline-flex items-center"></span>
+            <span id="hud-trophies-txt">0</span>
+          </button>
+        </div>
+
+        <div class="kid-hide flex items-center justify-between gap-1.5 flex-wrap micro-label font-bold tabular-nums">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="q-counter">1/10</span>
+            <span class="opacity-40">·</span>
+            <span class="inline-flex items-center gap-0.5 header-streak-txt">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
+              <span id="streak-txt">0D</span>
+            </span>
+            <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full header-xp-pill">
+              <span id="total-xp-pill">0 XP</span>
+            </span>
+            <span id="hearts-wrap" class="inline-flex items-center gap-0.5"></span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span id="combo-badge" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full border streak-in-row-pill">
+              <span id="combo-txt">3 IN A ROW!</span>
             </span>
             <span class="inline-flex items-center gap-1">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -247,10 +263,6 @@
             </span>
             <span id="timer-txt" class="opacity-80">10:00</span>
           </div>
-        </div>
-
-        <div class="h-2 header-progress-track rounded-full overflow-hidden p-[2px]">
-          <div id="progress-fill" class="h-full header-progress-fill rounded-full progress-fill-smooth" style="transform: scaleX(0)"></div>
         </div>
       </div>
     </header>
@@ -296,20 +308,24 @@
 
     <!-- MAIN AIRY STUDY STAGE BENTO CARD -->
     <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[420px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1;--reveal-idx:2">
-      <!-- Kid Mode Confetti Layer (pointer-events-none) -->
+      <!-- Kid Mode Confetti Layer + Streak Callout (pointer-events-none) -->
       <div id="stage-confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true"></div>
+      <div id="streak-callout" class="streak-callout pointer-events-none hidden" aria-live="polite">PERFECT!</div>
       <!-- Subtle Kitty Luna Corner Motifs (Visible in Luna mode only) -->
       <div class="luna-stage-motifs pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <svg class="luna-stage-cloud" width="46" height="28" viewBox="0 0 44 28" fill="none"><path d="M12 24h21a7 7 0 0 0 1.4-13.86A9.5 9.5 0 0 0 16 7.5a7.5 7.5 0 0 0-7.2 5.4A5.8 5.8 0 0 0 12 24Z" fill="#FFEAF3" stroke="#FF9EC7" stroke-width="1.6" stroke-linejoin="round"/></svg>
         <svg class="luna-stage-bow" width="24" height="16" viewBox="0 0 36 24" fill="none"><path d="M17 12C12 5 4 4 3 11c-1 6 6 9 14 2Z" fill="#FFEAF3" stroke="#FF9EC7" stroke-width="1.8"/><path d="M19 12c5-7 13-8 14-1 1 6-6 9-14 2Z" fill="#FFEAF3" stroke="#FF9EC7" stroke-width="1.8"/><circle cx="18" cy="12.5" r="3" fill="#FF9EC7"/></svg>
       </div>
 
-      <!-- Stage Top Row: Concise Mode Title + Retry Marker + ⚡ Auto-Next + 💡 Hint + Minimal Badges -->
-      <div class="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-[#E5E5E5]">
-        <div class="flex items-center gap-2 min-w-0">
-          <h2 id="mod-title" class="neo-display text-[16px] sm:text-[20px] text-[#131313] uppercase leading-snug break-words">NGHE & CHỌN</h2>
-          <span id="retry-badge" title="Làm lại cuối hiệp" aria-label="Thẻ làm lại"
-            class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1C46F5] border border-[#131313] text-[#D2FF52] font-mono text-xs font-extrabold shrink-0">↺</span>
+      <!-- Stage Top Row: Question Type Badge ("TỪ MỚI" / "ÔN TẬP" / "THỬ THÁCH KHÓ") + Bold Title -->
+      <div class="flex items-start justify-between gap-2 pb-2.5 sm:pb-3 border-b theme-divider">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="q-type-badge" class="q-type-badge micro-label font-extrabold px-2.5 py-0.5 rounded-full">TỪ MỚI</span>
+            <span id="retry-badge" title="Làm lại cuối hiệp" aria-label="Thẻ làm lại"
+              class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1C46F5] border border-[#131313] text-[#D2FF52] font-mono text-xs font-extrabold shrink-0">↺</span>
+          </div>
+          <h2 id="mod-title" class="neo-display text-[18px] sm:text-[22px] text-[#131313] leading-snug break-words">NGHE & CHỌN</h2>
         </div>
 
         <div class="flex items-center gap-1.5 justify-end shrink-0">
@@ -386,8 +402,8 @@
             </div>
 
             <button id="fb-next" type="button" data-no-tap-next="true"
-              class="hidden md:inline-flex items-center justify-center neo-btn px-5 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
-              Tiếp
+              class="fb-next-cta inline-flex items-center justify-center neo-btn px-5 rounded-2xl text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
+              TIẾP TỤC
             </button>
           </div>
 
@@ -440,21 +456,27 @@
         </button>
       </div>
 
-      <!-- TOP CARD: Theme & Mascot Selector with Mini SVG Avatars -->
+      <!-- TOP CARD: 3-Theme & Mascot Selector with Mini SVG Avatars -->
       <div class="game-menu-card rounded-2xl p-3.5 space-y-2.5">
         <div class="micro-label font-bold theme-muted">CHỌN NHÂN VẬT & CHỦ ĐỀ</div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <button id="settings-theme-default" type="button" data-action="set-theme" data-theme="default"
+            class="game-theme-card rounded-2xl p-2 text-center cursor-pointer flex flex-col items-center gap-1 transition-all">
+            <span id="settings-default-avatar" class="inline-flex items-center justify-center w-10 h-10"></span>
+            <span class="text-[11px] font-extrabold leading-tight">LVUP!</span>
+            <span class="text-[9.5px] font-bold opacity-75">Ếch Xanh</span>
+          </button>
           <button id="settings-theme-bibi" type="button" data-action="set-theme" data-theme="bibi"
-            class="game-theme-card rounded-2xl p-2.5 text-center cursor-pointer flex flex-col items-center gap-1.5 transition-all">
-            <span id="settings-bibi-avatar" class="inline-flex items-center justify-center w-11 h-11"></span>
-            <span class="text-xs font-extrabold">Teacher Bibi</span>
-            <span class="text-[10px] font-bold opacity-75">Vàng · Pháo hoa</span>
+            class="game-theme-card rounded-2xl p-2 text-center cursor-pointer flex flex-col items-center gap-1 transition-all">
+            <span id="settings-bibi-avatar" class="inline-flex items-center justify-center w-10 h-10"></span>
+            <span class="text-[11px] font-extrabold leading-tight">BiBi</span>
+            <span class="text-[9.5px] font-bold opacity-75">Gà Vàng</span>
           </button>
           <button id="settings-theme-luna" type="button" data-action="set-theme" data-theme="luna"
-            class="game-theme-card rounded-2xl p-2.5 text-center cursor-pointer flex flex-col items-center gap-1.5 transition-all">
-            <span id="settings-luna-avatar" class="inline-flex items-center justify-center w-11 h-11"></span>
-            <span class="text-xs font-extrabold">Kitty Luna</span>
-            <span class="text-[10px] font-bold opacity-75">Hồng · Hộp quà</span>
+            class="game-theme-card rounded-2xl p-2 text-center cursor-pointer flex flex-col items-center gap-1 transition-all">
+            <span id="settings-luna-avatar" class="inline-flex items-center justify-center w-10 h-10"></span>
+            <span class="text-[11px] font-extrabold leading-tight">Luna</span>
+            <span class="text-[9.5px] font-bold opacity-75">Hồng Cute</span>
           </button>
         </div>
         <button type="button" data-action="open-rewards"
