@@ -900,9 +900,16 @@ function closeSettingsDrawer() {
   closeAnimatedModal('settings-drawer');
 }
 
+function getDisplayStudentName() {
+  const theme = rewards?.selectedTheme || 'bibi';
+  if (theme === 'bibi') return 'Bối';
+  if (theme === 'luna') return 'Suri';
+  return (profile.name || 'Lâm Vũ').trim() || 'Lâm Vũ';
+}
+
 function renderProfile() {
   ensureDailyRollover(profile);
-  const name = (profile.name || 'Lâm Vũ').trim() || 'Lâm Vũ';
+  const name = getDisplayStudentName();
   const { lv, label, totalPoints, pct, remaining } = getLevelInfo(profile, vocab);
 
   const ftName = document.getElementById('ft-name');
@@ -1040,6 +1047,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   document.getElementById('hud-theme-luna')?.setAttribute('aria-pressed', String(isLuna));
 
   setMascotTheme(safeTheme);
+  renderProfile();
   renderHearts();
   if (persist) {
     saveRewardsStorage(rewards);
@@ -3799,6 +3807,10 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'close-rewards') closeRewardsModal();
     else if (action === 'exchange-trophy') exchangeChicksForTrophy();
     else if (action === 'open-gift-box') openLunaGiftBox();
+    else if (action === 'edit-profile-note') {
+      openSettingsDrawer();
+      setTimeout(() => document.getElementById('pf-name-input')?.focus(), 180);
+    }
   });
 
   // Backdrop click to close rewards modal
