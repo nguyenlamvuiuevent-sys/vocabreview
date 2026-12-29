@@ -64,6 +64,27 @@
       <div class="splash-bg-grid"></div>
       <div class="splash-bg-sunburst"></div>
       <div class="splash-bg-glow"></div>
+      <!-- Hand-Drawn Comic Speed Lines / Sunburst Doodles (Beat 1) -->
+      <svg class="splash-sketch-sunburst" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="18 14">
+          <line x1="200" y1="16" x2="200" y2="72"/>
+          <line x1="200" y1="328" x2="200" y2="384"/>
+          <line x1="16" y1="200" x2="72" y2="200"/>
+          <line x1="328" y1="200" x2="384" y2="200"/>
+          <line x1="68" y1="68" x2="112" y2="112"/>
+          <line x1="288" y1="288" x2="332" y2="332"/>
+          <line x1="332" y1="68" x2="288" y2="112"/>
+          <line x1="112" y1="288" x2="68" y2="332"/>
+          <line x1="130" y1="28" x2="152" y2="82"/>
+          <line x1="270" y1="28" x2="248" y2="82"/>
+          <line x1="130" y1="372" x2="152" y2="318"/>
+          <line x1="270" y1="372" x2="248" y2="318"/>
+        </g>
+        <path d="M58 140 L63 152 L75 157 L63 162 L58 174 L53 162 L41 157 L53 152 Z" fill="currentColor" opacity="0.28"/>
+        <path d="M342 135 L346 145 L356 149 L346 153 L342 163 L338 153 L328 149 L338 145 Z" fill="currentColor" opacity="0.28"/>
+        <path d="M74 265 Q82 254 90 265 T106 265" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.35"/>
+        <path d="M294 265 Q302 254 310 265 T326 265" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.35"/>
+      </svg>
       <div class="splash-geo-layer">
         <svg class="splash-geo is-slow splash-geo-accent" style="left:9%;top:16%;--gx:16px;--gy:-20px" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
         <svg class="splash-geo is-fast splash-geo-accent" style="right:11%;top:18%;--gx:-18px;--gy:-24px" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
@@ -88,6 +109,7 @@
       <div class="splash-stage">
         <div class="splash-bubble-wrap">
           <div id="splash-bubble" class="splash-bubble">
+            <span id="splash-bubble-tag" class="splash-bubble-tag">HI BỐI!</span>
             <span id="splash-bubble-txt" class="splash-bubble-txt">Bối ơi! Học lẹ nào!</span>
           </div>
         </div>
@@ -95,30 +117,38 @@
         <div id="splash-frog-wrap" class="splash-frog-wrap">
           <div class="splash-hero-spot" aria-hidden="true"></div>
 
+          <!-- Beat 2 Hand-Drawn Landing Ink Shockwave & Paper Dust Ring -->
+          <svg class="splash-land-ring" viewBox="0 0 220 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse class="splash-land-oval" cx="110" cy="40" rx="88" ry="22" stroke="currentColor" stroke-width="2.8" stroke-dasharray="14 8" stroke-linecap="round"/>
+            <path d="M24 34 L10 24 M196 34 L210 24 M42 54 L28 64 M178 54 L192 64" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="18" cy="42" r="4" fill="currentColor" opacity="0.5"/>
+            <circle cx="202" cy="42" r="4" fill="currentColor" opacity="0.5"/>
+          </svg>
+
           <!-- Beat 3 Anime Speed-Lines -->
           <svg class="splash-speed-lines" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <line class="splash-speed-line" style="--sdel:0ms" x1="36" y1="26" x2="26" y2="112" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
-            <line class="splash-speed-line" style="--sdel:35ms" x1="184" y1="24" x2="194" y2="110" stroke="#CCFF00" stroke-width="3.2" stroke-linecap="round" />
-            <line class="splash-speed-line" style="--sdel:60ms" x1="62" y1="14" x2="54" y2="82" stroke="#CCFF00" stroke-width="2.6" stroke-linecap="round" />
-            <line class="splash-speed-line" style="--sdel:85ms" x1="158" y1="16" x2="166" y2="86" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:0ms" x1="36" y1="26" x2="26" y2="112" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:35ms" x1="184" y1="24" x2="194" y2="110" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:60ms" x1="62" y1="14" x2="54" y2="82" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:85ms" x1="158" y1="16" x2="166" y2="86" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
           </svg>
 
           <!-- Beat 2 VIP Shock Badge (!) + 3 Comic Impact Rays -->
           <div id="splash-bang-wrap" class="splash-bang-wrap" aria-hidden="true">
             <svg class="splash-bang-rays" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <line x1="36" y1="2" x2="36" y2="12" stroke="#CCFF00" stroke-width="3.4" stroke-linecap="round" />
-              <line x1="9" y1="12" x2="17" y2="20" stroke="#CCFF00" stroke-width="3.4" stroke-linecap="round" />
-              <line x1="63" y1="12" x2="55" y2="20" stroke="#CCFF00" stroke-width="3.4" stroke-linecap="round" />
-              <line x1="3" y1="34" x2="12" y2="34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
-              <line x1="69" y1="34" x2="60" y2="34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="36" y1="2" x2="36" y2="12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="9" y1="12" x2="17" y2="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="63" y1="12" x2="55" y2="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="3" y1="34" x2="12" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="69" y1="34" x2="60" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
             </svg>
             <span class="splash-bang-badge">!</span>
           </div>
 
-          <!-- Beat 4 20-piece 3D Neo-Editorial Brand Confetti Layer -->
+          <!-- Beat 2/3 360° Torn-Paper Confetti, Stars & Pastel Hearts Layer -->
           <div id="splash-confetti-layer" class="splash-confetti-layer" aria-hidden="true"></div>
 
-          <!-- Beat 3 VIP Red-Carpet Neon Light Beam under Lotus Leaf -->
+          <!-- Beat 3 VIP Red-Carpet Light Beam under Mascot -->
           <div class="splash-carpet-clip" aria-hidden="true">
             <div class="splash-carpet-beam"></div>
           </div>
@@ -126,20 +156,20 @@
           <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
         </div>
 
-        <!-- Hand-Drawn Sketchbook Cover Lockup: LVUP! + Squiggly Underline + Stamp Button -->
+        <!-- Beat 4 Hand-Drawn Sketchbook Cover Lockup: Staggered LVUP! + Animated Squiggle + Sticker Start Button -->
         <div id="splash-logo-wrap" class="splash-logo-wrap sketch-cover-stamp">
           <span class="washi-tape-mini" aria-hidden="true"></span>
           <span id="splash-brand-logo" class="brand-frog-logo w-10 h-10" aria-hidden="true"></span>
           <div class="flex flex-col text-left leading-none">
             <span id="splash-brand-title" class="splash-kinetic-word neo-display text-[28px] sm:text-[34px] tracking-tight" aria-label="LVUP!">
-              LVUP!
+              <span class="splash-char" style="--ci:0">L</span><span class="splash-char" style="--ci:1">V</span><span class="splash-char" style="--ci:2">U</span><span class="splash-char" style="--ci:3">P</span><span class="splash-char" style="--ci:4">!</span>
             </span>
-            <svg width="78" height="8" viewBox="0 0 78 8" fill="none" class="my-0.5" aria-hidden="true">
-              <path d="M2 5 Q10 1 18 5 T34 5 T50 5 T66 5 T76 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+            <svg width="88" height="10" viewBox="0 0 88 10" fill="none" class="splash-squiggle-svg my-0.5" aria-hidden="true">
+              <path class="splash-squiggle-path" pathLength="1" d="M2 6 Q11 1 20 6 T38 6 T56 6 T74 6 T86 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
             </svg>
             <span id="splash-brand-sub" class="micro-label font-extrabold opacity-80">Teacher BiBi</span>
           </div>
-          <span class="sketch-start-stamp ml-1 px-2.5 py-1 text-[11px] font-extrabold">BẮT ĐẦU ✎</span>
+          <button type="button" id="btn-splash-start" class="sketch-start-stamp ml-1 px-3 py-1.5 text-[12px] font-extrabold cursor-pointer">BẮT ĐẦU ✎</button>
         </div>
       </div>
     </div>

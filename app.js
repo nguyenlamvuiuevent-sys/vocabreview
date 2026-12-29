@@ -130,7 +130,7 @@ let autoSpeakTimer = null;
 let splashTimers = [];
 let splashRafIds = [];
 let splashKeyHandler = null;
-const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-b3', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
+const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-landed', 'is-b3', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
 
 function clearAutoSpeakTimer() {
   if (autoSpeakTimer) {
@@ -448,28 +448,40 @@ function clearSplashTimers() {
   }
 }
 
-function launchSplashConfetti() {
+function launchSplashConfetti(theme = 'default', extraHearts = false) {
   const layer = document.getElementById('splash-confetti-layer');
   if (!layer) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  // 20 Neo-Editorial 3D geometric confetti pieces in strict 4 brand colors (Deep Cobalt, #CCFF00, White, #111111)
-  const colors = ['#FFD84D', '#FFFFFF', '#4D96FF', '#FF6FAE'];
-  layer.innerHTML = Array.from({ length: 20 }, (_, i) => {
-    const angle = (-Math.PI * 0.94) + (Math.PI * 0.88 * (i / 19)) + (Math.random() - 0.5) * 0.14;
-    const speed = 82 + (i % 5) * 20;
+  const palettes = {
+    bibi: ['#FFF789', '#5F9EF4', '#B6D6FF', '#FFFFFF'],
+    luna: ['#F5B1AC', '#A5C858', '#D3E281', '#FCEDBE', '#FFFFFF'],
+    default: ['#B9C255', '#5798D7', '#FFFFFF', '#E6F1FA']
+  };
+  const colors = palettes[theme] || palettes.default;
+  const ink = theme === 'luna' ? '#4A3538' : '#2E3440';
+  const count = 24;
+  layer.innerHTML = Array.from({ length: count }, (_, i) => {
+    const angle = (Math.PI * 2 * (i / count)) + (Math.random() - 0.5) * 0.22;
+    const speed = 95 + (i % 5) * 24;
     const cx = Math.round(Math.cos(angle) * speed);
-    const cy = Math.round(Math.sin(angle) * speed - 22);
-    const cr = Math.round((i % 2 === 0 ? 1 : -1) * (200 + (i % 5) * 52));
-    const dur = 880 + (i % 4) * 95;
-    const del = (i % 5) * 28;
+    const cy = Math.round(Math.sin(angle) * speed - 10);
+    const cr = Math.round((i % 2 === 0 ? 1 : -1) * (160 + (i % 5) * 48));
+    const dur = 900 + (i % 4) * 110;
+    const del = (i % 6) * 26;
     const bg = colors[i % colors.length];
-    const shape = i % 3;
-    const sizeStyle = shape === 0
-      ? 'width:12px;height:6px;border-radius:2px;'
-      : shape === 1
-      ? 'width:8px;height:8px;border-radius:999px;'
-      : 'width:9px;height:9px;border-radius:1px;';
-    return `<span class="splash-conf-piece" style="${sizeStyle}background:${bg};--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"></span>`;
+    const kind = (theme === 'luna' || extraHearts) && i % 3 === 0
+      ? 'heart'
+      : i % 3 === 1
+      ? 'star'
+      : 'paper';
+
+    if (kind === 'heart') {
+      return `<svg class="splash-conf-svg" width="18" height="18" viewBox="0 0 20 20" fill="none" style="--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"><path d="M10 17 C10 17 3 12.2 3 7.5 C3 5 4.9 3.2 7.2 3.2 C8.5 3.2 9.5 4 10 5 C10.5 4 11.5 3.2 12.8 3.2 C15.1 3.2 17 5 17 7.5 C17 12.2 10 17 10 17 Z" fill="${bg}" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
+    }
+    if (kind === 'star') {
+      return `<svg class="splash-conf-svg" width="18" height="18" viewBox="0 0 20 20" fill="none" style="--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"><path d="M10 2 L12.2 7.5 L18 10 L12.2 12.5 L10 18 L7.8 12.5 L2 10 L7.8 7.5 Z" fill="${bg}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+    }
+    return `<svg class="splash-conf-svg" width="16" height="12" viewBox="0 0 16 12" fill="none" style="--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"><path d="M2 2 L14 1 L15 9 L1 11 Z" fill="${bg}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   }).join('');
 }
 
@@ -566,9 +578,14 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   frogWrap.style.willChange = 'transform, opacity';
   if (confLayer) confLayer.innerHTML = '';
 
+  const theme = rewards.selectedTheme || 'bibi';
   const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
+  const bubbleTag = document.getElementById('splash-bubble-tag');
+  if (bubbleTag) {
+    bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : 'LVUP! GO!';
+  }
 
-  frogSlot.innerHTML = renderFrogMascot(quickThemeSwitch ? 'ready' : 'thinking', 'splash-', quickThemeSwitch ? 'wave' : 'idle');
+  frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');
   if (bubbleTxt) {
     bubbleTxt.textContent = welcomeLine;
   }
@@ -598,99 +615,75 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     return;
   }
 
-  // Snappy ~2.0s themed welcome animation when switching between Teacher Bibi & Kitty Luna
-  if (quickThemeSwitch) {
-    void overlay.offsetWidth;
-    overlay.classList.add('is-b4');
-    playSplashJingle3Track();
-    playIntroVoiceGreeting(rewards.selectedTheme, true);
-    launchSplashConfetti();
-    launchFireworks({ theme: rewards.selectedTheme, intensity: 'mini' });
-    const svg = frogSlot.querySelector('.frog-svg');
-    if (svg) triggerMascotLipSync(svg, 5, 110);
+  // WOW 4-Beat Hand-Drawn Sequence (~2.85s full load / ~2.35s on zero-reload theme switch)
+  const tBeat2 = quickThemeSwitch ? 260 : 420;
+  const tLand  = quickThemeSwitch ? 560 : 740;
+  const tBeat3 = quickThemeSwitch ? 780 : 1020;
+  const tBeat4 = quickThemeSwitch ? 1280 : 1620;
+  const tExit  = quickThemeSwitch ? 2050 : 2650;
+  const tDone  = quickThemeSwitch ? 2420 : 3020;
 
-    splashTimers.push(setTimeout(() => {
-      if (!splashActive) return;
-      overlay.classList.add('is-fading');
-    }, 1700));
-    splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 2050));
-    return;
-  }
-
-  // BEAT 1 (0ms -> 500ms): Lotus pop + 2 water ripples + half-head peek + water plop & warm pad
+  // BEAT 1 (0ms): Circular Ink-Reveal + Rotating Hand-Drawn Sunburst Doodles
   void overlay.offsetWidth;
   overlay.classList.add('is-b1');
-  playSplashCue1();
+  if (!quickThemeSwitch) playSplashCue1();
 
-  // BEAT 2 (500ms -> 900ms): Micro-freeze -> Camera Punch-in Zoom scale(1.07) + VIP (!) shock + C6->G6 ding-pop & zip
+  // BEAT 2: Dramatic Bottom-to-Center Mascot Leap (Overshoot + Squash & Stretch)
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
-    overlay.classList.remove('is-b1');
     overlay.classList.add('is-b2');
-  }, 500));
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
     playSplashCue2();
-  }, 520));
+  }, tBeat2));
 
-  // BEAT 3 (900ms -> 1500ms): Anticipation -> High arc jump + Speed-lines -> Pudding touchdown + Camera Impact Bounce + Butler Bow + #CCFF00 Red-Carpet Beam
+  // BEAT 2 LANDING: Ink Shockwave Dust Ring + 360° Torn-Paper Confetti & Hand-Drawn Stars
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
-    overlay.classList.remove('is-b2');
+    overlay.classList.add('is-landed');
+    launchSplashConfetti(theme, theme === 'luna');
+    if (!quickThemeSwitch) playSplashCue3();
+  }, tLand));
+
+  // BEAT 3: Character-Specific Signature Action (Default spin / BiBi wing-flap hover / Luna hop-twirl + hearts) + Speech Bubble & Voice Greeting
+  splashTimers.push(setTimeout(() => {
+    if (!splashActive) return;
     overlay.classList.add('is-b3');
-  }, 900));
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    playSplashCue3();
-  }, 920));
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.add('is-cam-impact');
-  }, 1190));
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.remove('is-cam-impact');
-    overlay.classList.add('is-b3-bow');
-    const svg = frogSlot.querySelector('.frog-svg');
-    if (svg) svg.setAttribute('data-state', 'start');
-  }, 1260));
-
-  // BEAT 4 (1500ms -> 2550ms): Star eyes, fast wave, 20-piece 3D confetti, Speech Bubble + 5-beat lip-sync, Kinetic L-V-U-P-! + 3-Track Studio Jingle
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    playSplashJingle3Track();
-    playIntroVoiceGreeting(rewards.selectedTheme, isReplay);
-  }, 1480));
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.remove('is-b3', 'is-b3-bow');
-    overlay.classList.add('is-b4');
-    const svg = frogSlot.querySelector('.frog-svg');
-    if (svg) {
-      svg.setAttribute('data-state', 'start');
-      triggerMascotLipSync(svg, 5, 110);
+    if (theme === 'default') {
+      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'wink');
+    } else if (theme === 'bibi') {
+      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'happy');
+    } else {
+      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'wink');
     }
-    launchSplashConfetti();
-  }, 1500));
+    const svg = frogSlot.querySelector('.frog-svg');
+    if (svg) triggerMascotLipSync(svg, 5, 110);
+    playSplashJingle3Track();
+    playIntroVoiceGreeting(theme, isReplay || quickThemeSwitch);
+    if (theme === 'luna') {
+      launchSplashConfetti('luna', true);
+    }
+    if (quickThemeSwitch) {
+      launchFireworks({ theme, intensity: 'mini' });
+    }
+  }, tBeat3));
 
-  // BEAT 5 (2550ms -> 3050ms): Cheeky wink (130ms) + wink-pop & silk swoosh -> Pixel-accurate FLIP into Global Mascot + 50ms Staggered Reveal
+  // BEAT 4: Staggered L-V-U-P-! Slam/Bounce + Animated Squiggle Underline + Sticker BẮT ĐẦU Button
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
-    overlay.classList.remove('is-b4');
+    overlay.classList.add('is-b4');
+  }, tBeat4));
+
+  // EXIT TRANSITION: Smooth FLIP Glide into Profile Card Avatar (mobile) or Global Mascot Dock (desktop)
+  splashTimers.push(setTimeout(() => {
+    if (!splashActive) return;
     overlay.classList.add('is-b5');
-  }, 2550));
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
     playSplashCue5();
-  }, 2600));
-
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
     const rafId = requestAnimationFrame(() => {
       if (!splashActive) return;
       const dstBtn = document.getElementById('global-mascot-btn');
+      const dstAvatar = document.getElementById('nb-profile-avatar');
+      const dstEl = (dstBtn && dstBtn.getBoundingClientRect().width > 0) ? dstBtn : dstAvatar;
       const srcRect = frogWrap.getBoundingClientRect();
-      const dstRect = dstBtn ? dstBtn.getBoundingClientRect() : null;
+      const dstRect = dstEl ? dstEl.getBoundingClientRect() : null;
 
       overlay.classList.add('is-fading', 'is-flipping');
 
@@ -707,13 +700,13 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       runAppStaggerReveal();
     });
     splashRafIds.push(rafId);
-  }, 2680));
+  }, tExit));
 
-  // Clean unmount & handoff to Global Mascot at 3050ms
+  // Clean unmount & handoff
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
     finishSplashOverlay(false, false);
-  }, 3050));
+  }, tDone));
 }
 
 // ---- Queue Pills, Settings Drawer & Profile UI ----
