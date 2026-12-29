@@ -5,7 +5,8 @@ export const STORAGE_KEYS = {
   VOCAB: 'mochinook_vocab_v2',
   SESSION: 'lvup_active_session_v1',
   AUTO_NEXT: 'lvup_auto_next_v1',
-  REWARDS: 'lvup_rewards_v1'
+  REWARDS: 'lvup_rewards_v1',
+  STREAK: 'lvup_streak_v1'
 };
 
 export const DEFAULT_REWARDS = {

@@ -33,6 +33,8 @@ import {
   saveProfileStorage,
   ensureDailyRollover,
   loadProfileStorage,
+  loadStreakStorage,
+  recordFirstSessionStreak,
   recordStudyActivity,
   getLevelInfo,
   loadVocabStorage,
@@ -1112,7 +1114,9 @@ function renderHomeHubUI() {
   const { lv, totalPoints } = getLevelInfo(profile, vocab);
   const learnedCount = vocab.filter(v => (Number(v.srs) || 1) >= 2).length;
   const totalCount = vocab.length;
-  const streak = Number(profile.streakCount) || 0;
+  const streakState = loadStreakStorage(profile);
+  profile.streakCount = streakState.currentStreak;
+  const streak = streakState.currentStreak;
   const goalTarget = Math.max(1, Number(profile.dailyGoal) || 20);
   const dailyDone = Number(profile.dailyDone) || 0;
   const dailyPct = Math.min(100, Math.round((dailyDone / goalTarget) * 100));
@@ -4336,10 +4340,16 @@ function finishSession() {
   // Persist cumulative chicks (lvup_trophy_collection_v1) + chick energy plays (lvup_chick_energy_v1) immediately!
   const updatedTrophy = incrementCumulativeChicks(1);
   addChickEnergy(null, 1);
+  // Daily Streak (lvup_streak_v1): increment at most +1/day on first completed study session with answered questions
+  const streakRes = records.length > 0 ? recordFirstSessionStreak(profile) : { streak: loadStreakStorage(profile), incremented: false };
   buildShelfCatalog(rewards.chicksCollected || 0, rewards.trophiesCount || 0);
   sfxChirp();
   launchChickRewardBurst();
-  showToast('🐤 +1 Chú Gà (+3 lượt chơi God of Tower)!');
+  showToast(
+    streakRes.incremented
+      ? `🔥 Chuỗi ${streakRes.streak.currentStreak} ngày! +1 Chú Gà 🐤`
+      : '🐤 +1 Chú Gà (+3 lượt chơi God of Tower)!'
+  );
   renderProfile();
 
   // Auto-open Photo Booth Certificate ~400ms after earning +1 Chick

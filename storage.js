@@ -190,17 +190,94 @@ export function saveProfileStorage(profile) {
   try { localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile)); } catch (_) {}
 }
 
+export function loadStreakStorage(fallbackProfile = null) {
+  const today = getLocalDateKey(0);
+  const yesterday = getLocalDateKey(-1);
+  let rawObj = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.STREAK);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') rawObj = parsed;
+    }
+  } catch (_) {}
+
+  let currentStreak = 0;
+  let bestStreak = 0;
+  let lastStudyDate = '';
+
+  if (rawObj) {
+    currentStreak = Math.max(0, Math.floor(Number(rawObj.currentStreak) || 0));
+    bestStreak = Math.max(currentStreak, Math.floor(Number(rawObj.bestStreak) || 0));
+    lastStudyDate = typeof rawObj.lastStudyDate === 'string' ? rawObj.lastStudyDate.trim() : '';
+  } else if (fallbackProfile && typeof fallbackProfile === 'object') {
+    // One-time non-destructive migration from legacy profile streak fields
+    currentStreak = Math.max(0, Math.floor(Number(fallbackProfile.streakCount) || 0));
+    bestStreak = currentStreak;
+    lastStudyDate = typeof fallbackProfile.lastStudyDate === 'string' ? fallbackProfile.lastStudyDate.trim() : '';
+  }
+
+  // If missed yesterday and hasn't studied today, currentStreak resets to 0 (bestStreak stays preserved)
+  if (lastStudyDate && lastStudyDate !== today && lastStudyDate !== yesterday) {
+    currentStreak = 0;
+  }
+
+  return { currentStreak, bestStreak, lastStudyDate };
+}
+
+export function saveStreakStorage(streak) {
+  const safe = {
+    currentStreak: Math.max(0, Math.floor(Number(streak?.currentStreak) || 0)),
+    bestStreak: Math.max(0, Math.floor(Number(streak?.bestStreak) || 0)),
+    lastStudyDate: typeof streak?.lastStudyDate === 'string' ? streak.lastStudyDate.trim() : ''
+  };
+  if (safe.bestStreak < safe.currentStreak) safe.bestStreak = safe.currentStreak;
+  try {
+    localStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(safe));
+  } catch (_) {}
+  return safe;
+}
+
+// Strictly increments streak at most +1 per calendar day, ONLY upon completing the first study session of the day
+export function recordFirstSessionStreak(profile) {
+  const today = getLocalDateKey(0);
+  const yesterday = getLocalDateKey(-1);
+  const st = loadStreakStorage(profile);
+  let incremented = false;
+
+  if (st.lastStudyDate !== today) {
+    if (st.lastStudyDate === yesterday && st.currentStreak > 0) {
+      st.currentStreak += 1;
+    } else {
+      st.currentStreak = 1;
+    }
+    st.bestStreak = Math.max(st.bestStreak, st.currentStreak);
+    st.lastStudyDate = today;
+    incremented = true;
+    saveStreakStorage(st);
+  } else {
+    // Already counted today — ensure key is persisted without incrementing
+    saveStreakStorage(st);
+  }
+
+  if (profile && typeof profile === 'object') {
+    profile.streakCount = st.currentStreak;
+    profile.lastStudyDate = st.lastStudyDate;
+    saveProfileStorage(profile);
+  }
+
+  return { streak: st, incremented };
+}
+
 export function ensureDailyRollover(profile) {
   const today = getLocalDateKey(0);
   if (profile.dailyDoneDate !== today) {
     profile.dailyDone = 0;
     profile.dailyDoneDate = today;
   }
-  // If user missed yesterday and hasn't studied today, streak resets to 0 on display
-  const yesterday = getLocalDateKey(-1);
-  if (profile.lastStudyDate && profile.lastStudyDate !== today && profile.lastStudyDate !== yesterday) {
-    profile.streakCount = 0;
-  }
+  const st = loadStreakStorage(profile);
+  profile.streakCount = st.currentStreak;
+  profile.lastStudyDate = st.lastStudyDate;
 }
 
 export function loadProfileStorage() {
@@ -220,18 +297,9 @@ export function loadProfileStorage() {
 
 export function recordStudyActivity(profile, xpEarned = 0) {
   const today = getLocalDateKey(0);
-  const yesterday = getLocalDateKey(-1);
   ensureDailyRollover(profile);
 
-  if (profile.lastStudyDate !== today) {
-    if (profile.lastStudyDate === yesterday) {
-      profile.streakCount = (Number(profile.streakCount) || 0) + 1;
-    } else {
-      profile.streakCount = 1;
-    }
-    profile.lastStudyDate = today;
-  }
-
+  // Streak is NOT incremented per individual question; only dailyGoal progress updates here
   const inc = profile.dailyGoalMode === 'xp' ? Math.max(0, xpEarned) : 1;
   profile.dailyDone = (Number(profile.dailyDone) || 0) + inc;
   profile.dailyDoneDate = today;
