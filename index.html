@@ -1199,8 +1199,11 @@
         <button type="button" data-action="shelf-page" data-page="5" class="shelf-tab">5</button>
       </div>
 
-      <!-- Centered Warm Brown/Orange Close Pill -->
-      <div class="flex justify-center pt-0.5">
+      <!-- Centered Action Row: Reopen Photo Booth + Close Pill -->
+      <div class="flex items-center justify-center gap-2.5 pt-0.5 flex-wrap">
+        <button type="button" data-action="open-photo-booth" class="shelf-share-pill cursor-pointer">
+          📸 Khoe thành tích
+        </button>
         <button type="button" data-action="close-rewards" class="shelf-close-pill cursor-pointer">
           Close <span class="bilingual-sub-inline">Đóng</span>
         </button>
@@ -1377,6 +1380,72 @@
       </div>
     </div>
   </section>
+
+  <!-- PHOTO BOOTH CERTIFICATE MODAL (Mascot-Only Polaroid + Save PNG + Close) -->
+  <div id="photo-booth-modal" class="no-print pb-overlay hidden" role="dialog" aria-modal="true" aria-label="Chứng nhận bé giỏi Photo Booth">
+    <div id="pb-camera-flash" class="pb-camera-flash" aria-hidden="true"></div>
+    <div id="pb-edge-confetti" class="pb-edge-confetti" aria-hidden="true"></div>
+
+    <div class="pb-shell">
+      <!-- 5-Tier 4:5 Certificate Card -->
+      <article id="pb-card" class="pb-card">
+        <!-- 1. Header & Ribbon -->
+        <header class="pb-header">
+          <div class="pb-kicker">LVUP! • CHỨNG NHẬN BÉ GIỎI</div>
+          <div id="pb-ribbon-txt" class="pb-ribbon">BÉ BỐI HỌC RẤT GIỎI!</div>
+        </header>
+
+        <!-- 2. Polaroid Frame (Mascot Only!) -->
+        <div class="pb-polaroid">
+          <span class="pb-washi pb-washi-l" aria-hidden="true"></span>
+          <span class="pb-washi pb-washi-r" aria-hidden="true"></span>
+          <div class="pb-polaroid-stage">
+            <div id="pb-mascot-slot" class="pb-mascot-slot"></div>
+          </div>
+          <div id="pb-polaroid-caption" class="pb-polaroid-caption">Bối &amp; BiBi • 00:00 • 30/12/2026</div>
+        </div>
+
+        <!-- 3. 3 Achievement Stamps -->
+        <div class="pb-stamps-grid">
+          <div class="pb-stamp" style="--sdel:0ms">
+            <span id="pb-stat-words" class="pb-stamp-val">📖 10 từ</span>
+            <span class="bilingual-sub">Đã ôn</span>
+          </div>
+          <div class="pb-stamp pb-stamp-accent" style="--sdel:80ms">
+            <span id="pb-stat-chicks" class="pb-stamp-val">🐤 +1 Gà</span>
+            <span id="pb-stat-chicks-sub" class="bilingual-sub">Tổng 1</span>
+          </div>
+          <div class="pb-stamp" style="--sdel:160ms">
+            <span id="pb-stat-floors" class="pb-stamp-val">🏆 0 tầng</span>
+            <span class="bilingual-sub">Kỷ lục</span>
+          </div>
+        </div>
+
+        <!-- 4. Mascot Praise Box -->
+        <p id="pb-praise-txt" class="pb-praise">"Chứng nhận Bối chăm ngoan và giỏi giang lắm nha!"</p>
+
+        <!-- 5. Compact Footer -->
+        <footer id="pb-footer-txt" class="pb-footer">00:00 • 30/12/2026 • Chụp màn hình hoặc bấm Lưu ảnh nha! 📸</footer>
+      </article>
+
+      <!-- External Action Bar (Outside Card — Never Clutters Screenshot/PNG) -->
+      <div class="pb-actions">
+        <button id="pb-btn-save" type="button" class="pb-action-btn pb-btn-save cursor-pointer">
+          💾 Lưu ảnh
+        </button>
+        <button id="pb-btn-close" type="button" class="pb-action-btn pb-btn-close cursor-pointer">
+          ✕ Đóng
+        </button>
+      </div>
+    </div>
+
+    <!-- Older iOS Safari Long-Press Image Save Fallback -->
+    <div id="pb-ios-fallback" class="pb-ios-fallback hidden">
+      <p class="text-white text-sm font-extrabold mb-2">Nhấn giữ vào ảnh để Lưu về máy 📸</p>
+      <img id="pb-ios-fallback-img" alt="Chứng nhận bé giỏi LVUP!" class="pb-ios-img" />
+      <button id="pb-ios-fallback-close" type="button" class="pb-action-btn pb-btn-close mt-3 cursor-pointer">✕ Đóng</button>
+    </div>
+  </div>
 
   <!-- Toast Container (top-right, clear of global mascot) -->
   <div id="toast-region" aria-live="polite" class="no-print fixed top-3 right-3 sm:top-4 sm:right-4 z-[70] flex flex-col gap-2 max-w-[calc(100vw-24px)] sm:max-w-xs pointer-events-none"></div>

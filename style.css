@@ -5930,3 +5930,256 @@ button,
     filter: none !important;
   }
 }
+
+/* ==========================================================================
+   PHOTO BOOTH CERTIFICATE MODAL (Mascot-Only Polaroid + 3-Phase Print Anim)
+   ========================================================================== */
+.shelf-share-pill {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2.2px solid #6E4730;
+  background: #FFF3B0;
+  color: #5A3B28;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+}
+.pb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top, 0px)) 12px max(16px, env(safe-area-inset-bottom, 0px));
+  background: rgba(18, 24, 38, 0.72);
+  overflow-y: auto;
+}
+.pb-camera-flash {
+  position: fixed;
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.pb-camera-flash.is-flashing {
+  animation: pbFlashPulse 220ms ease-out forwards;
+}
+@keyframes pbFlashPulse {
+  0% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+.pb-edge-confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.pb-confetti-dot {
+  position: absolute;
+  top: -14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: pbEdgeFall var(--cdur, 2.6s) ease-out var(--cdel, 0ms) forwards;
+}
+@keyframes pbEdgeFall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(0, 88dvh, 0) rotate(240deg); }
+}
+.pb-shell {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+.pb-card {
+  width: min(92vw, 390px);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 26px;
+  background: var(--flat-card, #FFFFFF);
+  color: var(--flat-ink, #2E3440);
+  border: 3px solid var(--flat-bg, #7BB6F4);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.32);
+  opacity: 0;
+  transform: translate3d(0, -28px, 0) scale(0.92) rotate(-3deg);
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease;
+  will-change: transform, opacity;
+}
+.pb-card.is-printed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(-1deg);
+}
+.pb-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.pb-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.68;
+}
+.pb-ribbon {
+  width: 100%;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--flat-cta, #5C9CE6);
+  color: var(--flat-cta-ink, #FFFFFF);
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.pb-polaroid {
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 12px 12px 10px;
+  box-shadow: 0 6px 20px rgba(20, 30, 50, 0.1);
+  border: 1.5px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.pb-washi {
+  position: absolute;
+  top: -7px;
+  width: 52px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--flat-accent, #FFE87C);
+  opacity: 0.88;
+}
+.pb-washi-l { left: 16px; transform: rotate(-12deg); }
+.pb-washi-r { right: 16px; transform: rotate(12deg); }
+.pb-polaroid-stage {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: var(--flat-card-soft, #FFFDF0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pb-mascot-slot {
+  width: 156px;
+  height: 156px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pb-polaroid-caption {
+  font-family: 'Mali', 'Quicksand', cursive, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+.pb-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pb-stamp {
+  background: var(--flat-card-soft, #F4F7FB);
+  border-radius: 15px;
+  padding: 8px 4px;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.76) translateY(8px);
+}
+.pb-stamp-accent {
+  background: var(--flat-accent, #FFE87C);
+}
+.pb-card.is-stamps-in .pb-stamp {
+  animation: pbStampPop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--sdel, 0ms) forwards;
+}
+@keyframes pbStampPop {
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.pb-stamp-val {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.pb-praise {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--flat-card-soft, #F4F7FB);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  text-align: center;
+}
+.pb-footer {
+  font-family: 'Be Vietnam Pro', 'Quicksand', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.64;
+  text-align: center;
+  line-height: 1.38;
+}
+.pb-actions {
+  width: min(92vw, 390px);
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 10px;
+}
+.pb-action-btn {
+  min-height: 48px;
+  border-radius: 999px;
+  border: none;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  touch-action: manipulation;
+  transition: transform 120ms ease;
+}
+.pb-action-btn:active {
+  transform: scale(0.96);
+}
+.pb-btn-save {
+  background: var(--flat-accent, #FFE87C);
+  color: var(--flat-ink, #2E3440);
+}
+.pb-btn-close {
+  background: rgba(255, 255, 255, 0.92);
+  color: #2E3440;
+}
+.pb-ios-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.pb-ios-img {
+  max-width: min(86vw, 360px);
+  max-height: 70dvh;
+  border-radius: 20px;
+}

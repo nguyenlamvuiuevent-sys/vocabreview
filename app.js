@@ -19,6 +19,11 @@ import {
 } from './god-of-tower.js';
 
 import {
+  initPhotoBooth,
+  openPhotoBooth
+} from './photo-booth.js';
+
+import {
   cleanRawWord,
   fallbackEx,
   isValidExample,
@@ -4252,13 +4257,27 @@ function finishSession() {
   clearActiveSession();
   sfxComplete();
   // Persist cumulative chicks (lvup_trophy_collection_v1) + chick energy plays (lvup_chick_energy_v1) immediately!
-  incrementCumulativeChicks(1);
+  const updatedTrophy = incrementCumulativeChicks(1);
   addChickEnergy(null, 1);
   buildShelfCatalog(rewards.chicksCollected || 0, rewards.trophiesCount || 0);
   sfxChirp();
   launchChickRewardBurst();
   showToast('🐤 +1 Chú Gà (+3 lượt chơi God of Tower)!');
   renderProfile();
+
+  // Auto-open Photo Booth Certificate ~400ms after earning +1 Chick
+  const pbWordsCount = Math.max(1, records.length || questions.length || 1);
+  const pbTheme = rewards.selectedTheme || 'bibi';
+  const pbBestFloors = loadTowerRecords().floors || 0;
+  setTimeout(() => {
+    openPhotoBooth({
+      theme: pbTheme,
+      wordsReviewed: pbWordsCount,
+      totalChicksEarned: updatedTrophy.totalChicksEarned || 1,
+      bestFloors: pbBestFloors,
+      showToast
+    });
+  }, 420);
 
   const total = Math.max(1, records.length || questions.length || 1);
   const acc = Math.round((score / total) * 100);
@@ -4603,6 +4622,18 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'set-theme') applyKidsTheme(btn.dataset.theme || 'bibi', true);
     else if (action === 'open-rewards') openRewardsModal();
     else if (action === 'close-rewards') closeRewardsModal();
+    else if (action === 'open-photo-booth') {
+      closeRewardsModal();
+      const tStore = loadTrophyCollection();
+      const tRecs = loadTowerRecords();
+      openPhotoBooth({
+        theme: rewards.selectedTheme || 'bibi',
+        wordsReviewed: vocab.filter(v => (Number(v.srs) || 1) >= 2).length || vocab.length,
+        totalChicksEarned: Math.max(1, tStore.totalChicksEarned || rewards.chicksCollected || 1),
+        bestFloors: tRecs.floors || 0,
+        showToast
+      });
+    }
     else if (action === 'shelf-page') {
       activeShelfPage = Math.max(1, Math.min(5, Number(btn.dataset.page) || 1));
       sfxPop();
@@ -5003,6 +5034,7 @@ try {
   loadAutoNextSetting();
   initSmartAudioDelegation();
   initMobileStudyGestures();
+  initPhotoBooth();
   initGodOfTower({
     getVocab: () => vocab,
     getStudentName: () => getDisplayStudentName(),

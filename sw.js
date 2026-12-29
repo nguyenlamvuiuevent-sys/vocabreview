@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   '/style.css',
   '/app.js',
   '/god-of-tower.js',
+  '/photo-booth.js',
   '/audio.js',
   '/storage.js',
   '/data-default.js',
