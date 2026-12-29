@@ -6183,3 +6183,52 @@ button,
   max-height: 70dvh;
   border-radius: 20px;
 }
+
+/* ==========================================================================
+   MOBILE VOCAB DRAWER & SAFE-AREA POLISH (Opaque Z-Index, Crisp Edit Icon)
+   ========================================================================== */
+.vocab-sheet-solid,
+#settings-drawer .game-menu-panel {
+  position: relative;
+  z-index: 2;
+  background-color: var(--flat-card, #FFFFFF) !important;
+  color: var(--flat-ink, #2E3440);
+}
+#vocab-list {
+  position: relative;
+  z-index: 2;
+  background-color: var(--flat-card, #FFFFFF);
+}
+.vocab-item-card {
+  background-color: #FFFFFF !important;
+  border-color: rgba(46, 52, 64, 0.16) !important;
+}
+.vocab-action-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  background-color: var(--flat-card-soft, #F1F5F9);
+  color: var(--flat-ink, #1E293B);
+  border: 1.5px solid rgba(8, 61, 119, 0.22);
+  transition: transform 120ms ease;
+}
+.vocab-action-btn:active {
+  transform: scale(0.94);
+}
+.vocab-edit-btn {
+  background-color: var(--flat-accent, #FFE87C);
+  color: var(--flat-ink, #083D77);
+  border-color: rgba(8, 61, 119, 0.35);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+#rewards-modal,
+#settings-drawer {
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+}

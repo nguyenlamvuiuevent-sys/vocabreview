@@ -988,17 +988,17 @@
   </div>
 
   <!-- VOCAB MODAL (#vocab-modal: EN-Only + Single Bulk-Add Input Only) -->
-  <div id="vocab-modal" class="no-print neo-backdrop fixed inset-0 z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="vocab-modal" class="no-print neo-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 pt-[max(14px,env(safe-area-inset-top))] sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title"
-      class="neo-sheet game-menu-panel border-t-[2px] sm:border-[1.5px] theme-border rounded-t-[24px] sm:rounded-[24px] max-w-3xl w-full p-4 sm:p-5 max-h-[92dvh] pb-[max(16px,env(safe-area-inset-bottom))] flex flex-col gap-3">
+      class="neo-sheet game-menu-panel vocab-sheet-solid border-t-[2px] sm:border-[1.5px] theme-border rounded-t-[24px] sm:rounded-[24px] max-w-3xl w-full p-4 sm:p-5 max-h-[calc(100dvh-max(14px,env(safe-area-inset-top)))] pb-[max(16px,env(safe-area-inset-bottom))] flex flex-col gap-3">
       <div class="sm:hidden flex justify-center -mt-1">
         <span class="w-10 h-1 rounded-full opacity-25 bg-current"></span>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
+      <div class="vocab-modal-header flex items-center justify-between gap-2 pb-1">
         <h3 id="vocab-modal-title" class="neo-display text-[21px] theme-ink">KHO TỪ VỰNG</h3>
         <button type="button" data-action="close-drawer"
-          class="neo-btn-sm theme-btn-primary px-4 rounded-full text-xs font-extrabold cursor-pointer">
+          class="neo-btn-sm theme-btn-primary min-h-[40px] px-4 rounded-full text-xs font-extrabold cursor-pointer">
           Xong
         </button>
       </div>
@@ -1036,35 +1036,33 @@
             <button id="btn-gen" type="button"
               class="neo-btn-sm theme-btn-primary min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 rounded-full text-xs font-extrabold cursor-pointer shrink-0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-              <span>+ Thêm từ</span>
+              <span>Thêm từ</span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Compact 5-Column SRS Bar Chart -->
-      <div class="game-menu-card rounded-2xl p-3 flex flex-col justify-between gap-1.5">
+      <div class="game-menu-card rounded-2xl p-3 pb-3.5 flex flex-col justify-between gap-2 overflow-visible">
         <div class="flex items-center justify-between">
           <span class="micro-label font-bold theme-muted">TIẾN ĐỘ SRS S1–S5</span>
           <span id="srs-due-summary" class="px-2.5 py-0.5 rounded-full theme-badge-accent micro-label font-bold tabular-nums">0 HÔM NAY</span>
         </div>
-        <div id="srs-mini-chart" class="grid grid-cols-5 gap-2 items-end h-[44px] pt-1"></div>
+        <div id="srs-mini-chart" class="grid grid-cols-5 gap-2 items-end min-h-[68px] pt-2 pb-1 overflow-visible"></div>
       </div>
 
       <!-- Search + Level Filter + 1-Click Tag Chips (EN-Only) -->
-      <div class="space-y-1.5">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <input id="search-vocab" type="search" placeholder="Tìm từ tiếng Anh, nghĩa..."
-            class="flex-1 min-w-[140px] min-h-[38px] px-3.5 py-1 rounded-full theme-input text-xs font-semibold focus:outline-none" />
-          <div class="flex gap-1">
-            <button id="flt-ALL" type="button" class="neo-btn-sm px-2.5 rounded-full micro-label font-bold theme-pill-active cursor-pointer">All</button>
-            <button id="flt-KIDS" type="button" class="neo-btn-sm px-2.5 rounded-full micro-label font-bold theme-btn-soft cursor-pointer">Kids</button>
-            <button id="flt-ADULT" type="button" class="neo-btn-sm px-2.5 rounded-full micro-label font-bold theme-btn-soft cursor-pointer">Adult</button>
-          </div>
+      <div class="space-y-2">
+        <input id="search-vocab" type="search" placeholder="Tìm từ tiếng Anh, nghĩa..."
+          class="w-full min-h-[42px] px-3.5 py-1.5 rounded-full theme-input text-xs font-semibold focus:outline-none" />
+        <div class="grid grid-cols-3 gap-1.5 w-full">
+          <button id="flt-ALL" type="button" class="neo-btn-sm min-h-[40px] px-2.5 rounded-full micro-label font-bold theme-pill-active cursor-pointer">All</button>
+          <button id="flt-KIDS" type="button" class="neo-btn-sm min-h-[40px] px-2.5 rounded-full micro-label font-bold theme-btn-soft cursor-pointer">Kids</button>
+          <button id="flt-ADULT" type="button" class="neo-btn-sm min-h-[40px] px-2.5 rounded-full micro-label font-bold theme-btn-soft cursor-pointer">Adult</button>
         </div>
 
         <!-- 1-Click Tag Filter Chips -->
-        <div id="tag-chips-bar" class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-0.5"></div>
+        <div id="tag-chips-bar" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 no-scrollbar"></div>
       </div>
 
       <!-- Vocab Items List -->

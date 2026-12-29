@@ -1766,7 +1766,7 @@ function renderTagChips() {
   bar.innerHTML = chips.map(ch => {
     const active = drawerTagFilter === ch.key;
     return `<button type="button" data-tag-chip="${escHtml(ch.key)}"
-      class="neo-btn-sm px-2.5 rounded-full micro-label font-bold whitespace-nowrap cursor-pointer ${
+      class="neo-btn-sm shrink-0 min-h-[38px] px-3 rounded-full micro-label font-bold whitespace-nowrap cursor-pointer ${
         active
           ? 'bg-[#1C46F5] text-white border border-[#131313]'
           : 'bg-white text-[#131313] border border-[#131313]/35 hover:border-[#131313]'
@@ -2201,7 +2201,7 @@ function renderVocabList() {
     }
 
     return `
-      <div class="bg-white border-[1.5px] border-[#131313] rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+      <div class="vocab-item-card relative z-[1] bg-white border-[1.5px] border-[#131313] rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
           ${renderItemIcon(v.icon, 'text-lg')}
           <div class="min-w-0 flex-1">
@@ -2216,18 +2216,18 @@ function renderVocabList() {
             <p class="selectable-text text-xs font-semibold text-[#525252] leading-relaxed word-wrap-safe mt-0.5">${escHtml(v.meaning)}</p>
           </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" data-action="speak-vocab" data-word="${escHtml(v.word)}" data-lang="${vLang}" aria-label="Nghe ${escHtml(v.word)}"
-            class="neo-btn-sm w-9 rounded-full bg-[#F7F7F7] border border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
-            ${SVG_ICONS.speaker(13)}
+            class="vocab-action-btn rounded-full flex items-center justify-center cursor-pointer">
+            ${SVG_ICONS.speaker(14)}
           </button>
           <button type="button" data-action="start-edit-word" data-id="${v.id}" aria-label="Sửa ${escHtml(v.word)}"
-            class="neo-btn-sm w-9 rounded-full bg-[#F7F7F7] border border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#1C46F5] hover:text-white">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            class="vocab-action-btn vocab-edit-btn rounded-full flex items-center justify-center cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
           <button type="button" data-action="delete-word" data-id="${v.id}" aria-label="Xóa ${escHtml(v.word)}"
-            class="neo-btn-sm w-9 rounded-full bg-white border border-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#131313] hover:text-[#D2FF52]">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            class="vocab-action-btn rounded-full flex items-center justify-center cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
           </button>
         </div>
       </div>`;
