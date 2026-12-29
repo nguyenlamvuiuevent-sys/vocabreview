@@ -927,13 +927,23 @@ function renderProfile() {
   const streakTxt = document.getElementById('streak-txt');
   if (streakTxt) streakTxt.textContent = `${profile.streakCount || 0}D`;
 
-  // Sync Cozy Notebook Profile & Streak Postcard Strip
+  // Sync Cozy Notebook Profile & Hand-Drawn Progress Ring
   const nbName = document.getElementById('nb-student-name');
   if (nbName) nbName.textContent = name;
   const nbRank = document.getElementById('nb-rank-pill');
   if (nbRank) nbRank.textContent = `LV.${String(lv).padStart(2, '0')}`;
   const nbStreak = document.getElementById('nb-streak-val');
   if (nbStreak) nbStreak.textContent = `${profile.streakCount || 0} ngày`;
+
+  const goalTarget = Math.max(1, Number(profile.dailyGoal) || 20);
+  const dailyPct = Math.min(100, Math.round(((Number(profile.dailyDone) || 0) / goalTarget) * 100));
+  const ringEl = document.getElementById('nb-progress-ring');
+  if (ringEl) {
+    const circ = 110;
+    ringEl.setAttribute('stroke-dashoffset', String(Math.round(circ - (circ * dailyPct) / 100)));
+  }
+  const pctEl = document.getElementById('nb-progress-pct');
+  if (pctEl) pctEl.textContent = `${dailyPct}%`;
   const totalXpEl = document.getElementById('total-xp-pill');
   if (totalXpEl) totalXpEl.textContent = `${totalPoints} XP`;
 
@@ -996,7 +1006,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   const isDefault = safeTheme === 'default';
   const appName = isLuna ? 'Kitty Luna' : (isDefault ? 'LVUP!' : 'Teacher BiBi');
   const splashSub = isLuna ? 'Kitty Luna' : (isDefault ? "Lam Vu's English Lab" : 'Teacher BiBi');
-  const themeColor = isLuna ? '#FFEAF3' : (isDefault ? '#1C46F5' : '#FFD84D');
+  const themeColor = isLuna ? '#FCE8E7' : (isDefault ? '#E6F1FA' : '#FFF789');
   document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 

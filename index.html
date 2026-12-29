@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="LVUP!" />
   <meta name="application-name" content="LVUP!" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta id="meta-theme-color" name="theme-color" content="#FFD84D" />
+  <meta id="meta-theme-color" name="theme-color" content="#FFF789" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -19,14 +19,14 @@
       const rw = JSON.parse(localStorage.getItem('lvup_rewards_v1') || 'null');
       const th = rw && ['default', 'bibi', 'luna'].includes(rw.selectedTheme) ? rw.selectedTheme : 'bibi';
       document.documentElement.setAttribute('data-theme', th);
-      const col = th === 'luna' ? '#FFEAF3' : (th === 'default' ? '#1C46F5' : '#FFD84D');
+      const col = th === 'luna' ? '#FCE8E7' : (th === 'default' ? '#E6F1FA' : '#FFF789');
       document.getElementById('meta-theme-color')?.setAttribute('content', col);
     } catch (_) {}
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Mali:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DynaPuff:wght@600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Mali:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       future: {
@@ -36,15 +36,15 @@
         extend: {
           colors: {
             neo: {
-              ink: '#131313',
-              lime: '#D2FF52',
-              cobalt: '#1C46F5',
-              bg: '#F7F7F7'
+              ink: '#2E3440',
+              lime: '#FFF789',
+              cobalt: '#5F9EF4',
+              bg: '#F9FCFF'
             }
           },
           fontFamily: {
-            display: ['"Baloo 2"', '"Quicksand"', 'sans-serif'],
-            body: ['"Quicksand"', 'system-ui', 'sans-serif'],
+            display: ['"DynaPuff"', '"Baloo 2"', '"Quicksand"', 'sans-serif'],
+            body: ['"Quicksand"', '"Mali"', 'system-ui', 'sans-serif'],
             hand: ['"Mali"', '"Quicksand"', 'cursive'],
             mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace']
           }
@@ -126,16 +126,20 @@
           <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
         </div>
 
-        <!-- Beat 4 Kinetic 3D Logo Lockup: LVUP! + Theme Subtitle -->
-        <div id="splash-logo-wrap" class="splash-logo-wrap">
-          <span class="splash-logo-shimmer" aria-hidden="true"></span>
+        <!-- Hand-Drawn Sketchbook Cover Lockup: LVUP! + Squiggly Underline + Stamp Button -->
+        <div id="splash-logo-wrap" class="splash-logo-wrap sketch-cover-stamp">
+          <span class="washi-tape-mini" aria-hidden="true"></span>
           <span id="splash-brand-logo" class="brand-frog-logo w-10 h-10" aria-hidden="true"></span>
           <div class="flex flex-col text-left leading-none">
             <span id="splash-brand-title" class="splash-kinetic-word neo-display text-[28px] sm:text-[34px] tracking-tight" aria-label="LVUP!">
               LVUP!
             </span>
-            <span id="splash-brand-sub" class="micro-label font-extrabold opacity-75">Teacher BiBi</span>
+            <svg width="78" height="8" viewBox="0 0 78 8" fill="none" class="my-0.5" aria-hidden="true">
+              <path d="M2 5 Q10 1 18 5 T34 5 T50 5 T66 5 T76 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+            </svg>
+            <span id="splash-brand-sub" class="micro-label font-extrabold opacity-80">Teacher BiBi</span>
           </div>
+          <span class="sketch-start-stamp ml-1 px-2.5 py-1 text-[11px] font-extrabold">BẮT ĐẦU ✎</span>
         </div>
       </div>
     </div>
@@ -269,44 +273,55 @@
 
     <!-- COZY NOTEBOOK PROFILE CARD + 2-COL FLAT PASTEL QUICK CARDS + MODE SELECTOR -->
     <div class="lvup-body-pad space-y-2.5 sm:space-y-3">
-      <!-- Notebook Postcard Profile Strip (with binder ring details + Mascot Avatar + Streak) -->
-      <section id="notebook-profile-strip" class="notebook-card app-reveal-item relative px-3.5 py-2.5 sm:px-4 sm:py-3" style="--reveal-idx:1">
-        <div class="notebook-rings" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
+      <!-- Hand-Drawn Sticky-Note Profile Card (Washi Tape + Organic Progress Ring + Sketch Map Path) -->
+      <section id="notebook-profile-strip" class="notebook-card sketch-note app-reveal-item relative px-3.5 py-3 sm:px-4 sm:py-3.5" style="--reveal-idx:1">
+        <span class="washi-tape washi-tape-l" aria-hidden="true"></span>
+        <span class="washi-tape washi-tape-r" aria-hidden="true"></span>
         <div class="flex items-center justify-between gap-2.5 flex-wrap">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span id="nb-mascot-avatar" class="nb-avatar w-10 h-10 rounded-2xl inline-flex items-center justify-center shrink-0"></span>
+            <span id="nb-mascot-avatar" class="nb-avatar w-10 h-10 inline-flex items-center justify-center shrink-0"></span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="nb-student-name" class="neo-display text-[15px] sm:text-[16px] theme-ink truncate">Lâm Vũ</span>
-                <span id="nb-rank-pill" class="px-2 py-0.5 rounded-full theme-badge-accent micro-label font-extrabold">LV.01</span>
+                <span id="nb-student-name" class="neo-display text-[15px] sm:text-[17px] theme-ink truncate">Lâm Vũ</span>
+                <span id="nb-rank-pill" class="px-2 py-0.5 theme-badge-accent micro-label font-extrabold">LV.01</span>
               </div>
-              <div class="text-[11.5px] font-semibold theme-muted">Sổ tay từ vựng mỗi ngày</div>
+              <div class="text-[11.5px] font-semibold theme-muted font-hand">Sổ tay vẽ tay mỗi ngày ✎</div>
             </div>
           </div>
 
-          <!-- Highlighted Streak Postcard Badge -->
-          <div class="nb-streak-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl shrink-0">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.7 4.2-3 6.8-3 11a5.5 5.5 0 0 0 11 0c0-3.2-1.6-5.8-3.8-7.8-.4 2-1.5 3.1-2.6 3.6.6-2.4.5-4.8-1.6-6.8Z"/></svg>
-            <div class="leading-none">
-              <div id="nb-streak-val" class="neo-display text-[15px] tabular-nums">0 ngày</div>
-              <div class="text-[9.5px] font-bold opacity-75">STREAK</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Hand-Drawn SVG Progress Ring -->
+            <div class="nb-ring-wrap relative w-11 h-11 inline-flex items-center justify-center" title="Tiến độ mục tiêu ngày">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+                <path d="M22 4 C32 3.5, 40.5 12, 40 22 C39.5 32.5, 31.5 40.5, 22 40 C12 39.5, 3.8 31.8, 4 22 C4.2 12, 12 4.5, 22 4 Z" stroke="currentColor" stroke-width="3" opacity="0.18" stroke-linecap="round"/>
+                <circle id="nb-progress-ring" cx="22" cy="22" r="17.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="110" stroke-dashoffset="110" transform="rotate(-90 22 22)" class="nb-ring-stroke"/>
+              </svg>
+              <span id="nb-progress-pct" class="absolute text-[9.5px] font-extrabold tabular-nums">0%</span>
+            </div>
+
+            <!-- Hand-Drawn Streak Stamp -->
+            <div class="nb-streak-card inline-flex items-center gap-1.5 px-2.5 py-1.5 shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.7 4.2-3 6.8-3 11a5.5 5.5 0 0 0 11 0c0-3.2-1.6-5.8-3.8-7.8-.4 2-1.5 3.1-2.6 3.6.6-2.4.5-4.8-1.6-6.8Z"/></svg>
+              <div class="leading-none">
+                <div id="nb-streak-val" class="neo-display text-[14px] tabular-nums">0 ngày</div>
+                <div class="text-[9px] font-bold opacity-75">STREAK</div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Flat Pastel 2-Column Quick Mode / Action Cards + Mode Selector -->
-        <div class="mt-2.5 pt-2.5 border-t border-dashed theme-divider flex items-center justify-between gap-2 flex-wrap">
-          <div class="grid grid-cols-2 gap-1.5 flex-1 min-w-[205px]">
+        <!-- Sketch Map Route (Dashed Hand-Drawn Path connecting Today & Weak) + Mode Selector -->
+        <div class="mt-2.5 pt-2.5 border-t-2 border-dashed theme-divider flex items-center justify-between gap-2 flex-wrap">
+          <div class="sketch-map-row flex items-center gap-1.5 flex-1 min-w-[205px]">
             <button id="pill-today" type="button" data-no-tap-next="true"
-              class="pastel-quick-card is-pastel-a neo-btn-sm inline-flex items-center justify-center gap-1.5 px-2.5 rounded-2xl text-[11.5px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity="0.25"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
-              <span id="today-cta-label">ÔN NGAY · <span id="today-cnt">0</span> TỪ</span>
+              class="pastel-quick-card is-pastel-a neo-btn-sm flex-1 inline-flex items-center justify-center gap-1 px-2 text-[11.5px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
+              <span id="today-cta-label">ÔN NGAY · <span id="today-cnt">0</span></span>
             </button>
+            <svg width="20" height="12" viewBox="0 0 20 12" fill="none" class="shrink-0 opacity-55" aria-hidden="true">
+              <path d="M1 6 Q6 2 10 6 T19 6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+            </svg>
             <button id="pill-weak" type="button" data-no-tap-next="true"
-              class="pastel-quick-card is-pastel-b neo-btn-sm inline-flex items-center justify-center gap-1.5 px-2.5 rounded-2xl text-[11.5px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>
+              class="pastel-quick-card is-pastel-b neo-btn-sm flex-1 inline-flex items-center justify-center gap-1 px-2 text-[11.5px] sm:text-xs font-extrabold cursor-pointer tabular-nums whitespace-nowrap">
               <span>Từ yếu · <span id="weak-cnt">0</span></span>
             </button>
           </div>

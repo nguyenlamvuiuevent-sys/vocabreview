@@ -3275,3 +3275,371 @@ html[data-theme] #stage-card {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+
+/* ==========================================================================
+   100% HAND-DRAWN / SKETCHBOOK UI + BILINGUAL CUTE TYPOGRAPHY
+   (ZERO 3D plastic buttons, ZERO glossy highlights, ZERO blur shadows!)
+   Exact Hex Palettes:
+   - BiBi:    #F9FCFF (Milk White), #FFF789 (Manilla), #5F9EF4 (Crystal Blue), #B6D6FF (Blue Dusk)
+   - Luna:    #FCE8E7 (Soft Pink BG), #F5B1AC (Blush Pink), #A5C858 (Matcha), #D3E281 (Mint), #FCEDBE (Cream)
+   - Default: #E6F1FA (Frost), #5798D7 (Iced Denim), #B9C255 (Pistachio)
+   ========================================================================== */
+
+:root {
+  --sketch-r-card: 26px 14px 22px 18px / 16px 24px 14px 22px;
+  --sketch-r-btn: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --sketch-r-pill: 185px 22px 195px 20px / 20px 195px 22px 185px;
+}
+
+html[data-theme="bibi"] {
+  --ink: #2E3440;
+  --muted: #556175;
+  --bg: #F9FCFF;
+  --paper-dot: rgba(95, 158, 244, 0.22);
+  --surface: #FFFFFF;
+  --surface-soft: #B6D6FF;
+  --surface-panel: #F9FCFF;
+  --accent: #FFF789;
+  --accent-soft: #FFFAD0;
+  --secondary-pastel: #B6D6FF;
+  --primary: #5F9EF4;
+  --primary-ink: #FFFFFF;
+  --header-bg: #FFF789;
+  --header-ink: #2E3440;
+  --border: #2E3440;
+  --border-strong: #2E3440;
+  --washi-a: rgba(95, 158, 244, 0.55);
+  --washi-b: rgba(255, 247, 137, 0.8);
+  --album-bg: #F9FCFF;
+}
+
+html[data-theme="luna"] {
+  --ink: #43322F;
+  --muted: #705853;
+  --bg: #FCE8E7;
+  --paper-dot: rgba(165, 200, 88, 0.28);
+  --surface: #FFFDFB;
+  --surface-soft: #FCEDBE;
+  --surface-panel: #FCE8E7;
+  --accent: #F5B1AC;
+  --accent-soft: #FCEDBE;
+  --secondary-pastel: #D3E281;
+  --primary: #A5C858;
+  --primary-ink: #2E3422;
+  --header-bg: #F5B1AC;
+  --header-ink: #43322F;
+  --border: #43322F;
+  --border-strong: #43322F;
+  --washi-a: rgba(165, 200, 88, 0.58);
+  --washi-b: rgba(211, 226, 129, 0.72);
+  --album-bg: #FCEDBE;
+}
+
+html[data-theme="default"] {
+  --ink: #2B3442;
+  --muted: #526178;
+  --bg: #E6F1FA;
+  --paper-dot: rgba(87, 152, 215, 0.24);
+  --surface: #FFFFFF;
+  --surface-soft: #F2F8FD;
+  --surface-panel: #E6F1FA;
+  --accent: #B9C255;
+  --accent-soft: #E8ECC1;
+  --secondary-pastel: #D6E7F7;
+  --primary: #5798D7;
+  --primary-ink: #FFFFFF;
+  --header-bg: #5798D7;
+  --header-ink: #FFFFFF;
+  --border: #2B3442;
+  --border-strong: #2B3442;
+  --washi-a: rgba(185, 194, 85, 0.65);
+  --washi-b: rgba(87, 152, 215, 0.45);
+  --album-bg: #E6F1FA;
+}
+
+/* ---- Bilingual Cute Typography (DynaPuff for EN/Numbers + Baloo 2 / Mali / Quicksand for 100% VN Safe) ---- */
+html[data-theme] body {
+  background-color: var(--bg) !important;
+  background-image: radial-gradient(var(--paper-dot) 1.35px, transparent 1.35px) !important;
+  background-size: 20px 20px !important;
+  color: var(--ink) !important;
+  font-family: 'Quicksand', 'Mali', system-ui, sans-serif !important;
+  font-synthesis-weight: none;
+}
+
+html[data-theme] .neo-display,
+html[data-theme] #brand-title,
+html[data-theme] #splash-brand-title,
+html[data-theme] .vocab-word-fit,
+html[data-theme] .vocab-word-fit-lg,
+html[data-theme] .streak-callout {
+  font-family: 'DynaPuff', 'Baloo 2', 'Quicksand', sans-serif !important;
+  letter-spacing: 0.01em;
+}
+
+html[data-theme] .mascot-bubble,
+html[data-theme] .splash-bubble,
+html[data-theme] #rep-mascot-quote,
+html[data-theme] #fb-mascot-line,
+html[data-theme] .font-hand {
+  font-family: 'Mali', 'Quicksand', cursive, sans-serif !important;
+}
+
+/* ---- KILL ALL 3D PLASTIC & GLOSSY HIGHLIGHTS ---- */
+.progress-glossy-fill::after {
+  display: none !important;
+}
+html[data-theme] .neo-sheet,
+html[data-theme] .game-menu-card,
+html[data-theme] .report-celebration-card,
+html[data-theme] .mascot-bubble,
+html[data-theme] .splash-logo-wrap,
+html[data-theme] .splash-bubble {
+  box-shadow: 4px 4px 0 var(--ink) !important;
+  border: 2.2px solid var(--ink) !important;
+  border-radius: var(--sketch-r-card) !important;
+}
+
+/* ---- Hand-Drawn Wobbly Header & Marker Progress Bar ---- */
+html[data-theme] .lvup-header {
+  background-color: var(--header-bg) !important;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 12px,
+    rgba(255, 255, 255, 0.14) 12px,
+    rgba(255, 255, 255, 0.14) 14px
+  ) !important;
+  border: 2.2px solid var(--ink) !important;
+  border-radius: 0 0 24px 18px / 0 0 14px 22px !important;
+  box-shadow: 0 4px 0 var(--ink) !important;
+}
+@media (min-width: 640px) {
+  html[data-theme] .lvup-header {
+    border-radius: var(--sketch-r-card) !important;
+    box-shadow: 4px 4px 0 var(--ink) !important;
+  }
+}
+
+html[data-theme] .header-progress-track {
+  background-color: #FFFFFF !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--sketch-r-pill) !important;
+  padding: 2px !important;
+}
+html[data-theme] .header-progress-fill {
+  border-radius: var(--sketch-r-pill) !important;
+  background: var(--primary) !important;
+  background-image: repeating-linear-gradient(
+    -55deg,
+    rgba(255, 255, 255, 0.18) 0 4px,
+    transparent 4px 9px
+  ) !important;
+}
+html[data-theme="default"] .header-progress-fill {
+  background-color: #B9C255 !important;
+}
+html[data-theme="luna"] .header-progress-fill {
+  background-color: #A5C858 !important;
+}
+html[data-theme="bibi"] .header-progress-fill {
+  background-color: #5F9EF4 !important;
+}
+
+/* ---- Washi Tape & Sketchbook Note Profile Card ---- */
+.sketch-note {
+  background-color: var(--surface) !important;
+  border: 2.2px solid var(--ink) !important;
+  border-radius: var(--sketch-r-card) !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+  padding-top: 16px !important;
+}
+.washi-tape {
+  position: absolute;
+  top: -10px;
+  width: 58px;
+  height: 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 4;
+}
+.washi-tape-l {
+  left: 20px;
+  background-color: var(--washi-a);
+  transform: rotate(-5deg);
+}
+.washi-tape-r {
+  right: 20px;
+  background-color: var(--washi-b);
+  transform: rotate(4deg);
+}
+.washi-tape-mini {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 48px;
+  height: 14px;
+  margin-left: -24px;
+  background-color: var(--washi-a);
+  border: 1.5px solid var(--ink);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+
+.nb-avatar {
+  background-color: var(--accent) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 52% 48% 46% 54% / 48% 54% 46% 52% !important;
+}
+.nb-ring-stroke {
+  stroke: var(--primary);
+  transition: stroke-dashoffset 400ms ease;
+}
+.nb-streak-card {
+  background-color: var(--accent) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--sketch-r-pill) !important;
+  box-shadow: 2.5px 2.5px 0 var(--ink) !important;
+}
+
+/* ---- 100% Hand-Drawn Paper Cutout Buttons (NO 3D Plastic!) ---- */
+html[data-theme] .mcq-btn,
+html[data-theme] .neo-btn,
+html[data-theme] .neo-btn-sm,
+html[data-theme] .pastel-quick-card,
+html[data-theme] .rewards-hud-pill,
+html[data-theme] .theme-switcher-pill {
+  border: 2.2px solid var(--ink) !important;
+  border-bottom-width: 2.2px !important;
+  border-radius: var(--sketch-r-btn) !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 140ms ease !important;
+}
+html[data-theme] .mcq-btn:active,
+html[data-theme] .neo-btn:active,
+html[data-theme] .neo-btn-sm:active,
+html[data-theme] .pastel-quick-card:active,
+html[data-theme] .rewards-hud-pill:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--ink) !important;
+  border-bottom-width: 2.2px !important;
+}
+@media (hover: hover) {
+  html[data-theme] .mcq-btn:hover {
+    background-color: var(--accent-soft) !important;
+  }
+}
+
+/* ---- Study Stage Sketchbook Page ---- */
+html[data-theme] #stage-card {
+  background-color: var(--surface) !important;
+  border: 2.4px solid var(--ink) !important;
+  border-radius: var(--sketch-r-card) !important;
+  box-shadow: 5px 5px 0 var(--ink) !important;
+}
+html[data-theme] #mobile-mascot-bar {
+  background-color: var(--accent-soft) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--sketch-r-pill) !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+
+/* ---- Hand-Drawn Splash Cover & Stamp ---- */
+html[data-theme] .splash-bg {
+  background-color: var(--bg) !important;
+  background-image: radial-gradient(var(--paper-dot) 1.5px, transparent 1.5px) !important;
+  background-size: 22px 22px !important;
+}
+html[data-theme="bibi"] .splash-bg {
+  background-color: #FFF789 !important;
+}
+html[data-theme="luna"] .splash-bg {
+  background-color: #FCE8E7 !important;
+}
+html[data-theme="default"] .splash-bg {
+  background-color: #E6F1FA !important;
+}
+.sketch-cover-stamp {
+  position: relative;
+  overflow: visible !important;
+  padding: 12px 18px !important;
+}
+.sketch-start-stamp {
+  background-color: var(--accent);
+  color: var(--ink);
+  border: 2px dashed var(--ink);
+  border-radius: var(--sketch-r-pill);
+  transform: rotate(-3deg);
+  white-space: nowrap;
+}
+
+/* ---- Hand-Drawn Feedback Drawer (Taped Note) & Squiggly Wrong Underline ---- */
+html[data-theme] #feedback {
+  border-top: 2.5px dashed var(--ink) !important;
+  box-shadow: 0 -4px 0 var(--ink) !important;
+}
+html[data-theme] #feedback.fb-is-ok {
+  background-color: var(--accent-soft) !important;
+  color: var(--ink) !important;
+}
+html[data-theme] #feedback.fb-is-wrong {
+  background-color: #FCE8E7 !important;
+  color: #7F1D1D !important;
+}
+html[data-theme] #feedback.fb-is-wrong #fb-sub {
+  text-decoration: underline wavy #E11D48 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---- Sticker Book Album (Trophy Cabinet) ---- */
+.album-spread {
+  background-color: var(--album-bg) !important;
+  border: 2.2px dashed var(--ink) !important;
+  border-radius: var(--sketch-r-card) !important;
+  box-shadow: none !important;
+}
+.album-page {
+  background-color: #FFFFFF !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--sketch-r-card) !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+.album-card {
+  border: 2px solid var(--ink) !important;
+  border-radius: 16px 20px 14px 18px / 18px 14px 20px 16px !important;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.album-card.is-locked {
+  border-style: dashed !important;
+  box-shadow: none !important;
+}
+
+/* ---- Hand-Drawn Game Switches ---- */
+html[data-theme] .neo-switch-track {
+  border: 2px solid var(--ink) !important;
+  border-radius: var(--sketch-r-pill) !important;
+}
+html[data-theme] .neo-switch-track::after {
+  border: 2px solid var(--ink) !important;
+}
+
+/* ---- Theme Switcher Active Pills ---- */
+html[data-theme="bibi"] #hud-theme-bibi { background-color: #5F9EF4 !important; color: #FFFFFF !important; }
+html[data-theme="luna"] #hud-theme-luna { background-color: #A5C858 !important; color: #2E3422 !important; }
+html[data-theme="default"] #hud-theme-default { background-color: #5798D7 !important; color: #FFFFFF !important; }
+
+html[data-theme="luna"] .header-add-btn { background-color: #A5C858 !important; color: #2E3422 !important; }
+html[data-theme="bibi"] .header-add-btn { background-color: #5F9EF4 !important; color: #FFFFFF !important; }
+html[data-theme="default"] .header-add-btn { background-color: #B9C255 !important; color: #2B3442 !important; }
+
+/* Keep #streak-callout flat hand-drawn stamp */
+.streak-callout {
+  background: var(--accent) !important;
+  color: var(--ink) !important;
+  border: 2.4px solid var(--ink) !important;
+  border-radius: var(--sketch-r-pill) !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+}
