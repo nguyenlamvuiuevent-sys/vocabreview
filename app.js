@@ -50,6 +50,7 @@ import {
   sfxKidDing,
   sfxErr,
   sfxComplete,
+  sfxRibbit,
   stopSplashAudio,
   playSplashCue1,
   playSplashCue2,
@@ -627,13 +628,12 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     };
     window.addEventListener('keydown', splashKeyHandler, true);
 
-    // Hard failsafe timer: Splash Intro can NEVER stay stuck on screen even if an animation/audio error occurs
-    const maxSafeMs = quickThemeSwitch ? 2900 : 3600;
+    // Hard failsafe timer (max 1.5s): Splash Intro can NEVER stay stuck on screen
     splashTimers.push(setTimeout(() => {
       if (splashActive || (overlay && !overlay.classList.contains('is-hidden'))) {
         finishSplashOverlay(false, false);
       }
-    }, maxSafeMs));
+    }, 1500));
 
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
@@ -643,19 +643,19 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         overlay.classList.add('is-fading');
-      }, 320));
-      splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 520));
+      }, 260));
+      splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 420));
       return;
     }
 
-    // Smooth 5-Step Choreographed Hand-Drawn Sequence (~2.85s full / ~2.35s zero-reload theme switch)
-    const tBeat2  = quickThemeSwitch ? 240 : 400;
-    const tLand   = quickThemeSwitch ? 560 : 780;
-    const tBubble = tLand + 150;
-    const tBeat3  = quickThemeSwitch ? 760 : 980;
-    const tBeat4  = quickThemeSwitch ? 1280 : 1580;
-    const tExit   = quickThemeSwitch ? 2050 : 2650;
-    const tDone   = quickThemeSwitch ? 2420 : 3020;
+    // Snappy 5-Step Choreographed Hand-Drawn Sequence (~1.42s total, hard-capped at 1.5s)
+    const tBeat2  = quickThemeSwitch ? 140 : 180;
+    const tLand   = quickThemeSwitch ? 340 : 420;
+    const tBubble = tLand + 120;
+    const tBeat3  = quickThemeSwitch ? 500 : 580;
+    const tBeat4  = quickThemeSwitch ? 760 : 860;
+    const tExit   = quickThemeSwitch ? 1120 : 1220;
+    const tDone   = quickThemeSwitch ? 1360 : 1460;
 
     // STEP 1 (0ms): Circular Ink-Reveal + Rotating Hand-Drawn Sunburst Doodles
     void overlay.offsetWidth;
@@ -1037,6 +1037,8 @@ function openStudyFilterSheet() {
   renderStudyFilterSheetUI();
   const el = document.getElementById('study-filter-sheet');
   if (el) {
+    el.style.display = '';
+    el.style.pointerEvents = '';
     el.classList.remove('hidden');
     sfxPop();
   }
@@ -1044,7 +1046,11 @@ function openStudyFilterSheet() {
 
 function closeStudyFilterSheet() {
   const el = document.getElementById('study-filter-sheet');
-  if (el) el.classList.add('hidden');
+  if (el) {
+    el.classList.add('hidden');
+    el.style.display = 'none';
+    el.style.pointerEvents = 'none';
+  }
 }
 
 function refreshSessionQueueInPlace() {
@@ -1158,13 +1164,13 @@ function renderHomeHubUI() {
         title: 'Gà Con',
         sub: `${chicks}/10`,
         unlocked: chicks > 0,
-        icon: renderChickFigurineSvg(34)
+        icon: renderBrandIconSvg('bibi', 34)
       },
       {
         title: 'Cúp Vàng',
         sub: `${trophies} cúp`,
         unlocked: trophies > 0,
-        icon: renderTrophySvg(34)
+        icon: renderMedalSvg(34, false)
       },
       {
         title: 'Chăm Chỉ',
@@ -1180,6 +1186,13 @@ function renderHomeHubUI() {
         <div class="text-[10.5px] font-bold opacity-75 tabular-nums">${b.sub}</div>
       </button>
     `).join('');
+  }
+
+  // Update primary CTA label cleanly when vocab is empty (0 words)
+  const startBtn = document.getElementById('btn-hub-start');
+  if (startBtn) {
+    const lbl = startBtn.querySelector('span');
+    if (lbl) lbl.textContent = totalCount === 0 ? '+ Nạp từ mới để học' : 'Bắt đầu học';
   }
 }
 

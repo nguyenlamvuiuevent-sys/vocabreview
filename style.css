@@ -4635,6 +4635,11 @@ html[data-theme="luna"] .hub-th-luna { background: #A5C858; color: #2E3422; }
 .study-sheet-overlay {
   backdrop-filter: blur(2px);
 }
+#study-filter-sheet.hidden,
+.study-sheet-overlay.hidden {
+  display: none !important;
+  pointer-events: none !important;
+}
 .study-sheet-card {
   background: var(--hub-card, var(--surface, #FFFFFF));
   color: var(--ink);
