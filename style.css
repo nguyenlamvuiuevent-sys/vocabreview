@@ -2285,6 +2285,11 @@ html[data-theme="luna"] #settings-theme-luna {
   border: 2px solid #FF6FAE;
   box-shadow: 0 0 0 3px rgba(255, 111, 174, 0.24);
 }
+html[data-theme="paimon"] #settings-theme-paimon {
+  background-color: var(--flat-accent, #F4D35E);
+  border: 2px solid var(--flat-ink, #083D77);
+  box-shadow: 0 0 0 3px rgba(8, 61, 119, 0.18);
+}
 
 /* ---- Theme-Synced Game Pill Toggles (.neo-switch) ---- */
 html[data-theme] .neo-switch-track {
@@ -6250,8 +6255,42 @@ button,
 .pb-actions {
   width: min(92vw, 390px);
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1fr auto;
   gap: 10px;
+}
+.pb-close-icon-btn {
+  width: 52px;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 0;
+}
+.shelf-close-icon-btn {
+  width: 46px;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0;
+}
+.ui-icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+.vocab-danger-btn {
+  background-color: #FFF1F2;
+  color: #BE123C;
+  border: 1.5px solid rgba(190, 18, 60, 0.32);
+}
+.vocab-wrong-pill {
+  background-color: #FFF1F2;
+  color: #BE123C;
+  border: 1px solid rgba(190, 18, 60, 0.25);
+}
+.got-go-row-actions {
+  grid-template-columns: 1fr auto;
+}
+.got-home-icon-btn {
+  width: 54px;
+  min-width: 54px;
+  padding: 0;
 }
 .pb-action-btn {
   min-height: 48px;

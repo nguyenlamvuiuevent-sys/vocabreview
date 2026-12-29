@@ -1164,8 +1164,8 @@ function renderHomeHubUI() {
     const recs = loadTowerRecords();
     const best = recs.floors || 0;
     hubGotSub.textContent = totalCount === 0
-      ? 'Add words to play · Nạp từ để chơi'
-      : `Xây tháp · Best: ${best} floors`;
+      ? 'Nạp từ để chơi'
+      : `Best: ${best} floors`;
   }
   if (hubGotEnergy) {
     hubGotEnergy.textContent = formatChickBadgeText();
@@ -1421,13 +1421,15 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   const splashSubEl = document.getElementById('splash-brand-sub');
   if (splashSubEl) splashSubEl.textContent = splashSub;
 
-  // Mini SVG avatars inside Game-Style Settings Drawer (all 3 themes)
+  // Mini SVG avatars inside Game-Style Settings Drawer (all 4 themes)
   const setDefAv = document.getElementById('settings-default-avatar');
   if (setDefAv && !setDefAv.innerHTML) setDefAv.innerHTML = renderBrandIconSvg('default', 40);
   const setBibiAv = document.getElementById('settings-bibi-avatar');
   if (setBibiAv && !setBibiAv.innerHTML) setBibiAv.innerHTML = renderBrandIconSvg('bibi', 40);
   const setLunaAv = document.getElementById('settings-luna-avatar');
   if (setLunaAv && !setLunaAv.innerHTML) setLunaAv.innerHTML = renderBrandIconSvg('luna', 40);
+  const setPaimonAv = document.getElementById('settings-paimon-avatar');
+  if (setPaimonAv && !setPaimonAv.innerHTML) setPaimonAv.innerHTML = renderBrandIconSvg('paimon', 40);
 
   document.getElementById('hud-theme-default')?.setAttribute('aria-pressed', String(isDefault));
   document.getElementById('hud-theme-bibi')?.setAttribute('aria-pressed', String(safeTheme === 'bibi'));
@@ -1599,9 +1601,7 @@ function renderRewardsUI() {
 
   const hintEl = document.getElementById('rewards-hint-txt');
   if (hintEl) {
-    hintEl.textContent = unlockedCount === 0
-      ? `Kệ đang trống — học thêm ${remainingChicks} phiên nữa để mở ${nextItem?.label || 'Cúp đầu tiên'} nhé!`
-      : `Cần thêm ${remainingChicks} 🐤 → ${nextItem?.label || 'Huy chương tiếp theo'}`;
+    hintEl.textContent = `Cần thêm ${remainingChicks} 🐤 → ${nextItem?.label || 'Cúp mới'}`;
   }
 }
 
@@ -2236,14 +2236,14 @@ function renderVocabList() {
           ${renderItemIcon(v.icon, 'text-lg')}
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="selectable-text font-extrabold text-sm text-[#131313] word-wrap-safe">${escHtml(v.word)}</span>
-              ${shouldShowIpa(v) ? `<span class="selectable-text font-mono text-[11px] text-[#525252] word-wrap-safe">${escHtml(v.ipa)}</span>` : ''}
-              ${vLang === 'zh' ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5] text-white font-mono text-[10px] font-bold">ZH</span>` : ''}
-              <span class="px-1.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] font-mono text-[10px] font-bold">S${v.srs || 1}</span>
-              ${(v.wrongCount || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#1C46F5]/15 text-[#1C46F5] font-mono text-[10px] font-bold">×${v.wrongCount}</span>` : ''}
-              <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${dueInfo.due ? 'bg-[#D2FF52] text-[#131313] border border-[#131313]' : 'bg-[#F7F7F7] text-[#525252]'}">${dueInfo.text}</span>
+              <span class="selectable-text font-extrabold text-sm theme-ink word-wrap-safe">${escHtml(v.word)}</span>
+              ${shouldShowIpa(v) ? `<span class="selectable-text font-mono text-[11px] theme-muted word-wrap-safe">${escHtml(v.ipa)}</span>` : ''}
+              ${vLang === 'zh' ? `<span class="px-1.5 py-0.5 rounded-full theme-btn-primary font-mono text-[10px] font-bold">ZH</span>` : ''}
+              <span class="px-1.5 py-0.5 rounded-full theme-badge-accent font-mono text-[10px] font-bold">S${v.srs || 1}</span>
+              ${(v.wrongCount || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded-full vocab-wrong-pill font-mono text-[10px] font-bold">×${v.wrongCount}</span>` : ''}
+              <span class="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold ${dueInfo.due ? 'theme-btn-accent' : 'theme-btn-soft'}">${dueInfo.text}</span>
             </div>
-            <p class="selectable-text text-xs font-semibold text-[#525252] leading-relaxed word-wrap-safe mt-0.5">${escHtml(v.meaning)}</p>
+            <p class="selectable-text text-xs font-semibold theme-muted leading-relaxed word-wrap-safe mt-0.5">${escHtml(v.meaning)}</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">

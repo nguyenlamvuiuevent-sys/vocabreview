@@ -329,7 +329,7 @@
           </span>
           <div class="min-w-0">
             <span class="block font-display text-[16.5px] font-bold leading-snug truncate">God of Tower</span>
-            <span id="hub-got-sub" class="bilingual-sub truncate">Xây tháp · Best Record: 0 floors</span>
+            <span id="hub-got-sub" class="bilingual-sub truncate">Best: 0 floors</span>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -345,18 +345,16 @@
         <div class="space-y-2 min-w-0 flex-1">
           <div>
             <div id="hub-highlight-title" class="font-display text-[15.5px] font-bold leading-snug">Quick Review</div>
-            <p id="hub-highlight-desc" class="bilingual-sub leading-snug">Luyện nhanh · Ôn từ yếu và từ đến hạn</p>
+            <p id="hub-highlight-desc" class="bilingual-sub leading-snug">Luyện nhanh</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" data-action="hub-start-weak"
-              class="finch-white-pill px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums text-center">
-              <span>Weak Words (<span id="hub-weak-cnt">0</span>)</span>
-              <span class="bilingual-sub">Từ yếu</span>
+            <button type="button" data-action="hub-start-weak" aria-label="Ôn từ yếu"
+              class="finch-white-pill px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums inline-flex items-center gap-1.5">
+              <span>Weak (<span id="hub-weak-cnt">0</span>)</span>
             </button>
-            <button type="button" data-action="hub-start-today"
-              class="finch-soft-chip px-3 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums text-center">
-              <span>Due Now (<span id="hub-today-cnt">0</span>)</span>
-              <span class="bilingual-sub">Đến hạn</span>
+            <button type="button" data-action="hub-start-today" aria-label="Ôn từ đến hạn"
+              class="finch-soft-chip px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums inline-flex items-center gap-1.5">
+              <span>Due (<span id="hub-today-cnt">0</span>)</span>
             </button>
           </div>
         </div>
@@ -380,33 +378,28 @@
       <p class="app-credit-tiny pt-1 pb-1" aria-hidden="true">© Lam Vu</p>
     </div>
 
-    <!-- 7. MINIMAL FLAT BOTTOM NAVIGATION BAR (Bilingual EN / VI) -->
+    <!-- 7. MINIMAL FLAT BOTTOM NAVIGATION BAR (Unified Hand-Drawn Icons) -->
     <nav class="finch-bottom-nav" aria-label="Main navigation">
       <div class="max-w-md sm:max-w-lg mx-auto grid grid-cols-5 gap-1">
-        <button type="button" data-action="hub-nav-home" class="finch-nav-item is-active">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <button type="button" data-action="hub-nav-home" aria-label="Trang chủ" title="Trang chủ" class="finch-nav-item is-active">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
           <span>Home</span>
-          <span class="bilingual-sub">Trang chủ</span>
         </button>
-        <button type="button" data-action="open-drawer" class="finch-nav-item">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <button type="button" data-action="open-drawer" aria-label="Kho từ vựng" title="Kho từ vựng" class="finch-nav-item">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
           <span>Words</span>
-          <span class="bilingual-sub">Kho từ</span>
         </button>
-        <button type="button" data-action="open-rewards" class="finch-nav-item">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <button type="button" data-action="open-rewards" aria-label="Tủ cúp thành tựu" title="Tủ cúp thành tựu" class="finch-nav-item">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
           <span>Trophies</span>
-          <span class="bilingual-sub">Thành tựu</span>
         </button>
-        <button type="button" data-action="cycle-theme" class="finch-nav-item">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>
+        <button type="button" data-action="cycle-theme" aria-label="Đổi linh vật" title="Đổi linh vật" class="finch-nav-item">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>
           <span>Mascot</span>
-          <span class="bilingual-sub">Linh vật</span>
         </button>
-        <button type="button" data-action="open-settings" class="finch-nav-item">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button type="button" data-action="open-settings" aria-label="Cài đặt" title="Cài đặt" class="finch-nav-item">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Settings</span>
-          <span class="bilingual-sub">Cài đặt</span>
         </button>
       </div>
     </nav>
@@ -639,24 +632,24 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="q-type-badge" class="q-type-badge micro-label font-extrabold px-2.5 py-0.5 rounded-full">TỪ MỚI</span>
             <span id="retry-badge" title="Làm lại cuối hiệp" aria-label="Thẻ làm lại"
-              class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1C46F5] border border-[#131313] text-[#D2FF52] font-mono text-xs font-extrabold shrink-0">↺</span>
+              class="hidden inline-flex items-center justify-center w-6 h-6 rounded-full theme-btn-primary font-mono text-xs font-extrabold shrink-0">↺</span>
           </div>
-          <h2 id="mod-title" class="neo-display text-[18px] sm:text-[22px] text-[#131313] leading-snug break-words">NGHE & CHỌN</h2>
+          <h2 id="mod-title" class="neo-display text-[18px] sm:text-[22px] theme-ink leading-snug break-words">NGHE & CHỌN</h2>
         </div>
 
         <div class="flex items-center gap-1.5 justify-end shrink-0">
-          <button id="btn-auto-next" type="button" aria-pressed="true" aria-label="Tự động chuyển câu khi đúng" title="Auto-Next ⚡" data-no-tap-next="true"
-            class="neo-btn-sm w-11 sm:w-9 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer transition-colors">
+          <button id="btn-auto-next" type="button" aria-pressed="true" aria-label="Tự động chuyển câu khi đúng" title="Auto-Next" data-no-tap-next="true"
+            class="neo-btn-sm ui-icon-btn rounded-full theme-btn-accent flex items-center justify-center cursor-pointer transition-colors">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           </button>
           <button id="btn-prog-hint" type="button" aria-label="Gợi ý (H)" title="Gợi ý (H)" data-no-tap-next="true"
-            class="neo-btn-sm w-11 sm:w-9 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52] transition-opacity">
+            class="neo-btn-sm ui-icon-btn rounded-full theme-btn-soft flex items-center justify-center cursor-pointer transition-opacity">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
           </button>
           <div class="kid-hide flex items-center gap-1.5 flex-wrap justify-end">
-            <span id="srs-badge" class="px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">S1</span>
-            <span id="leech-badge" class="hidden px-2 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">YẾU</span>
-            <span id="tag-badge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] micro-label font-bold"></span>
+            <span id="srs-badge" class="px-2 py-0.5 rounded-full theme-badge-accent micro-label font-bold tabular-nums">S1</span>
+            <span id="leech-badge" class="hidden px-2 py-0.5 rounded-full theme-btn-primary micro-label font-bold">YẾU</span>
+            <span id="tag-badge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full theme-btn-soft micro-label font-bold"></span>
           </div>
         </div>
       </div>
@@ -668,22 +661,23 @@
       <div id="stage" class="my-auto py-4 sm:py-8 flex flex-col items-center justify-center w-full"></div>
 
       <!-- Stage Bottom Bar (In-flow inside stage card — NEVER pinned to bottom:0 on mobile!) -->
-      <div id="stage-bottom-bar" class="pt-3 border-t border-[#E5E5E5] flex items-center justify-between gap-2">
+      <div id="stage-bottom-bar" class="pt-3 border-t theme-divider flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
-          <button id="btn-stage-audio" type="button" data-smart-audio="current" data-no-tap-next="true" aria-label="Nghe từ (chạm 2 lần hoặc nhấn giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x (Space)"
-            class="smart-audio-trigger neo-btn w-12 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer hover:bg-[#D2FF52]">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <button id="btn-stage-audio" type="button" data-smart-audio="current" data-no-tap-next="true" aria-label="Nghe từ" title="Nghe từ (Space)"
+            class="smart-audio-trigger neo-btn ui-icon-btn w-11 h-11 rounded-full theme-btn-soft flex items-center justify-center cursor-pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           </button>
         </div>
 
-        <div class="stage-bottom-actions flex items-center gap-1.5">
-          <button type="button" data-action="skip-q" data-no-tap-next="true"
-            class="neo-btn px-3.5 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/40 hover:border-[#131313] text-xs font-bold text-[#131313] cursor-pointer">
-            Bỏ qua
+        <div class="stage-bottom-actions flex items-center gap-2">
+          <button type="button" data-action="skip-q" data-no-tap-next="true" aria-label="Bỏ qua câu này" title="Bỏ qua"
+            class="neo-btn ui-icon-btn w-11 h-11 rounded-full theme-btn-soft inline-flex items-center justify-center cursor-pointer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
           </button>
-          <button type="button" data-action="finish-session" data-no-tap-next="true"
-            class="neo-btn px-4 rounded-full bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer hover:brightness-110">
-            Nộp
+          <button type="button" data-action="finish-session" data-no-tap-next="true" aria-label="Nộp bài" title="Nộp bài"
+            class="neo-btn px-4 min-h-[44px] rounded-full theme-btn-primary text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Nộp</span>
           </button>
         </div>
       </div>
@@ -829,27 +823,33 @@
         </button>
       </div>
 
-      <!-- TOP CARD: 3-Theme & Mascot Selector with Mini SVG Avatars -->
+      <!-- TOP CARD: 4-Theme & Mascot Selector with Mini SVG Avatars -->
       <div class="game-menu-card rounded-2xl p-3.5 space-y-2.5">
         <div class="micro-label font-bold theme-muted">CHỌN NHÂN VẬT & CHỦ ĐỀ</div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button id="settings-theme-default" type="button" data-action="set-theme" data-theme="default"
             class="game-theme-card rounded-2xl p-2 text-center cursor-pointer flex flex-col items-center gap-1 transition-all">
             <span id="settings-default-avatar" class="inline-flex items-center justify-center w-10 h-10"></span>
             <span class="text-[11px] font-extrabold leading-tight">Ferb</span>
-            <span class="text-[9.5px] font-bold opacity-75">Ếch Xanh</span>
+            <span class="text-[9.5px] font-bold opacity-75">Bo</span>
           </button>
           <button id="settings-theme-bibi" type="button" data-action="set-theme" data-theme="bibi"
             class="game-theme-card rounded-2xl p-2 text-center cursor-pointer flex flex-col items-center gap-1 transition-all">
             <span id="settings-bibi-avatar" class="inline-flex items-center justify-center w-10 h-10"></span>
             <span class="text-[11px] font-extrabold leading-tight">BiBi</span>
-            <span class="text-[9.5px] font-bold opacity-75">Gà Vàng</span>
+            <span class="text-[9.5px] font-bold opacity-75">Bối</span>
           </button>
           <button id="settings-theme-luna" type="button" data-action="set-theme" data-theme="luna"
             class="game-theme-card rounded-2xl p-2 text-center cursor-pointer flex flex-col items-center gap-1 transition-all">
             <span id="settings-luna-avatar" class="inline-flex items-center justify-center w-10 h-10"></span>
             <span class="text-[11px] font-extrabold leading-tight">Luna</span>
-            <span class="text-[9.5px] font-bold opacity-75">Hồng Cute</span>
+            <span class="text-[9.5px] font-bold opacity-75">Suri</span>
+          </button>
+          <button id="settings-theme-paimon" type="button" data-action="set-theme" data-theme="paimon"
+            class="game-theme-card rounded-2xl p-2 text-center cursor-pointer flex flex-col items-center gap-1 transition-all">
+            <span id="settings-paimon-avatar" class="inline-flex items-center justify-center w-10 h-10"></span>
+            <span class="text-[11px] font-extrabold leading-tight">Paimon</span>
+            <span class="text-[9.5px] font-bold opacity-75">Rio</span>
           </button>
         </div>
         <button type="button" data-action="open-rewards"
@@ -1004,9 +1004,9 @@
 
       <div class="vocab-modal-header flex items-center justify-between gap-2 pb-1">
         <h3 id="vocab-modal-title" class="neo-display text-[21px] theme-ink">KHO TỪ VỰNG</h3>
-        <button type="button" data-action="close-drawer"
-          class="neo-btn-sm theme-btn-primary min-h-[40px] px-4 rounded-full text-xs font-extrabold cursor-pointer">
-          Xong
+        <button type="button" data-action="close-drawer" aria-label="Xong" title="Xong"
+          class="neo-btn-sm ui-icon-btn theme-btn-primary w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
       </div>
 
@@ -1036,14 +1036,14 @@
           </details>
 
           <div class="flex items-center gap-2 shrink-0">
-            <button id="btn-clear-vocab" type="button" data-action="clear-vocab" title="Xóa tất cả từ vựng"
-              class="neo-btn-sm theme-btn-soft min-h-[44px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer shrink-0">
-              Xóa hết
+            <button id="btn-clear-vocab" type="button" data-action="clear-vocab" aria-label="Xóa tất cả từ vựng" title="Xóa hết"
+              class="neo-btn-sm ui-icon-btn vocab-danger-btn w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
-            <button id="btn-gen" type="button"
-              class="neo-btn-sm theme-btn-primary min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 rounded-full text-xs font-extrabold cursor-pointer shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-              <span>Thêm từ</span>
+            <button id="btn-gen" type="button" aria-label="Thêm từ mới" title="Thêm từ"
+              class="neo-btn-sm theme-btn-primary min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-full text-xs font-extrabold cursor-pointer shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Thêm</span>
             </button>
           </div>
         </div>
@@ -1077,41 +1077,43 @@
     </div>
   </div>
 
-  <!-- IMPORT JSON CHOICE MODAL (Merge vs Replace) -->
-  <div id="import-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <!-- IMPORT JSON CHOICE MODAL (Merge vs Replace — Harmonized Theme) -->
+  <div id="import-modal" class="no-print neo-backdrop fixed inset-0 bg-black/55 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="import-modal-title"
-      class="neo-sheet bg-white border-t-[2px] sm:border-[1.5px] border-[#131313] rounded-t-[24px] sm:rounded-[24px] max-w-md w-full p-5 pb-[max(20px,env(safe-area-inset-bottom))] space-y-3.5">
+      class="neo-sheet game-menu-panel border-t-[2px] sm:border-[2px] theme-border rounded-t-[24px] sm:rounded-[24px] max-w-md w-full p-5 pb-[max(20px,env(safe-area-inset-bottom))] space-y-3.5">
       <div class="sm:hidden flex justify-center -mt-1">
-        <span class="w-10 h-1 rounded-full bg-[#131313]/25"></span>
+        <span class="w-10 h-1 rounded-full opacity-25 bg-current"></span>
       </div>
-      <div>
-        <span class="micro-label font-bold text-[#1C46F5]">IMPORT JSON</span>
-        <h3 id="import-modal-title" class="neo-display text-[20px] text-[#131313] mt-0.5">NHẬP DỮ LIỆU</h3>
-        <p id="import-modal-desc" class="text-xs font-medium text-[#525252] mt-1 leading-relaxed"></p>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="micro-label font-bold theme-accent-text">IMPORT JSON</span>
+          <h3 id="import-modal-title" class="neo-display text-[20px] theme-ink mt-0.5">NHẬP DỮ LIỆU</h3>
+          <p id="import-modal-desc" class="text-xs font-medium theme-muted mt-1 leading-relaxed"></p>
+        </div>
+        <button type="button" data-action="close-import-modal" aria-label="Đóng" title="Đóng"
+          class="neo-btn-sm ui-icon-btn theme-btn-soft w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="space-y-2">
         <button type="button" data-action="confirm-import" data-mode="merge"
-          class="neo-btn w-full px-4 rounded-2xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
+          class="neo-btn w-full min-h-[46px] px-4 rounded-2xl theme-btn-accent text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
           <span>Gộp thêm (Merge)</span>
           <span class="micro-label font-bold">KHUYÊN DÙNG</span>
         </button>
         <button type="button" data-action="confirm-import" data-mode="replace"
-          class="neo-btn w-full px-4 rounded-2xl bg-[#1C46F5] border-[1.5px] border-[#131313] text-white text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
+          class="neo-btn w-full min-h-[46px] px-4 rounded-2xl theme-btn-primary text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
           <span>Ghi đè kho (Replace)</span>
           <span class="micro-label font-bold">THAY THẾ</span>
-        </button>
-        <button type="button" data-action="close-import-modal"
-          class="neo-btn w-full px-4 rounded-2xl bg-[#F7F7F7] border border-[#E5E5E5] text-[#131313] text-xs font-bold cursor-pointer">
-          Hủy
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 3-SECOND SCANNABLE REPORT MODAL (#report-modal with Celebratory Mascot + 3 KPIs + Thumb-Zone CTA) -->
-  <div id="report-modal" class="no-print neo-backdrop fixed inset-0 bg-[#131313]/65 z-50 hidden flex items-center justify-center p-4 pb-[max(72px,env(safe-area-inset-bottom))] sm:p-4">
+  <!-- 3-SECOND SCANNABLE REPORT MODAL (#report-modal — Harmonized Theme) -->
+  <div id="report-modal" class="no-print neo-backdrop fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 pb-[max(72px,env(safe-area-inset-bottom))] sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="report-modal-title"
-      class="neo-sheet report-celebration-card relative overflow-hidden bg-white border-[2px] theme-border rounded-[28px] max-w-md w-full p-5 sm:p-6 space-y-4">
+      class="neo-sheet game-menu-panel report-celebration-card relative overflow-hidden border-[2px] theme-border rounded-[28px] max-w-md w-full p-5 sm:p-6 space-y-4">
       <!-- 60fps CSS Celebration Sunburst + Confetti Layer (pointer-events-none) -->
       <div class="report-sunburst pointer-events-none" aria-hidden="true"></div>
       <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden z-10" aria-hidden="true"></div>
@@ -1120,42 +1122,42 @@
       <div class="relative z-20 flex flex-col items-center text-center space-y-1.5">
         <div id="rep-mascot-slot" class="w-28 h-28 sm:w-32 sm:h-32 -mt-1"></div>
         <div id="rep-stars-row" class="rep-stars-row" aria-hidden="true"></div>
-        <p id="rep-mascot-quote" class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold text-[#131313] max-w-full"></p>
-        <h3 id="report-modal-title" class="neo-display text-[22px] text-[#131313] pt-0.5">HOÀN THÀNH · <span id="rep-name">LÂM VŨ</span></h3>
+        <p id="rep-mascot-quote" class="px-3 py-1 rounded-full theme-surface-soft border-[1.5px] theme-border text-xs font-extrabold theme-ink max-w-full"></p>
+        <h3 id="report-modal-title" class="neo-display text-[22px] theme-ink pt-0.5">HOÀN THÀNH · <span id="rep-name">4LINGO</span></h3>
         <div class="flex items-center justify-center gap-1.5 flex-wrap">
-          <span id="rep-rank" class="px-2.5 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold">LV.01 Rookie</span>
-          <span id="rep-rankup-badge" class="hidden px-2.5 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">LÊN HẠNG!</span>
+          <span id="rep-rank" class="px-2.5 py-0.5 rounded-full theme-badge-accent micro-label font-bold">LV.01 Rookie</span>
+          <span id="rep-rankup-badge" class="hidden px-2.5 py-0.5 rounded-full theme-btn-primary micro-label font-bold">LÊN HẠNG!</span>
         </div>
       </div>
 
-      <!-- Exactly 3 Standout KPIs: % Chính xác | Combo cao nhất | Số từ lên cấp -->
+      <!-- Exactly 3 Standout KPIs -->
       <div class="relative z-20 grid grid-cols-3 gap-2 text-center">
-        <div class="bg-[#D2FF52] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
-          <div class="micro-label text-[#131313]">CHÍNH XÁC</div>
-          <div id="rep-acc" class="neo-display text-[22px] text-[#131313] tabular-nums mt-0.5">0%</div>
+        <div class="theme-btn-accent rounded-2xl p-2.5">
+          <div class="micro-label opacity-80">CHÍNH XÁC</div>
+          <div id="rep-acc" class="neo-display text-[22px] tabular-nums mt-0.5">0%</div>
         </div>
-        <div class="bg-[#1C46F5] border-[1.5px] border-[#131313] rounded-2xl p-2.5 text-white">
-          <div class="micro-label text-white/85">COMBO MAX</div>
-          <div id="rep-combo" class="neo-display text-[22px] text-[#D2FF52] tabular-nums mt-0.5">x0</div>
+        <div class="theme-btn-primary rounded-2xl p-2.5">
+          <div class="micro-label opacity-85">COMBO MAX</div>
+          <div id="rep-combo" class="neo-display text-[22px] tabular-nums mt-0.5">x0</div>
         </div>
-        <div class="bg-[#F7F7F7] border-[1.5px] border-[#131313] rounded-2xl p-2.5">
-          <div class="micro-label text-[#525252]">LÊN CẤP</div>
-          <div id="rep-levelup-words" class="neo-display text-[22px] text-[#131313] tabular-nums mt-0.5">+0</div>
+        <div class="theme-btn-soft rounded-2xl p-2.5">
+          <div class="micro-label theme-muted">LÊN CẤP</div>
+          <div id="rep-levelup-words" class="neo-display text-[22px] theme-ink tabular-nums mt-0.5">+0</div>
         </div>
       </div>
 
-      <!-- Kid-Designed Reward / Gift Box Area (Teacher Bibi Chick Figurine / Kitty Luna Gift Box Unboxing) -->
-      <div id="rep-reward-box" class="relative z-20 hidden rounded-2xl border-[1.5px] border-[#131313] p-3 text-center space-y-2"></div>
+      <!-- Kid-Designed Reward / Gift Box Area -->
+      <div id="rep-reward-box" class="relative z-20 hidden rounded-2xl border-[1.5px] theme-border p-3 text-center space-y-2"></div>
 
       <!-- Primary CTA in Natural Thumb Zone -->
       <div class="relative z-20 flex flex-col gap-2 pt-1">
         <button type="button" data-action="close-report"
-          class="neo-btn w-full min-h-[52px] rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-sm font-extrabold cursor-pointer">
+          class="neo-btn w-full min-h-[52px] rounded-full theme-btn-primary text-sm font-extrabold cursor-pointer">
           Học tiếp
         </button>
         <button id="btn-retry-wrong" type="button"
-          class="hidden neo-btn w-full rounded-full bg-white border-[1.5px] border-[#131313] text-[#1C46F5] text-xs font-extrabold cursor-pointer">
-          Ôn lại từ sai (<span id="wrong-cnt" class="tabular-nums">0</span>)
+          class="hidden neo-btn w-full min-h-[44px] rounded-full theme-btn-soft text-xs font-extrabold cursor-pointer">
+          Ôn từ sai (<span id="wrong-cnt" class="tabular-nums">0</span>)
         </button>
       </div>
     </div>
@@ -1190,9 +1192,10 @@
       <!-- 5-Tier Wooden Display Shelf (4 chibi items per tier) -->
       <div id="collection-shelf-tiers" class="shelf-cabinet"></div>
 
-      <!-- Item Hint Banner -->
-      <p id="rewards-hint-txt" class="text-[11.5px] text-center font-bold opacity-80 min-h-[18px]">
-        Tap any item to see how to unlock! · Chạm vào món đồ để xem cách mở khóa!
+      <!-- Item Hint Banner (Concise) -->
+      <p id="rewards-hint-txt" class="text-[11.5px] text-center font-bold opacity-80 min-h-[18px] inline-flex items-center justify-center gap-1 w-full">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Chạm cúp để xem chi tiết</span>
       </p>
 
       <!-- 5 Sticker Pagination Tabs: 1 | 2 | 3 | 4 | 5 -->
@@ -1204,13 +1207,16 @@
         <button type="button" data-action="shelf-page" data-page="5" class="shelf-tab">5</button>
       </div>
 
-      <!-- Centered Action Row: Reopen Photo Booth + Close Pill -->
-      <div class="flex items-center justify-center gap-2.5 pt-0.5 flex-wrap">
-        <button type="button" data-action="open-photo-booth" class="shelf-share-pill cursor-pointer">
-          📸 Khoe thành tích
+      <!-- Centered Action Row: Photo Booth Icon Pill + Compact Close (✕) -->
+      <div class="flex items-center justify-center gap-2.5 pt-0.5">
+        <button type="button" data-action="open-photo-booth" aria-label="Khoe thành tích" title="Khoe thành tích"
+          class="shelf-share-pill inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Photo</span>
         </button>
-        <button type="button" data-action="close-rewards" class="shelf-close-pill cursor-pointer">
-          Close <span class="bilingual-sub-inline">Đóng</span>
+        <button type="button" data-action="close-rewards" aria-label="Đóng tủ cúp" title="Đóng"
+          class="shelf-close-pill shelf-close-icon-btn inline-flex items-center justify-center cursor-pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
     </div>
@@ -1242,7 +1248,7 @@
         <div class="got-hud-row">
           <button id="got-btn-close" type="button" aria-label="Về trang chủ" title="Về trang chủ"
             class="got-hud-pill got-close-btn cursor-pointer">
-            ✕
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
           <div class="got-hud-pill got-stat-pill" aria-label="Số tầng">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>
@@ -1274,7 +1280,7 @@
     <!-- Phase A: Quick Quiz Card (Positioned Higher in Center-Upper Zone) -->
     <div id="got-quiz-wrap" class="got-quiz-wrap hidden">
       <div id="got-quiz-card" class="got-quiz-card">
-        <div class="got-quiz-tag">LOAD BLOCK · TRUE OR FALSE? <span class="bilingual-sub-inline">Nạp gạch</span></div>
+        <div class="got-quiz-tag">TRUE OR FALSE?</div>
         <div class="got-quiz-word-row">
           <span id="got-quiz-word" class="got-quiz-word">Apple</span>
           <button id="got-quiz-speak" type="button" aria-label="Listen" title="Listen · Nghe phát âm"
@@ -1320,13 +1326,15 @@
         </div>
 
         <div class="got-go-actions">
-          <button id="got-btn-start" type="button" class="got-go-btn got-go-primary cursor-pointer">
+          <button id="got-btn-start" type="button" aria-label="Bắt đầu chơi"
+            class="got-go-btn got-go-primary inline-flex items-center justify-center gap-2 cursor-pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             <span>Play</span>
-            <span class="bilingual-sub">Chơi</span>
           </button>
-          <button id="got-btn-lobby-history" type="button" class="got-go-btn got-go-secondary cursor-pointer">
-            <span>History ▾</span>
-            <span class="bilingual-sub">Lịch sử</span>
+          <button id="got-btn-lobby-history" type="button" aria-label="Lịch sử chơi"
+            class="got-go-btn got-go-secondary inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            <span>History</span>
           </button>
         </div>
 
@@ -1365,18 +1373,20 @@
         </div>
 
         <div class="got-go-actions">
-          <button id="got-btn-replay" type="button" class="got-go-btn got-go-primary cursor-pointer">
+          <button id="got-btn-replay" type="button" aria-label="Chơi lại"
+            class="got-go-btn got-go-primary inline-flex items-center justify-center gap-2 cursor-pointer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
             <span>Play Again</span>
-            <span class="bilingual-sub">Chơi lại</span>
           </button>
           <div class="got-go-row-actions">
-            <button id="got-btn-go-history" type="button" class="got-go-btn got-go-secondary cursor-pointer">
-              <span>Play History ▾</span>
-              <span class="bilingual-sub">Lịch sử chơi</span>
+            <button id="got-btn-go-history" type="button" aria-label="Lịch sử chơi"
+              class="got-go-btn got-go-secondary inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              <span>History</span>
             </button>
-            <button id="got-btn-home" type="button" class="got-go-btn got-go-secondary cursor-pointer">
-              <span>Back Home</span>
-              <span class="bilingual-sub">Về trang chủ</span>
+            <button id="got-btn-home" type="button" aria-label="Về trang chủ" title="Về trang chủ"
+              class="got-go-btn got-go-secondary got-home-icon-btn inline-flex items-center justify-center cursor-pointer">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
             </button>
           </div>
         </div>
@@ -1468,20 +1478,26 @@
 
       <!-- External Action Bar (Outside Card — Never Clutters Screenshot/PNG) -->
       <div class="pb-actions">
-        <button id="pb-btn-save" type="button" class="pb-action-btn pb-btn-save cursor-pointer">
-          💾 Lưu ảnh
+        <button id="pb-btn-save" type="button" aria-label="Lưu ảnh PNG" title="Lưu ảnh"
+          class="pb-action-btn pb-btn-save inline-flex items-center justify-center gap-2 cursor-pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Lưu</span>
         </button>
-        <button id="pb-btn-close" type="button" class="pb-action-btn pb-btn-close cursor-pointer">
-          ✕ Đóng
+        <button id="pb-btn-close" type="button" aria-label="Đóng Photo Booth" title="Đóng"
+          class="pb-action-btn pb-btn-close pb-close-icon-btn inline-flex items-center justify-center cursor-pointer">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
     </div>
 
     <!-- Older iOS Safari Long-Press Image Save Fallback -->
     <div id="pb-ios-fallback" class="pb-ios-fallback hidden">
-      <p class="text-white text-sm font-extrabold mb-2">Nhấn giữ vào ảnh để Lưu về máy 📸</p>
+      <p class="text-white text-sm font-extrabold mb-2">Nhấn giữ vào ảnh để Lưu về máy</p>
       <img id="pb-ios-fallback-img" alt="Chứng nhận bé giỏi 4Lingo" class="pb-ios-img" />
-      <button id="pb-ios-fallback-close" type="button" class="pb-action-btn pb-btn-close mt-3 cursor-pointer">✕ Đóng</button>
+      <button id="pb-ios-fallback-close" type="button" aria-label="Đóng" title="Đóng"
+        class="pb-action-btn pb-btn-close pb-close-icon-btn mt-3 inline-flex items-center justify-center cursor-pointer">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
     </div>
   </div>
 
