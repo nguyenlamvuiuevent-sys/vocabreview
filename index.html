@@ -1268,13 +1268,41 @@
       </div>
     </div>
 
+    <!-- Game Lobby / Start Overlay (Best Record + Expandable Play History) -->
+    <div id="got-lobby-wrap" class="got-gameover-wrap hidden">
+      <div class="got-gameover-card got-lobby-card">
+        <div class="got-go-badge">TOWER BLOXX · VOCAB</div>
+        <h2 class="got-go-title">God of Tower</h2>
+        <p class="got-go-sub">Trả lời nhanh True / False để thả tầng xây tháp thật cao!</p>
+
+        <div id="got-lobby-best" class="got-best-banner">
+          👑 Kỷ lục cao nhất: <strong>0 tầng</strong>
+        </div>
+
+        <div class="got-go-actions">
+          <button id="got-btn-start" type="button" class="got-go-btn got-go-primary cursor-pointer">
+            Bắt đầu xây tháp
+          </button>
+          <button id="got-btn-lobby-history" type="button" class="got-go-btn got-go-secondary cursor-pointer">
+            Lịch sử chơi ▾
+          </button>
+        </div>
+
+        <div id="got-lobby-history-list" class="got-history-list hidden"></div>
+      </div>
+    </div>
+
     <!-- Game Over Summary Card -->
     <div id="got-gameover-wrap" class="got-gameover-wrap hidden">
       <div class="got-gameover-card">
-        <div class="got-go-badge">MINI-GAME</div>
+        <div class="got-go-badge">TỔNG KẾT VÁN</div>
         <h2 class="got-go-title">God of Tower</h2>
         <p id="got-go-subtitle" class="got-go-sub">Hết lượt thả rồi — thử lại nào!</p>
         <div id="got-go-new-record" class="got-new-record hidden">🏆 PHÁ KỶ LỤC CÁ NHÂN!</div>
+
+        <div id="got-go-best-banner" class="got-best-banner">
+          👑 Kỷ lục cao nhất: <strong>0 tầng</strong>
+        </div>
 
         <div class="got-go-stats">
           <div class="got-go-stat-box">
@@ -1282,8 +1310,8 @@
             <span id="got-go-floors" class="got-go-stat-val tabular-nums">0 tầng</span>
           </div>
           <div class="got-go-stat-box">
-            <span class="got-go-stat-lbl">KỶ LỤC</span>
-            <span id="got-go-record" class="got-go-stat-val tabular-nums">0 tầng</span>
+            <span class="got-go-stat-lbl">DÂN SỐ</span>
+            <span id="got-go-pop" class="got-go-stat-val tabular-nums">0</span>
           </div>
           <div class="got-go-stat-box got-go-stat-xp">
             <span class="got-go-stat-lbl">THƯỞNG XP</span>
@@ -1295,10 +1323,17 @@
           <button id="got-btn-replay" type="button" class="got-go-btn got-go-primary cursor-pointer">
             Chơi lại
           </button>
-          <button id="got-btn-home" type="button" class="got-go-btn got-go-secondary cursor-pointer">
-            Về trang chủ
-          </button>
+          <div class="got-go-row-actions">
+            <button id="got-btn-go-history" type="button" class="got-go-btn got-go-secondary cursor-pointer">
+              Lịch sử chơi ▾
+            </button>
+            <button id="got-btn-home" type="button" class="got-go-btn got-go-secondary cursor-pointer">
+              Trang chủ
+            </button>
+          </div>
         </div>
+
+        <div id="got-go-history-list" class="got-history-list hidden"></div>
       </div>
     </div>
   </section>

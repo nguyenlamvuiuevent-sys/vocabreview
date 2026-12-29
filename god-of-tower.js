@@ -1,22 +1,27 @@
-// ---- God of Tower Mini-Game (Tower Bloxx Physics + Vibrant Living Canvas + Vocab Quiz) ----
+// ---- God of Tower Mini-Game (True Tower Bloxx Physics + Living Mascots + History) ----
 // Pure HTML5 <canvas> + vanilla JS 60fps physics, zero external libraries.
 import { speak, sfxOk, sfxErr, sfxPop, sfxComplete, ensureAudioCtx, unlockAudio } from './audio.js';
 
 const RECORDS_STORAGE_KEY = 'lvup_god_of_tower_records_v1';
+const HISTORY_STORAGE_KEY = 'lvup_god_of_tower_history_v1';
+const MAX_HISTORY_ITEMS = 15;
+
 const DEFAULT_RECORDS = {
   rio: { name: 'Rio', floors: 8 },
   bibi: { name: 'Bối', floors: 12 },
   luna: { name: 'Suri', floors: 15 }
 };
 
-// Theme accents blended with vibrant high-contrast Tower Bloxx blocks
+// Theme palettes blended with vibrant high-contrast Tower Bloxx blocks
 const THEME_PALETTES = {
   default: {
     citySky: ['#7EC850', '#B6E589', '#E9F8D4'],
     cloudSky: ['#4DA3E8', '#89C8F5', '#D6EEFF'],
-    spaceSky: ['#0D1633', '#1D2F5E', '#3A4F8A'],
+    sunsetSky: ['#3D3B7A', '#C86D8A', '#F7B277'],
+    spaceSky: ['#090F24', '#16244A', '#2B3E73'],
     groundTop: '#64A142',
     groundBot: '#46762C',
+    treeColor: '#488230',
     citySilhouette: 'rgba(56, 94, 38, 0.22)',
     flagLine: 'rgba(255, 255, 255, 0.5)',
     mascotType: 'frog',
@@ -29,9 +34,11 @@ const THEME_PALETTES = {
   bibi: {
     citySky: ['#5AA5F5', '#9BCEFA', '#E5F3FF'],
     cloudSky: ['#347CE0', '#7AB4F6', '#D4EBFF'],
-    spaceSky: ['#0E1838', '#1F3466', '#405B9B'],
+    sunsetSky: ['#3A3E7D', '#C9728C', '#FAD089'],
+    spaceSky: ['#091029', '#172852', '#304982'],
     groundTop: '#FFE36E',
     groundBot: '#EAB938',
+    treeColor: '#5DA646',
     citySilhouette: 'rgba(42, 86, 152, 0.18)',
     flagLine: 'rgba(255, 255, 255, 0.52)',
     mascotType: 'chick',
@@ -43,10 +50,12 @@ const THEME_PALETTES = {
   },
   luna: {
     citySky: ['#F4AEBC', '#FAD3DC', '#E8FBF3'],
-    cloudSky: ['#C48AE0', '#E5B2EC', '#FCE4F0'],
-    spaceSky: ['#161333', '#2E235C', '#5C3B7E'],
+    cloudSky: ['#B685E0', '#E0B2EC', '#FCE4F0'],
+    sunsetSky: ['#4B2E6B', '#D46C9B', '#FCC3A3'],
+    spaceSky: ['#0E0B24', '#231A4A', '#472E69'],
     groundTop: '#7EDEC0',
     groundBot: '#4FC09C',
+    treeColor: '#4BA886',
     citySilhouette: 'rgba(130, 64, 96, 0.18)',
     flagLine: 'rgba(255, 255, 255, 0.54)',
     mascotType: 'kitty',
@@ -67,18 +76,23 @@ function lerp(a, b, t) {
 }
 
 function hexToRgb(hex) {
-  const clean = hex.replace('#', '');
-  const n = parseInt(clean, 16);
+  const n = parseInt(hex.replace('#', ''), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 function lerpColor(hexA, hexB, t) {
   const a = hexToRgb(hexA);
   const b = hexToRgb(hexB);
-  const r = Math.round(lerp(a[0], b[0], t));
-  const g = Math.round(lerp(a[1], b[1], t));
-  const bl = Math.round(lerp(a[2], b[2], t));
-  return `rgb(${r}, ${g}, ${bl})`;
+  return `rgb(${Math.round(lerp(a[0], b[0], t))}, ${Math.round(lerp(a[1], b[1], t))}, ${Math.round(lerp(a[2], b[2], t))})`;
+}
+
+function formatDateTime(date = new Date()) {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mo = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  return `${hh}:${mm} • ${dd}/${mo}/${yyyy}`;
 }
 
 function getActiveTheme() {
@@ -120,6 +134,65 @@ function saveTowerRecords(records) {
   } catch (_) {}
 }
 
+function loadHistoryStore() {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveHistoryStore(store) {
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(store));
+  } catch (_) {}
+}
+
+function getProfileHistory(recKey) {
+  const store = loadHistoryStore();
+  const entry = store[recKey];
+  if (entry && typeof entry === 'object') {
+    return {
+      bestRecord: entry.bestRecord || null,
+      history: Array.isArray(entry.history) ? entry.history : []
+    };
+  }
+  return { bestRecord: null, history: [] };
+}
+
+function recordGameRunToHistory(recKey, run) {
+  const store = loadHistoryStore();
+  const prev = getProfileHistory(recKey);
+  const nowStr = formatDateTime(new Date());
+
+  const item = {
+    floors: run.floors,
+    score: run.score,
+    population: run.population,
+    perfectCount: run.perfectCount,
+    playedAt: nowStr
+  };
+
+  let bestRecord = prev.bestRecord;
+  let isNewBest = false;
+  if (!bestRecord || run.floors > bestRecord.floors || (run.floors === bestRecord.floors && run.population > (bestRecord.population || 0))) {
+    bestRecord = {
+      floors: run.floors,
+      score: run.score,
+      population: run.population,
+      achievedAt: nowStr
+    };
+    isNewBest = run.floors > 0;
+  }
+
+  const nextHistory = [item, ...prev.history].slice(0, MAX_HISTORY_ITEMS);
+  store[recKey] = { bestRecord, history: nextHistory };
+  saveHistoryStore(store);
+  return { bestRecord, history: nextHistory, isNewBest };
+}
+
 // Custom WebAudio chimes for tower physics
 function playTowerTone({ freq = 520, endFreq = null, dur = 0.14, peak = 0.16, type = 'sine', offset = 0 }) {
   const ctx = ensureAudioCtx();
@@ -149,7 +222,7 @@ function sfxPerfect(combo) {
 }
 
 function sfxLandSoft() {
-  playTowerTone({ freq: 185, endFreq: 92, dur: 0.11, peak: 0.16, type: 'triangle' });
+  playTowerTone({ freq: 185, endFreq: 92, dur: 0.11, peak: 0.17, type: 'triangle' });
   playTowerTone({ freq: 340, endFreq: 420, dur: 0.08, peak: 0.07, type: 'sine', offset: 0.02 });
 }
 
@@ -167,6 +240,12 @@ function sfxCollapse() {
   playTowerTone({ freq: 160, endFreq: 55, dur: 0.42, peak: 0.15, type: 'sine', offset: 0.14 });
 }
 
+function sfxMilestone() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+    playTowerTone({ freq: f, dur: 0.22, peak: 0.14, type: 'triangle', offset: idx * 0.07 });
+  });
+}
+
 // ---- Main Game Controller ----
 let hooks = {
   getVocab: () => [],
@@ -178,12 +257,13 @@ let hooks = {
 
 const BLOCK_W = 108;
 const BLOCK_H = 58;
-const GRAVITY = 1620; // px/s^2
+const GRAVITY = 1660;
 const ROPE_LEN = 96;
-const PERFECT_TOLERANCE = 10; // px
-const MAX_LAND_DIFF = 45; // px
+const PERFECT_TOLERANCE = 10;
+const MAX_LAND_DIFF = 45;
 const MAX_LIVES = 3;
-const COLLAPSE_ANGLE_RAD = 0.26;
+const COLLAPSE_ANGLE_RAD = 0.27;
+const HIT_STOP_DURATION = 0.05; // 50ms crunchy impact freeze
 
 let isOpen = false;
 let rafId = null;
@@ -195,20 +275,22 @@ let viewW = 390;
 let viewH = 720;
 let dpr = 1;
 
-// Ambient weather & sky stars
 let rainDrops = [];
 let bgStars = [];
 let cityBuildings = [];
+let groundTrees = [];
 
-// Game state
 let state = {
-  phase: 'IDLE', // 'QUIZ' | 'SWING' | 'DROPPING' | 'COLLAPSING' | 'GAMEOVER'
+  phase: 'LOBBY', // 'LOBBY' | 'QUIZ' | 'SWING' | 'DROPPING' | 'COLLAPSING' | 'GAMEOVER'
   lives: MAX_LIVES,
   floor: 0,
   score: 0,
+  population: 0,
+  perfectCount: 0,
   xpEarned: 0,
   perfectCombo: 0,
-  stabilizeTimer: 0,
+  swayRescueFactor: 1.0, // drops to 0.38 on Perfect, slowly recovers so clutch Perfect steadies tower
+  hitStopTimer: 0,
   records: null,
   newRecordAchieved: false,
 
@@ -222,15 +304,15 @@ let state = {
   // Tower
   baseX: 195,
   groundY: 600,
-  blocks: [], // { relX, yIndex, colorIdx, squash, squashVel, glow, perfect, fireBorder, resident?, falling?, x, y, vx, vy, angle, vAngle }
+  blocks: [],
   cumulativeOffset: 0,
   swayPhase: 0,
-  swayAmp: 0.008,
+  swayAmp: 0.006,
   swayAngle: 0,
   collapseDir: 1,
   collapseTimer: 0,
 
-  // Crane pendulum
+  // True Pendulum Arc
   pendulumTime: 0,
   pendulumAngle: 0,
   pendulumAngVel: 0,
@@ -238,14 +320,15 @@ let state = {
   pendulumMaxAngle: 0.46,
   nextColorIdx: 0,
 
-  // Active falling/slipping blocks & FX
+  // Falling blocks & living FX
   droppingBlock: null,
   debris: [],
   particles: [],
-  seamFlashes: [], // { x, y, life, maxLife, width }
+  seamFlashes: [],
   floatTexts: [],
-  parachuteMascot: null, // red parachute mascot on miss
-  gliders: [], // living mini-residents gliding in with red/green shirt or dark-blue umbrella
+  parachuteMascot: null,
+  gliders: [], // soulful mini-mascots parachuting into floor windows
+  fallingResidents: [], // startled mini-characters slipping out when drop is dangerously off-center
 
   // Current Quiz
   quiz: null,
@@ -270,12 +353,20 @@ function cacheDom() {
     quizTrueBtn: document.getElementById('got-btn-true'),
     quizFalseBtn: document.getElementById('got-btn-false'),
     dropHint: document.getElementById('got-drop-hint'),
+    lobbyWrap: document.getElementById('got-lobby-wrap'),
+    lobbyBest: document.getElementById('got-lobby-best'),
+    lobbyHistoryBtn: document.getElementById('got-btn-lobby-history'),
+    lobbyHistoryList: document.getElementById('got-lobby-history-list'),
+    btnStart: document.getElementById('got-btn-start'),
     gameoverWrap: document.getElementById('got-gameover-wrap'),
+    goBestBanner: document.getElementById('got-go-best-banner'),
     goFloors: document.getElementById('got-go-floors'),
-    goRecord: document.getElementById('got-go-record'),
+    goPop: document.getElementById('got-go-pop'),
     goXp: document.getElementById('got-go-xp'),
     goNewRecord: document.getElementById('got-go-new-record'),
     goSubtitle: document.getElementById('got-go-subtitle'),
+    goHistoryBtn: document.getElementById('got-btn-go-history'),
+    goHistoryList: document.getElementById('got-go-history-list'),
     btnReplay: document.getElementById('got-btn-replay'),
     btnHome: document.getElementById('got-btn-home'),
     btnClose: document.getElementById('got-btn-close')
@@ -284,31 +375,64 @@ function cacheDom() {
   ctx = canvas ? canvas.getContext('2d') : null;
 }
 
+function renderBestAndHistoryUI(bestEl, listEl) {
+  const recKey = getRecordKeyForTheme(getActiveTheme());
+  const { bestRecord, history } = getProfileHistory(recKey);
+  const fallbackBest = state.records?.[recKey]?.floors ?? 0;
+
+  if (bestEl) {
+    if (bestRecord && bestRecord.floors > 0) {
+      bestEl.innerHTML = `👑 Kỷ lục cao nhất: <strong>${bestRecord.floors} tầng</strong> — Đạt lúc ${bestRecord.achievedAt}`;
+    } else if (fallbackBest > 0) {
+      bestEl.innerHTML = `👑 Kỷ lục mục tiêu: <strong>${fallbackBest} tầng</strong> — Chơi ngay để ghi dấu thời gian!`;
+    } else {
+      bestEl.innerHTML = `👑 Chưa có kỷ lục — Hãy xây tầng đầu tiên nhé!`;
+    }
+  }
+
+  if (listEl) {
+    if (!history.length) {
+      listEl.innerHTML = `<div class="got-history-item"><span class="got-history-meta">Chưa có lượt chơi nào được lưu.</span></div>`;
+      return;
+    }
+    const maxFloors = Math.max(...history.map(h => h.floors));
+    listEl.innerHTML = history.map(h => {
+      const isCrown = h.floors === maxFloors && h.floors > 0;
+      return `
+        <div class="got-history-item ${isCrown ? 'is-best' : ''}">
+          <div>
+            <div>${isCrown ? '👑 ' : ''}${h.floors} tầng · ${h.score}đ · 👥 ${h.population || 0}</div>
+            <div class="got-history-meta">${h.playedAt}</div>
+          </div>
+          <div class="got-history-meta">✨ ${h.perfectCount || 0}</div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
 function initAmbientEnvironment() {
-  // Diagonal white rain streaks
   rainDrops = [];
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 38; i++) {
     rainDrops.push({
       x: Math.random() * viewW,
       y: Math.random() * viewH,
       len: 14 + Math.random() * 18,
-      speed: 340 + Math.random() * 210,
-      alpha: 0.18 + Math.random() * 0.28
+      speed: 350 + Math.random() * 210,
+      alpha: 0.2 + Math.random() * 0.3
     });
   }
 
-  // Stars for high altitude (night / space sky)
   bgStars = [];
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 48; i++) {
     bgStars.push({
       x: Math.random() * viewW,
-      y: Math.random() * viewH * 0.85,
-      r: 0.9 + Math.random() * 1.9,
+      y: Math.random() * viewH * 0.86,
+      r: 0.9 + Math.random() * 2,
       phase: Math.random() * Math.PI * 2
     });
   }
 
-  // Soft city skyline silhouettes at ground level
   cityBuildings = [];
   let cx = -10;
   while (cx < viewW + 40) {
@@ -316,6 +440,12 @@ function initAmbientEnvironment() {
     const bh = 42 + Math.random() * 88;
     cityBuildings.push({ x: cx, w: bw, h: bh });
     cx += bw + 4 + Math.random() * 10;
+  }
+
+  groundTrees = [];
+  const treeXs = [26, 68, viewW - 72, viewW - 28];
+  for (const tx of treeXs) {
+    groundTrees.push({ x: tx, r: 15 + Math.random() * 7 });
   }
 }
 
@@ -328,19 +458,17 @@ function resizeCanvas() {
   canvas.width = Math.round(viewW * dpr);
   canvas.height = Math.round(viewH * dpr);
   state.baseX = viewW * 0.5;
-  // Ground sits ~14% from bottom so floors 1-2 start naturally in the bottom zone
   state.groundY = viewH - Math.max(88, viewH * 0.14);
   initAmbientEnvironment();
   updateTargetCameraY();
 }
 
-// Keep top surface of tower pinned at ~1/4 - 1/3 from bottom of screen (viewH * 0.72) once 2+ blocks are stacked
 function updateTargetCameraY() {
   if (state.blocks.length <= 2) {
     state.targetCameraY = 0;
     return;
   }
-  const desiredTopScreenY = viewH * 0.72; // 28% from bottom — always shows top 2-3 floors clearly
+  const desiredTopScreenY = viewH * 0.72;
   const topWorldY = state.groundY - state.blocks.length * BLOCK_H;
   state.targetCameraY = Math.min(0, topWorldY - desiredTopScreenY);
 }
@@ -376,7 +504,6 @@ function getTopOfTowerWorld() {
   };
 }
 
-// Twin cables anchor right at the very top edge of the screen
 function getCranePivotWorldY() {
   return state.cameraY - 4;
 }
@@ -392,13 +519,13 @@ function getHangingBlockPos() {
 
 function updateHud() {
   if (dom.floorVal) dom.floorVal.textContent = String(state.floor);
-  if (dom.scoreVal) dom.scoreVal.textContent = String(state.score);
+  if (dom.scoreVal) dom.scoreVal.textContent = String(state.population);
 
   if (dom.comboBadge) {
     if (state.perfectCombo >= 2) {
       dom.comboBadge.classList.remove('hidden');
       dom.comboBadge.textContent = state.perfectCombo >= 3
-        ? `🔥 x${state.perfectCombo} · 2X`
+        ? `🔥 x${state.perfectCombo} · CỨU LẮC!`
         : `✨ PERFECT x${state.perfectCombo}`;
       dom.comboBadge.classList.toggle('is-fire', state.perfectCombo >= 3);
     } else {
@@ -410,8 +537,7 @@ function updateHud() {
   if (dom.livesBar) {
     const hearts = dom.livesBar.querySelectorAll('.got-life-pip');
     hearts.forEach((pip, idx) => {
-      const alive = idx < state.lives;
-      pip.classList.toggle('is-lost', !alive);
+      pip.classList.toggle('is-lost', idx >= state.lives);
     });
   }
 }
@@ -433,14 +559,18 @@ function spawnParticles(x, y, color, count = 14, speed = 165) {
   }
 }
 
+function spawnMilestoneFireworks(cx, cy) {
+  const colors = ['#FFE066', '#FF6B9D', '#66E3FF', '#A9E6B8', '#FFFFFF'];
+  for (let b = 0; b < 3; b++) {
+    const bx = cx + (b - 1) * 78;
+    const by = cy - 40 - b * 24;
+    const col = colors[b % colors.length];
+    spawnParticles(bx, by, col, 18, 220);
+  }
+}
+
 function spawnSeamFlash(x, y, width = BLOCK_W) {
-  state.seamFlashes.push({
-    x,
-    y,
-    width,
-    life: 0.36,
-    maxLife: 0.36
-  });
+  state.seamFlashes.push({ x, y, width, life: 0.36, maxLife: 0.36 });
 }
 
 function spawnFloatText(text, x, y, color = '#FFF3B0', scale = 1) {
@@ -448,7 +578,7 @@ function spawnFloatText(text, x, y, color = '#FFF3B0', scale = 1) {
     text,
     x,
     y,
-    vy: -105, // fast upward pop & fade
+    vy: -108,
     life: 0.78,
     maxLife: 0.78,
     color,
@@ -474,28 +604,42 @@ function spawnParachuteMascot() {
   };
 }
 
-// Spawn a lively mini-resident gliding into the new floor (red/green shirt or dark-blue umbrella)
-function spawnLivingResidentGlider(targetX, targetY) {
-  const fromLeft = Math.random() < 0.5;
-  const startX = fromLeft ? -22 : viewW + 22;
-  const startY = targetY - 120 - Math.random() * 55;
-  const hasUmbrella = Math.random() < 0.55;
-  const shirtColors = ['#E5484D', '#2F9E44', '#F59F00'];
-  state.gliders.push({
-    x: startX,
-    y: startY,
-    targetX,
-    targetY,
-    vx: (fromLeft ? 1 : -1) * (82 + Math.random() * 44),
-    vy: 52 + Math.random() * 24,
-    phase: Math.random() * Math.PI * 2,
-    shirt: shirtColors[Math.floor(Math.random() * shirtColors.length)],
-    hasUmbrella,
-    life: 3.4
-  });
+// Spawn soulful theme-matched mini-mascots parachuting from both sides into the landed floor
+function spawnMascotResidents(targetX, targetY, count = 2) {
+  for (let i = 0; i < count; i++) {
+    const fromLeft = i % 2 === 0 ? Math.random() < 0.7 : Math.random() < 0.3;
+    const startX = fromLeft ? -18 - i * 18 : viewW + 18 + i * 18;
+    const startY = targetY - 110 - Math.random() * 65;
+    state.gliders.push({
+      x: startX,
+      y: startY,
+      targetX: targetX + (Math.random() - 0.5) * (BLOCK_W * 0.55),
+      targetY: targetY + (Math.random() - 0.5) * 10,
+      phase: Math.random() * Math.PI * 2,
+      speed: 2.1 + Math.random() * 0.9,
+      alpha: 1
+    });
+  }
 }
 
-// ---- Phase A: Quick Quiz (Load Block) ----
+// Funny consequence when landing dangerously off-center: 1-2 startled mini characters slip out of window
+function spawnStartledWindowSlip(x, y, side = 1, count = 2) {
+  const shirts = ['#E5484D', '#2F9E44'];
+  for (let i = 0; i < count; i++) {
+    state.fallingResidents.push({
+      x: x + side * (22 + i * 12),
+      y: y + (Math.random() - 0.5) * 10,
+      vx: side * (55 + Math.random() * 55),
+      vy: -120 - Math.random() * 50,
+      angle: 0,
+      vAngle: side * (5 + Math.random() * 4),
+      shirt: shirts[i % shirts.length],
+      life: 1.3
+    });
+  }
+}
+
+// ---- Phase A: Zero-Friction Quick Quiz ----
 function generateQuizQuestion() {
   const list = hooks.getVocab();
   if (!Array.isArray(list) || list.length === 0) return null;
@@ -514,15 +658,10 @@ function generateQuizQuestion() {
     shownMeaning = otherMeanings[Math.floor(Math.random() * otherMeanings.length)];
   } else if (!isTrue && otherMeanings.length === 0) {
     const fallbacks = ['quả táo đỏ', 'ngôi nhà nhỏ', 'bầu trời xanh', 'quyển sách mới'];
-    const decoy = fallbacks.find(f => f.toLowerCase() !== trueMeaning.toLowerCase()) || 'một đồ vật khác';
-    shownMeaning = decoy;
+    shownMeaning = fallbacks.find(f => f.toLowerCase() !== trueMeaning.toLowerCase()) || 'một đồ vật khác';
   }
 
-  return {
-    wordObj: picked,
-    shownMeaning,
-    isTrue
-  };
+  return { wordObj: picked, shownMeaning, isTrue };
 }
 
 function enterQuizPhase() {
@@ -544,6 +683,7 @@ function enterQuizPhase() {
   }
   if (dom.quizWrap) dom.quizWrap.classList.remove('hidden');
   if (dom.dropHint) dom.dropHint.classList.add('hidden');
+  if (dom.lobbyWrap) dom.lobbyWrap.classList.add('hidden');
   if (dom.gameoverWrap) dom.gameoverWrap.classList.add('hidden');
 
   try {
@@ -559,6 +699,7 @@ function handleQuizAnswer(userSaysTrue) {
   const isCorrect = Boolean(userSaysTrue) === Boolean(state.quiz.isTrue);
 
   if (isCorrect) {
+    // Zero-friction: immediately hide quiz & jump straight into swinging drop!
     sfxOk(Math.max(1, state.perfectCombo + 1));
     if (dom.quizWrap) dom.quizWrap.classList.add('hidden');
     enterSwingPhase();
@@ -596,15 +737,15 @@ function handleQuizAnswer(userSaysTrue) {
         state.nextColorIdx = (state.nextColorIdx + 1) % 3;
         enterQuizPhase();
       }
-    }, 500);
+    }, 460);
   }
 }
 
-// ---- Phase B: Swing & Drop ----
+// ---- Phase B: True Pendulum Arc & Drop ----
 function enterSwingPhase() {
   state.phase = 'SWING';
   state.pendulumSpeed = clamp(2.05 + state.floor * 0.085, 2.05, 4.35);
-  state.pendulumMaxAngle = clamp(0.44 + state.floor * 0.015, 0.44, 0.7);
+  state.pendulumMaxAngle = clamp(0.46 + state.floor * 0.015, 0.46, 0.74);
   if (dom.dropHint) dom.dropHint.classList.remove('hidden');
 }
 
@@ -614,7 +755,8 @@ function releaseHangingBlock() {
   sfxDropCut();
 
   const { bx, by, cableLen } = getHangingBlockPos();
-  const damping = 0.42;
+  // True pendulum horizontal velocity component: slowest at edges, fastest at center
+  const damping = 0.4;
   const vx = state.pendulumAngVel * cableLen * Math.cos(state.pendulumAngle) * damping;
 
   state.droppingBlock = {
@@ -642,17 +784,13 @@ function updateTowerSwayParams() {
   const comOffset = sumX / n;
   state.cumulativeOffset = comOffset;
 
-  const heightFactor = Math.max(0, n - 1) * 0.0055;
-  const offsetFactor = Math.abs(comOffset) * 0.0022;
-  let targetAmp = heightFactor + offsetFactor;
+  const heightFactor = Math.max(0, n - 1) * 0.0058;
+  const offsetFactor = Math.abs(comOffset) * 0.0024;
+  const targetAmp = (heightFactor + offsetFactor) * state.swayRescueFactor;
 
-  if (state.stabilizeTimer > 0) {
-    targetAmp *= 0.32;
-  }
+  state.swayAmp = clamp(targetAmp, 0.004, 0.34);
 
-  state.swayAmp = clamp(targetAmp, 0.005, 0.34);
-
-  if (n >= 3 && (Math.abs(comOffset) > 48 || state.swayAmp >= COLLAPSE_ANGLE_RAD)) {
+  if (n >= 3 && (Math.abs(comOffset) > 49 || state.swayAmp >= COLLAPSE_ANGLE_RAD)) {
     triggerTowerCollapse(comOffset >= 0 ? 1 : -1);
   }
 }
@@ -688,19 +826,14 @@ function handleBlockLanding(drop) {
   const diff = Math.abs(drop.x - prevX);
 
   if (diff > MAX_LAND_DIFF && state.blocks.length > 0) {
-    drop.slipping = true;
     const side = drop.x >= prevX ? 1 : -1;
-    drop.vx = side * 145;
-    drop.vy = -90;
-    drop.vAngle = side * 5.2;
-
     state.debris.push({
       x: drop.x,
       y: drop.y,
-      vx: drop.vx,
-      vy: drop.vy,
+      vx: side * 145,
+      vy: -90,
       angle: drop.angle,
-      vAngle: drop.vAngle,
+      vAngle: side * 5.2,
       colorIdx: drop.colorIdx,
       alpha: 1
     });
@@ -717,23 +850,22 @@ function handleBlockLanding(drop) {
     updateHud();
 
     if (state.lives <= 0) {
-      setTimeout(() => {
-        if (isOpen) endGame('lives');
-      }, 650);
+      setTimeout(() => { if (isOpen) endGame('lives'); }, 650);
     } else {
       state.nextColorIdx = (state.nextColorIdx + 1) % 3;
       setTimeout(() => {
-        if (isOpen && state.phase !== 'GAMEOVER' && state.phase !== 'COLLAPSING') {
-          enterQuizPhase();
-        }
-      }, 560);
+        if (isOpen && state.phase !== 'GAMEOVER' && state.phase !== 'COLLAPSING') enterQuizPhase();
+      }, 540);
     }
     return;
   }
 
-  // Landed successfully!
+  // Trigger 50ms Hit-Stop for crunchy "cộp!" weight feel!
+  state.hitStopTimer = HIT_STOP_DURATION;
+
   const isFirstBlock = state.blocks.length === 0;
   const isPerfect = isFirstBlock ? diff < 22 : diff < PERFECT_TOLERANCE;
+  const isNearMiss = !isFirstBlock && !isPerfect && diff >= 26;
   const prevRelX = isFirstBlock ? 0 : topWorld.relX;
 
   let placedRelX;
@@ -748,16 +880,20 @@ function handleBlockLanding(drop) {
   const wasFireBoost = state.perfectCombo >= 3;
   if (isPerfect) {
     state.perfectCombo += 1;
-    if (state.perfectCombo >= 3) {
-      state.stabilizeTimer = 6.5;
-    }
+    state.perfectCount += 1;
+    // "Sway Rescue": immediately slash tower sway by 60%!
+    state.swayRescueFactor = clamp(state.swayRescueFactor * 0.4, 0.25, 0.42);
+    state.swayAngle *= 0.45;
   } else {
     state.perfectCombo = 0;
+    // Off-center drop restores wobble intensity
+    state.swayRescueFactor = Math.min(1.0, state.swayRescueFactor + 0.35);
   }
 
-  // Give landed floors occasional living mini-resident peeking at a window
-  const hasWindowResident = Math.random() < 0.65;
-  const resident = hasWindowResident ? {
+  const nextFloorNum = state.blocks.length + 1;
+  const isMilestone = nextFloorNum % 10 === 0;
+
+  const resident = Math.random() < 0.72 ? {
     windowIdx: Math.floor(Math.random() * 3),
     shirt: Math.random() < 0.5 ? '#E5484D' : '#2F9E44',
     phase: Math.random() * Math.PI * 2
@@ -768,56 +904,73 @@ function handleBlockLanding(drop) {
     relX: placedRelX,
     yIndex,
     colorIdx: drop.colorIdx,
-    squash: 0.22,
+    squash: 0.25,
     squashVel: 0,
     glow: isPerfect ? 1.0 : 0,
     perfect: isPerfect,
     fireBorder: isPerfect && state.perfectCombo >= 3,
+    isMilestone,
     resident,
     falling: false
   });
   state.droppingBlock = null;
 
-  state.floor = state.blocks.length;
+  state.floor = nextFloorNum;
   const basePoints = isPerfect ? 20 : 10;
   const multiplier = wasFireBoost ? 2 : 1;
   const gainedScore = basePoints * multiplier;
   state.score += gainedScore;
+
+  // Population growth: Perfect attracts more mini-mascots (3-5) vs normal (1-2)
+  const newResidents = isPerfect ? Math.min(6, 2 + state.perfectCombo) : (isNearMiss ? 1 : 2);
+  state.population += newResidents;
   state.xpEarned += isPerfect ? (wasFireBoost ? 8 : 5) : 3;
 
-  // Check & update live record
+  // Update live milestone flags record
   const theme = getActiveTheme();
   const recKey = getRecordKeyForTheme(theme);
   if (state.records && state.records[recKey] && state.floor > state.records[recKey].floors) {
     state.records[recKey].floors = state.floor;
     state.newRecordAchieved = true;
     saveTowerRecords(state.records);
-    spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 72, '#FFE066', 1.15);
+    spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 76, '#FFE066', 1.15);
   }
 
   const landPos = getTowerBlockWorldPos(placedRelX, yIndex);
   const seamY = landPos.y + BLOCK_H * 0.5;
 
-  // Occasionally glide a living mini-resident with umbrella/parachute into the new floor
-  if (isPerfect || Math.random() < 0.6) {
-    spawnLivingResidentGlider(landPos.x, landPos.y);
+  // Soulful mascots parachuting into the newly placed floor!
+  spawnMascotResidents(landPos.x, landPos.y, Math.min(5, newResidents));
+
+  // Funny startled slip if dangerously off-center
+  if (isNearMiss) {
+    const slipSide = drop.x >= prevX ? 1 : -1;
+    spawnStartledWindowSlip(landPos.x, landPos.y + BLOCK_H * 0.3, slipSide, 2);
+    spawnFloatText('SUÝT RƠI! 😅', landPos.x, landPos.y - 24, '#FFD8A8', 0.98);
   }
 
   if (isPerfect) {
     sfxPerfect(state.perfectCombo);
-    triggerShake(4.5, 0.09);
-    spawnSeamFlash(landPos.x, seamY, BLOCK_W + 12);
+    triggerShake(5.2, 0.095);
+    spawnSeamFlash(landPos.x, seamY, BLOCK_W + 14);
     spawnParticles(landPos.x, seamY, '#FFF3B0', 14, 195);
     spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 150);
-    const label = state.perfectCombo >= 2
-      ? `x${state.perfectCombo} PERFECT!`
-      : '+1 PERFECT!';
-    spawnFloatText(label, landPos.x, landPos.y - 26, '#FFF3B0', 1.18);
+    const label = state.perfectCombo >= 2 ? `x${state.perfectCombo} PERFECT!` : '+1 PERFECT!';
+    spawnFloatText(label, landPos.x, landPos.y - 28, '#FFF3B0', 1.18);
   } else {
     sfxLandSoft();
-    triggerShake(3.5, 0.085);
+    triggerShake(4, 0.085);
     spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 115);
-    spawnFloatText(`+${gainedScore}`, landPos.x, landPos.y - 22, '#FFFFFF', 0.98);
+    if (!isNearMiss) {
+      spawnFloatText(`+${newResidents} 👥`, landPos.x, landPos.y - 22, '#FFFFFF', 0.98);
+    }
+  }
+
+  // Every 10 / 20 / 30 floors: milestone spire + fireworks celebration while continuing!
+  if (isMilestone) {
+    sfxMilestone();
+    spawnMilestoneFireworks(landPos.x, landPos.y - 30);
+    spawnFloatText(`🏆 MỐC ${state.floor} TẦNG!`, state.baseX, landPos.y - 68, '#FFE066', 1.25);
   }
 
   updateTargetCameraY();
@@ -830,7 +983,7 @@ function handleBlockLanding(drop) {
       if (isOpen && state.phase !== 'COLLAPSING' && state.phase !== 'GAMEOVER') {
         enterQuizPhase();
       }
-    }, 340);
+    }, 300);
   }
 }
 
@@ -840,10 +993,19 @@ function endGame(reason = 'lives') {
 
   if (dom.quizWrap) dom.quizWrap.classList.add('hidden');
   if (dom.dropHint) dom.dropHint.classList.add('hidden');
+  if (dom.lobbyWrap) dom.lobbyWrap.classList.add('hidden');
 
   const theme = getActiveTheme();
   const recKey = getRecordKeyForTheme(theme);
-  const personalBest = state.records?.[recKey]?.floors ?? state.floor;
+
+  // Persist run history & timestamped best record
+  const saved = recordGameRunToHistory(recKey, {
+    floors: state.floor,
+    score: state.score,
+    population: state.population,
+    perfectCount: state.perfectCount
+  });
+  if (saved.isNewBest) state.newRecordAchieved = true;
 
   if (state.xpEarned > 0) {
     hooks.awardXp(state.xpEarned);
@@ -852,49 +1014,60 @@ function endGame(reason = 'lives') {
   if (state.floor > 0) sfxComplete();
 
   if (dom.goFloors) dom.goFloors.textContent = `${state.floor} tầng`;
-  if (dom.goRecord) dom.goRecord.textContent = `${personalBest} tầng`;
+  if (dom.goPop) dom.goPop.textContent = `${state.population}`;
   if (dom.goXp) dom.goXp.textContent = `+${state.xpEarned} XP`;
   if (dom.goNewRecord) {
     dom.goNewRecord.classList.toggle('hidden', !state.newRecordAchieved);
   }
   if (dom.goSubtitle) {
     dom.goSubtitle.textContent = reason === 'collapse'
-      ? 'Tháp nghiêng quá rồi — xây lại vững hơn nhé!'
+      ? 'Tháp nghiêng quá rồi — canh Perfect để cứu lắc nhé!'
       : (state.floor >= 10 ? 'Kỹ sư xây tháp siêu đỉnh!' : 'Hết lượt thả rồi — thử lại nào!');
   }
+
+  renderBestAndHistoryUI(dom.goBestBanner, dom.goHistoryList);
+  if (dom.goHistoryList) dom.goHistoryList.classList.add('hidden');
   if (dom.gameoverWrap) dom.gameoverWrap.classList.remove('hidden');
 }
 
-// ---- Physics Step (dt clamped to 0..0.05s) ----
+// ---- Physics Step (dt clamped to 0..0.05s + Hit-Stop) ----
 function updatePhysics(dt) {
-  state.cameraY = lerp(state.cameraY, state.targetCameraY, Math.min(1, dt * 5.2));
-
   if (state.shakeTime > 0) {
     state.shakeTime = Math.max(0, state.shakeTime - dt);
   }
 
-  if (state.stabilizeTimer > 0) {
-    state.stabilizeTimer = Math.max(0, state.stabilizeTimer - dt);
-    if (state.stabilizeTimer === 0) updateTowerSwayParams();
+  // Hit-Stop freeze (40-60ms) pauses block/world motion for weighty impact feel
+  if (state.hitStopTimer > 0) {
+    state.hitStopTimer = Math.max(0, state.hitStopTimer - dt);
+    return;
   }
 
-  // Diagonal white rain streaks (subtle wind shift with altitude)
-  const windX = -85 - Math.min(90, state.floor * 4);
-  for (const r of rainDrops) {
-    r.x += windX * dt;
-    r.y += r.speed * dt;
-    if (r.y > viewH + 30) {
-      r.y = -25;
-      r.x = Math.random() * (viewW + 120);
+  state.cameraY = lerp(state.cameraY, state.targetCameraY, Math.min(1, dt * 5.2));
+
+  // Sway rescue gradually eases back toward normal over time
+  if (state.swayRescueFactor < 1.0) {
+    state.swayRescueFactor = Math.min(1.0, state.swayRescueFactor + dt * 0.045);
+    updateTowerSwayParams();
+  }
+
+  // Rain streaks active in mid-altitude (floors 8-15)
+  if (state.floor >= 8 && state.floor <= 17) {
+    const windX = -95 - Math.min(80, (state.floor - 7) * 6);
+    for (const r of rainDrops) {
+      r.x += windX * dt;
+      r.y += r.speed * dt;
+      if (r.y > viewH + 30) {
+        r.y = -25;
+        r.x = Math.random() * (viewW + 120);
+      }
+      if (r.x < -40) r.x = viewW + 30;
     }
-    if (r.x < -40) r.x = viewW + 30;
   }
 
-  // Pendulum harmonic motion
-  const prevAngle = state.pendulumAngle;
+  // True Pendulum Arc: theta = maxAngle * sin(t * speed), angular vel = maxAngle * speed * cos(t * speed)
   state.pendulumTime += dt;
   state.pendulumAngle = state.pendulumMaxAngle * Math.sin(state.pendulumTime * state.pendulumSpeed);
-  state.pendulumAngVel = dt > 0 ? (state.pendulumAngle - prevAngle) / dt : 0;
+  state.pendulumAngVel = state.pendulumMaxAngle * state.pendulumSpeed * Math.cos(state.pendulumTime * state.pendulumSpeed);
 
   // Tower sway
   if (state.phase !== 'COLLAPSING' && state.phase !== 'GAMEOVER') {
@@ -903,12 +1076,10 @@ function updatePhysics(dt) {
     state.swayAngle = Math.sin(state.swayPhase) * state.swayAmp;
   }
 
-  // Block squash & stretch spring + window resident animation
+  // Block squash & stretch spring
   for (const b of state.blocks) {
     if (!b.falling) {
-      const k = 140;
-      const damp = 12;
-      const acc = -k * b.squash - damp * b.squashVel;
+      const acc = -145 * b.squash - 12.5 * b.squashVel;
       b.squashVel += acc * dt;
       b.squash += b.squashVel * dt;
       if (Math.abs(b.squash) < 0.002 && Math.abs(b.squashVel) < 0.01) {
@@ -927,12 +1098,10 @@ function updatePhysics(dt) {
 
   if (state.phase === 'COLLAPSING') {
     state.collapseTimer += dt;
-    if (state.collapseTimer >= 1.35) {
-      endGame('collapse');
-    }
+    if (state.collapseTimer >= 1.35) endGame('collapse');
   }
 
-  // Active dropping block
+  // Dropping block
   if (state.phase === 'DROPPING' && state.droppingBlock) {
     const d = state.droppingBlock;
     d.vy += GRAVITY * dt;
@@ -955,12 +1124,10 @@ function updatePhysics(dt) {
     db.y += db.vy * dt;
     db.angle += db.vAngle * dt;
     db.alpha = Math.max(0, db.alpha - dt * 0.75);
-    if (db.alpha <= 0 || db.y > state.groundY + 320) {
-      state.debris.splice(i, 1);
-    }
+    if (db.alpha <= 0 || db.y > state.groundY + 320) state.debris.splice(i, 1);
   }
 
-  // Particles
+  // Particles & seam flashes
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
     p.vy += 420 * dt;
@@ -969,15 +1136,12 @@ function updatePhysics(dt) {
     p.life -= dt;
     if (p.life <= 0) state.particles.splice(i, 1);
   }
-
-  // Seam flashes
   for (let i = state.seamFlashes.length - 1; i >= 0; i--) {
-    const sf = state.seamFlashes[i];
-    sf.life -= dt;
-    if (sf.life <= 0) state.seamFlashes.splice(i, 1);
+    state.seamFlashes[i].life -= dt;
+    if (state.seamFlashes[i].life <= 0) state.seamFlashes.splice(i, 1);
   }
 
-  // Floating combo texts
+  // Floating texts
   for (let i = state.floatTexts.length - 1; i >= 0; i--) {
     const ft = state.floatTexts[i];
     ft.y += ft.vy * dt;
@@ -985,16 +1149,28 @@ function updatePhysics(dt) {
     if (ft.life <= 0) state.floatTexts.splice(i, 1);
   }
 
-  // Living mini-resident gliders
+  // Soulful parachuting mascots gliding smoothly into the floor windows
   for (let i = state.gliders.length - 1; i >= 0; i--) {
     const g = state.gliders[i];
     g.phase += dt * 5.2;
-    g.x += g.vx * dt;
-    g.y += (g.vy + Math.sin(g.phase) * 14) * dt;
-    g.life -= dt;
-    if (g.life <= 0 || g.x < -50 || g.x > viewW + 50 || g.y > state.groundY + 60) {
-      state.gliders.splice(i, 1);
+    g.x = lerp(g.x, g.targetX, Math.min(1, dt * g.speed));
+    g.y = lerp(g.y, g.targetY, Math.min(1, dt * g.speed * 0.9));
+    const dist = Math.hypot(g.targetX - g.x, g.targetY - g.y);
+    if (dist < 14) {
+      g.alpha -= dt * 3.5;
     }
+    if (g.alpha <= 0) state.gliders.splice(i, 1);
+  }
+
+  // Startled mini-characters tumbling down on near-miss
+  for (let i = state.fallingResidents.length - 1; i >= 0; i--) {
+    const fr = state.fallingResidents[i];
+    fr.vy += 680 * dt;
+    fr.x += fr.vx * dt;
+    fr.y += fr.vy * dt;
+    fr.angle += fr.vAngle * dt;
+    fr.life -= dt;
+    if (fr.life <= 0) state.fallingResidents.splice(i, 1);
   }
 
   // Red parachute mascot flyby on miss
@@ -1021,21 +1197,26 @@ function drawRoundedRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-// Smooth altitude sky: City (0-6) -> Cloud Layer (7-14) -> Night / Space (15+)
+// 3-Tier Altitude Sky: Floors 1-7 (City) -> 8-15 (Clouds & Rain) -> 16+ (Sunset -> Starry Night -> Space)
 function drawAltitudeSky(c, palette) {
-  const alt = Math.max(0, -state.cameraY / BLOCK_H);
+  const alt = Math.max(0, state.floor);
   let topCol, midCol, botCol;
 
   if (alt <= 7) {
     const t = clamp(alt / 7, 0, 1);
-    topCol = lerpColor(palette.citySky[0], palette.cloudSky[0], t);
-    midCol = lerpColor(palette.citySky[1], palette.cloudSky[1], t);
-    botCol = lerpColor(palette.citySky[2], palette.cloudSky[2], t);
+    topCol = lerpColor(palette.citySky[0], palette.cloudSky[0], t * 0.45);
+    midCol = lerpColor(palette.citySky[1], palette.cloudSky[1], t * 0.45);
+    botCol = lerpColor(palette.citySky[2], palette.cloudSky[2], t * 0.45);
+  } else if (alt <= 15) {
+    const t = clamp((alt - 7) / 8, 0, 1);
+    topCol = lerpColor(palette.cloudSky[0], palette.sunsetSky[0], t);
+    midCol = lerpColor(palette.cloudSky[1], palette.sunsetSky[1], t);
+    botCol = lerpColor(palette.cloudSky[2], palette.sunsetSky[2], t);
   } else {
-    const t = clamp((alt - 7) / 10, 0, 1);
-    topCol = lerpColor(palette.cloudSky[0], palette.spaceSky[0], t);
-    midCol = lerpColor(palette.cloudSky[1], palette.spaceSky[1], t);
-    botCol = lerpColor(palette.cloudSky[2], palette.spaceSky[2], t);
+    const t = clamp((alt - 15) / 8, 0, 1);
+    topCol = lerpColor(palette.sunsetSky[0], palette.spaceSky[0], t);
+    midCol = lerpColor(palette.sunsetSky[1], palette.spaceSky[1], t);
+    botCol = lerpColor(palette.sunsetSky[2], palette.spaceSky[2], t);
   }
 
   const grad = c.createLinearGradient(0, 0, 0, viewH);
@@ -1045,8 +1226,8 @@ function drawAltitudeSky(c, palette) {
   c.fillStyle = grad;
   c.fillRect(0, 0, viewW, viewH);
 
-  // Twinkling stars fade in above floor 10
-  const starAlpha = clamp((alt - 9) / 6, 0, 1);
+  // Twinkling stars fade in from floor 15+
+  const starAlpha = clamp((alt - 14) / 5, 0, 1);
   if (starAlpha > 0.02) {
     c.save();
     for (const s of bgStars) {
@@ -1061,7 +1242,7 @@ function drawAltitudeSky(c, palette) {
   }
 }
 
-function drawCitySkyline(c, palette) {
+function drawCityAndTrees(c, palette) {
   const parallaxY = state.cameraY * 0.45;
   const baseLine = state.groundY - parallaxY;
   if (baseLine > viewH + 140) return;
@@ -1072,12 +1253,27 @@ function drawCitySkyline(c, palette) {
     c.fillRect(b.x, baseLine - b.h, b.w, b.h + 80);
   }
   c.restore();
+
+  // Cute trees near ground level
+  const groundScreenY = state.groundY - state.cameraY;
+  if (groundScreenY < viewH + 50) {
+    c.save();
+    for (const tr of groundTrees) {
+      c.fillStyle = '#7C5438';
+      c.fillRect(tr.x - 3, groundScreenY - 14, 6, 16);
+      c.fillStyle = palette.treeColor;
+      c.beginPath();
+      c.arc(tr.x, groundScreenY - 22, tr.r, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
 }
 
 function drawClouds(c) {
-  const alt = Math.max(0, -state.cameraY / BLOCK_H);
-  const cloudAlpha = clamp(1 - (alt - 13) / 6, 0.15, 0.86);
+  const cloudAlpha = clamp(1 - (state.floor - 15) / 6, 0.14, 0.85);
   const parallaxY = state.cameraY * 0.28;
+  const drift = (state.pendulumTime * 10) % (viewW + 120);
   const clouds = [
     { x: viewW * 0.16, y: 140, s: 1.0 },
     { x: viewW * 0.82, y: 230, s: 0.88 },
@@ -1089,11 +1285,13 @@ function drawClouds(c) {
 
   c.save();
   c.fillStyle = `rgba(255, 255, 255, ${cloudAlpha.toFixed(2)})`;
-  for (const cl of clouds) {
+  for (let i = 0; i < clouds.length; i++) {
+    const cl = clouds[i];
     const sy = cl.y - parallaxY;
     if (sy < -80 || sy > viewH + 80) continue;
+    const sx = ((cl.x + drift * (i % 2 === 0 ? 0.4 : -0.3) + viewW + 120) % (viewW + 120)) - 60;
     c.save();
-    c.translate(cl.x, sy);
+    c.translate(sx, sy);
     c.scale(cl.s, cl.s);
     c.beginPath();
     c.arc(0, 0, 20, 0, Math.PI * 2);
@@ -1107,16 +1305,18 @@ function drawClouds(c) {
 }
 
 function drawDiagonalRain(c) {
-  const alt = Math.max(0, -state.cameraY / BLOCK_H);
-  // Rain gently fades into cosmic space above floor 17
-  const rainFade = clamp(1 - (alt - 16) / 5, 0.12, 1);
-  const tiltX = -0.26 - Math.min(0.14, state.floor * 0.008);
+  // Floors 8-15: wind-driven diagonal rain streaks
+  if (state.floor < 8 || state.floor > 17) return;
+  const fadeIn = clamp((state.floor - 7) / 2, 0, 1);
+  const fadeOut = clamp((18 - state.floor) / 2, 0, 1);
+  const rainAlpha = fadeIn * fadeOut;
+  const tiltX = -0.28 - Math.min(0.14, (state.floor - 7) * 0.012);
 
   c.save();
   c.lineCap = 'round';
   c.lineWidth = 1.4;
   for (const r of rainDrops) {
-    c.strokeStyle = `rgba(255, 255, 255, ${(r.alpha * rainFade).toFixed(2)})`;
+    c.strokeStyle = `rgba(255, 255, 255, ${(r.alpha * rainAlpha).toFixed(2)})`;
     c.beginPath();
     c.moveTo(r.x, r.y);
     c.lineTo(r.x + r.len * tiltX, r.y + r.len);
@@ -1125,7 +1325,41 @@ function drawDiagonalRain(c) {
   c.restore();
 }
 
-// High-Contrast Vibrant House Block (bright top rim on landed floors, darker underside on dropping/hanging block)
+function drawMiniMascotHead(c, palette, scale = 1) {
+  c.save();
+  c.scale(scale, scale);
+  if (palette.mascotType === 'frog') {
+    c.fillStyle = '#8CC665';
+    c.beginPath(); c.arc(0, 4, 11, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#3D6129'; c.lineWidth = 1.6; c.stroke();
+    c.fillStyle = '#FFFFFF';
+    c.beginPath(); c.arc(-5, -4, 4.2, 0, Math.PI * 2); c.arc(5, -4, 4.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#24351B';
+    c.beginPath(); c.arc(-5, -4, 1.9, 0, Math.PI * 2); c.arc(5, -4, 1.9, 0, Math.PI * 2); c.fill();
+  } else if (palette.mascotType === 'kitty') {
+    c.fillStyle = '#FFFFFF';
+    c.beginPath(); c.arc(0, 4, 11, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#5A3A4A'; c.lineWidth = 1.6; c.stroke();
+    c.beginPath();
+    c.moveTo(-9, -2); c.lineTo(-8, -10); c.lineTo(-2, -5);
+    c.moveTo(9, -2); c.lineTo(8, -10); c.lineTo(2, -5);
+    c.fillStyle = '#FFFFFF'; c.fill(); c.stroke();
+    c.fillStyle = '#FF75B5';
+    c.beginPath(); c.arc(6, -6, 3.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#4C2E40';
+    c.beginPath(); c.arc(-3.8, 3.5, 1.6, 0, Math.PI * 2); c.arc(3.8, 3.5, 1.6, 0, Math.PI * 2); c.fill();
+  } else {
+    c.fillStyle = '#FFE869';
+    c.beginPath(); c.arc(0, 4, 11, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#4A3B1F'; c.lineWidth = 1.6; c.stroke();
+    c.fillStyle = '#4A3B1F';
+    c.beginPath(); c.arc(-3.8, 2.5, 1.7, 0, Math.PI * 2); c.arc(3.8, 2.5, 1.7, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#FF8A2B';
+    c.beginPath(); c.moveTo(-2.6, 5.5); c.lineTo(2.6, 5.5); c.lineTo(0, 9); c.closePath(); c.fill();
+  }
+  c.restore();
+}
+
 function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
   const style = palette.blocks[colorIdx % palette.blocks.length];
   const squash = opts.squash || 0;
@@ -1142,7 +1376,6 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
   const hw = w / 2;
   const hh = h / 2;
 
-  // Golden / Fire glow for PERFECT or Combo x3+
   if (opts.fireBorder || (opts.glow && opts.glow > 0.05)) {
     c.save();
     c.shadowColor = opts.fireBorder ? '#FF9500' : '#FFE066';
@@ -1154,53 +1387,60 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
     c.restore();
   }
 
-  // Main vibrant facade body
+  // Main vibrant facade
   drawRoundedRect(c, -hw, -hh, w, h, 7);
   c.fillStyle = style.body;
   c.fill();
-
-  // Subtle right-side depth shade for crisp 3D-flat pop
   c.fillStyle = style.shade;
   c.fillRect(hw - 12, -hh + 6, 12, h - 10);
 
-  // Outer crisp stroke
   drawRoundedRect(c, -hw, -hh, w, h, 7);
   c.lineWidth = 2;
   c.strokeStyle = style.bottomEdge;
   c.stroke();
 
-  // HIGH-CONTRAST BOTTOM EDGE (darker shaded underside on hanging/dropping block for clear hitbox alignment)
+  // High-contrast bottom edge (darker on upper block)
   c.fillStyle = style.bottomEdge;
   c.fillRect(-hw + 1, hh - (opts.isUpper ? 7 : 4), w - 2, opts.isUpper ? 7 : 4);
 
-  // HIGH-CONTRAST TOP CORNICE / BRIGHT LUMINOUS RIM (makes lower landing surface crystal clear!)
+  // High-contrast top cornice + bright luminous rim
   drawRoundedRect(c, -hw - 3, -hh - 2, w + 6, 9, 4);
-  c.fillStyle = style.frame;
+  c.fillStyle = opts.isMilestone ? '#F59F00' : style.frame;
   c.fill();
-  // Bright luminous top highlight lip
   c.fillStyle = style.topLip;
   c.fillRect(-hw - 1, -hh - 2, w + 2, 3.2);
 
-  // 3 Windows with warm brown/gold frames & diagonal light-blue glass reflection
+  // Milestone 10 / 20 / 30 golden spire flag on left corner
+  if (opts.isMilestone) {
+    c.fillStyle = '#FFE066';
+    c.strokeStyle = '#92400E';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(-hw + 6, -hh - 2);
+    c.lineTo(-hw + 13, -hh - 15);
+    c.lineTo(-hw + 20, -hh - 2);
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
+
+  // 3 Windows with warm frame + light-blue glass + diagonal reflection
   const winY = -hh + 15;
   const winW = 21;
   const winH = 26;
   const positions = [-35, -10.5, 14];
 
   positions.forEach((wx, idx) => {
-    // Warm brown/gold outer frame
     drawRoundedRect(c, wx - 2, winY - 2, winW + 4, winH + 4, 4);
     c.fillStyle = style.frame;
     c.fill();
 
-    // Light-blue glass pane
     c.save();
     drawRoundedRect(c, wx, winY, winW, winH, 3);
     c.fillStyle = style.glass;
     c.fill();
     c.clip();
 
-    // Diagonal light reflection across window
     c.fillStyle = style.glassSheen;
     c.beginPath();
     c.moveTo(wx - 4, winY + winH);
@@ -1210,20 +1450,16 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
     c.closePath();
     c.fill();
 
-    // Optional living mini-resident peeking at window!
     if (opts.resident && opts.resident.windowIdx === idx) {
       const bob = Math.sin(opts.resident.phase) * 1.4;
-      // Little shoulders/shirt
       c.fillStyle = opts.resident.shirt;
       c.beginPath();
       c.arc(wx + winW * 0.5, winY + winH + 1 + bob, 6.5, Math.PI, 0);
       c.fill();
-      // Little head
       c.fillStyle = '#FFE0BD';
       c.beginPath();
       c.arc(wx + winW * 0.5, winY + winH - 7 + bob, 4.2, 0, Math.PI * 2);
       c.fill();
-      // Cute dark hair cap
       c.fillStyle = '#2B2118';
       c.beginPath();
       c.arc(wx + winW * 0.5, winY + winH - 8.5 + bob, 4.1, Math.PI, 0);
@@ -1231,7 +1467,6 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
     }
     c.restore();
 
-    // Window mullion bars
     c.strokeStyle = style.frame;
     c.lineWidth = 1.4;
     c.beginPath();
@@ -1242,9 +1477,8 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
     c.stroke();
   });
 
-  // Floor number stamp
   if (opts.floorNumber) {
-    c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    c.fillStyle = 'rgba(255, 255, 255, 0.88)';
     c.font = '800 9.5px "Quicksand", sans-serif';
     c.textAlign = 'right';
     c.fillText(`T${opts.floorNumber}`, hw - 6, hh - 6);
@@ -1253,64 +1487,43 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
   c.restore();
 }
 
-// Draw living mini-resident gliding in with dark-blue umbrella or mini parachute
-function drawResidentGlider(c, g) {
+function drawMascotGlider(c, g, palette) {
   c.save();
+  c.globalAlpha = clamp(g.alpha, 0, 1);
   c.translate(g.x, g.y);
-  c.rotate(Math.sin(g.phase) * 0.14);
+  c.rotate(Math.sin(g.phase) * 0.16);
 
-  if (g.hasUmbrella) {
-    // Dark-blue umbrella canopy
-    c.beginPath();
-    c.arc(0, -14, 15, Math.PI, 0, false);
-    c.closePath();
-    c.fillStyle = '#1D3557';
-    c.fill();
-    c.strokeStyle = '#0F1F36';
-    c.lineWidth = 1.5;
-    c.stroke();
-    // Handle
-    c.beginPath();
-    c.moveTo(0, -14);
-    c.lineTo(0, 2);
-    c.strokeStyle = '#3D2B1F';
-    c.lineWidth = 1.8;
-    c.stroke();
-  } else {
-    // Mini pastel parachute
-    c.beginPath();
-    c.arc(0, -16, 14, Math.PI, 0, false);
-    c.closePath();
-    c.fillStyle = '#FFE066';
-    c.fill();
-    c.strokeStyle = '#D97706';
-    c.lineWidth = 1.4;
-    c.stroke();
-    c.beginPath();
-    c.moveTo(-12, -16); c.lineTo(-3, 0);
-    c.moveTo(12, -16); c.lineTo(3, 0);
-    c.strokeStyle = '#555';
-    c.lineWidth = 1;
-    c.stroke();
-  }
-
-  // Mini character head
-  c.fillStyle = '#FFE0BD';
+  // Cute mini parachute canopy
   c.beginPath();
-  c.arc(0, 2, 4.5, 0, Math.PI * 2);
+  c.arc(0, -14, 13, Math.PI, 0, false);
+  c.closePath();
+  c.fillStyle = '#1D3557';
   c.fill();
-  // Shirt (red / green / amber)
-  c.fillStyle = g.shirt;
-  drawRoundedRect(c, -4.5, 6, 9, 9, 3);
-  c.fill();
-  // Tiny dangling legs
-  c.strokeStyle = '#1E293B';
-  c.lineWidth = 1.8;
-  c.beginPath();
-  c.moveTo(-2, 15); c.lineTo(-3, 20);
-  c.moveTo(2, 15); c.lineTo(3, 20);
+  c.strokeStyle = '#FFFFFF';
+  c.lineWidth = 1.2;
   c.stroke();
 
+  c.beginPath();
+  c.moveTo(-11, -14); c.lineTo(-4, -2);
+  c.moveTo(11, -14); c.lineTo(4, -2);
+  c.strokeStyle = '#475569';
+  c.lineWidth = 1;
+  c.stroke();
+
+  drawMiniMascotHead(c, palette, 0.65);
+  c.restore();
+}
+
+function drawFallingResident(c, fr) {
+  c.save();
+  c.globalAlpha = clamp(fr.life, 0, 1);
+  c.translate(fr.x, fr.y);
+  c.rotate(fr.angle);
+  c.fillStyle = '#FFE0BD';
+  c.beginPath(); c.arc(0, -4, 4.5, 0, Math.PI * 2); c.fill();
+  c.fillStyle = fr.shirt;
+  drawRoundedRect(c, -4.5, 0, 9, 9, 3);
+  c.fill();
   c.restore();
 }
 
@@ -1319,7 +1532,6 @@ function drawParachuteMascot(c, pm, palette) {
   c.translate(pm.x, pm.y);
   c.rotate(Math.sin(pm.phase) * 0.16);
 
-  // Cute little RED parachute
   c.beginPath();
   c.arc(0, -24, 24, Math.PI, 0, false);
   c.closePath();
@@ -1345,36 +1557,7 @@ function drawParachuteMascot(c, pm, palette) {
   c.lineWidth = 1.3;
   c.stroke();
 
-  if (palette.mascotType === 'frog') {
-    c.fillStyle = '#8CC665';
-    c.beginPath(); c.arc(0, 6, 13, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#3D6129'; c.lineWidth = 1.8; c.stroke();
-    c.fillStyle = '#FFFFFF';
-    c.beginPath(); c.arc(-6, -4, 5, 0, Math.PI * 2); c.arc(6, -4, 5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#24351B';
-    c.beginPath(); c.arc(-6, -4, 2.2, 0, Math.PI * 2); c.arc(6, -4, 2.2, 0, Math.PI * 2); c.fill();
-  } else if (palette.mascotType === 'kitty') {
-    c.fillStyle = '#FFFFFF';
-    c.beginPath(); c.arc(0, 6, 13, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#5A3A4A'; c.lineWidth = 1.8; c.stroke();
-    c.beginPath();
-    c.moveTo(-11, -1); c.lineTo(-10, -11); c.lineTo(-3, -5);
-    c.moveTo(11, -1); c.lineTo(10, -11); c.lineTo(3, -5);
-    c.fillStyle = '#FFFFFF'; c.fill(); c.stroke();
-    c.fillStyle = '#FF75B5';
-    c.beginPath(); c.arc(7, -6, 3.8, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#4C2E40';
-    c.beginPath(); c.arc(-4.5, 5, 1.8, 0, Math.PI * 2); c.arc(4.5, 5, 1.8, 0, Math.PI * 2); c.fill();
-  } else {
-    c.fillStyle = '#FFE869';
-    c.beginPath(); c.arc(0, 6, 13, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#4A3B1F'; c.lineWidth = 1.8; c.stroke();
-    c.fillStyle = '#4A3B1F';
-    c.beginPath(); c.arc(-4.5, 4, 1.9, 0, Math.PI * 2); c.arc(4.5, 4, 1.9, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#FF8A2B';
-    c.beginPath(); c.moveTo(-3, 7); c.lineTo(3, 7); c.lineTo(0, 11); c.closePath(); c.fill();
-  }
-
+  drawMiniMascotHead(c, palette, 1.15);
   c.restore();
 }
 
@@ -1430,17 +1613,11 @@ function drawScene() {
   ctx.save();
   ctx.scale(dpr, dpr);
 
-  // 1. Dynamic Altitude Sky (City -> Cloud Layer -> Night/Space)
   drawAltitudeSky(ctx, palette);
-
-  // 2. Parallax City Skyline & Clouds
-  drawCitySkyline(ctx, palette);
+  drawCityAndTrees(ctx, palette);
   drawClouds(ctx);
-
-  // 3. Diagonal White Rain Streaks (screen space)
   drawDiagonalRain(ctx);
 
-  // Apply screen shake + camera offset
   let shakeX = 0;
   let shakeY = 0;
   if (state.shakeTime > 0 && state.shakeDur > 0) {
@@ -1452,41 +1629,37 @@ function drawScene() {
   ctx.save();
   ctx.translate(shakeX, -state.cameraY + shakeY);
 
-  // 4. Right-side dashed milestone record flags
   drawRecordFlags(ctx, palette);
 
-  // 5. Ground & foundation plinth
   const groundGrad = ctx.createLinearGradient(0, state.groundY, 0, state.groundY + 160);
   groundGrad.addColorStop(0, palette.groundTop);
   groundGrad.addColorStop(1, palette.groundBot);
   ctx.fillStyle = groundGrad;
   ctx.fillRect(-40, state.groundY, viewW + 80, 280);
 
-  // Foundation pad with bright top lip
   drawRoundedRect(ctx, state.baseX - BLOCK_W * 0.65, state.groundY - 7, BLOCK_W * 1.3, 14, 6);
   ctx.fillStyle = '#2B3A4A';
   ctx.fill();
   ctx.fillStyle = '#FFF9D6';
   ctx.fillRect(state.baseX - BLOCK_W * 0.62, state.groundY - 7, BLOCK_W * 1.24, 2.8);
 
-  // 6. Stacked Tower Blocks
   for (let i = 0; i < state.blocks.length; i++) {
     const b = state.blocks[i];
     if (b.falling) {
-      drawHouseBlock(ctx, b.x, b.y, b.angle, b.colorIdx, palette, { floorNumber: i + 1 });
+      drawHouseBlock(ctx, b.x, b.y, b.angle, b.colorIdx, palette, { floorNumber: i + 1, isMilestone: b.isMilestone });
     } else {
       const pos = getTowerBlockWorldPos(b.relX, b.yIndex);
       drawHouseBlock(ctx, pos.x, pos.y, state.swayAngle, b.colorIdx, palette, {
         squash: b.squash,
         glow: b.glow,
         fireBorder: b.fireBorder,
+        isMilestone: b.isMilestone,
         resident: b.resident,
         floorNumber: i + 1
       });
     }
   }
 
-  // 7. Slipped debris blocks
   for (const db of state.debris) {
     ctx.save();
     ctx.globalAlpha = db.alpha;
@@ -1494,14 +1667,12 @@ function drawScene() {
     ctx.restore();
   }
 
-  // 8. Twin Black Crane Cables from Top Edge + Swinging House Block
-  if (state.phase === 'QUIZ' || state.phase === 'SWING') {
+  if (state.phase === 'LOBBY' || state.phase === 'QUIZ' || state.phase === 'SWING') {
     const { pivotX, pivotY, bx, by } = getHangingBlockPos();
     const blockAngle = -state.pendulumAngle * 0.42;
     const cos = Math.cos(blockAngle);
     const sin = Math.sin(blockAngle);
 
-    // Compute top-left & top-right cable attachment points on the block roof
     const hookOffsetX = BLOCK_W * 0.34;
     const hookOffsetY = -BLOCK_H * 0.5;
     const leftHookX = bx + (-hookOffsetX * cos - hookOffsetY * sin);
@@ -1509,7 +1680,6 @@ function drawScene() {
     const rightHookX = bx + (hookOffsetX * cos - hookOffsetY * sin);
     const rightHookY = by + (hookOffsetX * sin + hookOffsetY * cos);
 
-    // 2 crisp black cables anchored from top edge of screen
     ctx.save();
     ctx.strokeStyle = '#181C24';
     ctx.lineWidth = 2.6;
@@ -1520,7 +1690,6 @@ function drawScene() {
     ctx.lineTo(rightHookX, rightHookY);
     ctx.stroke();
 
-    // Small steel hook rings on block roof
     ctx.fillStyle = '#2B303A';
     ctx.beginPath();
     ctx.arc(leftHookX, leftHookY, 3.4, 0, Math.PI * 2);
@@ -1534,7 +1703,6 @@ function drawScene() {
     });
   }
 
-  // 9. Actively dropping block
   if (state.droppingBlock) {
     const d = state.droppingBlock;
     drawHouseBlock(ctx, d.x, d.y, d.angle, d.colorIdx, palette, {
@@ -1543,7 +1711,6 @@ function drawScene() {
     });
   }
 
-  // 10. Perfect white-gold contact seam flash
   for (const sf of state.seamFlashes) {
     const t = clamp(sf.life / sf.maxLife, 0, 1);
     ctx.save();
@@ -1560,17 +1727,18 @@ function drawScene() {
     ctx.restore();
   }
 
-  // 11. Living mini-resident gliders
   for (const g of state.gliders) {
-    drawResidentGlider(ctx, g);
+    drawMascotGlider(ctx, g, palette);
   }
 
-  // 12. Parachute mascot flyby (on miss)
+  for (const fr of state.fallingResidents) {
+    drawFallingResident(ctx, fr);
+  }
+
   if (state.parachuteMascot && state.parachuteMascot.active) {
     drawParachuteMascot(ctx, state.parachuteMascot, palette);
   }
 
-  // 13. Particles
   for (const p of state.particles) {
     ctx.save();
     ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
@@ -1581,7 +1749,6 @@ function drawScene() {
     ctx.restore();
   }
 
-  // 14. Fast-rising Combo / Score texts
   for (const ft of state.floatTexts) {
     const alpha = clamp(ft.life / ft.maxLife, 0, 1);
     ctx.save();
@@ -1618,9 +1785,12 @@ function resetGameState() {
   state.lives = MAX_LIVES;
   state.floor = 0;
   state.score = 0;
+  state.population = 0;
+  state.perfectCount = 0;
   state.xpEarned = 0;
   state.perfectCombo = 0;
-  state.stabilizeTimer = 0;
+  state.swayRescueFactor = 1.0;
+  state.hitStopTimer = 0;
   state.records = loadTowerRecords();
   state.newRecordAchieved = false;
 
@@ -1645,11 +1815,24 @@ function resetGameState() {
   state.seamFlashes = [];
   state.floatTexts = [];
   state.gliders = [];
+  state.fallingResidents = [];
   state.parachuteMascot = null;
   state.quiz = null;
   state.quizLocked = false;
 
   updateHud();
+}
+
+function openLobbyScreen() {
+  resetGameState();
+  resizeCanvas();
+  state.phase = 'LOBBY';
+  if (dom.quizWrap) dom.quizWrap.classList.add('hidden');
+  if (dom.dropHint) dom.dropHint.classList.add('hidden');
+  if (dom.gameoverWrap) dom.gameoverWrap.classList.add('hidden');
+  renderBestAndHistoryUI(dom.lobbyBest, dom.lobbyHistoryList);
+  if (dom.lobbyHistoryList) dom.lobbyHistoryList.classList.add('hidden');
+  if (dom.lobbyWrap) dom.lobbyWrap.classList.remove('hidden');
 }
 
 function startNewRun() {
@@ -1679,7 +1862,7 @@ export function openGodOfTower() {
   dom.overlay.classList.remove('hidden');
   document.body.classList.add('is-god-of-tower');
 
-  startNewRun();
+  openLobbyScreen();
   lastTs = 0;
   if (rafId) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(loop);
@@ -1712,6 +1895,17 @@ function bindEvents() {
   };
   dom.overlay.addEventListener('pointerdown', onScreenDrop, { passive: false });
 
+  // Lobby buttons
+  dom.btnStart?.addEventListener('click', () => {
+    unlockAudio();
+    sfxPop();
+    startNewRun();
+  });
+  dom.lobbyHistoryBtn?.addEventListener('click', () => {
+    sfxPop();
+    dom.lobbyHistoryList?.classList.toggle('hidden');
+  });
+
   // Phase A Quiz buttons
   dom.quizTrueBtn?.addEventListener('click', () => handleQuizAnswer(true));
   dom.quizFalseBtn?.addEventListener('click', () => handleQuizAnswer(false));
@@ -1728,10 +1922,13 @@ function bindEvents() {
     sfxPop();
     startNewRun();
   });
+  dom.goHistoryBtn?.addEventListener('click', () => {
+    sfxPop();
+    dom.goHistoryList?.classList.toggle('hidden');
+  });
   dom.btnHome?.addEventListener('click', () => closeGodOfTower());
   dom.btnClose?.addEventListener('click', () => closeGodOfTower());
 
-  // Keyboard support: Space drops block during Phase B, Escape closes
   document.addEventListener('keydown', e => {
     if (!isOpen) return;
     if (e.code === 'Space') {
