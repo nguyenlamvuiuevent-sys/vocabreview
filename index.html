@@ -119,86 +119,25 @@
       </div>
     </div>
 
-    <!-- MID LAYER: Camera Rig (Zoom + Impact Bounce) & Hero Stage -->
-    <div id="splash-camera" class="splash-camera">
-      <div class="splash-stage">
-        <div class="splash-bubble-wrap">
-          <div id="splash-bubble" class="splash-bubble">
-            <span id="splash-bubble-tag" class="splash-bubble-tag">HI BỐI!</span>
-            <span id="splash-bubble-txt" class="splash-bubble-txt">Bối ơi! Học lẹ nào!</span>
-          </div>
-        </div>
+    <!-- GIANT HAND-DRAWN STROKE-DRAWING "4Lingo" WORDMARK (Zero lingering mascot / cards) -->
+    <div id="splash-wordmark-stage" class="splash-wordmark-stage">
+      <div class="splash-wordmark-pop">
+        <svg class="splash-wordmark-svg" viewBox="0 0 460 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4Lingo">
+          <!-- Hand-drawn sparkles popping around 4Lingo -->
+          <path class="splash-sparkle sp-1" d="M34 40 L38 51 L49 55 L38 59 L34 70 L30 59 L19 55 L30 51 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
+          <path class="splash-sparkle sp-2" d="M426 32 L430 43 L441 47 L430 51 L426 62 L422 51 L411 47 L422 43 Z" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
+          <path class="splash-sparkle sp-3" d="M406 122 L409 130 L417 133 L409 136 L406 144 L403 136 L395 133 L403 130 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2" stroke-linejoin="round"/>
+          <circle class="splash-sparkle sp-4" cx="56" cy="128" r="6" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2"/>
 
-        <div id="splash-frog-wrap" class="splash-frog-wrap">
-          <div class="splash-hero-spot" aria-hidden="true"></div>
-
-          <!-- Beat 2 Hand-Drawn Landing Ink Shockwave & Paper Dust Ring -->
-          <svg class="splash-land-ring" viewBox="0 0 220 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <ellipse class="splash-land-oval" cx="110" cy="40" rx="88" ry="22" stroke="currentColor" stroke-width="2.8" stroke-dasharray="14 8" stroke-linecap="round"/>
-            <path d="M24 34 L10 24 M196 34 L210 24 M42 54 L28 64 M178 54 L192 64" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-            <circle cx="18" cy="42" r="4" fill="currentColor" opacity="0.5"/>
-            <circle cx="202" cy="42" r="4" fill="currentColor" opacity="0.5"/>
-          </svg>
-
-          <!-- Beat 3 Anime Speed-Lines -->
-          <svg class="splash-speed-lines" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <line class="splash-speed-line" style="--sdel:0ms" x1="36" y1="26" x2="26" y2="112" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
-            <line class="splash-speed-line" style="--sdel:35ms" x1="184" y1="24" x2="194" y2="110" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
-            <line class="splash-speed-line" style="--sdel:60ms" x1="62" y1="14" x2="54" y2="82" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-            <line class="splash-speed-line" style="--sdel:85ms" x1="158" y1="16" x2="166" y2="86" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-          </svg>
-
-          <!-- Beat 2 VIP Shock Badge (!) + 3 Comic Impact Rays -->
-          <div id="splash-bang-wrap" class="splash-bang-wrap" aria-hidden="true">
-            <svg class="splash-bang-rays" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <line x1="36" y1="2" x2="36" y2="12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
-              <line x1="9" y1="12" x2="17" y2="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
-              <line x1="63" y1="12" x2="55" y2="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
-              <line x1="3" y1="34" x2="12" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-              <line x1="69" y1="34" x2="60" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-            </svg>
-            <span class="splash-bang-badge">!</span>
-          </div>
-
-          <!-- Beat 2/3 360° Torn-Paper Confetti, Stars & Pastel Hearts Layer -->
-          <div id="splash-confetti-layer" class="splash-confetti-layer" aria-hidden="true"></div>
-
-          <!-- Beat 3 VIP Red-Carpet Light Beam under Mascot -->
-          <div class="splash-carpet-clip" aria-hidden="true">
-            <div class="splash-carpet-beam"></div>
-          </div>
-
-          <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
-        </div>
-
-        <!-- Beat 4 Hand-Drawn Sketchbook Cover Lockup: Staggered LVUP! + Animated Squiggle + Sticker Start Button -->
-        <div id="splash-logo-wrap" class="splash-logo-wrap sketch-cover-stamp">
-          <span class="washi-tape-mini" aria-hidden="true"></span>
-          <span id="splash-brand-logo" class="brand-frog-logo w-10 h-10" aria-hidden="true"></span>
-          <div class="flex flex-col text-left leading-none">
-            <span id="splash-brand-title" class="splash-kinetic-word neo-display text-[28px] sm:text-[34px] tracking-tight" aria-label="4Lingo">
-              <span class="splash-char" style="--ci:0">4</span><span class="splash-char" style="--ci:1">L</span><span class="splash-char" style="--ci:2">i</span><span class="splash-char" style="--ci:3">n</span><span class="splash-char" style="--ci:4">g</span><span class="splash-char" style="--ci:5">o</span>
-            </span>
-            <svg width="88" height="10" viewBox="0 0 88 10" fill="none" class="splash-squiggle-svg my-0.5" aria-hidden="true">
-              <path class="splash-squiggle-path" pathLength="1" d="M2 6 Q11 1 20 6 T38 6 T56 6 T74 6 T86 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-            </svg>
-            <span id="splash-brand-sub" class="micro-label font-extrabold opacity-80">Teacher BiBi</span>
-          </div>
-          <button type="button" id="btn-splash-start" class="sketch-start-stamp ml-1 px-3 py-1.5 text-[12px] font-extrabold cursor-pointer">START <span class="bilingual-sub">Bắt đầu</span></button>
-        </div>
+          <!-- Soft Offset Shadow + Pastel Fill + Animated Hand-Drawn Stroke -->
+          <text class="splash-wm-text splash-wm-shadow" x="230" y="122" text-anchor="middle">4Lingo</text>
+          <text class="splash-wm-text splash-wm-fill" x="230" y="116" text-anchor="middle">4Lingo</text>
+          <text class="splash-wm-text splash-wm-stroke" x="230" y="116" text-anchor="middle">4Lingo</text>
+        </svg>
       </div>
     </div>
 
-    <!-- NEAR LAYER: Foreground Bokeh Depth Particles -->
-    <div class="splash-fg-bokeh" aria-hidden="true">
-      <span class="splash-bokeh-dot" style="left:6%;top:22%;width:20px;height:20px;background:rgba(204,255,0,0.45);--bx:22px;--by:-30px;--bdur:3.4s"></span>
-      <span class="splash-bokeh-dot" style="right:7%;top:30%;width:24px;height:24px;background:rgba(255,255,255,0.34);--bx:-24px;--by:-26px;--bdur:3.9s"></span>
-      <span class="splash-bokeh-dot" style="left:12%;bottom:16%;width:26px;height:26px;background:rgba(255,255,255,0.28);--bx:18px;--by:-22px;--bdur:4.2s"></span>
-      <span class="splash-bokeh-dot" style="right:10%;bottom:18%;width:18px;height:18px;background:rgba(204,255,0,0.42);--bx:-20px;--by:-28px;--bdur:3.2s"></span>
-      <span class="splash-bokeh-dot" style="left:46%;top:9%;width:16px;height:16px;background:rgba(204,255,0,0.35);--bx:14px;--by:18px;--bdur:3.7s"></span>
-    </div>
-
-    <div class="splash-skip-hint">Tap or press Space to skip · <span class="opacity-70">Chạm hoặc bấm Space để bỏ qua</span></div>
+    <div class="splash-skip-hint">Chạm màn hình để bỏ qua</div>
   </div>
 
   <!-- WELCOME / HOME HUB (Finch-Style Flat, Soft & Warm Tonal UI) -->
