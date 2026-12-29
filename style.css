@@ -5742,3 +5742,75 @@ body.is-god-of-tower #global-mascot-layer {
   font-size: 15px;
   font-weight: 800;
 }
+
+/* ==========================================================================
+   60FPS THEMED AMBIENT LAYER (Ferb / BiBi / Luna / Paimon — transform + opacity)
+   ========================================================================== */
+.mascot-ambient-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0.56;
+}
+body.is-god-of-tower .mascot-ambient-layer {
+  display: none !important;
+}
+.home-hub-inner,
+.lvup-shell {
+  position: relative;
+  z-index: 2;
+}
+.amb-fall {
+  position: absolute;
+  top: -36px;
+  left: var(--ax, 50%);
+  will-change: transform, opacity;
+  animation: ambDriftFall var(--adur, 9s) linear var(--adel, 0s) infinite;
+}
+.amb-twinkle {
+  position: absolute;
+  left: var(--ax, 50%);
+  top: var(--ay, 30%);
+  will-change: transform, opacity;
+  animation: ambTwinkle var(--adur, 3.6s) ease-in-out var(--adel, 0s) infinite;
+}
+.amb-ripple {
+  position: absolute;
+  left: var(--ax, 50%);
+  top: var(--ay, 24%);
+  width: 110px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  transform: translate(-50%, -50%) scale(0.4);
+  will-change: transform, opacity;
+  animation: ambRipple var(--adur, 5.2s) ease-out var(--adel, 0s) infinite;
+}
+.amb-sway {
+  position: absolute;
+  will-change: transform;
+  animation: ambSwayLeaf var(--adur, 5.5s) ease-in-out var(--adel, 0s) infinite;
+}
+@keyframes ambDriftFall {
+  0%   { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  12%  { opacity: 0.85; }
+  85%  { opacity: 0.7; }
+  100% { transform: translate3d(var(--adrift, 48px), 104dvh, 0) rotate(var(--arot, 140deg)); opacity: 0; }
+}
+@keyframes ambTwinkle {
+  0%, 100% { transform: scale(0.75) translate3d(0, 0, 0); opacity: 0.25; }
+  50%      { transform: scale(1.15) translate3d(0, -4px, 0); opacity: 0.9; }
+}
+@keyframes ambRipple {
+  0%   { transform: translate(-50%, -50%) scale(0.45); opacity: 0.65; }
+  100% { transform: translate(-50%, -50%) scale(2.15); opacity: 0; }
+}
+@keyframes ambSwayLeaf {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-ambient-layer * { animation: none !important; }
+}
