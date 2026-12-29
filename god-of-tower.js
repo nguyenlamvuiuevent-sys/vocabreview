@@ -246,6 +246,14 @@ function sfxMilestone() {
   });
 }
 
+function pulseHaptic(pattern) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch (_) {}
+}
+
 // ---- Main Game Controller ----
 let hooks = {
   getVocab: () => [],
@@ -329,6 +337,8 @@ let state = {
   parachuteMascot: null,
   gliders: [], // soulful mini-mascots parachuting into floor windows
   fallingResidents: [], // startled mini-characters slipping out when drop is dangerously off-center
+  feverEmbers: [], // rising golden sparkles during Perfect x3+ Fever streak
+  passedRivals: new Set(),
 
   // Current Quiz
   quiz: null,
@@ -840,6 +850,7 @@ function handleBlockLanding(drop) {
     state.droppingBlock = null;
 
     sfxSlipFall();
+    pulseHaptic([28, 32, 28]);
     triggerShake(7, 0.12);
     spawnParticles(drop.x, drop.y + BLOCK_H * 0.4, '#FF6B6B', 14, 175);
     spawnFloatText('MISS!', drop.x, drop.y - 18, '#FF6B6B', 1.05);
@@ -926,14 +937,30 @@ function handleBlockLanding(drop) {
   state.population += newResidents;
   state.xpEarned += isPerfect ? (wasFireBoost ? 8 : 5) : 3;
 
-  // Update live milestone flags record
+  // Update live milestone flags record & celebrate rival overtakes (Rio / Bối / Suri)
   const theme = getActiveTheme();
   const recKey = getRecordKeyForTheme(theme);
-  if (state.records && state.records[recKey] && state.floor > state.records[recKey].floors) {
-    state.records[recKey].floors = state.floor;
-    state.newRecordAchieved = true;
-    saveTowerRecords(state.records);
-    spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 76, '#FFE066', 1.15);
+  if (state.records) {
+    for (const key of ['rio', 'bibi', 'luna']) {
+      if (key === recKey) continue;
+      const rival = state.records[key];
+      if (!rival || !rival.floors) continue;
+      if (state.floor === rival.floors) {
+        spawnFloatText(`🔥 Còn 1 tầng vượt ${rival.name}!`, state.baseX, topWorld.y - 54, '#FFD8A8', 1.02);
+      } else if (state.floor === rival.floors + 1 && !state.passedRivals.has(key)) {
+        state.passedRivals.add(key);
+        sfxMilestone();
+        pulseHaptic([16, 22, 24]);
+        spawnMilestoneFireworks(state.baseX, topWorld.y - 36);
+        spawnFloatText(`🚀 VƯỢT ${rival.name.toUpperCase()} RỒI!`, state.baseX, topWorld.y - 82, '#FFE066', 1.22);
+      }
+    }
+    if (state.records[recKey] && state.floor > state.records[recKey].floors) {
+      state.records[recKey].floors = state.floor;
+      state.newRecordAchieved = true;
+      saveTowerRecords(state.records);
+      spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 76, '#FFE066', 1.15);
+    }
   }
 
   const landPos = getTowerBlockWorldPos(placedRelX, yIndex);
@@ -951,6 +978,7 @@ function handleBlockLanding(drop) {
 
   if (isPerfect) {
     sfxPerfect(state.perfectCombo);
+    pulseHaptic([14, 24, 18]);
     triggerShake(5.2, 0.095);
     spawnSeamFlash(landPos.x, seamY, BLOCK_W + 14);
     spawnParticles(landPos.x, seamY, '#FFF3B0', 14, 195);
@@ -959,6 +987,7 @@ function handleBlockLanding(drop) {
     spawnFloatText(label, landPos.x, landPos.y - 28, '#FFF3B0', 1.18);
   } else {
     sfxLandSoft();
+    pulseHaptic(12);
     triggerShake(4, 0.085);
     spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 115);
     if (!isNearMiss) {
@@ -1171,6 +1200,27 @@ function updatePhysics(dt) {
     fr.angle += fr.vAngle * dt;
     fr.life -= dt;
     if (fr.life <= 0) state.fallingResidents.splice(i, 1);
+  }
+
+  // Fever Embers rising along screen edges during Perfect x3+ streak
+  if (state.perfectCombo >= 3 && state.feverEmbers.length < 18 && Math.random() < dt * 16) {
+    const onLeft = Math.random() < 0.5;
+    state.feverEmbers.push({
+      x: onLeft ? 8 + Math.random() * (viewW * 0.22) : viewW - 8 - Math.random() * (viewW * 0.22),
+      y: viewH + 10,
+      vy: -85 - Math.random() * 85,
+      vx: (Math.random() - 0.5) * 24,
+      r: 2.2 + Math.random() * 3.2,
+      life: 1.4 + Math.random() * 0.9,
+      maxLife: 2.3
+    });
+  }
+  for (let i = state.feverEmbers.length - 1; i >= 0; i--) {
+    const em = state.feverEmbers[i];
+    em.x += em.vx * dt;
+    em.y += em.vy * dt;
+    em.life -= dt;
+    if (em.life <= 0 || em.y < -20) state.feverEmbers.splice(i, 1);
   }
 
   // Red parachute mascot flyby on miss
@@ -1764,6 +1814,28 @@ function drawScene() {
   }
 
   ctx.restore();
+
+  // Screen-space Golden Fever Aura & Embers at Perfect x3+
+  if (state.perfectCombo >= 3 || state.feverEmbers.length > 0) {
+    ctx.save();
+    if (state.perfectCombo >= 3) {
+      const pulse = 0.14 + 0.06 * Math.sin(state.pendulumTime * 6);
+      const edgeGrad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, viewW * 0.34, viewW * 0.5, viewH * 0.5, viewH * 0.72);
+      edgeGrad.addColorStop(0, 'rgba(255, 224, 102, 0)');
+      edgeGrad.addColorStop(1, `rgba(255, 196, 54, ${pulse.toFixed(3)})`);
+      ctx.fillStyle = edgeGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+    for (const em of state.feverEmbers) {
+      ctx.globalAlpha = clamp(em.life / em.maxLife, 0, 1) * 0.9;
+      ctx.fillStyle = '#FFF3B0';
+      ctx.beginPath();
+      ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 
@@ -1816,6 +1888,8 @@ function resetGameState() {
   state.floatTexts = [];
   state.gliders = [];
   state.fallingResidents = [];
+  state.feverEmbers = [];
+  state.passedRivals = new Set();
   state.parachuteMascot = null;
   state.quiz = null;
   state.quizLocked = false;
