@@ -65,6 +65,7 @@ import {
   sfxKidDing,
   sfxErr,
   sfxComplete,
+  sfxUnlockBadge,
   sfxRibbit,
   stopSplashAudio,
   playSplashCue1,
@@ -1325,55 +1326,59 @@ function loadState() {
 function renderMascotAmbient(theme = 'bibi') {
   const layer = document.getElementById('mascot-ambient-layer');
   if (!layer) return;
+  const isMob = window.innerWidth <= 768;
 
   if (theme === 'default') {
-    // Ferb (Bo): falling pink lotus petals + slow water ripples + sunlight sparkles
     const petalSvg = `<svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 6C4 1 11 1 15 6C11 11 4 11 1 6Z" fill="#FFD1DC"/></svg>`;
     const sparkSvg = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L8.4 5.6L13 7L8.4 8.4L7 13L5.6 8.4L1 7L5.6 5.6Z" fill="#FFFBE0"/></svg>`;
+    const petals = isMob ? [14, 52, 84] : [10, 28, 52, 74, 88];
+    const sparks = isMob ? [[16, 18], [82, 22]] : [[16, 18], [82, 22], [24, 62], [78, 58]];
     layer.innerHTML = [
       `<span class="amb-ripple" style="--ax:50%;--ay:24%;--adur:5.4s;--adel:0s"></span>`,
-      `<span class="amb-ripple" style="--ax:50%;--ay:24%;--adur:5.4s;--adel:2.7s"></span>`,
-      ...[10, 28, 52, 74, 88].map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${36 + i * 9}px;--arot:${120 + i * 35}deg;--adur:${9 + (i % 3) * 2}s;--adel:${-i * 1.9}s">${petalSvg}</span>`),
-      ...[[16, 18], [82, 22], [24, 62], [78, 58]].map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3.2 + i * 0.5}s;--adel:${-i * 0.9}s">${sparkSvg}</span>`)
+      ...(isMob ? [] : [`<span class="amb-ripple" style="--ax:50%;--ay:24%;--adur:5.4s;--adel:2.7s"></span>`]),
+      ...petals.map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${36 + i * 9}px;--arot:${120 + i * 35}deg;--adur:${9 + (i % 3) * 2}s;--adel:${-i * 1.9}s">${petalSvg}</span>`),
+      ...sparks.map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3.2 + i * 0.5}s;--adel:${-i * 0.9}s">${sparkSvg}</span>`)
     ].join('');
     return;
   }
 
   if (theme === 'bibi') {
-    // BiBi (Bối): drifting soft white feathers + twinkling pastel yellow stars
     const featherSvg = `<svg width="18" height="22" viewBox="0 0 18 22" fill="none"><path d="M14 2C8 4 3 11 3 19C9 17 15 11 14 2Z" fill="#FFFFFF"/><path d="M3 19L12 6" stroke="#D8ECFF" stroke-width="1.2" stroke-linecap="round"/></svg>`;
     const starSvg = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1L9.8 6.2L15 8L9.8 9.8L8 15L6.2 9.8L1 8L6.2 6.2Z" fill="#FFE87C"/></svg>`;
+    const feathers = isMob ? [16, 56, 84] : [12, 32, 62, 82, 46];
+    const stars = isMob ? [[12, 16], [86, 18], [84, 52]] : [[12, 16], [86, 18], [18, 42], [84, 48], [14, 74]];
     layer.innerHTML = [
-      ...[12, 32, 62, 82, 46].map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${(i % 2 ? -1 : 1) * 44}px;--arot:${(i % 2 ? -1 : 1) * 75}deg;--adur:${10 + (i % 3) * 2.2}s;--adel:${-i * 2.1}s">${featherSvg}</span>`),
-      ...[[12, 16], [86, 18], [18, 42], [84, 48], [14, 74]].map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3 + i * 0.45}s;--adel:${-i * 0.8}s">${starSvg}</span>`)
+      ...feathers.map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${(i % 2 ? -1 : 1) * 44}px;--arot:${(i % 2 ? -1 : 1) * 75}deg;--adur:${10 + (i % 3) * 2.2}s;--adel:${-i * 2.1}s">${featherSvg}</span>`),
+      ...stars.map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3 + i * 0.45}s;--adel:${-i * 0.8}s">${starSvg}</span>`)
     ].join('');
     return;
   }
 
   if (theme === 'luna') {
-    // Luna (Suri): glowing crescent moon + floating stardust & tiny pastel hearts
     const moonSvg = `<svg width="46" height="46" viewBox="0 0 46 46" fill="none"><path d="M31 8A16 16 0 1 0 38 31A12.5 12.5 0 1 1 31 8Z" fill="#FFF7CC"/></svg>`;
     const heartSvg = `<svg width="13" height="12" viewBox="0 0 14 13" fill="none"><path d="M7 12C7 12 1 8.2 1 4.2C1 2.2 2.6 1 4.3 1C5.4 1 6.4 1.6 7 2.5C7.6 1.6 8.6 1 9.7 1C11.4 1 13 2.2 13 4.2C13 8.2 7 12 7 12Z" fill="#FFFFFF"/></svg>`;
     const dustSvg = `<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 0.5L6.1 3.9L9.5 5L6.1 6.1L5 9.5L3.9 6.1L0.5 5L3.9 3.9Z" fill="#FFF7CC"/></svg>`;
+    const twinkles = isMob ? [[14, 18], [76, 32], [20, 68]] : [[14, 18], [26, 36], [76, 32], [86, 54], [20, 68], [72, 74]];
+    const falls = isMob ? [22, 76] : [18, 48, 78];
     layer.innerHTML = [
       `<span class="amb-twinkle" style="--ax:80%;--ay:8%;--adur:5.5s;--adel:0s">${moonSvg}</span>`,
-      ...[[14, 18], [26, 36], [76, 32], [86, 54], [20, 68], [72, 74]].map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3.2 + (i % 3) * 0.7}s;--adel:${-i * 0.9}s">${i % 2 === 0 ? dustSvg : heartSvg}</span>`),
-      ...[18, 48, 78].map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${26 - i * 16}px;--arot:90deg;--adur:${11 + i * 2}s;--adel:${-i * 3.1}s">${dustSvg}</span>`)
+      ...twinkles.map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3.2 + (i % 3) * 0.7}s;--adel:${-i * 0.9}s">${i % 2 === 0 ? dustSvg : heartSvg}</span>`),
+      ...falls.map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${26 - i * 16}px;--arot:90deg;--adur:${11 + i * 2}s;--adel:${-i * 3.1}s">${dustSvg}</span>`)
     ].join('');
     return;
   }
 
-  // Paimon (Rio): tropical corner leaves swaying + diagonal green leaves, #F4D35E sun motes & tiny flowers
   const cornerLeafL = `<svg width="78" height="78" viewBox="0 0 78 78" fill="none"><path d="M2 6C28 4 56 18 70 44C44 46 20 34 2 6Z" fill="#4BA864"/><path d="M4 18C26 26 42 46 46 72C24 62 10 42 4 18Z" fill="#63BE79"/></svg>`;
   const cornerLeafR = `<svg width="78" height="78" viewBox="0 0 78 78" fill="none"><path d="M76 72C50 74 22 60 8 34C34 32 58 44 76 72Z" fill="#4BA864"/><path d="M74 60C52 52 36 32 32 6C54 16 68 36 74 60Z" fill="#63BE79"/></svg>`;
   const miniLeaf = `<svg width="15" height="12" viewBox="0 0 15 12" fill="none"><path d="M1 10C3 3 9 1 14 2C12 8 7 11 1 10Z" fill="#63BE79"/></svg>`;
   const sunMote = `<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><circle cx="5.5" cy="5.5" r="4.5" fill="#F4D35E"/></svg>`;
   const flowerSvg = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="3" r="2.5" fill="#FF85A1"/><circle cx="11" cy="7" r="2.5" fill="#FF85A1"/><circle cx="7" cy="11" r="2.5" fill="#FF85A1"/><circle cx="3" cy="7" r="2.5" fill="#FF85A1"/><circle cx="7" cy="7" r="2.2" fill="#F4D35E"/></svg>`;
+  const drops = isMob ? [16, 56, 86] : [12, 34, 58, 78, 90];
   layer.innerHTML = [
     `<span class="amb-sway" style="left:-10px;top:-8px;transform-origin:0 0;--adur:5.2s">${cornerLeafL}</span>`,
     `<span class="amb-sway" style="right:-10px;bottom:64px;transform-origin:100% 100%;--adur:5.8s;--adel:-1.8s">${cornerLeafR}</span>`,
-    ...[12, 34, 58, 78, 90].map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${-42 - i * 8}px;--arot:${140 + i * 30}deg;--adur:${7.5 + (i % 3) * 1.8}s;--adel:${-i * 1.6}s">${i % 2 === 0 ? miniLeaf : sunMote}</span>`),
-    ...[[22, 26], [80, 30], [16, 58]].map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3.4 + i * 0.6}s;--adel:${-i * 1.1}s">${i === 1 ? flowerSvg : sunMote}</span>`)
+    ...drops.map((x, i) => `<span class="amb-fall" style="--ax:${x}%;--adrift:${-42 - i * 8}px;--arot:${140 + i * 30}deg;--adur:${7.5 + (i % 3) * 1.8}s;--adel:${-i * 1.6}s">${i % 2 === 0 ? miniLeaf : sunMote}</span>`),
+    ...[[22, 26], [80, 30]].map(([x, y], i) => `<span class="amb-twinkle" style="--ax:${x}%;--ay:${y}%;--adur:${3.4 + i * 0.6}s;--adel:${-i * 1.1}s">${i === 1 ? flowerSvg : sunMote}</span>`)
   ].join('');
 }
 
@@ -1497,9 +1502,10 @@ function buildShelfCatalog(chicks, trophies) {
       items.push({ id: itemId, page: p, kind, unlocked, label, hint });
     }
   }
-  // Persist newly unlocked IDs immediately so unlocked trophies never re-lock
+  // Persist newly unlocked IDs immediately & play soft Animal Crossing chime
   if (newlyUnlocked.length) {
     saveTrophyCollection({ totalChicksEarned, unlockedIds: newlyUnlocked });
+    if (!splashActive) sfxUnlockBadge();
   }
   return items;
 }

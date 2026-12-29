@@ -173,24 +173,34 @@ export function initAudioUnlock() {
   });
 }
 
+function getSpeechDuckMultiplier() {
+  try {
+    if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking) {
+      return 0.42;
+    }
+  } catch (_) {}
+  return 1.0;
+}
+
 function playOrganicNote({
   freq = 440,
   endFreq = null,
   startOffset = 0,
   dur = 0.14,
-  attack = 0.006,
-  peakGain = 0.16,
-  lpfFreq = 2400,
-  q = 0.85,
+  attack = 0.008,
+  peakGain = 0.13,
+  lpfFreq = 1800,
+  q = 0.8,
   type = 'sine',
   overtoneRatio = 0,
-  overtoneGain = 0.16
+  overtoneGain = 0.12
 }) {
   const ctx = ensureAudioCtx();
   if (!ctx || !audioMaster) return;
   try {
+    const safePeak = Math.min(0.2, peakGain) * getSpeechDuckMultiplier();
     const now = ctx.currentTime + Math.max(0, startOffset);
-    const safeAttack = Math.min(dur * 0.35, Math.max(0.005, attack));
+    const safeAttack = Math.min(dur * 0.35, Math.max(0.006, attack));
     const endTime = now + dur;
     const safeWave = type === 'triangle' ? 'triangle' : 'sine';
 
@@ -201,7 +211,7 @@ function playOrganicNote({
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(peakGain, now + safeAttack);
+    env.gain.linearRampToValueAtTime(safePeak, now + safeAttack);
     env.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
     const osc = ctx.createOscillator();
@@ -226,7 +236,7 @@ function playOrganicNote({
       }
       const ovDur = Math.max(0.04, dur * 0.58);
       ovEnv.gain.setValueAtTime(0.0001, now);
-      ovEnv.gain.linearRampToValueAtTime(peakGain * overtoneGain, now + safeAttack);
+      ovEnv.gain.linearRampToValueAtTime(safePeak * overtoneGain, now + safeAttack);
       ovEnv.gain.exponentialRampToValueAtTime(0.0001, now + ovDur);
       ovOsc.connect(ovEnv);
       ovEnv.connect(filter);
@@ -236,73 +246,85 @@ function playOrganicNote({
   } catch (_) {}
 }
 
-// Soft wooden-paper tap + gentle bubble pop (Animal Crossing / cozy sketchbook feel)
+// Gentle rounded water-drop pop (~60ms, ultra-soft for buttons/tabs/shelf items)
 export function sfxPop() {
-  playOrganicNote({ freq: 270, endFreq: 395, dur: 0.052, attack: 0.006, peakGain: 0.11, lpfFreq: 1350, type: 'sine' });
-  playOrganicNote({ freq: 145, endFreq: 112, dur: 0.038, attack: 0.005, peakGain: 0.085, lpfFreq: 720, type: 'triangle' });
+  playOrganicNote({ freq: 340, endFreq: 480, dur: 0.058, attack: 0.006, peakGain: 0.095, lpfFreq: 1350, type: 'sine' });
 }
 
 // Cozy warm paper-page flip pop
 export function sfxFlip() {
-  playOrganicNote({ freq: 255, endFreq: 385, dur: 0.075, attack: 0.007, peakGain: 0.1, lpfFreq: 1450, type: 'sine', overtoneRatio: 2, overtoneGain: 0.08 });
-  playOrganicNote({ freq: 440, endFreq: 510, startOffset: 0.035, dur: 0.065, attack: 0.007, peakGain: 0.055, lpfFreq: 1550, type: 'sine' });
+  playOrganicNote({ freq: 290, endFreq: 420, dur: 0.068, attack: 0.007, peakGain: 0.09, lpfFreq: 1400, type: 'sine', overtoneRatio: 2, overtoneGain: 0.06 });
 }
 
-// Warm 2-note wooden marimba / kalimba chime (cozy, zero shrill electronic highs)
-const COMBO_SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 9];
+// Warm 2-note wooden kalimba dyad (soft & cheerful, capped ceiling)
+const COMBO_SCALE_SEMITONES = [0, 2, 4, 5, 7, 7, 9];
 
 export function sfxOk(comboCount = 1) {
   const idx = Math.min(COMBO_SCALE_SEMITONES.length - 1, Math.max(0, (Number(comboCount) || 1) - 1));
   const semitones = Math.min(7, COMBO_SCALE_SEMITONES[idx]);
   const mult = Math.pow(2, semitones / 12);
-  const n1 = 392.0 * mult; // Warm G4 base
-  const n2 = Math.min(987.77, (comboCount >= 3 ? 587.33 : 493.88) * mult);
-  playOrganicNote({ freq: n1, endFreq: n1 * 1.003, startOffset: 0, dur: 0.19, attack: 0.007, peakGain: 0.15, lpfFreq: 1550, type: 'sine', overtoneRatio: 2, overtoneGain: 0.14 });
-  playOrganicNote({ freq: n2, endFreq: n2 * 1.004, startOffset: 0.072, dur: 0.28, attack: 0.007, peakGain: 0.17, lpfFreq: 1750, type: 'sine', overtoneRatio: 2, overtoneGain: 0.12 });
+  const n1 = 392.0 * mult;
+  const n2 = Math.min(880, (comboCount >= 3 ? 587.33 : 493.88) * mult);
+  playOrganicNote({ freq: n1, startOffset: 0, dur: 0.16, attack: 0.007, peakGain: 0.125, lpfFreq: 1450, type: 'sine', overtoneRatio: 2, overtoneGain: 0.1 });
+  playOrganicNote({ freq: n2, startOffset: 0.065, dur: 0.22, attack: 0.007, peakGain: 0.14, lpfFreq: 1600, type: 'sine', overtoneRatio: 2, overtoneGain: 0.09 });
 }
 
-// Kid Mode cozy wooden kalimba 2-note chime (warm & gentle for kids)
+// Kid Mode warm wooden kalimba 2-note chime
 export function sfxKidDing(comboCount = 1) {
   const idx = Math.min(COMBO_SCALE_SEMITONES.length - 1, Math.max(0, (Number(comboCount) || 1) - 1));
   const semitones = Math.min(5, COMBO_SCALE_SEMITONES[idx]);
   const mult = Math.pow(2, semitones / 12);
   const f1 = 440.0 * mult;
-  const f2 = Math.min(987.77, 659.25 * mult);
-  playOrganicNote({ freq: f1, endFreq: f1 * 1.003, startOffset: 0, dur: 0.17, attack: 0.007, peakGain: 0.15, lpfFreq: 1650, type: 'sine', overtoneRatio: 2, overtoneGain: 0.14 });
-  playOrganicNote({ freq: f2, endFreq: f2 * 1.003, startOffset: 0.072, dur: 0.3, attack: 0.007, peakGain: 0.17, lpfFreq: 1800, type: 'sine', overtoneRatio: 2, overtoneGain: 0.12 });
+  const f2 = Math.min(880, 659.25 * mult);
+  playOrganicNote({ freq: f1, startOffset: 0, dur: 0.15, attack: 0.007, peakGain: 0.125, lpfFreq: 1500, type: 'sine', overtoneRatio: 2, overtoneGain: 0.1 });
+  playOrganicNote({ freq: f2, startOffset: 0.065, dur: 0.24, attack: 0.007, peakGain: 0.135, lpfFreq: 1650, type: 'sine', overtoneRatio: 2, overtoneGain: 0.09 });
 }
 
-// Soft muted warm 2-tap low wooden knock (no harsh buzzer)
+// Cute soft low rounded "bụp" (gentle & never harsh)
 export function sfxErr() {
-  playOrganicNote({ freq: 196, endFreq: 168, startOffset: 0, dur: 0.11, attack: 0.009, peakGain: 0.15, lpfFreq: 540, q: 0.7, type: 'triangle' });
-  playOrganicNote({ freq: 152, endFreq: 128, startOffset: 0.095, dur: 0.15, attack: 0.009, peakGain: 0.13, lpfFreq: 460, q: 0.7, type: 'triangle' });
+  playOrganicNote({ freq: 190, endFreq: 150, startOffset: 0, dur: 0.11, attack: 0.01, peakGain: 0.115, lpfFreq: 480, q: 0.7, type: 'sine' });
+  playOrganicNote({ freq: 145, endFreq: 122, startOffset: 0.085, dur: 0.13, attack: 0.01, peakGain: 0.095, lpfFreq: 420, q: 0.7, type: 'triangle' });
 }
 
-// Warm woody marimba 4-note arpeggio for Finish / Level Up / Daily Goal
+// Gentle 3-note music box + delicate chirp for Finish Session / Chick Reward
 export function sfxComplete() {
-  const notes = [392.0, 493.88, 587.33, 783.99];
+  const notes = [440.0, 554.37, 659.25];
   notes.forEach((f, i) => {
-    const isLast = i === notes.length - 1;
     playOrganicNote({
       freq: f,
-      endFreq: f * 1.003,
       startOffset: i * 0.085,
-      dur: isLast ? 0.44 : 0.22,
-      attack: 0.007,
-      peakGain: isLast ? 0.18 : 0.14,
-      lpfFreq: 1850,
+      dur: i === 2 ? 0.36 : 0.2,
+      attack: 0.008,
+      peakGain: i === 2 ? 0.145 : 0.115,
+      lpfFreq: 1700,
       type: 'sine',
       overtoneRatio: 2,
-      overtoneGain: 0.14
+      overtoneGain: 0.11
     });
   });
-  playOrganicNote({ freq: 587.33, startOffset: 0.255, dur: 0.38, attack: 0.012, peakGain: 0.08, lpfFreq: 1450, type: 'sine' });
 }
 
-// Cute soft wooden bubble-pop / marimba tap when poking mascot
+// Animal Crossing style 4-note soft sparkle for unlocking a new trophy/medal
+export function sfxUnlockBadge() {
+  [523.25, 659.25, 783.99, 880.0].forEach((f, i) => {
+    playOrganicNote({
+      freq: f,
+      startOffset: i * 0.07,
+      dur: i === 3 ? 0.34 : 0.18,
+      attack: 0.008,
+      peakGain: i === 3 ? 0.13 : 0.105,
+      lpfFreq: 1750,
+      type: 'sine',
+      overtoneRatio: 2,
+      overtoneGain: 0.1
+    });
+  });
+}
+
+// Cute soft bubble-pop when poking mascot
 export function sfxRibbit() {
-  playOrganicNote({ freq: 295, endFreq: 465, startOffset: 0, dur: 0.095, attack: 0.007, peakGain: 0.13, lpfFreq: 1450, type: 'sine', overtoneRatio: 2, overtoneGain: 0.1 });
-  playOrganicNote({ freq: 523.25, endFreq: 587.33, startOffset: 0.068, dur: 0.11, attack: 0.007, peakGain: 0.11, lpfFreq: 1600, type: 'sine' });
+  playOrganicNote({ freq: 310, endFreq: 460, startOffset: 0, dur: 0.085, attack: 0.007, peakGain: 0.11, lpfFreq: 1400, type: 'sine', overtoneRatio: 2, overtoneGain: 0.08 });
+  playOrganicNote({ freq: 523.25, endFreq: 575, startOffset: 0.065, dur: 0.095, attack: 0.007, peakGain: 0.09, lpfFreq: 1500, type: 'sine' });
 }
 
 // ---- Studio 3-Track Splash Jingle & Foley SFX Engine (Nintendo / Animal Crossing / Duolingo grade, 0ms latency) ----

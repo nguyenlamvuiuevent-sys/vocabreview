@@ -309,34 +309,46 @@ export function formatChickBadgeText() {
   return chicks > 1 ? `🐤 ${currentChickPlays}/3 (+${chicks - 1})` : `🐤 ${currentChickPlays}/3`;
 }
 
-// ---- Upgraded WebAudio Synthesis SFX (Zero External MP3s, iOS-Safe) ----
-function playTowerTone({ freq = 520, endFreq = null, dur = 0.14, peak = 0.16, type = 'sine', offset = 0 }) {
+// ---- Gentle Cute WebAudio Synthesis SFX (Lowpass + Speech-Ducking, gain <= 0.18) ----
+function getGotSpeechDuck() {
+  try {
+    if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking) return 0.4;
+  } catch (_) {}
+  return 1.0;
+}
+
+function playTowerTone({ freq = 480, endFreq = null, dur = 0.13, peak = 0.12, type = 'sine', offset = 0, lpf = 1750 }) {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   try {
+    const safePeak = Math.min(0.18, peak) * getGotSpeechDuck();
     const now = ctx.currentTime + offset;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(lpf, now);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = type;
+    osc.type = type === 'triangle' ? 'triangle' : 'sine';
     osc.frequency.setValueAtTime(freq, now);
-    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(45, endFreq), now + dur);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + 0.006);
+    gain.gain.linearRampToValueAtTime(safePeak, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(gain);
+    osc.connect(filter);
+    filter.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + dur + 0.02);
   } catch (_) {}
 }
 
-// Filtered airy Whoosh when cutting cables
+// Ultra-soft airy "phụt" when cutting cables
 function sfxDropCut() {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
-    const dur = 0.14;
+    const dur = 0.11;
     const bufSize = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -345,68 +357,66 @@ function sfxDropCut() {
     src.buffer = buf;
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(920, now);
-    filter.frequency.exponentialRampToValueAtTime(220, now + dur);
-    filter.Q.setValueAtTime(1.4, now);
+    filter.frequency.setValueAtTime(720, now);
+    filter.frequency.exponentialRampToValueAtTime(240, now + dur);
+    filter.Q.setValueAtTime(1.2, now);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+    const peak = 0.08 * getGotSpeechDuck();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     src.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
     src.start(now);
   } catch (_) {}
-  playTowerTone({ freq: 520, endFreq: 210, dur: 0.11, peak: 0.08, type: 'sine' });
+  playTowerTone({ freq: 410, endFreq: 210, dur: 0.09, peak: 0.06, type: 'sine', lpf: 1200 });
 }
 
-// Heavy compressed Thud ("Cộp!") on landing
+// Warm wooden "cộp!" on landing
 function sfxLandSoft() {
-  playTowerTone({ freq: 145, endFreq: 46, dur: 0.13, peak: 0.24, type: 'sine' });
-  playTowerTone({ freq: 240, endFreq: 88, dur: 0.07, peak: 0.12, type: 'triangle' });
+  playTowerTone({ freq: 150, endFreq: 62, dur: 0.12, peak: 0.16, type: 'sine', lpf: 560 });
+  playTowerTone({ freq: 230, endFreq: 110, dur: 0.065, peak: 0.09, type: 'triangle', lpf: 780 });
 }
 
-// Snappy 2-note cheerful dyad on True/False correct (zero flow break)
+// Warm 2-note kalimba dyad on True/False correct
 function sfxQuizOk() {
-  playTowerTone({ freq: 523.25, dur: 0.09, peak: 0.13, type: 'triangle', offset: 0 });
-  playTowerTone({ freq: 783.99, dur: 0.12, peak: 0.13, type: 'sine', offset: 0.045 });
+  playTowerTone({ freq: 440, dur: 0.1, peak: 0.105, type: 'sine', offset: 0, lpf: 1500 });
+  playTowerTone({ freq: 659.25, dur: 0.13, peak: 0.115, type: 'sine', offset: 0.05, lpf: 1600 });
 }
 
-// Sparkling bell with pitch escalation across combo streak (triangle + sine overtone)
+// Gentle soft bell "ting!" ascending with combo, capped at 987.77Hz (never shrill)
 function sfxPerfect(combo) {
-  const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  const scale = [0, 2, 4, 7, 9, 12];
   const semis = scale[Math.min(scale.length - 1, Math.max(0, combo - 1))];
-  const baseFreq = 587.33 * Math.pow(2, semis / 12);
-  playTowerTone({ freq: baseFreq, dur: 0.22, peak: 0.16, type: 'triangle', offset: 0 });
-  playTowerTone({ freq: baseFreq * 2, dur: 0.26, peak: 0.09, type: 'sine', offset: 0.025 });
-  playTowerTone({ freq: baseFreq * 1.5, dur: 0.2, peak: 0.11, type: 'sine', offset: 0.055 });
-  // Subtle crunchy thud underneath so Perfect still feels weighty
-  playTowerTone({ freq: 135, endFreq: 52, dur: 0.1, peak: 0.16, type: 'sine', offset: 0 });
+  const baseFreq = Math.min(987.77, 493.88 * Math.pow(2, semis / 12));
+  playTowerTone({ freq: baseFreq, dur: 0.2, peak: 0.125, type: 'sine', offset: 0, lpf: 1850 });
+  playTowerTone({ freq: Math.min(1318.5, baseFreq * 1.5), dur: 0.22, peak: 0.075, type: 'sine', offset: 0.04, lpf: 1900 });
+  playTowerTone({ freq: 145, endFreq: 65, dur: 0.09, peak: 0.12, type: 'sine', offset: 0, lpf: 520 });
 }
 
-// Playful soft descending "bụp" (never harsh)
+// Cute soft low "bụp" on miss (no harsh buzzer)
 function sfxSlipFall() {
-  playTowerTone({ freq: 280, endFreq: 108, dur: 0.22, peak: 0.15, type: 'triangle' });
-  playTowerTone({ freq: 165, endFreq: 76, dur: 0.18, peak: 0.12, type: 'sine', offset: 0.05 });
+  playTowerTone({ freq: 210, endFreq: 135, dur: 0.16, peak: 0.115, type: 'sine', lpf: 520 });
+  playTowerTone({ freq: 145, endFreq: 105, dur: 0.15, peak: 0.095, type: 'triangle', offset: 0.06, lpf: 440 });
 }
 
 function sfxCollapse() {
-  playTowerTone({ freq: 220, endFreq: 64, dur: 0.36, peak: 0.18, type: 'triangle', offset: 0 });
-  playTowerTone({ freq: 155, endFreq: 50, dur: 0.42, peak: 0.15, type: 'sine', offset: 0.14 });
+  playTowerTone({ freq: 190, endFreq: 78, dur: 0.28, peak: 0.13, type: 'triangle', offset: 0, lpf: 540 });
+  playTowerTone({ freq: 140, endFreq: 64, dur: 0.32, peak: 0.11, type: 'sine', offset: 0.12, lpf: 460 });
 }
 
-// Classic arcade 5-note arpeggio for milestones & record breaks
+// Soft 4-note music-box celebration for milestones & record breaks
 function sfxMilestone() {
-  [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, idx) => {
-    playTowerTone({ freq: f, dur: 0.2, peak: 0.13, type: 'triangle', offset: idx * 0.055 });
-    playTowerTone({ freq: f * 2, dur: 0.16, peak: 0.05, type: 'sine', offset: idx * 0.055 + 0.015 });
+  [440, 554.37, 659.25, 880].forEach((f, idx) => {
+    playTowerTone({ freq: f, dur: 0.2, peak: 0.11, type: 'sine', offset: idx * 0.065, lpf: 1850 });
   });
 }
 
-// Cute "chíp chíp!" double chirp when consuming or earning 1 Chick Energy
+// Delicate cute "chíp chíp!" double chirp
 export function sfxChirp() {
-  playTowerTone({ freq: 1080, endFreq: 1560, dur: 0.065, peak: 0.13, type: 'sine', offset: 0 });
-  playTowerTone({ freq: 1180, endFreq: 1680, dur: 0.075, peak: 0.13, type: 'sine', offset: 0.09 });
+  playTowerTone({ freq: 920, endFreq: 1280, dur: 0.06, peak: 0.095, type: 'sine', offset: 0, lpf: 2100 });
+  playTowerTone({ freq: 1020, endFreq: 1360, dur: 0.07, peak: 0.095, type: 'sine', offset: 0.085, lpf: 2100 });
 }
 
 function pulseHaptic(pattern) {
@@ -440,6 +450,21 @@ const HIT_STOP_DURATION = 0.05; // 50ms crunchy impact freeze
 let isOpen = false;
 let rafId = null;
 let lastTs = 0;
+const activeTimers = new Set();
+
+function scheduleGotTimer(fn, ms) {
+  const id = setTimeout(() => {
+    activeTimers.delete(id);
+    fn();
+  }, ms);
+  activeTimers.add(id);
+  return id;
+}
+
+function clearAllGotTimers() {
+  for (const id of activeTimers) clearTimeout(id);
+  activeTimers.clear();
+}
 
 let canvas = null;
 let ctx = null;
@@ -2221,6 +2246,7 @@ export function openGodOfTower() {
 export function closeGodOfTower() {
   if (!isOpen) return;
   isOpen = false;
+  clearAllGotTimers();
   if (rafId) {
     cancelAnimationFrame(rafId);
     rafId = null;

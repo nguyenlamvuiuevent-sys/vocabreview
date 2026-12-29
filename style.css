@@ -5895,3 +5895,38 @@ body.is-god-of-tower .mascot-ambient-layer {
   75%  { opacity: 1; transform: translate(-50%, -34px) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -68px) scale(0.92); }
 }
+
+/* ==========================================================================
+   MOBILE 60FPS PERFORMANCE & TOUCH ERGONOMICS (Zero Blur Lag, No Sticky Hover)
+   ========================================================================== */
+button,
+.mcq-btn,
+.got-ans-btn,
+.got-go-btn,
+.got-speak-btn,
+.shelf-item-btn,
+.finch-nav-item {
+  touch-action: manipulation;
+}
+.mcq-btn,
+.smart-audio-trigger {
+  min-height: 44px;
+}
+@media (max-width: 768px) {
+  .got-hud-pill,
+  .got-gameover-wrap {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .got-gameover-wrap {
+    background: rgba(20, 28, 45, 0.56);
+  }
+}
+@media (hover: none) {
+  button:hover,
+  .mcq-btn:hover,
+  .neo-btn:hover,
+  .neo-btn-sm:hover {
+    filter: none !important;
+  }
+}
