@@ -514,13 +514,8 @@ function renderBestAndHistoryUI(bestEl, listEl) {
   const fallbackBest = state.records?.[recKey]?.floors ?? 0;
 
   if (bestEl) {
-    if (bestRecord && bestRecord.floors > 0) {
-      bestEl.innerHTML = `👑 Best Record: <strong>${bestRecord.floors} floors</strong> · ${bestRecord.achievedAt}<span class="bilingual-sub">Kỷ lục cao nhất</span>`;
-    } else if (fallbackBest > 0) {
-      bestEl.innerHTML = `👑 Target Record: <strong>${fallbackBest} floors</strong><span class="bilingual-sub">Kỷ lục mục tiêu · Chơi để ghi dấu thời gian!</span>`;
-    } else {
-      bestEl.innerHTML = `👑 No Best Record yet<span class="bilingual-sub">Hãy xây tầng đầu tiên nhé!</span>`;
-    }
+    const shownFloors = bestRecord && bestRecord.floors > 0 ? bestRecord.floors : fallbackBest;
+    bestEl.innerHTML = `🏆 Best: <strong>${shownFloors} floors</strong><span class="bilingual-sub">Kỷ lục</span>`;
   }
 
   if (listEl) {
@@ -2037,11 +2032,9 @@ function resetGameState() {
 
 function syncEnergyUI() {
   const recKey = getRecordKeyForTheme(getActiveTheme());
-  const { plays, chicks, currentChickPlays } = getChickEnergy(recKey);
+  const { plays } = getChickEnergy(recKey);
   if (dom.lobbyEnergy) {
-    dom.lobbyEnergy.textContent = plays > 0
-      ? `🐤 ${currentChickPlays}/3 lượt (${chicks} Chú Gà)`
-      : '🐤 0/3 lượt (Hết gà!)';
+    dom.lobbyEnergy.textContent = formatChickBadgeText(recKey);
   }
   if (dom.lobbyNoChick) {
     dom.lobbyNoChick.classList.toggle('hidden', plays > 0);

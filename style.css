@@ -5464,10 +5464,13 @@ body.is-god-of-tower #global-mascot-layer {
   background: #FFFFFF;
   color: var(--flat-ink, #2E3440);
   border-radius: 28px;
-  padding: 22px 20px 20px;
+  padding: 24px 22px 22px;
   text-align: center;
   box-shadow: 0 18px 44px rgba(15, 23, 42, 0.24);
   animation: gotCardPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.got-lobby-card {
+  padding: 28px 24px 24px;
 }
 .got-go-badge {
   display: inline-block;
