@@ -4705,3 +4705,422 @@ html[data-theme="luna"] .hub-th-luna { background: #A5C858; color: #2E3422; }
 .sheet-mod-chip:active {
   transform: translate3d(1px, 1px, 0);
 }
+
+
+/* ==========================================================================
+   FINCH-STYLE FLAT, SOFT & WARM TONAL GLOBAL REDESIGN
+   Zero box-shadow · Zero harsh black borders · Soft 20-28px rounding
+   Baloo 2 + Quicksand (100% Vietnamese Safe) · 3 Tonal Mascot Palettes
+   ========================================================================== */
+
+:root {
+  --font-display: 'Baloo 2', 'Quicksand', system-ui, sans-serif;
+  --font-body: 'Quicksand', system-ui, -apple-system, sans-serif;
+}
+
+html[data-theme="default"] {
+  --flat-bg: #7AB556;
+  --flat-dim: #6AA348;
+  --flat-ghost: rgba(255, 255, 255, 0.20);
+  --flat-card: #FFFFFF;
+  --flat-card-soft: #F3F8EF;
+  --flat-on-bg: #FFFFFF;
+  --flat-ink: #2E4722;
+  --flat-muted: #5C7450;
+  --flat-accent: #EAF5E3;
+  --flat-cta: #649E42;
+  --flat-cta-ink: #FFFFFF;
+  --bg: #7AB556;
+  --ink: #2E4722;
+  --muted: #5C7450;
+  --surface: #FFFFFF;
+  --surface-soft: #F3F8EF;
+  --accent: #EAF5E3;
+  --primary: #649E42;
+  --primary-ink: #FFFFFF;
+  --header-bg: #7AB556;
+  --header-ink: #FFFFFF;
+}
+
+html[data-theme="bibi"] {
+  --flat-bg: #7BB6F4;
+  --flat-dim: #67A3E3;
+  --flat-ghost: rgba(255, 255, 255, 0.22);
+  --flat-card: #FFFFFF;
+  --flat-card-soft: #FFFDF0;
+  --flat-on-bg: #FFFFFF;
+  --flat-ink: #3B3328;
+  --flat-muted: #6E6254;
+  --flat-accent: #FFE87C;
+  --flat-cta: #5C9CE6;
+  --flat-cta-ink: #FFFFFF;
+  --bg: #7BB6F4;
+  --ink: #3B3328;
+  --muted: #6E6254;
+  --surface: #FFFFFF;
+  --surface-soft: #FFFDF0;
+  --accent: #FFE87C;
+  --primary: #5C9CE6;
+  --primary-ink: #FFFFFF;
+  --header-bg: #7BB6F4;
+  --header-ink: #FFFFFF;
+}
+
+html[data-theme="luna"] {
+  --flat-bg: #F6C1C9;
+  --flat-dim: #E9AEBA;
+  --flat-ghost: rgba(255, 255, 255, 0.28);
+  --flat-card: #FFFFFF;
+  --flat-card-soft: #FFF6F7;
+  --flat-on-bg: #4D383D;
+  --flat-ink: #4D383D;
+  --flat-muted: #7C6268;
+  --flat-accent: #DCF0C2;
+  --flat-cta: #94C768;
+  --flat-cta-ink: #FFFFFF;
+  --bg: #F6C1C9;
+  --ink: #4D383D;
+  --muted: #7C6268;
+  --surface: #FFFFFF;
+  --surface-soft: #FFF6F7;
+  --accent: #DCF0C2;
+  --primary: #94C768;
+  --primary-ink: #FFFFFF;
+  --header-bg: #F6C1C9;
+  --header-ink: #4D383D;
+}
+
+/* Global Typography & Even Flat Canvas */
+html, body {
+  background-color: var(--flat-bg) !important;
+  background-image: none !important;
+  color: var(--flat-ink);
+  font-family: var(--font-body) !important;
+}
+.neo-display, .font-display, h1, h2, h3 {
+  font-family: var(--font-display) !important;
+}
+
+/* Strip ALL 3D Shadows, Thick Black Borders & Paper/Washi Clutter Globally */
+html[data-theme] .neo-card,
+html[data-theme] .neo-btn,
+html[data-theme] .neo-btn-sm,
+html[data-theme] .mcq-btn,
+html[data-theme] .neo-input,
+html[data-theme] .modal-card,
+html[data-theme] .study-sheet-card,
+html[data-theme] .notebook-card,
+html[data-theme] .album-page,
+html[data-theme] .album-card,
+html[data-theme] .splash-bubble,
+html[data-theme] .sketch-cover-stamp,
+html[data-theme] #feedback,
+html[data-theme] .study-filter-trigger,
+html[data-theme] .rewards-hud-pill,
+html[data-theme] .header-close-btn,
+html[data-theme] .theme-switcher-pill {
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+html[data-theme] .neo-card,
+html[data-theme] #stage-card {
+  background-color: var(--flat-card) !important;
+  border: none !important;
+  border-radius: 26px !important;
+}
+
+html[data-theme] .neo-btn,
+html[data-theme] .neo-btn-sm,
+html[data-theme] .mcq-btn {
+  border: none !important;
+  border-radius: 18px !important;
+  transition: transform 110ms ease, opacity 120ms ease, background-color 140ms ease !important;
+}
+html[data-theme] .neo-btn:active,
+html[data-theme] .neo-btn-sm:active,
+html[data-theme] .mcq-btn:active,
+.finch-task-card:active,
+.finch-journey-card:active,
+.finch-ghost-add:active,
+.finch-white-pill:active,
+.finch-icon-btn:active,
+.finch-nav-item:active {
+  transform: scale(0.97) !important;
+  opacity: 0.92;
+}
+
+html[data-theme] .mcq-btn {
+  background-color: var(--flat-card-soft) !important;
+  color: var(--flat-ink) !important;
+}
+html[data-theme] .neo-input,
+html[data-theme] #dict-inp {
+  background-color: var(--flat-card-soft) !important;
+  color: var(--flat-ink) !important;
+  border: 1.5px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 18px !important;
+}
+html[data-theme] .lvup-header {
+  background-color: var(--flat-bg) !important;
+  background-image: none !important;
+  color: var(--flat-on-bg) !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+html[data-theme] .ios-safe-top-bar {
+  background-color: var(--flat-bg) !important;
+}
+html[data-theme] .header-close-btn,
+html[data-theme] .study-filter-trigger,
+html[data-theme] .rewards-hud-pill,
+html[data-theme] .header-kho-btn,
+html[data-theme] .header-menu-btn,
+html[data-theme] .header-add-btn {
+  background-color: var(--flat-ghost) !important;
+  color: var(--flat-on-bg) !important;
+  border: none !important;
+  border-radius: 999px !important;
+}
+html[data-theme] .header-progress-track {
+  background-color: var(--flat-dim) !important;
+  border: none !important;
+}
+html[data-theme] .header-progress-fill {
+  background-color: #FFFFFF !important;
+}
+html[data-theme="bibi"] .header-progress-fill {
+  background-color: #FFE87C !important;
+}
+html[data-theme="luna"] .header-progress-fill {
+  background-color: #FFFFFF !important;
+}
+html[data-theme] .washi-tape,
+html[data-theme] .washi-tape-mini,
+html[data-theme] .splash-sketch-sunburst,
+html[data-theme] .splash-land-ring,
+html[data-theme] .splash-bg-grid,
+html[data-theme] .splash-bg-sunburst,
+html[data-theme] .splash-geo-layer {
+  display: none !important;
+}
+
+/* ---- Flat Pastel Splash Intro (Clean, Even, Fast, Zero Clutter) ---- */
+html[data-theme] .splash-bg {
+  background-color: var(--flat-bg) !important;
+  background-image: none !important;
+  clip-path: none !important;
+  animation: none !important;
+}
+html[data-theme] .splash-bubble {
+  background-color: var(--flat-card) !important;
+  color: var(--flat-ink) !important;
+  border-radius: 22px !important;
+}
+html[data-theme] .splash-bubble::before {
+  display: none !important;
+}
+html[data-theme] .splash-bubble-tag {
+  background-color: var(--flat-accent) !important;
+  color: var(--flat-ink) !important;
+  border: none !important;
+  transform: none !important;
+}
+html[data-theme] .sketch-cover-stamp {
+  background-color: var(--flat-ghost) !important;
+  color: var(--flat-on-bg) !important;
+  border-radius: 24px !important;
+}
+html[data-theme] .sketch-start-stamp,
+html[data-theme] #btn-splash-start {
+  background-color: var(--flat-card) !important;
+  color: var(--flat-ink) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  transform: none !important;
+}
+html[data-theme] .splash-skip-hint {
+  color: var(--flat-on-bg) !important;
+  opacity: 0.78;
+}
+
+/* ---- Finch-Style Home Hub Screen ---- */
+.home-hub-screen {
+  background-color: var(--flat-bg) !important;
+  background-image: none !important;
+  color: var(--flat-on-bg);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+}
+
+.finch-top-pill,
+.finch-theme-pills,
+.finch-icon-btn,
+.finch-soft-chip,
+.finch-quote-pill {
+  background-color: var(--flat-ghost);
+  color: var(--flat-on-bg);
+  border: none;
+}
+.finch-lv-chip {
+  background-color: var(--flat-card);
+  color: var(--flat-ink);
+}
+html[data-theme="default"] .hub-th-default,
+html[data-theme="bibi"] .hub-th-bibi,
+html[data-theme="luna"] .hub-th-luna {
+  background-color: var(--flat-card) !important;
+  color: var(--flat-ink) !important;
+}
+
+.finch-hero {
+  min-height: 174px;
+}
+.finch-hero-scenery {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  overflow: hidden;
+}
+.finch-mascot-btn {
+  animation: nbAvatarFloat 3.4s ease-in-out infinite;
+}
+.finch-mascot-btn.is-hopped {
+  animation: nbAvatarHop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+/* Journey / Progress Tonal Card (1 shade deeper than bg) */
+.finch-journey-card,
+.finch-highlight-card {
+  background-color: var(--flat-dim);
+  color: var(--flat-on-bg);
+  border: none;
+  border-radius: 24px;
+}
+.finch-track-icon {
+  background-color: var(--flat-ghost);
+  color: var(--flat-on-bg);
+}
+.finch-dotted-track {
+  background-color: rgba(255, 255, 255, 0.22);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 2px, transparent 2px);
+  background-size: 12px 12px;
+  background-position: left center;
+}
+.finch-dotted-fill {
+  background-color: #FFFFFF;
+}
+html[data-theme="bibi"] .finch-dotted-fill {
+  background-color: #FFE87C;
+}
+
+/* Main Task / CTA White Card */
+.finch-task-card {
+  background-color: var(--flat-card);
+  color: var(--flat-ink);
+  border: none;
+  border-radius: 22px;
+}
+.finch-task-iconbox {
+  background-color: var(--flat-accent);
+}
+.finch-xp-tag {
+  background-color: var(--flat-accent);
+  color: var(--flat-ink);
+}
+.finch-go-circle {
+  background-color: var(--flat-cta);
+  color: var(--flat-cta-ink);
+}
+
+/* White Pill Button inside Tonal Cards */
+.finch-white-pill {
+  background-color: var(--flat-card);
+  color: var(--flat-ink);
+  border: none;
+}
+
+/* Subtle Hidden Secondary Action Bar ("+ Nạp từ mới") */
+.finch-ghost-add {
+  background-color: var(--flat-ghost);
+  color: var(--flat-on-bg);
+  border: none;
+}
+
+/* Minimal Flat Bottom Navigation Bar */
+.finch-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  background-color: var(--flat-card);
+  color: var(--flat-muted);
+  border-radius: 24px 24px 0 0;
+  padding: 8px 10px max(10px, env(safe-area-inset-bottom, 0px));
+}
+.finch-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: none;
+  background: transparent;
+  color: var(--flat-muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.finch-nav-item.is-active {
+  background-color: var(--flat-accent);
+  color: var(--flat-ink);
+}
+
+/* Bottom Sheet, Modals & Feedback Drawer — Flat & Soft */
+.study-sheet-card,
+html[data-theme] .modal-card {
+  background-color: var(--flat-card) !important;
+  color: var(--flat-ink) !important;
+  border: none !important;
+  border-radius: 28px 28px 0 0 !important;
+}
+@media (min-width: 640px) {
+  .study-sheet-card,
+  html[data-theme] .modal-card {
+    border-radius: 28px !important;
+  }
+}
+.sheet-q-btn,
+.sheet-mod-chip {
+  border: none !important;
+  border-radius: 16px !important;
+  background-color: var(--flat-card-soft) !important;
+  color: var(--flat-ink) !important;
+  box-shadow: none !important;
+}
+.sheet-q-btn.is-active,
+.sheet-mod-chip.is-active {
+  background-color: var(--flat-cta) !important;
+  color: var(--flat-cta-ink) !important;
+}
+html[data-theme] .hub-primary-cta {
+  background-color: var(--flat-cta) !important;
+  color: var(--flat-cta-ink) !important;
+  border: none !important;
+  border-radius: 999px !important;
+}
+html[data-theme] #feedback {
+  border: none !important;
+  border-radius: 24px 24px 0 0 !important;
+}
+html[data-theme] #feedback.fb-is-ok {
+  background-color: var(--flat-accent) !important;
+  color: var(--flat-ink) !important;
+}
+html[data-theme] #feedback.fb-is-wrong {
+  background-color: #FFE8E8 !important;
+  color: #8B2626 !important;
+}

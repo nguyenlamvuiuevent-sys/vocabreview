@@ -1096,7 +1096,13 @@ function renderHomeHubUI() {
   const dueCount = getDueWords(vocab, 'ALL', 'ALL', 'ALL').length;
 
   const miniLogo = document.getElementById('hub-mini-logo');
-  if (miniLogo) miniLogo.innerHTML = renderBrandIconSvg(theme, 32);
+  if (miniLogo) miniLogo.innerHTML = renderBrandIconSvg(theme, 24);
+
+  const taskIcon = document.getElementById('hub-task-icon');
+  if (taskIcon) taskIcon.innerHTML = renderBrandIconSvg(theme, 32);
+
+  const hlArt = document.getElementById('hub-highlight-art');
+  if (hlArt) hlArt.innerHTML = renderBrandIconSvg(theme, 52);
 
   const mascotSlot = document.getElementById('hub-mascot-slot');
   if (mascotSlot) {
@@ -1113,21 +1119,30 @@ function renderHomeHubUI() {
   if (quoteEl) quoteEl.textContent = pickMascotLine('ready', { blendLateNight: false });
 
   const streakEl = document.getElementById('hub-streak-count');
-  if (streakEl) streakEl.textContent = `${streak} ngày liên tiếp`;
+  if (streakEl) streakEl.textContent = `${streak} ngày`;
 
   const goalTxt = document.getElementById('hub-daily-goal-txt');
-  if (goalTxt) goalTxt.textContent = `${dailyDone} / ${goalTarget} câu (${dailyPct}%)`;
+  if (goalTxt) goalTxt.textContent = `${dailyDone} / ${goalTarget} câu hôm nay`;
   const goalFill = document.getElementById('hub-daily-goal-fill');
   if (goalFill) goalFill.style.transform = `scaleX(${dailyPct / 100})`;
   const dueHint = document.getElementById('hub-due-hint');
   if (dueHint) dueHint.textContent = `${dueCount} từ cần ôn hôm nay`;
   const xpHint = document.getElementById('hub-xp-hint');
-  if (xpHint) xpHint.textContent = `${totalPoints} XP tích lũy`;
+  if (xpHint) xpHint.textContent = `${totalPoints} XP`;
   const weakCount = getWeakWords(vocab, 'ALL', 'ALL', 'ALL').length;
   const hubTodayCnt = document.getElementById('hub-today-cnt');
   if (hubTodayCnt) hubTodayCnt.textContent = String(dueCount);
   const hubWeakCnt = document.getElementById('hub-weak-cnt');
   if (hubWeakCnt) hubWeakCnt.textContent = String(weakCount);
+
+  const startLbl = document.getElementById('hub-start-label');
+  const startSub = document.getElementById('hub-start-sub');
+  if (startLbl) startLbl.textContent = totalCount === 0 ? 'Nạp từ mới để học' : 'Bắt đầu học';
+  if (startSub) {
+    startSub.textContent = totalCount === 0
+      ? 'Kho từ đang trống — chạm để thêm từ'
+      : (dueCount > 0 ? `${dueCount} từ cần ôn hôm nay · 9 dạng bài` : `${learnedCount}/${totalCount} từ đã nhớ · Ôn luyện ngay`);
+  }
 
   // Per-Theme Subtle Postcard Corner Doodles
   const doodlesEl = document.getElementById('hub-theme-doodles');
@@ -1186,13 +1201,6 @@ function renderHomeHubUI() {
         <div class="text-[10.5px] font-bold opacity-75 tabular-nums">${b.sub}</div>
       </button>
     `).join('');
-  }
-
-  // Update primary CTA label cleanly when vocab is empty (0 words)
-  const startBtn = document.getElementById('btn-hub-start');
-  if (startBtn) {
-    const lbl = startBtn.querySelector('span');
-    if (lbl) lbl.textContent = totalCount === 0 ? '+ Nạp từ mới để học' : 'Bắt đầu học';
   }
 }
 
@@ -1289,7 +1297,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   const isDefault = safeTheme === 'default';
   const appName = isLuna ? 'Kitty Luna' : (isDefault ? 'LVUP!' : 'Teacher BiBi');
   const splashSub = isLuna ? 'Kitty Luna' : (isDefault ? "Lam Vu's English Lab" : 'Teacher BiBi');
-  const themeColor = isLuna ? '#FFF5F5' : (isDefault ? '#E6F1FA' : '#FFF789');
+  const themeColor = isLuna ? '#F6C1C9' : (isDefault ? '#7AB556' : '#7BB6F4');
   document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 
@@ -4239,7 +4247,14 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'open-drawer') openDrawer(false);
     else if (action === 'open-settings') openSettingsDrawer();
     else if (action === 'replay-intro') playSplashIntro(true);
-    else if (action === 'exit-to-home') exitToHomeHub();
+    else if (action === 'hub-nav-home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      sfxPop();
+    } else if (action === 'cycle-theme') {
+      const order = ['default', 'bibi', 'luna'];
+      const cur = order.indexOf(rewards.selectedTheme || 'bibi');
+      applyKidsTheme(order[(cur + 1) % order.length], true);
+    } else if (action === 'exit-to-home') exitToHomeHub();
     else if (action === 'hub-start-study') {
       queueMode = 'ALL';
       updateQueuePills();
@@ -4703,7 +4718,7 @@ function initVisualViewportKeyboardHandler() {
   window.addEventListener('resize', () => syncKeyboardLayout(false));
 }
 
-// ---- Boot Sequence (Wrapped in try/catch/finally so Splash Intro can NEVER hang) ----
+// ---- Boot Sequence (Always Opens Home Hub After Splash Intro · Wrapped in try/catch) ----
 try {
   bindStaticAndDelegatedEvents();
   initKeyboardShortcuts();
@@ -4715,14 +4730,11 @@ try {
   initSmartAudioDelegation();
   initMobileStudyGestures();
   loadState();
-  if (!vocab.length) {
-    // Empty vocab -> land cleanly on Home Hub instead of rendering an empty NGHE & CHỌN quiz card
-    document.body.classList.remove('is-study-active', 'home-drawer-open');
-    document.body.classList.add('is-home-hub');
-    renderHomeHubUI();
-  } else if (!tryRestoreActiveSession()) {
-    startSession(null, true);
-  }
+
+  // ALWAYS land cleanly on Home Hub (Welcome Screen) after Splash Intro — never auto-jump into quiz
+  document.body.classList.remove('is-study-active', 'home-drawer-open', 'kb-active');
+  document.body.classList.add('is-home-hub');
+  renderHomeHubUI();
   playSplashIntro(false);
 } catch (bootErr) {
   console.error('[LVUP Boot Recovery]', bootErr);
