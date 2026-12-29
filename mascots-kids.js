@@ -147,7 +147,7 @@ export const PAIMON_LINES = {
     'Á! Paimon buồn ngủ quá… Rio học 5 từ đánh thức Paimon mau lên!'
   ],
   trophy: [
-    'Waaa! Quá đỉnh luôn Rio ơi! Thưởng cả nải chuối với hoa xinh nè!',
+    'Waaa! Quá đỉnh luôn Rio ơi! Thưởng cả nải chuối với chiếc mũ đỏ siêu ngầu nè!',
     'Á! Hay quá xá! Paimon hết khóc rồi, Rio vô địch muôn năm!'
   ],
   crying: [
@@ -523,22 +523,20 @@ export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 
 
         <!-- Cute Blue Monkey Head + Cream Face Mask -->
         <circle cx="68" cy="57" r="32" fill="#4BA3FF" stroke="${ink}" stroke-width="2.8" />
-        <!-- Cheeky head tuft -->
-        <path d="M62 26 C60 17, 68 16, 70 25 C73 17, 81 20, 76 27" fill="#86C5FF" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
         <!-- Cream heart-shaped monkey face -->
         <path d="M43 56 C43 42, 60 39, 68 48 C76 39, 93 42, 93 56 C95 72, 84 82, 68 82 C52 82, 41 72, 43 56 Z" fill="#FFFDF5" />
 
-        <!-- Pink Hibiscus Flower on Ear when Celebrating (Combo / Trophy) -->
-        ${isCelebrate ? `
-          <g transform="translate(93, 30) rotate(12)">
-            <circle cx="0" cy="-6" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
-            <circle cx="6" cy="-1" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
-            <circle cx="4" cy="6" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
-            <circle cx="-4" cy="6" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
-            <circle cx="-6" cy="-1" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
-            <circle cx="0" cy="1" r="3.4" fill="#FFA62B" />
-          </g>
-        ` : ''}
+        <!-- Sporty Tilted Red Baseball Cap (Playful Boy Monkey Accessory) -->
+        <g transform="translate(68, 30) rotate(-10)">
+          <!-- Cap Dome -->
+          <path d="M-24 6 C-24 -12, 24 -12, 24 6 Z" fill="#E63946" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" />
+          <!-- Top Cap Button -->
+          <circle cx="0" cy="-9" r="3.2" fill="#B91C1C" stroke="${ink}" stroke-width="1.8" />
+          <!-- Cute White Sporty Badge Dot on Front -->
+          <circle cx="-4" cy="-1" r="3.4" fill="#FFFDF5" />
+          <!-- Cap Brim (Visor tilted to the right) -->
+          <path d="M-24 5 C-8 2, 16 1, 34 6 C32 12, 14 11, -22 9 Z" fill="#B91C1C" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" />
+        </g>
 
         <!-- Expressions: Eyes + Blush + Mouth -->
         <ellipse cx="49" cy="65" rx="5.5" ry="3" fill="#FFA62B" opacity="0.45" />
@@ -594,11 +592,16 @@ export function renderBrandIconSvg(theme = 'bibi', size = 36) {
       <rect x="3" y="3" width="58" height="58" rx="18" fill="#EE964B" stroke="${ink}" stroke-width="3.2" />
       <circle cx="15" cy="32" r="7.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.4" />
       <circle cx="49" cy="32" r="7.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.4" />
-      <circle cx="32" cy="34" r="18" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" />
-      <path d="M19 34 C19 25, 28 24, 32 29 C36 24, 45 25, 45 34 C45 43, 39 48, 32 48 C25 48, 19 43, 19 34 Z" fill="#FFFDF5" />
-      <circle cx="26" cy="34" r="2.8" fill="${ink}" />
-      <circle cx="38" cy="34" r="2.8" fill="${ink}" />
-      <path d="M27 40 Q32 45 37 40" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" />
+      <circle cx="32" cy="36" r="17" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" />
+      <path d="M20 36 C20 27, 28 26, 32 31 C36 26, 44 27, 44 36 C44 44, 39 49, 32 49 C25 49, 20 44, 20 36 Z" fill="#FFFDF5" />
+      <!-- Sporty Red Cap on Mini Avatar -->
+      <g transform="translate(32, 21) rotate(-9)">
+        <path d="M-14 4 C-14 -7, 14 -7, 14 4 Z" fill="#E63946" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M-14 3 C-4 1, 10 1, 20 4 C19 8, 8 7, -13 6 Z" fill="#B91C1C" stroke="${ink}" stroke-width="2" stroke-linejoin="round" />
+      </g>
+      <circle cx="26" cy="36" r="2.8" fill="${ink}" />
+      <circle cx="38" cy="36" r="2.8" fill="${ink}" />
+      <path d="M27 42 Q32 47 37 42" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" />
     </svg>`;
   }
 

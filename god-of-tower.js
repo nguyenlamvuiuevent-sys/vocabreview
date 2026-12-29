@@ -1626,12 +1626,23 @@ function drawMiniMascotHead(c, palette, scale = 1) {
     c.fillStyle = '#4BA3FF';
     c.beginPath(); c.arc(-10, 2, 4.5, 0, Math.PI * 2); c.arc(10, 2, 4.5, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.arc(0, 4, 11, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#2E5AA7'; c.lineWidth = 1.6; c.stroke();
+    c.strokeStyle = '#083D77'; c.lineWidth = 1.6; c.stroke();
     c.fillStyle = '#FFFDF5';
     c.beginPath(); c.arc(0, 5.5, 7.5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#2E5AA7';
+    // Sporty tilted red baseball cap
+    c.save();
+    c.translate(0, -5);
+    c.rotate(-0.16);
+    c.fillStyle = '#E63946';
+    c.beginPath(); c.arc(0, 2, 8.5, Math.PI, 0, false); c.closePath(); c.fill();
+    c.strokeStyle = '#083D77'; c.lineWidth = 1.4; c.stroke();
+    c.fillStyle = '#B91C1C';
+    c.beginPath(); c.ellipse(4, 2.5, 8.5, 2.4, 0.08, 0, Math.PI * 2); c.fill();
+    c.stroke();
+    c.restore();
+    c.fillStyle = '#083D77';
     c.beginPath(); c.arc(-3.5, 4, 1.7, 0, Math.PI * 2); c.arc(3.5, 4, 1.7, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#2E5AA7'; c.lineWidth = 1.5;
+    c.strokeStyle = '#083D77'; c.lineWidth = 1.5;
     c.beginPath(); c.arc(0, 6.5, 3, 0.2, Math.PI - 0.2); c.stroke();
   } else {
     c.fillStyle = '#FFE869';
