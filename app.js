@@ -1404,15 +1404,16 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   document.title = `4Lingo — ${appName}`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 
+  const appIconHtml = '<img src="/icon-192.png?v=4lingo" alt="4Lingo" class="w-full h-full rounded-[10px] object-cover" />';
   const brandLogo = document.getElementById('brand-logo-slot');
-  if (brandLogo) brandLogo.innerHTML = renderBrandIconSvg(safeTheme, 36);
+  if (brandLogo) brandLogo.innerHTML = appIconHtml;
   const nbAvatar = document.getElementById('nb-mascot-avatar');
   if (nbAvatar) nbAvatar.innerHTML = renderBrandIconSvg(safeTheme, 34);
   const brandTitle = document.getElementById('brand-title');
   if (brandTitle) brandTitle.textContent = appName;
 
   const splashLogo = document.getElementById('splash-brand-logo');
-  if (splashLogo) splashLogo.innerHTML = renderBrandIconSvg(safeTheme, 40);
+  if (splashLogo) splashLogo.innerHTML = appIconHtml;
   const splashTitle = document.getElementById('splash-brand-title');
   if (splashTitle) {
     splashTitle.setAttribute('aria-label', '4Lingo');

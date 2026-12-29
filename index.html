@@ -10,8 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta id="meta-theme-color" name="theme-color" content="#FFF789" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/favicon.png?v=4lingo" />
+  <link rel="shortcut icon" type="image/png" href="/favicon.png?v=4lingo" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4lingo" />
   <title>4Lingo — English Review</title>
   <script>
     document.documentElement.classList.add('splash-pending');
@@ -374,6 +375,9 @@
 
       <!-- Hidden badges container kept for quick sync -->
       <div id="hub-badges-grid" class="hidden"></div>
+
+      <!-- Subtle Home Footer Credit -->
+      <p class="app-credit-tiny pt-1 pb-1" aria-hidden="true">© Lam Vu</p>
     </div>
 
     <!-- 7. MINIMAL FLAT BOTTOM NAVIGATION BAR (Bilingual EN / VI) -->
@@ -807,6 +811,7 @@
   <!-- Minimal Footer -->
   <footer class="no-print kid-hide max-w-4xl w-full mx-auto text-center micro-label text-[#525252] py-1">
     4Lingo · <span id="ft-name" class="text-[#131313] font-bold">RIO</span>
+    <span class="app-credit-tiny block mt-0.5">© Lam Vu</span>
   </footer>
 
   <!-- COZY GAME-STYLE SETTINGS MENU (#settings-drawer, opened via ⚙) -->
@@ -984,6 +989,8 @@
           Lưu hồ sơ
         </button>
       </div>
+
+      <p class="app-credit-tiny pt-1 pb-3" aria-hidden="true">© Lam Vu</p>
     </div>
   </div>
 
@@ -1454,8 +1461,9 @@
         <!-- 4. Mascot Praise Box -->
         <p id="pb-praise-txt" class="pb-praise">"Chứng nhận Bối chăm ngoan và giỏi giang lắm nha!"</p>
 
-        <!-- 5. Ultra-Clean Footer (No Duplicate Date) -->
+        <!-- 5. Ultra-Clean Footer (No Duplicate Date) + Tiny Credit -->
         <footer id="pb-footer-txt" class="pb-footer">4Lingo <span class="pb-dot">•</span> Chụp màn hình hoặc bấm Lưu ảnh nha!</footer>
+        <p class="app-credit-tiny pb-credit-line" aria-hidden="true">© Lam Vu • 4Lingo</p>
       </article>
 
       <!-- External Action Bar (Outside Card — Never Clutters Screenshot/PNG) -->

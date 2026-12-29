@@ -1,5 +1,5 @@
-// Minimalist Network-First Service Worker for LVUP! Standalone PWA
-const CACHE_NAME = 'lvup-pwa-v1';
+// Minimalist Network-First Service Worker for 4Lingo Standalone PWA
+const CACHE_NAME = '4lingo-pwa-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -14,7 +14,8 @@ const CORE_ASSETS = [
   '/mascots-kids.js',
   '/fireworks.js',
   '/manifest.json',
-  '/favicon.svg',
+  '/favicon.png',
+  '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png'
 ];

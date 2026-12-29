@@ -508,11 +508,14 @@ async function renderCertificateCanvasBlob(data) {
     c.fillText(ln, W / 2, startY + idx * 46);
   });
 
-  // 6. Clean Footer (no duplicate date!)
+  // 6. Clean Footer (no duplicate date!) + Tiny Credit
   c.fillStyle = m.ink;
   c.globalAlpha = 0.62;
-  c.font = '600 24px "Be Vietnam Pro", "Quicksand", sans-serif';
-  c.fillText('4Lingo • Chụp màn hình hoặc bấm Lưu ảnh nha!', W / 2, H - 82);
+  c.font = '600 23px "Be Vietnam Pro", "Quicksand", sans-serif';
+  c.fillText('4Lingo • Chụp màn hình hoặc bấm Lưu ảnh nha!', W / 2, H - 92);
+  c.globalAlpha = 0.45;
+  c.font = '500 18px "Be Vietnam Pro", "Quicksand", sans-serif';
+  c.fillText('© Lam Vu • 4Lingo', W / 2, H - 58);
   c.globalAlpha = 1;
 
   return new Promise(resolve => {

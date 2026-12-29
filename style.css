@@ -6232,6 +6232,21 @@ button,
   text-align: center;
   line-height: 1.38;
 }
+.app-credit-tiny {
+  font-family: 'Be Vietnam Pro', 'Quicksand', sans-serif;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  opacity: 0.45;
+  text-align: center;
+  line-height: 1.35;
+  pointer-events: none;
+  user-select: none;
+  margin: 0;
+}
+.pb-credit-line {
+  margin-top: -6px;
+}
 .pb-actions {
   width: min(92vw, 390px);
   display: grid;
