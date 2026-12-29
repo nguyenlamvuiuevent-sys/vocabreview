@@ -19,9 +19,21 @@
       const rw = JSON.parse(localStorage.getItem('lvup_rewards_v1') || 'null');
       const th = rw && ['default', 'bibi', 'luna'].includes(rw.selectedTheme) ? rw.selectedTheme : 'bibi';
       document.documentElement.setAttribute('data-theme', th);
-      const col = th === 'luna' ? '#FCE8E7' : (th === 'default' ? '#E6F1FA' : '#FFF789');
+      const col = th === 'luna' ? '#FFF5F5' : (th === 'default' ? '#E6F1FA' : '#FFF789');
       document.getElementById('meta-theme-color')?.setAttribute('content', col);
     } catch (_) {}
+    // Hard inline failsafe: never trap user on Splash Intro if boot script stalls
+    setTimeout(function () {
+      if (document.documentElement.classList.contains('splash-pending')) {
+        document.documentElement.classList.remove('splash-pending');
+        var s = document.getElementById('splash-intro');
+        if (s) {
+          s.classList.add('is-hidden');
+          s.style.display = 'none';
+          s.style.pointerEvents = 'none';
+        }
+      }
+    }, 4200);
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

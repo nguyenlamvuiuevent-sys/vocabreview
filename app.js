@@ -507,8 +507,10 @@ function runAppStaggerReveal() {
 }
 
 function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
-  clearSplashTimers();
-  if (stopAudio) stopSplashAudio();
+  try {
+    clearSplashTimers();
+    if (stopAudio) stopSplashAudio();
+  } catch (_) {}
   splashActive = false;
   document.documentElement.classList.remove('splash-pending');
 
@@ -518,31 +520,44 @@ function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
   const confLayer = document.getElementById('splash-confetti-layer');
   const dock = document.getElementById('global-mascot-dock');
 
-  if (dock) {
-    dock.style.opacity = '';
-    dock.style.pointerEvents = '';
+  try {
+    if (dock) {
+      dock.style.opacity = '';
+      dock.style.pointerEvents = '';
+    }
+    if (frogWrap) {
+      frogWrap.style.transform = '';
+      frogWrap.style.opacity = '';
+      frogWrap.style.willChange = 'auto';
+    }
+    if (frogSlot) frogSlot.innerHTML = '';
+    if (confLayer) confLayer.innerHTML = '';
+  } finally {
+    if (overlay) {
+      overlay.classList.remove(...SPLASH_STAGE_CLASSES);
+      overlay.classList.add('is-hidden');
+      overlay.style.display = 'none';
+      overlay.style.pointerEvents = 'none';
+    }
   }
-  if (frogWrap) {
-    frogWrap.style.transform = '';
-    frogWrap.style.opacity = '';
-    frogWrap.style.willChange = 'auto';
-  }
-  if (overlay) {
-    overlay.classList.remove(...SPLASH_STAGE_CLASSES);
-    overlay.classList.add('is-hidden');
-  }
-  if (frogSlot) frogSlot.innerHTML = '';
-  if (confLayer) confLayer.innerHTML = '';
 
-  mascotGreetBounce();
-  if (isMobileMascotDocked()) {
-    showMascotBubble(pickMascotLine('start', { blendLateNight: true }), 4200);
-  }
-  if (triggerReveal) runAppStaggerReveal();
+  try {
+    mascotGreetBounce();
+    if (isMobileMascotDocked()) {
+      showMascotBubble(pickMascotLine('start', { blendLateNight: true }), 4200);
+    }
+    if (triggerReveal) runAppStaggerReveal();
+  } catch (_) {}
 }
 
 function skipSplashIntro() {
-  if (!splashActive) return;
+  if (!splashActive) {
+    const overlay = document.getElementById('splash-intro');
+    if (overlay && !overlay.classList.contains('is-hidden')) {
+      finishSplashOverlay(false, true);
+    }
+    return;
+  }
   finishSplashOverlay(true, true);
 }
 
@@ -558,168 +573,183 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     return;
   }
 
-  // Runs on EVERY load/reload, Logo Replay, and Theme Switch (zero reload, preserves all state!)
-  clearAutoSpeakTimer();
-  clearSplashTimers();
-  stopSplashAudio();
-  hideMascotBubble();
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
-  splashActive = true;
-
-  // Attempt instant AudioContext resume (synchronously unlock hardware audio on Replay/Switch click)
-  if (isReplay) unlockAudio();
-  else ensureAudioCtx();
-
-  // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP reads exact pixel destination
-  if (dock) {
-    dock.style.opacity = '0';
-    dock.style.pointerEvents = 'none';
-  }
-
-  overlay.classList.remove('is-hidden', ...SPLASH_STAGE_CLASSES);
-  document.documentElement.classList.remove('splash-pending');
-  frogWrap.style.transform = '';
-  frogWrap.style.opacity = '';
-  frogWrap.style.willChange = 'transform, opacity';
-  if (confLayer) confLayer.innerHTML = '';
-
-  const theme = rewards.selectedTheme || 'bibi';
-  const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
-  const bubbleTag = document.getElementById('splash-bubble-tag');
-  if (bubbleTag) {
-    bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : 'LVUP! GO!';
-  }
-
-  frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');
-  if (bubbleTxt) {
-    bubbleTxt.textContent = welcomeLine;
-  }
-
-  // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
-  splashKeyHandler = e => {
-    if (!splashActive) return;
-    if (e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      skipSplashIntro();
+  try {
+    // Runs on EVERY load/reload, Logo Replay, and Theme Switch (zero reload, preserves all state!)
+    clearAutoSpeakTimer();
+    clearSplashTimers();
+    stopSplashAudio();
+    hideMascotBubble();
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
     }
-  };
-  window.addEventListener('keydown', splashKeyHandler, true);
+    splashActive = true;
 
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) {
-    const svg = frogSlot.querySelector('.frog-svg');
-    if (svg) svg.setAttribute('data-state', 'ready');
-    overlay.classList.add('is-b4');
+    // Attempt instant AudioContext resume (synchronously unlock hardware audio on Replay/Switch click)
+    if (isReplay) unlockAudio();
+    else ensureAudioCtx();
+
+    // Keep #global-mascot-dock in layout (opacity:0, NOT display:none) so FLIP reads exact pixel destination
+    if (dock) {
+      dock.style.opacity = '0';
+      dock.style.pointerEvents = 'none';
+    }
+
+    overlay.style.display = '';
+    overlay.style.pointerEvents = '';
+    overlay.classList.remove('is-hidden', ...SPLASH_STAGE_CLASSES);
+    document.documentElement.classList.remove('splash-pending');
+    frogWrap.style.transform = '';
+    frogWrap.style.opacity = '';
+    frogWrap.style.willChange = 'transform, opacity';
+    if (confLayer) confLayer.innerHTML = '';
+
+    const theme = rewards.selectedTheme || 'bibi';
+    const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
+    const bubbleTag = document.getElementById('splash-bubble-tag');
+    if (bubbleTag) {
+      bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : 'LVUP! GO!';
+    }
+
+    frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');
+    if (bubbleTxt) {
+      bubbleTxt.textContent = welcomeLine;
+    }
+
+    // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
+    splashKeyHandler = e => {
+      if (!splashActive) return;
+      if (e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        skipSplashIntro();
+      }
+    };
+    window.addEventListener('keydown', splashKeyHandler, true);
+
+    // Hard failsafe timer: Splash Intro can NEVER stay stuck on screen even if an animation/audio error occurs
+    const maxSafeMs = quickThemeSwitch ? 2900 : 3600;
+    splashTimers.push(setTimeout(() => {
+      if (splashActive || (overlay && !overlay.classList.contains('is-hidden'))) {
+        finishSplashOverlay(false, false);
+      }
+    }, maxSafeMs));
+
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      const svg = frogSlot.querySelector('.frog-svg');
+      if (svg) svg.setAttribute('data-state', 'ready');
+      overlay.classList.add('is-b4');
+      splashTimers.push(setTimeout(() => {
+        if (!splashActive) return;
+        overlay.classList.add('is-fading');
+      }, 320));
+      splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 520));
+      return;
+    }
+
+    // Smooth 5-Step Choreographed Hand-Drawn Sequence (~2.85s full / ~2.35s zero-reload theme switch)
+    const tBeat2  = quickThemeSwitch ? 240 : 400;
+    const tLand   = quickThemeSwitch ? 560 : 780;
+    const tBubble = tLand + 150;
+    const tBeat3  = quickThemeSwitch ? 760 : 980;
+    const tBeat4  = quickThemeSwitch ? 1280 : 1580;
+    const tExit   = quickThemeSwitch ? 2050 : 2650;
+    const tDone   = quickThemeSwitch ? 2420 : 3020;
+
+    // STEP 1 (0ms): Circular Ink-Reveal + Rotating Hand-Drawn Sunburst Doodles
+    void overlay.offsetWidth;
+    overlay.classList.add('is-b1');
+    if (!quickThemeSwitch) playSplashCue1();
+
+    // STEP 2: Fluid Bottom-to-Center Mascot Leap (Squash & Stretch)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
-      overlay.classList.add('is-fading');
-    }, 320));
-    splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 520));
-    return;
-  }
+      overlay.classList.add('is-b2');
+      playSplashCue2();
+    }, tBeat2));
 
-  // Smooth 5-Step Choreographed Hand-Drawn Sequence (~2.85s full / ~2.35s zero-reload theme switch)
-  const tBeat2  = quickThemeSwitch ? 240 : 400;
-  const tLand   = quickThemeSwitch ? 560 : 780;
-  const tBubble = tLand + 150; // Speech bubble pops in 0.15s AFTER mascot lands stably
-  const tBeat3  = quickThemeSwitch ? 760 : 980;
-  const tBeat4  = quickThemeSwitch ? 1280 : 1580;
-  const tExit   = quickThemeSwitch ? 2050 : 2650;
-  const tDone   = quickThemeSwitch ? 2420 : 3020;
-
-  // STEP 1 (0ms): Circular Ink-Reveal + Rotating Hand-Drawn Sunburst Doodles
-  void overlay.offsetWidth;
-  overlay.classList.add('is-b1');
-  if (!quickThemeSwitch) playSplashCue1();
-
-  // STEP 2: Fluid Bottom-to-Center Mascot Leap (Squash & Stretch)
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.add('is-b2');
-    playSplashCue2();
-  }, tBeat2));
-
-  // STEP 3A (Landing): Ink Shockwave Dust Ring + Outer-Ring Confetti
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.add('is-landed');
-    launchSplashConfetti(theme, theme === 'luna');
-    if (!quickThemeSwitch) playSplashCue3();
-  }, tLand));
-
-  // STEP 3B (+0.15s after landing): Speech Bubble Pops In Cleanly Above Mascot
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.add('is-b3-bubble');
-    sfxPop();
-  }, tBubble));
-
-  // STEP 3C: Character-Specific Signature Greeting + Warm Cozy Marimba & Intro Voice
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.add('is-b3');
-    if (theme === 'default') {
-      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'wink');
-    } else if (theme === 'bibi') {
-      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'happy');
-    } else {
-      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'wink');
-    }
-    const svg = frogSlot.querySelector('.frog-svg');
-    if (svg) triggerMascotLipSync(svg, 5, 110);
-    playSplashJingle3Track();
-    playIntroVoiceGreeting(theme, isReplay || quickThemeSwitch);
-    if (quickThemeSwitch) {
-      launchFireworks({ theme, intensity: 'mini' });
-    }
-  }, tBeat3));
-
-  // STEP 4: LVUP! Card + Washi Tape + Staggered Kinetic Letters + Squiggle Underline + BẮT ĐẦU
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.add('is-b4');
-    sfxPop();
-  }, tBeat4));
-
-  // EXIT TRANSITION: Smooth FLIP Glide into Profile Card Avatar (mobile) or Global Mascot Dock (desktop)
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    overlay.classList.add('is-b5');
-    playSplashCue5();
-    const rafId = requestAnimationFrame(() => {
+    // STEP 3A (Landing): Ink Shockwave Dust Ring + Outer-Ring Confetti
+    splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
-      const dstBtn = document.getElementById('global-mascot-btn');
-      const dstAvatar = document.getElementById('nb-profile-avatar');
-      const dstEl = (dstBtn && dstBtn.getBoundingClientRect().width > 0) ? dstBtn : dstAvatar;
-      const srcRect = frogWrap.getBoundingClientRect();
-      const dstRect = dstEl ? dstEl.getBoundingClientRect() : null;
+      overlay.classList.add('is-landed');
+      launchSplashConfetti(theme, theme === 'luna');
+      if (!quickThemeSwitch) playSplashCue3();
+    }, tLand));
 
-      overlay.classList.add('is-fading', 'is-flipping');
+    // STEP 3B (+0.15s after landing): Speech Bubble Pops In Cleanly Above Mascot
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-b3-bubble');
+      sfxPop();
+    }, tBubble));
 
-      if (dstRect && dstRect.width > 0 && srcRect.width > 0) {
-        const dx = (dstRect.left + dstRect.width * 0.5) - (srcRect.left + srcRect.width * 0.5);
-        const dy = (dstRect.top + dstRect.height * 0.5) - (srcRect.top + srcRect.height * 0.5);
-        const scale = Math.max(0.24, Math.min(1.12, dstRect.width / srcRect.width));
-        void frogWrap.getBoundingClientRect();
-        frogWrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    // STEP 3C: Character-Specific Signature Greeting + Warm Cozy Marimba & Intro Voice
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-b3');
+      if (theme === 'default') {
+        frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'wink');
+      } else if (theme === 'bibi') {
+        frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'happy');
       } else {
-        frogWrap.style.transform = 'translate3d(38vw, 38vh, 0) scale(0.45)';
-        frogWrap.style.opacity = '0';
+        frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'wink');
       }
-      runAppStaggerReveal();
-    });
-    splashRafIds.push(rafId);
-  }, tExit));
+      const svg = frogSlot.querySelector('.frog-svg');
+      if (svg) triggerMascotLipSync(svg, 5, 110);
+      playSplashJingle3Track();
+      playIntroVoiceGreeting(theme, isReplay || quickThemeSwitch);
+      if (quickThemeSwitch) {
+        launchFireworks({ theme, intensity: 'mini' });
+      }
+    }, tBeat3));
 
-  // Clean unmount & handoff
-  splashTimers.push(setTimeout(() => {
-    if (!splashActive) return;
-    finishSplashOverlay(false, false);
-  }, tDone));
+    // STEP 4: LVUP! Card + Washi Tape + Staggered Kinetic Letters + Squiggle Underline + BẮT ĐẦU
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-b4');
+      sfxPop();
+    }, tBeat4));
+
+    // EXIT TRANSITION: Smooth FLIP Glide into Profile Card Avatar (mobile) or Global Mascot Dock (desktop)
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-b5');
+      playSplashCue5();
+      const rafId = requestAnimationFrame(() => {
+        if (!splashActive) return;
+        const dstBtn = document.getElementById('global-mascot-btn');
+        const dstAvatar = document.getElementById('nb-mascot-avatar');
+        const dstEl = (dstBtn && dstBtn.getBoundingClientRect().width > 0) ? dstBtn : dstAvatar;
+        const srcRect = frogWrap.getBoundingClientRect();
+        const dstRect = dstEl ? dstEl.getBoundingClientRect() : null;
+
+        overlay.classList.add('is-fading', 'is-flipping');
+
+        if (dstRect && dstRect.width > 0 && srcRect.width > 0) {
+          const dx = (dstRect.left + dstRect.width * 0.5) - (srcRect.left + srcRect.width * 0.5);
+          const dy = (dstRect.top + dstRect.height * 0.5) - (srcRect.top + srcRect.height * 0.5);
+          const scale = Math.max(0.24, Math.min(1.12, dstRect.width / srcRect.width));
+          void frogWrap.getBoundingClientRect();
+          frogWrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        } else {
+          frogWrap.style.transform = 'translate3d(38vw, 38vh, 0) scale(0.45)';
+          frogWrap.style.opacity = '0';
+        }
+        runAppStaggerReveal();
+      });
+      splashRafIds.push(rafId);
+    }, tExit));
+
+    // Clean unmount & handoff
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      finishSplashOverlay(false, false);
+    }, tDone));
+  } catch (err) {
+    console.error('[LVUP Splash Fallback]', err);
+    finishSplashOverlay(false, true);
+  }
 }
 
 // ---- Queue Pills, Settings Drawer & Profile UI ----
@@ -1019,7 +1049,7 @@ function closeStudyFilterSheet() {
 
 function refreshSessionQueueInPlace() {
   clearAutoSpeakTimer();
-  clearAutoNextTimer();
+  cancelAutoNextTimer();
   try { stopAllSpeech(); } catch (_) {}
   stopRecordingCleanup();
 
@@ -1035,11 +1065,11 @@ function refreshSessionQueueInPlace() {
   }
 
   // Keep current XP, hearts, score, combo, elapsed & answered records intact!
-  session = newList;
+  questions = newList;
   qIdx = 0;
   updateQueuePills();
   renderStudyFilterSheetUI();
-  if (!document.body.classList.contains('is-home-hub')) {
+  if (!document.body.classList.contains('is-home-hub') && questions.length > 0) {
     renderQ();
   }
   saveActiveSession();
@@ -1155,13 +1185,13 @@ function renderHomeHubUI() {
 
 function exitToHomeHub() {
   clearAutoSpeakTimer();
-  clearAutoNextTimer();
+  cancelAutoNextTimer();
   stopSplashAudio();
   try { stopAllSpeech(); } catch (_) {}
   stopRecordingCleanup();
-  if (sessionTimer) {
-    clearInterval(sessionTimer);
-    sessionTimer = null;
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
   }
   saveActiveSession();
   saveVocab(false);
@@ -1176,8 +1206,13 @@ function exitToHomeHub() {
 
 function enterStudyFromHomeHub() {
   sfxPop();
+  if (!vocab.length) {
+    showToast('Kho từ đang trống — hãy thêm từ mới để bắt đầu học nhé!');
+    openDrawer(true);
+    return;
+  }
   document.body.classList.remove('is-home-hub');
-  if (!session.length || qIdx >= session.length) {
+  if (!Array.isArray(questions) || !questions.length || qIdx >= questions.length) {
     startSession();
   } else {
     document.body.classList.add('is-study-active');
@@ -1256,7 +1291,6 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   if (splashLogo) splashLogo.innerHTML = renderBrandIconSvg(safeTheme, 40);
   const splashTitle = document.getElementById('splash-brand-title');
   if (splashTitle) {
-    splashTitle.textContent = 'LVUP!';
     splashTitle.setAttribute('aria-label', 'LVUP!');
   }
   const splashSubEl = document.getElementById('splash-brand-sub');
@@ -2313,7 +2347,7 @@ async function toggleRec() {
       rec.maxAlternatives = 1;
       rec.onresult = e => {
         const heard = e?.results?.[0]?.[0]?.transcript?.trim() || '';
-        const target = String(session[qIdx]?.item?.word || '').trim().toLowerCase();
+        const target = String(questions[qIdx]?.item?.word || '').trim().toLowerCase();
         if (heard) {
           hasRecordedThisQ = true;
           const match = target && heard.toLowerCase().includes(target);
@@ -2648,7 +2682,12 @@ function startSession(customItems = null, silentBoot = false) {
   questions = buildSessionList(customItems);
   if (!questions.length) {
     document.body.classList.remove('is-study-active', 'home-drawer-open');
-  setMascotMode('prominent');
+    if (!vocab.length) {
+      document.body.classList.add('is-home-hub');
+      renderHomeHubUI();
+      return;
+    }
+    setMascotMode('prominent');
     setMascotState('thinking', 0);
     const emptyTitle = queueMode === 'TODAY'
       ? 'ĐÃ XONG HÔM NAY!'
@@ -4651,21 +4690,31 @@ function initVisualViewportKeyboardHandler() {
   window.addEventListener('resize', () => syncKeyboardLayout(false));
 }
 
-// ---- Boot Sequence ----
-bindStaticAndDelegatedEvents();
-initKeyboardShortcuts();
-initVisualViewportKeyboardHandler();
-initHybridTts();
-initAudioUnlock();
-initFrogMascots();
-loadAutoNextSetting();
-initSmartAudioDelegation();
-initMobileStudyGestures();
-loadState();
-if (!tryRestoreActiveSession()) {
-  startSession(null, true);
+// ---- Boot Sequence (Wrapped in try/catch/finally so Splash Intro can NEVER hang) ----
+try {
+  bindStaticAndDelegatedEvents();
+  initKeyboardShortcuts();
+  initVisualViewportKeyboardHandler();
+  initHybridTts();
+  initAudioUnlock();
+  initFrogMascots();
+  loadAutoNextSetting();
+  initSmartAudioDelegation();
+  initMobileStudyGestures();
+  loadState();
+  if (!vocab.length) {
+    // Empty vocab -> land cleanly on Home Hub instead of rendering an empty NGHE & CHỌN quiz card
+    document.body.classList.remove('is-study-active', 'home-drawer-open');
+    document.body.classList.add('is-home-hub');
+    renderHomeHubUI();
+  } else if (!tryRestoreActiveSession()) {
+    startSession(null, true);
+  }
+  playSplashIntro(false);
+} catch (bootErr) {
+  console.error('[LVUP Boot Recovery]', bootErr);
+  finishSplashOverlay(false, true);
 }
-playSplashIntro(false);
 
 // ---- Standalone PWA Network-First Service Worker Registration ----
 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
