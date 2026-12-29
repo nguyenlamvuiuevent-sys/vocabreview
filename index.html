@@ -197,7 +197,7 @@
         <svg class="luna-motif-bow" width="28" height="20" viewBox="0 0 36 24" fill="none"><path d="M17 12C12 5 4 4 3 11c-1 6 6 9 14 2Z" fill="#FF9EC7" stroke="#2B1B24" stroke-width="1.8"/><path d="M19 12c5-7 13-8 14-1 1 6-6 9-14 2Z" fill="#FF9EC7" stroke="#2B1B24" stroke-width="1.8"/><circle cx="18" cy="12.5" r="3.2" fill="#FF6BA9" stroke="#2B1B24" stroke-width="1.8"/></svg>
       </div>
 
-      <div class="relative z-10 flex items-center justify-between gap-2">
+      <div class="lvup-header-top-row relative z-10 flex items-center justify-between gap-2">
         <!-- Brand Left (Click Logo to Replay Splash Intro) -->
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-brand-replay" type="button" aria-label="Xem lại Intro" title="Xem lại Intro"
@@ -256,6 +256,11 @@
           <button type="button" data-action="finish-session" aria-label="Kết thúc lượt học" title="Kết thúc / Xem kết quả"
             class="header-close-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0 font-extrabold text-sm">
             ✕
+          </button>
+
+          <button id="btn-toggle-home-card" type="button" aria-expanded="false" aria-label="Mở hồ sơ và chọn dạng bài" title="Hồ sơ & Chọn dạng"
+            class="study-home-toggle hidden md:hidden px-2.5 h-9 rounded-full border-[1.5px] text-[11px] font-extrabold items-center gap-1 cursor-pointer shrink-0">
+            <span>Hồ sơ</span>
           </button>
 
           <div id="progress-track-wrap" class="flex-1 h-3.5 header-progress-track rounded-full overflow-hidden p-[2px] relative">
@@ -386,8 +391,8 @@
     <!-- MOBILE COMPACT HORIZONTAL FROG DOCK BAR (<= 768px: locked 56px height, zero overlap, zero layout shift) -->
     <div id="mobile-mascot-bar" class="mobile-mascot-bar app-reveal-item" style="--reveal-idx:1"></div>
 
-    <!-- MAIN AIRY STUDY STAGE BENTO CARD -->
-    <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[420px] sm:min-h-[480px] flex flex-col justify-between relative overflow-hidden" style="--stagger:1;--reveal-idx:2">
+    <!-- MAIN AIRY STUDY STAGE BENTO CARD (overflow-y:auto on mobile, never hard overflow-hidden) -->
+    <main id="stage-card" class="neo-card app-reveal-item stagger-in p-4 sm:p-6 md:p-8 min-h-[420px] sm:min-h-[480px] flex flex-col justify-between relative" style="--stagger:1;--reveal-idx:2">
       <!-- Kid Mode Confetti Layer + Streak Callout (pointer-events-none) -->
       <div id="stage-confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true"></div>
       <div id="streak-callout" class="streak-callout pointer-events-none hidden" aria-live="polite">PERFECT!</div>

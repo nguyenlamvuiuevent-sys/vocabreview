@@ -883,6 +883,13 @@ function setLangFilter(lang) {
 
 function openSettingsDrawer() {
   sfxPop();
+  document.body.classList.add('is-study-active');
+  document.body.classList.remove('home-drawer-open');
+  const homeToggleBtn = document.getElementById('btn-toggle-home-card');
+  if (homeToggleBtn) {
+    homeToggleBtn.setAttribute('aria-expanded', 'false');
+    homeToggleBtn.innerHTML = '<span>Hồ sơ</span>';
+  }
   setMascotMode('study');
   mascotGreetBounce();
   const nameInp = document.getElementById('pf-name-input');
@@ -1832,6 +1839,13 @@ function closeAnimatedModal(id) {
 
 function openDrawer(focusQuick = false) {
   sfxPop();
+  document.body.classList.add('is-study-active');
+  document.body.classList.remove('home-drawer-open');
+  const homeToggleBtn = document.getElementById('btn-toggle-home-card');
+  if (homeToggleBtn) {
+    homeToggleBtn.setAttribute('aria-expanded', 'false');
+    homeToggleBtn.innerHTML = '<span>Hồ sơ</span>';
+  }
   setMascotMode('study');
   setMascotState('reading', 0, 'default');
   mascotGreetBounce();
@@ -1940,8 +1954,46 @@ function printVocabA4(mode = 'worksheet') {
   setTimeout(() => window.print(), 120);
 }
 
-// ---- Media Recording Cleanup (Never pauses/stops Mascot animations) ----
+// ---- Media Recording & iOS-Safe Speech Recognition Cleanup (Never pauses/stops Mascot animations) ----
+let activeSpeechRec = null;
+let recAudioUrl = null;
+
+function pickSupportedAudioMimeType() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return '';
+  }
+  const candidates = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm'];
+  for (const mime of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(mime)) return mime;
+    } catch (_) {}
+  }
+  return '';
+}
+
+function setRecStatus(msg, tone = 'info') {
+  const el = document.getElementById('rec-status-msg');
+  if (!el) return;
+  if (!msg) {
+    el.textContent = '';
+    el.classList.add('hidden');
+    el.classList.remove('is-error', 'is-ok');
+    return;
+  }
+  el.textContent = msg;
+  el.classList.remove('hidden', 'is-error', 'is-ok');
+  if (tone === 'error') el.classList.add('is-error');
+  else if (tone === 'ok') el.classList.add('is-ok');
+}
+
 function stopRecordingCleanup() {
+  if (activeSpeechRec) {
+    try { activeSpeechRec.onresult = null; activeSpeechRec.onerror = null; activeSpeechRec.onend = null; } catch (_) {}
+    try { activeSpeechRec.abort(); } catch (_) {
+      try { activeSpeechRec.stop(); } catch (_) {}
+    }
+    activeSpeechRec = null;
+  }
   try {
     if (recorder && recorder.state === 'recording') {
       recorder.stop();
@@ -1961,12 +2013,8 @@ function stopRecordingCleanup() {
 
 async function toggleRec() {
   const btn = document.getElementById('rec-btn');
-  if (recorder && recorder.state === 'recording') {
-    try { recorder.stop(); } catch (_) {}
-    if (activeMediaStream) {
-      activeMediaStream.getTracks().forEach(t => t.stop());
-      activeMediaStream = null;
-    }
+  if ((recorder && recorder.state === 'recording') || activeSpeechRec) {
+    stopRecordingCleanup();
     if (btn) {
       btn.innerHTML = `${SVG_ICONS.mic}<span class="font-mono text-[10.5px] mt-0.5">Thu lại</span>`;
       btn.classList.remove('ring-4', 'ring-[#D2FF52]');
@@ -1974,46 +2022,123 @@ async function toggleRec() {
     return;
   }
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showToast('Trình duyệt không hỗ trợ thu âm Micro.');
+  // CRITICAL for iOS Safari / PWA: release TTS audio session before opening Microphone
+  try { stopAllSpeech(); } catch (_) {}
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (_) {}
+  }
+  setRecStatus('Đang bật Micro...', 'info');
+  await new Promise(resolve => setTimeout(resolve, 180));
+
+  let startedAny = false;
+  const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // 1. Audio Recording via MediaRecorder with iOS-compatible MIME type fallback
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      stopRecordingCleanup();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      activeMediaStream = stream;
+
+      if (typeof MediaRecorder !== 'undefined') {
+        const mimeType = pickSupportedAudioMimeType();
+        recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        const finalMime = recorder.mimeType || mimeType || 'audio/mp4';
+        chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          if (activeMediaStream) {
+            try { activeMediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            activeMediaStream = null;
+          }
+          if (chunks.length) {
+            hasRecordedThisQ = true;
+            const p = document.getElementById('rec-audio');
+            if (p) {
+              if (recAudioUrl) {
+                try { URL.revokeObjectURL(recAudioUrl); } catch (_) {}
+              }
+              recAudioUrl = URL.createObjectURL(new Blob(chunks, { type: finalMime }));
+              p.src = recAudioUrl;
+              p.classList.remove('hidden');
+            }
+          }
+        };
+        recorder.start();
+        startedAny = true;
+      } else {
+        setRecStatus('Trình duyệt không hỗ trợ ghi âm trực tiếp — bạn hãy đọc to rồi bấm Xong nhé!', 'error');
+      }
+    } catch (err) {
+      stopRecordingCleanup();
+      const name = err && err.name ? String(err.name) : '';
+      let errMsg = 'Không thể bật Micro. Hãy kiểm tra quyền Micro trên thiết bị.';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+        errMsg = 'Chưa cấp quyền Micro trong Safari (Cài đặt → Safari → Micro).';
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        errMsg = 'Không tìm thấy Micro trên thiết bị.';
+      }
+      setRecStatus(errMsg, 'error');
+      showToast(errMsg);
+      return;
+    }
+  } else if (!SpeechRecCtor) {
+    const msg = 'Trình duyệt chưa hỗ trợ thu âm hoặc nhận diện giọng nói tự động.';
+    setRecStatus(msg, 'error');
+    showToast(msg);
     return;
   }
-  try {
-    stopRecordingCleanup();
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    activeMediaStream = stream;
-    recorder = new MediaRecorder(stream);
-    chunks = [];
-    recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = () => {
-      if (activeMediaStream) {
-        activeMediaStream.getTracks().forEach(t => t.stop());
-        activeMediaStream = null;
-      }
-      if (chunks.length) {
-        hasRecordedThisQ = true;
-        const p = document.getElementById('rec-audio');
-        if (p) {
-          p.src = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
-          p.classList.remove('hidden');
+
+  // 2. Optional SpeechRecognition (with clear Vietnamese messages if unsupported or errored)
+  if (SpeechRecCtor) {
+    try {
+      const rec = new SpeechRecCtor();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = e => {
+        const heard = e?.results?.[0]?.[0]?.transcript?.trim() || '';
+        const target = String(session[qIdx]?.item?.word || '').trim().toLowerCase();
+        if (heard) {
+          hasRecordedThisQ = true;
+          const match = target && heard.toLowerCase().includes(target);
+          setRecStatus(
+            match ? `Nghe rõ rồi: "${heard}" — Phát âm chuẩn lắm!` : `Máy nghe được: "${heard}" (bạn có thể nghe lại hoặc thử nói lại).`,
+            match ? 'ok' : 'info'
+          );
         }
+      };
+      rec.onerror = e => {
+        const code = e && e.error ? String(e.error) : '';
+        if (code === 'aborted') return;
+        const map = {
+          'not-allowed': 'Chưa cấp quyền Micro trong Safari.',
+          'service-not-allowed': 'Safari chưa bật nhận diện giọng nói — bạn vẫn có thể thu âm và nghe lại bên dưới.',
+          'no-speech': 'Chưa nghe thấy giọng nói, hãy nói gần Micro và rõ hơn nhé!',
+          'audio-capture': 'Không thu được âm thanh từ Micro trên thiết bị.'
+        };
+        setRecStatus(map[code] || 'Trình duyệt tạm chưa nhận diện tự động — bạn vẫn có thể nghe lại bản thu bên dưới.', 'error');
+      };
+      rec.onend = () => {
+        activeSpeechRec = null;
+      };
+      activeSpeechRec = rec;
+      rec.start();
+      startedAny = true;
+      setRecStatus('Đang nghe... Hãy đọc to từ tiếng Anh nhé!', 'info');
+    } catch (_) {
+      activeSpeechRec = null;
+      if (startedAny) {
+        setRecStatus('Đang thu âm... (Trình duyệt chưa bật nhận diện tự động, bấm Dừng để nghe lại).', 'info');
       }
-    };
-    recorder.start();
-    if (btn) {
-      btn.innerHTML = `${SVG_ICONS.stop}<span class="font-mono text-[10.5px] mt-0.5">Dừng</span>`;
-      btn.classList.add('ring-4', 'ring-[#D2FF52]');
     }
-  } catch (err) {
-    stopRecordingCleanup();
-    const name = err && err.name ? String(err.name) : '';
-    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-      showToast('Chưa cấp quyền Micro. Vào Cài đặt iPhone → Safari → Micro để bật nhé!');
-    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      showToast('Không tìm thấy Micro trên thiết bị.');
-    } else {
-      showToast('Không thể bật Micro. Hãy kiểm tra lại quyền Micro trên máy.');
-    }
+  } else if (startedAny) {
+    setRecStatus('Đang thu âm... (Trình duyệt chưa hỗ trợ nhận diện tự động, bấm Dừng để nghe lại).', 'info');
+  }
+
+  if (startedAny && btn) {
+    btn.innerHTML = `${SVG_ICONS.stop}<span class="font-mono text-[10.5px] mt-0.5">Dừng</span>`;
+    btn.classList.add('ring-4', 'ring-[#D2FF52]');
   }
 }
 
@@ -2272,7 +2397,14 @@ function tryRestoreActiveSession() {
     records = restoredRecords;
 
     updateQueuePills();
-    setMascotMode('study');
+    document.body.classList.add('is-study-active');
+  document.body.classList.remove('home-drawer-open');
+  const homeToggleBtn = document.getElementById('btn-toggle-home-card');
+  if (homeToggleBtn) {
+    homeToggleBtn.setAttribute('aria-expanded', 'false');
+    homeToggleBtn.innerHTML = '<span>Hồ sơ</span>';
+  }
+  setMascotMode('study');
     const rest = getRestMascotState();
     setMascotState(rest.state, 0, rest.variant);
     updateComboUI(false);
@@ -2297,7 +2429,8 @@ function startSession(customItems = null, silentBoot = false) {
   updateQueuePills();
   questions = buildSessionList(customItems);
   if (!questions.length) {
-    setMascotMode('prominent');
+    document.body.classList.remove('is-study-active', 'home-drawer-open');
+  setMascotMode('prominent');
     setMascotState('thinking', 0);
     const emptyTitle = queueMode === 'TODAY'
       ? 'ĐÃ XONG HÔM NAY!'
@@ -2313,6 +2446,13 @@ function startSession(customItems = null, silentBoot = false) {
         </div>
       </div>`;
     return;
+  }
+  document.body.classList.add('is-study-active');
+  document.body.classList.remove('home-drawer-open');
+  const homeToggleBtn = document.getElementById('btn-toggle-home-card');
+  if (homeToggleBtn) {
+    homeToggleBtn.setAttribute('aria-expanded', 'false');
+    homeToggleBtn.innerHTML = '<span>Hồ sơ</span>';
   }
   setMascotMode('study');
   if (!silentBoot) {
@@ -2638,7 +2778,7 @@ function renderQ() {
       const left = [...set].sort(() => Math.random() - 0.5);
       const right = [...set].sort(() => Math.random() - 0.5);
       nextHtml = `
-        <div class="w-full max-w-xl grid grid-cols-2 gap-2.5 sm:gap-3 pt-2">
+        <div class="match-pairs-grid w-full max-w-xl grid grid-cols-2 gap-2.5 sm:gap-3 pt-2">
           <div class="space-y-2.5 min-w-0">${left.map(v => `
             <button type="button" id="gl-${v.id}" data-action="tap-grid" data-side="L" data-id="${v.id}"
               class="neo-btn w-full min-w-0 bg-white border-[1.5px] border-[#131313] hover:bg-[#F7F7F7] rounded-2xl p-2.5 sm:p-3 font-extrabold text-sm flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
@@ -2678,7 +2818,8 @@ function renderQ() {
               <span>Thu âm</span>
             </button>
           </div>
-          <audio id="rec-audio" controls class="hidden w-full h-10"></audio>
+          <div id="rec-status-msg" class="rec-status-msg hidden" role="status" aria-live="polite"></div>
+          <audio id="rec-audio" controls playsinline class="hidden w-full h-10"></audio>
           <button type="button" data-action="complete-speak" data-no-tap-next="true"
             class="neo-btn px-7 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
             Xong
@@ -3640,6 +3781,7 @@ function finishSession() {
     repMascotQuote.textContent = repQuote;
   }
 
+  document.body.classList.remove('is-study-active', 'home-drawer-open');
   setMascotMode('prominent');
   setMascotState(reportMascotState, 0, reportMascotVariant);
   hideMascotBubble();
@@ -3738,6 +3880,14 @@ function bindStaticAndDelegatedEvents() {
   // Splash & Header
   on('splash-intro', 'click', () => skipSplashIntro());
   on('btn-brand-replay', 'click', () => playSplashIntro(true));
+  on('btn-toggle-home-card', 'click', () => {
+    const open = document.body.classList.toggle('home-drawer-open');
+    const btn = document.getElementById('btn-toggle-home-card');
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = open ? '<span>Thu gọn</span>' : '<span>Hồ sơ</span>';
+    }
+  });
   on('kid-active-pill', 'click', () => toggleKidMode());
   on('btn-menu', 'click', () => openSettingsDrawer());
 
@@ -4126,9 +4276,78 @@ setTimeout(() => {
   document.querySelectorAll('.stagger-in').forEach(el => el.classList.remove('stagger-in'));
 }, 450);
 
+// ---- iOS Safari & PWA Virtual Keyboard Handler (visualViewport + scrollIntoView) ----
+function initVisualViewportKeyboardHandler() {
+  const vv = window.visualViewport;
+  let maxViewportH = Math.max(window.innerHeight || 0, vv ? vv.height : 0);
+
+  const isTypingField = el => {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toUpperCase();
+    if (tag === 'TEXTAREA') return true;
+    if (tag === 'INPUT') {
+      const t = (el.type || 'text').toLowerCase();
+      return !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'color'].includes(t);
+    }
+    return false;
+  };
+
+  const syncKeyboardLayout = (shouldScroll = false) => {
+    const activeEl = document.activeElement;
+    const inModal = Boolean(activeEl && activeEl.closest && activeEl.closest('.modal-card, [role="dialog"]'));
+    const curVvH = vv ? vv.height : window.innerHeight;
+    if (curVvH > maxViewportH) maxViewportH = curVvH;
+    const rawDrop = Math.max(0, window.innerHeight - curVvH - (vv ? vv.offsetTop : 0));
+    const kbOpen = rawDrop > 150 || (window.innerWidth <= 768 && isTypingField(activeEl) && !inModal && rawDrop > 60);
+
+    document.documentElement.style.setProperty('--vv-height', `${Math.round(curVvH)}px`);
+    document.documentElement.style.setProperty('--kb-offset', `${Math.round(kbOpen ? rawDrop : 0)}px`);
+
+    if (kbOpen && !inModal) {
+      document.body.classList.add('kb-active');
+      const dockBar = document.querySelector('.kb-dock-bar');
+      const dockH = dockBar ? Math.round(dockBar.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty('--kb-fb-offset', `${Math.round(rawDrop) + dockH}px`);
+      if (shouldScroll && isTypingField(activeEl)) {
+        try { activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+      }
+    } else if (rawDrop <= 150 && !isTypingField(activeEl)) {
+      document.body.classList.remove('kb-active');
+      document.documentElement.style.setProperty('--kb-offset', '0px');
+      document.documentElement.style.setProperty('--kb-fb-offset', '0px');
+    }
+  };
+
+  document.addEventListener('focusin', e => {
+    if (!isTypingField(e.target)) return;
+    if (e.target.closest && e.target.closest('.modal-card, [role="dialog"]')) return;
+    if (window.innerWidth <= 768) {
+      document.body.classList.add('kb-active');
+    }
+    syncKeyboardLayout(true);
+    setTimeout(() => syncKeyboardLayout(true), 140);
+    setTimeout(() => {
+      if (document.activeElement === e.target) {
+        try { e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+      }
+    }, 320);
+  });
+
+  document.addEventListener('focusout', () => {
+    setTimeout(() => syncKeyboardLayout(false), 120);
+  });
+
+  if (vv) {
+    vv.addEventListener('resize', () => syncKeyboardLayout(true));
+    vv.addEventListener('scroll', () => syncKeyboardLayout(false));
+  }
+  window.addEventListener('resize', () => syncKeyboardLayout(false));
+}
+
 // ---- Boot Sequence ----
 bindStaticAndDelegatedEvents();
 initKeyboardShortcuts();
+initVisualViewportKeyboardHandler();
 initHybridTts();
 initAudioUnlock();
 initFrogMascots();
