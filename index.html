@@ -204,14 +204,15 @@
   <!-- WELCOME / HOME HUB (Finch-Style Flat, Soft & Warm Tonal UI) -->
   <section id="home-hub" class="no-print home-hub-screen hidden" aria-label="Trang chào mừng và hồ sơ học tập">
     <div class="home-hub-inner max-w-md sm:max-w-lg w-full mx-auto space-y-4">
-      <!-- Top Minimal Identity Strip (Borderless, Flat Tonal) -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <button type="button" data-action="edit-profile-note" class="finch-top-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full cursor-pointer min-w-0">
+      <!-- Top Minimal Identity Strip (Row 1: Profile + ? | Row 2: Centered 4-Mascot Switcher) -->
+      <div class="hub-top-strip flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" data-action="edit-profile-note" class="finch-top-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full cursor-pointer shrink-0">
             <span id="hub-mini-logo" class="w-6 h-6 inline-flex items-center justify-center shrink-0"></span>
-            <span id="hub-student-name" class="font-display text-[15px] font-bold leading-none truncate">Bối</span>
+            <span id="hub-student-name" class="font-display text-[15px] font-bold leading-none whitespace-nowrap shrink-0">Bối</span>
             <span id="hub-level-pill" class="finch-lv-chip px-2 py-0.5 rounded-full text-[10.5px] font-extrabold tabular-nums shrink-0">LV.01</span>
           </button>
+
           <button type="button" data-action="open-guide" aria-label="Hướng dẫn" title="Hướng dẫn"
             class="finch-icon-btn guide-trigger-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -222,11 +223,13 @@
           </button>
         </div>
 
-        <div class="finch-theme-pills inline-flex items-center gap-1 p-1 rounded-full shrink-0" role="group" aria-label="Đổi mascot và giao diện">
-          <button type="button" data-action="set-theme" data-theme="default" class="hub-th-btn hub-th-default px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Ferb</button>
-          <button type="button" data-action="set-theme" data-theme="bibi" class="hub-th-btn hub-th-bibi px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">BiBi</button>
-          <button type="button" data-action="set-theme" data-theme="luna" class="hub-th-btn hub-th-luna px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Luna</button>
-          <button type="button" data-action="set-theme" data-theme="paimon" class="hub-th-btn hub-th-paimon px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Paimon</button>
+        <div class="flex justify-center">
+          <div class="finch-theme-pills inline-flex items-center gap-1 p-1 rounded-full overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="Đổi mascot và giao diện">
+            <button type="button" data-action="set-theme" data-theme="default" class="hub-th-btn hub-th-default px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap cursor-pointer">Ferb</button>
+            <button type="button" data-action="set-theme" data-theme="bibi" class="hub-th-btn hub-th-bibi px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap cursor-pointer">BiBi</button>
+            <button type="button" data-action="set-theme" data-theme="luna" class="hub-th-btn hub-th-luna px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap cursor-pointer">Luna</button>
+            <button type="button" data-action="set-theme" data-theme="paimon" class="hub-th-btn hub-th-paimon px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap cursor-pointer">Paimon</button>
+          </div>
         </div>
       </div>
 
