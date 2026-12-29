@@ -191,20 +191,25 @@ export function openPhotoBooth({
     showToast
   };
 
-  // Populate 5-tier 4:5 certificate content (MASCOT ONLY)
-  if (dom.ribbon) dom.ribbon.textContent = `BÉ ${meta.studentName.toUpperCase()} HỌC RẤT GIỎI!`;
+  // Populate 5-tier 4:5 postcard certificate (MASCOT ONLY, single timestamp in Polaroid caption)
+  if (dom.ribbon) {
+    dom.ribbon.innerHTML = `<span class="pb-ribbon-star" aria-hidden="true">✦</span><span>CHỨNG NHẬN BÉ GIỎI</span><span class="pb-ribbon-star" aria-hidden="true">✦</span>`;
+  }
   if (dom.mascotSlot) {
     dom.mascotSlot.innerHTML = renderFrogMascot('trophy', 'pb-', 'happy');
   }
   if (dom.polaroidCap) {
-    dom.polaroidCap.textContent = `${meta.studentName} & ${meta.mascotName} • ${nowStr}`;
+    const [timePart, datePart] = nowStr.split(' • ');
+    dom.polaroidCap.innerHTML = `${meta.studentName} &amp; ${meta.mascotName} <span class="pb-dot">•</span> ${timePart} <span class="pb-dot">•</span> ${datePart}`;
   }
   if (dom.statWords) dom.statWords.textContent = `📖 ${currentData.wordsReviewed} từ`;
   if (dom.statChicks) dom.statChicks.textContent = `🐤 +1 Gà`;
   if (dom.statChicksSub) dom.statChicksSub.textContent = `Tổng ${currentData.totalChicksEarned}`;
   if (dom.statFloors) dom.statFloors.textContent = `🏆 ${currentData.bestFloors} tầng`;
   if (dom.praise) dom.praise.textContent = `"${meta.praise}"`;
-  if (dom.footer) dom.footer.textContent = `${nowStr} • Chụp màn hình hoặc bấm Lưu ảnh nha! 📸`;
+  if (dom.footer) {
+    dom.footer.innerHTML = `LVUP! <span class="pb-dot">•</span> Chụp màn hình hoặc bấm Lưu ảnh nha!`;
+  }
   if (dom.fallbackWrap) dom.fallbackWrap.classList.add('hidden');
 
   // Reset animation classes for clean 3-phase Polaroid print sequence
@@ -309,41 +314,48 @@ async function renderCertificateCanvasBlob(data) {
   c.fillStyle = m.bg;
   c.fillRect(0, 0, W, H);
 
-  // Inner soft rounded poster card
+  // Inner soft rounded postcard + subtle polka-dot pattern + inner dashed frame
   drawRoundRect(c, 48, 48, W - 96, H - 96, 56);
   c.fillStyle = m.card;
   c.fill();
 
-  // Subtle decorative corner dots
-  c.fillStyle = m.accent;
-  for (const [dx, dy, dr] of [[112, 118, 16], [W - 112, 118, 16], [116, H - 116, 12], [W - 116, H - 116, 12]]) {
-    c.beginPath();
-    c.arc(dx, dy, dr, 0, Math.PI * 2);
-    c.fill();
+  c.save();
+  drawRoundRect(c, 48, 48, W - 96, H - 96, 56);
+  c.clip();
+  c.fillStyle = 'rgba(46, 52, 64, 0.08)';
+  for (let gx = 74; gx < W - 64; gx += 42) {
+    for (let gy = 74; gy < H - 64; gy += 42) {
+      c.beginPath();
+      c.arc(gx, gy, 3, 0, Math.PI * 2);
+      c.fill();
+    }
   }
+  c.restore();
 
-  // 2. Header & Ribbon
-  c.fillStyle = m.ink;
-  c.globalAlpha = 0.68;
-  c.font = '700 28px "Quicksand", "Be Vietnam Pro", sans-serif';
-  c.textAlign = 'center';
-  c.fillText('LVUP! • CHỨNG NHẬN BÉ GIỎI', W / 2, 134);
-  c.globalAlpha = 1;
+  c.save();
+  c.setLineDash([12, 10]);
+  c.strokeStyle = 'rgba(46, 52, 64, 0.16)';
+  c.lineWidth = 4;
+  drawRoundRect(c, 72, 72, W - 144, H - 144, 42);
+  c.stroke();
+  c.restore();
 
-  drawRoundRect(c, 130, 162, W - 260, 86, 43);
+  // 2. Centered Ribbon: ✦ CHỨNG NHẬN BÉ GIỎI ✦
+  drawRoundRect(c, 136, 128, W - 272, 92, 46);
   c.fillStyle = m.ribbon;
   c.fill();
   c.fillStyle = m.ribbonInk;
-  c.font = '800 40px "Baloo 2", "Quicksand", sans-serif';
+  c.font = '800 42px "Baloo 2", "Quicksand", sans-serif';
+  c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(`BÉ ${m.studentName.toUpperCase()} HỌC RẤT GIỎI!`, W / 2, 207);
+  c.fillText('✦   CHỨNG NHẬN BÉ GIỎI   ✦', W / 2, 176);
   c.textBaseline = 'alphabetic';
 
-  // 3. Polaroid Frame (Mascot-only!)
+  // 3. Polaroid Frame (Mascot-only + Bunting Flags + Edge Sparkles + Mini Seal)
   const px = 148;
-  const py = 286;
+  const py = 262;
   const pw = W - 296;
-  const ph = 528;
+  const ph = 542;
 
   c.save();
   c.shadowColor = 'rgba(20, 30, 50, 0.14)';
@@ -354,29 +366,58 @@ async function renderCertificateCanvasBlob(data) {
   c.fill();
   c.restore();
 
-  c.strokeStyle = 'rgba(0,0,0,0.08)';
+  c.strokeStyle = 'rgba(46, 52, 64, 0.09)';
   c.lineWidth = 3;
   drawRoundRect(c, px, py, pw, ph, 32);
   c.stroke();
 
-  // Inner Polaroid sky backdrop
-  drawRoundRect(c, px + 30, py + 30, pw - 60, ph - 122, 22);
+  // Inner Polaroid backdrop
+  const sx0 = px + 30;
+  const sy0 = py + 30;
+  const sw0 = pw - 60;
+  const sh0 = ph - 126;
+  drawRoundRect(c, sx0, sy0, sw0, sh0, 22);
   c.fillStyle = m.bgSoft;
   c.fill();
 
-  // 2 Pastel Washi Tapes on top corners
+  // Mini pastel bunting flags in both top corners of Polaroid stage
+  const drawFlag = (x1, y1, x2, y2, x3, y3, col) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3);
+    c.closePath(); c.fill();
+  };
+  drawFlag(sx0 + 18, sy0 + 20, sx0 + 62, sy0 + 30, sx0 + 34, sy0 + 66, '#FFE87C');
+  drawFlag(sx0 + 70, sy0 + 30, sx0 + 114, sy0 + 28, sx0 + 92, sy0 + 68, '#FFD1DC');
+  drawFlag(sx0 + 122, sy0 + 24, sx0 + 162, sy0 + 14, sx0 + 146, sy0 + 54, '#A5D8FF');
+  drawFlag(sx0 + sw0 - 18, sy0 + 20, sx0 + sw0 - 62, sy0 + 30, sx0 + sw0 - 34, sy0 + 66, '#DCF0C2');
+  drawFlag(sx0 + sw0 - 70, sy0 + 30, sx0 + sw0 - 114, sy0 + 28, sx0 + sw0 - 92, sy0 + 68, '#FFE87C');
+  drawFlag(sx0 + sw0 - 122, sy0 + 24, sx0 + sw0 - 162, sy0 + 14, sx0 + sw0 - 146, sy0 + 54, '#FFD1DC');
+
+  // Edge confetti dots inside Polaroid
+  for (const [cx, cy, cr, col] of [
+    [sx0 + 52, sy0 + 150, 9, '#F4D35E'],
+    [sx0 + sw0 - 52, sy0 + 145, 9, '#86C5FF'],
+    [sx0 + 70, sy0 + sh0 - 64, 10, '#FFD1DC'],
+    [sx0 + sw0 - 68, sy0 + sh0 - 74, 11, '#DCF0C2']
+  ]) {
+    c.fillStyle = col;
+    c.beginPath(); c.arc(cx, cy, cr, 0, Math.PI * 2); c.fill();
+  }
+
+  // 2 Crisp Pastel Washi Tapes on top corners
   c.save();
-  c.translate(px + 34, py + 8);
+  c.translate(px + 38, py + 6);
   c.rotate(-0.22);
-  c.fillStyle = m.washiA;
-  c.fillRect(-58, -18, 116, 36);
+  c.fillStyle = '#FFE87C';
+  c.fillRect(-66, -20, 132, 40);
   c.restore();
 
   c.save();
-  c.translate(px + pw - 34, py + 8);
+  c.translate(px + pw - 38, py + 6);
   c.rotate(0.22);
-  c.fillStyle = m.washiB;
-  c.fillRect(-58, -18, 116, 36);
+  c.fillStyle = '#B8F0D2';
+  c.fillRect(-66, -20, 132, 40);
   c.restore();
 
   // Draw active SVG mascot centered in Polaroid
@@ -384,18 +425,36 @@ async function renderCertificateCanvasBlob(data) {
     const svgHtml = renderFrogMascot('trophy', 'exp-', 'happy');
     const img = await svgStringToImage(svgHtml);
     const sz = 360;
-    c.drawImage(img, (W - sz) / 2, py + 52, sz, sz);
+    c.drawImage(img, (W - sz) / 2, py + 54, sz, sz);
   } catch (_) {}
 
-  // Polaroid bottom caption
+  // Polaroid bottom caption (single timestamp location!)
   c.fillStyle = m.ink;
   c.font = '700 30px "Mali", "Quicksand", sans-serif';
   c.textAlign = 'center';
   c.fillText(`${m.studentName} & ${m.mascotName} • ${data.timestamp}`, W / 2, py + ph - 34);
 
-  // 4. 3 Achievement Stamps Row
-  const stampY = 856;
-  const stampH = 148;
+  // Mini circular Certification Seal at bottom-right of Polaroid
+  c.save();
+  c.translate(px + pw - 16, py + ph - 12);
+  c.rotate(0.18);
+  c.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  c.beginPath(); c.arc(0, 0, 58, 0, Math.PI * 2); c.fill();
+  c.setLineDash([7, 5]);
+  c.strokeStyle = m.ribbon;
+  c.lineWidth = 4.5;
+  c.beginPath(); c.arc(0, 0, 54, 0, Math.PI * 2); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = m.ribbon;
+  c.font = '800 22px "Baloo 2", sans-serif';
+  c.textAlign = 'center';
+  c.fillText('★', 0, -6);
+  c.fillText('LVUP!', 0, 22);
+  c.restore();
+
+  // 4. 3 Achievement Stamps Row (with top accent bar + thin border)
+  const stampY = 852;
+  const stampH = 152;
   const gap = 24;
   const totalW = W - 180;
   const stampW = (totalW - gap * 2) / 3;
@@ -410,15 +469,26 @@ async function renderCertificateCanvasBlob(data) {
     drawRoundRect(c, sx, stampY, stampW, stampH, 28);
     c.fillStyle = idx === 1 ? m.accent : m.bgSoft;
     c.fill();
+    c.strokeStyle = 'rgba(46, 52, 64, 0.14)';
+    c.lineWidth = 3;
+    c.stroke();
+
+    // Top sticker bar
+    c.save();
+    drawRoundRect(c, sx, stampY, stampW, stampH, 28);
+    c.clip();
+    c.fillStyle = idx === 1 ? m.ribbon : m.bg;
+    c.fillRect(sx, stampY, stampW, 11);
+    c.restore();
 
     c.fillStyle = m.ink;
     c.font = '800 36px "Baloo 2", "Quicksand", sans-serif';
     c.textAlign = 'center';
-    c.fillText(st.val, sx + stampW / 2, stampY + 72);
+    c.fillText(st.val, sx + stampW / 2, stampY + 76);
 
-    c.globalAlpha = 0.7;
+    c.globalAlpha = 0.72;
     c.font = '700 24px "Be Vietnam Pro", "Quicksand", sans-serif';
-    c.fillText(st.sub, sx + stampW / 2, stampY + 116);
+    c.fillText(st.sub, sx + stampW / 2, stampY + 120);
     c.globalAlpha = 1;
   });
 
@@ -438,11 +508,11 @@ async function renderCertificateCanvasBlob(data) {
     c.fillText(ln, W / 2, startY + idx * 46);
   });
 
-  // 6. Clean Footer
+  // 6. Clean Footer (no duplicate date!)
   c.fillStyle = m.ink;
   c.globalAlpha = 0.62;
   c.font = '600 24px "Be Vietnam Pro", "Quicksand", sans-serif';
-  c.fillText(`${data.timestamp} • LVUP! English Lab 📸`, W / 2, H - 82);
+  c.fillText('LVUP! • Chụp màn hình hoặc bấm Lưu ảnh nha!', W / 2, H - 82);
   c.globalAlpha = 1;
 
   return new Promise(resolve => {

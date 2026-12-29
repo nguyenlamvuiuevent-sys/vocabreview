@@ -1385,22 +1385,54 @@
     <div id="pb-edge-confetti" class="pb-edge-confetti" aria-hidden="true"></div>
 
     <div class="pb-shell">
-      <!-- 5-Tier 4:5 Certificate Card -->
+      <!-- 5-Tier 4:5 Postcard Certificate Card (Mascot Only) -->
       <article id="pb-card" class="pb-card">
-        <!-- 1. Header & Ribbon -->
+        <div class="pb-inner-dashed" aria-hidden="true"></div>
+
+        <!-- 1. Centered Ribbon with Symmetrical Sparkles -->
         <header class="pb-header">
-          <div class="pb-kicker">LVUP! • CHỨNG NHẬN BÉ GIỎI</div>
-          <div id="pb-ribbon-txt" class="pb-ribbon">BÉ BỐI HỌC RẤT GIỎI!</div>
+          <div id="pb-ribbon-txt" class="pb-ribbon">
+            <span class="pb-ribbon-star" aria-hidden="true">✦</span>
+            <span>CHỨNG NHẬN BÉ GIỎI</span>
+            <span class="pb-ribbon-star" aria-hidden="true">✦</span>
+          </div>
         </header>
 
-        <!-- 2. Polaroid Frame (Mascot Only!) -->
+        <!-- 2. Polaroid Frame (Mascot Only + Bunting Flags + Edge Sparkles + Mini Seal) -->
         <div class="pb-polaroid">
           <span class="pb-washi pb-washi-l" aria-hidden="true"></span>
           <span class="pb-washi pb-washi-r" aria-hidden="true"></span>
           <div class="pb-polaroid-stage">
+            <!-- Mini Pastel Bunting Flags & Edge Sparkles (pointer-events-none) -->
+            <svg class="pb-bunting-svg" viewBox="0 0 320 240" fill="none" aria-hidden="true">
+              <path d="M0 10 Q42 28 84 4" stroke="#6E4730" stroke-width="1.4" opacity="0.45"/>
+              <polygon points="10,14 26,18 16,32" fill="#FFE87C"/>
+              <polygon points="32,18 48,18 40,33" fill="#FFD1DC"/>
+              <polygon points="54,15 70,11 64,27" fill="#A5D8FF"/>
+              <path d="M320 10 Q278 28 236 4" stroke="#6E4730" stroke-width="1.4" opacity="0.45"/>
+              <polygon points="310,14 294,18 304,32" fill="#DCF0C2"/>
+              <polygon points="288,18 272,18 280,33" fill="#FFE87C"/>
+              <polygon points="266,15 250,11 256,27" fill="#FFD1DC"/>
+              <!-- Edge 4-point stars, confetti dots & tiny heart/note -->
+              <path d="M24 94 L26.5 100 L32.5 102.5 L26.5 105 L24 111 L21.5 105 L15.5 102.5 L21.5 100 Z" fill="#F4D35E" opacity="0.85"/>
+              <path d="M294 90 L296.5 96 L302.5 98.5 L296.5 101 L294 107 L291.5 101 L285.5 98.5 L291.5 96 Z" fill="#86C5FF" opacity="0.85"/>
+              <circle cx="34" cy="176" r="4" fill="#FFD1DC" opacity="0.8"/>
+              <circle cx="286" cy="166" r="4.5" fill="#DCF0C2" opacity="0.9"/>
+              <circle cx="48" cy="64" r="3" fill="#A5D8FF" opacity="0.75"/>
+              <circle cx="272" cy="66" r="3" fill="#FFE87C" opacity="0.85"/>
+              <path d="M30 144 C30 144 23 139.5 23 135.5 C23 133.5 24.6 132 26.5 132 C27.8 132 29 132.8 30 133.8 C31 132.8 32.2 132 33.5 132 C35.4 132 37 133.5 37 135.5 C37 139.5 30 144 30 144 Z" fill="#FF9EC7" opacity="0.72"/>
+              <path d="M290 138 V126 L298 124 V135" stroke="#5C9CE6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+              <circle cx="288" cy="138" r="2.6" fill="#5C9CE6" opacity="0.7"/>
+              <circle cx="296" cy="135" r="2.6" fill="#5C9CE6" opacity="0.7"/>
+            </svg>
             <div id="pb-mascot-slot" class="pb-mascot-slot"></div>
           </div>
-          <div id="pb-polaroid-caption" class="pb-polaroid-caption">Bối &amp; BiBi • 00:00 • 30/12/2026</div>
+          <div id="pb-polaroid-caption" class="pb-polaroid-caption">Bối &amp; BiBi <span class="pb-dot">•</span> 00:00 <span class="pb-dot">•</span> 30/12/2026</div>
+          <!-- Mini Tilted Certification Stamp Seal -->
+          <div class="pb-seal" aria-hidden="true">
+            <span>★</span>
+            <span>LVUP!</span>
+          </div>
         </div>
 
         <!-- 3. 3 Achievement Stamps -->
@@ -1422,8 +1454,8 @@
         <!-- 4. Mascot Praise Box -->
         <p id="pb-praise-txt" class="pb-praise">"Chứng nhận Bối chăm ngoan và giỏi giang lắm nha!"</p>
 
-        <!-- 5. Compact Footer -->
-        <footer id="pb-footer-txt" class="pb-footer">00:00 • 30/12/2026 • Chụp màn hình hoặc bấm Lưu ảnh nha! 📸</footer>
+        <!-- 5. Ultra-Clean Footer (No Duplicate Date) -->
+        <footer id="pb-footer-txt" class="pb-footer">LVUP! <span class="pb-dot">•</span> Chụp màn hình hoặc bấm Lưu ảnh nha!</footer>
       </article>
 
       <!-- External Action Bar (Outside Card — Never Clutters Screenshot/PNG) -->
