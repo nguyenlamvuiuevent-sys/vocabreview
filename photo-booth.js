@@ -208,7 +208,7 @@ export function openPhotoBooth({
   if (dom.statFloors) dom.statFloors.textContent = `🏆 ${currentData.bestFloors} tầng`;
   if (dom.praise) dom.praise.textContent = `"${meta.praise}"`;
   if (dom.footer) {
-    dom.footer.innerHTML = `LVUP! <span class="pb-dot">•</span> Chụp màn hình hoặc bấm Lưu ảnh nha!`;
+    dom.footer.innerHTML = `4Lingo <span class="pb-dot">•</span> Chụp màn hình hoặc bấm Lưu ảnh nha!`;
   }
   if (dom.fallbackWrap) dom.fallbackWrap.classList.add('hidden');
 
@@ -449,7 +449,7 @@ async function renderCertificateCanvasBlob(data) {
   c.font = '800 22px "Baloo 2", sans-serif';
   c.textAlign = 'center';
   c.fillText('★', 0, -6);
-  c.fillText('LVUP!', 0, 22);
+  c.fillText('4Lingo', 0, 22);
   c.restore();
 
   // 4. 3 Achievement Stamps Row (with top accent bar + thin border)
@@ -512,7 +512,7 @@ async function renderCertificateCanvasBlob(data) {
   c.fillStyle = m.ink;
   c.globalAlpha = 0.62;
   c.font = '600 24px "Be Vietnam Pro", "Quicksand", sans-serif';
-  c.fillText('LVUP! • Chụp màn hình hoặc bấm Lưu ảnh nha!', W / 2, H - 82);
+  c.fillText('4Lingo • Chụp màn hình hoặc bấm Lưu ảnh nha!', W / 2, H - 82);
   c.globalAlpha = 1;
 
   return new Promise(resolve => {
@@ -529,7 +529,7 @@ async function handleSavePng() {
 
   try {
     const { blob, dataUrl } = await renderCertificateCanvasBlob(currentData);
-    const filename = `lvup-thanh-tich-${currentData.meta.slug}.png`;
+    const filename = `4lingo-thanh-tich-${currentData.meta.slug}.png`;
 
     // 1. Mobile Native Share Sheet (Save Image directly to iOS/Android Photos)
     if (blob && typeof File !== 'undefined' && navigator.canShare) {
@@ -538,7 +538,7 @@ async function handleSavePng() {
         try {
           await navigator.share({
             files: [file],
-            title: `LVUP! — Bé ${currentData.meta.studentName} học rất giỏi!`
+            title: `4Lingo — Bé ${currentData.meta.studentName} học rất giỏi!`
           });
           currentData.showToast('📸 Đã mở hộp chia sẻ / Lưu ảnh!');
           return;

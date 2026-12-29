@@ -606,7 +606,7 @@ export function renderBrandIconSvg(theme = 'bibi', size = 36) {
   }
 
   if (theme === 'default') {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo LVUP!">
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo 4Lingo">
       <rect x="3" y="3" width="58" height="58" rx="18" fill="#1C46F5" stroke="#131313" stroke-width="3.4" />
       <g fill="#92EE3B" stroke="#131313" stroke-width="2.2">
         <circle cx="22" cy="24" r="8.5" />

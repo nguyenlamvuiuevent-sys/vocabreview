@@ -1401,7 +1401,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   const appName = isLuna ? 'Kitty Luna' : (isPaimon ? 'Paimon' : (isDefault ? 'Ferb' : 'Teacher BiBi'));
   const splashSub = isLuna ? 'Kitty Luna · Suri' : (isPaimon ? 'Paimon · Rio' : (isDefault ? 'Ferb · Bo' : 'Teacher BiBi · Bối'));
   const themeColor = isLuna ? '#F6C1C9' : (isPaimon ? '#EE964B' : (isDefault ? '#7AB556' : '#7BB6F4'));
-  document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
+  document.title = `4Lingo — ${appName}`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 
   const brandLogo = document.getElementById('brand-logo-slot');
@@ -1415,7 +1415,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   if (splashLogo) splashLogo.innerHTML = renderBrandIconSvg(safeTheme, 40);
   const splashTitle = document.getElementById('splash-brand-title');
   if (splashTitle) {
-    splashTitle.setAttribute('aria-label', 'LVUP!');
+    splashTitle.setAttribute('aria-label', '4Lingo');
   }
   const splashSubEl = document.getElementById('splash-brand-sub');
   if (splashSubEl) splashSubEl.textContent = splashSub;
@@ -2350,8 +2350,8 @@ function printVocabA4(mode = 'worksheet') {
 
   const isAnswerKey = mode === 'answerKey';
   const title = isAnswerKey
-    ? `LVUP! — BẢN ĐÁP ÁN / ANSWER KEY (${items.length} TỪ)`
-    : `LVUP! — PHIẾU HỌC SINH / WORKSHEET (${items.length} TỪ)`;
+    ? `4Lingo — BẢN ĐÁP ÁN / ANSWER KEY (${items.length} TỪ)`
+    : `4Lingo — PHIẾU HỌC SINH / WORKSHEET (${items.length} TỪ)`;
 
   const blankForPrint = (sentence, word) => {
     const res = transformSentenceWithWord(sentence, word, () => '____________');
@@ -2401,7 +2401,7 @@ function printVocabA4(mode = 'worksheet') {
             : `Họ tên: ____________________________ · Ngày: ${nowStr}`}
         </p>
       </div>
-      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;">LVUP! LAB</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;">4Lingo</span>
     </div>
     <table>
       <thead>
