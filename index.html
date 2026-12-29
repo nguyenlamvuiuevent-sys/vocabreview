@@ -304,6 +304,31 @@
         </div>
       </button>
 
+      <!-- 4B. MINI-GAME CARD: GOD OF TOWER (Tower Bloxx Physics + Quick Quiz) -->
+      <button id="btn-hub-god-of-tower" type="button" data-action="open-god-of-tower"
+        class="finch-task-card got-hub-card w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="got-hub-iconbox w-12 h-12 rounded-[14px] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <path d="M16 3v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="9" y="8" width="14" height="6" rx="2.5" fill="currentColor" opacity="0.9"/>
+              <rect x="7.5" y="15.5" width="17" height="6" rx="2.5" fill="currentColor" opacity="0.72"/>
+              <rect x="6" y="23" width="20" height="6" rx="2.5" fill="currentColor" opacity="0.52"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <span class="block font-display text-[16.5px] font-bold leading-snug truncate">God of Tower</span>
+            <span id="hub-got-sub" class="block text-[12px] font-semibold opacity-70 truncate">Xây tháp vật lý · Kỷ lục: 0 tầng</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="finch-xp-tag px-2.5 py-1 rounded-full text-[11px] font-extrabold">MINI GAME</span>
+          <span class="finch-go-circle w-10 h-10 rounded-full inline-flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </div>
+      </button>
+
       <!-- 5. HIGHLIGHT / REMINDER TONAL CARD ("Ôn từ yếu" / "Xem thành tựu" + Mini Mascot) -->
       <div class="finch-highlight-card p-4 flex items-center justify-between gap-3">
         <div class="space-y-2 min-w-0 flex-1">
@@ -1179,6 +1204,100 @@
       </button>
     </div>
   </div>
+
+  <!-- GOD OF TOWER MINI-GAME FULL-SCREEN OVERLAY (100dvh, Safe-Area Aware) -->
+  <section id="god-of-tower-view" class="no-print got-overlay hidden" role="dialog" aria-modal="true" aria-label="Mini-game God of Tower">
+    <canvas id="got-canvas" class="got-canvas"></canvas>
+
+    <!-- Top HUD Bar -->
+    <div class="got-hud-top">
+      <button id="got-btn-close" type="button" aria-label="Về trang chủ" title="Về trang chủ"
+        class="got-hud-pill got-close-btn cursor-pointer">
+        ✕
+      </button>
+      <div class="got-hud-center">
+        <div class="got-hud-pill got-stat-pill">
+          <span class="got-stat-lbl">TẦNG</span>
+          <span id="got-floor-val" class="got-stat-num tabular-nums">0</span>
+        </div>
+        <div class="got-hud-pill got-stat-pill">
+          <span class="got-stat-lbl">ĐIỂM</span>
+          <span id="got-score-val" class="got-stat-num tabular-nums">0</span>
+        </div>
+      </div>
+      <div id="got-combo-badge" class="got-combo-badge hidden">✨ PERFECT x2</div>
+    </div>
+
+    <!-- Left Vertical 3-Life Bar -->
+    <div id="got-lives-bar" class="got-lives-bar" aria-label="Số mạng còn lại">
+      <span class="got-life-pip" aria-hidden="true">❤️</span>
+      <span class="got-life-pip" aria-hidden="true">❤️</span>
+      <span class="got-life-pip" aria-hidden="true">❤️</span>
+    </div>
+
+    <!-- Phase B: Drop Block Tap Hint -->
+    <div id="got-drop-hint" class="got-drop-hint hidden" aria-live="polite">
+      Chạm màn hình (hoặc phím Space) để thả tầng!
+    </div>
+
+    <!-- Phase A: Quick Quiz Card (Load Block) -->
+    <div id="got-quiz-wrap" class="got-quiz-wrap hidden">
+      <div id="got-quiz-card" class="got-quiz-card">
+        <div class="got-quiz-tag">NẠP GẠCH · NGHĨA NÀY ĐÚNG HAY SAI?</div>
+        <div class="got-quiz-word-row">
+          <span id="got-quiz-word" class="got-quiz-word">Apple</span>
+          <button id="got-quiz-speak" type="button" aria-label="Nghe phát âm" title="Nghe phát âm"
+            class="got-speak-btn cursor-pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+        </div>
+        <div class="got-quiz-arrow" aria-hidden="true">↓</div>
+        <div id="got-quiz-meaning" class="got-quiz-meaning">quả táo</div>
+        <div class="got-quiz-actions">
+          <button id="got-btn-true" type="button" class="got-ans-btn got-ans-true cursor-pointer">
+            ✓ Đúng
+          </button>
+          <button id="got-btn-false" type="button" class="got-ans-btn got-ans-false cursor-pointer">
+            ✕ Sai
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Summary Card -->
+    <div id="got-gameover-wrap" class="got-gameover-wrap hidden">
+      <div class="got-gameover-card">
+        <div class="got-go-badge">MINI-GAME</div>
+        <h2 class="got-go-title">God of Tower</h2>
+        <p id="got-go-subtitle" class="got-go-sub">Hết lượt thả rồi — thử lại nào!</p>
+        <div id="got-go-new-record" class="got-new-record hidden">🏆 PHÁ KỶ LỤC CÁ NHÂN!</div>
+
+        <div class="got-go-stats">
+          <div class="got-go-stat-box">
+            <span class="got-go-stat-lbl">SỐ TẦNG</span>
+            <span id="got-go-floors" class="got-go-stat-val tabular-nums">0 tầng</span>
+          </div>
+          <div class="got-go-stat-box">
+            <span class="got-go-stat-lbl">KỶ LỤC</span>
+            <span id="got-go-record" class="got-go-stat-val tabular-nums">0 tầng</span>
+          </div>
+          <div class="got-go-stat-box got-go-stat-xp">
+            <span class="got-go-stat-lbl">THƯỞNG XP</span>
+            <span id="got-go-xp" class="got-go-stat-val tabular-nums">+0 XP</span>
+          </div>
+        </div>
+
+        <div class="got-go-actions">
+          <button id="got-btn-replay" type="button" class="got-go-btn got-go-primary cursor-pointer">
+            Chơi lại
+          </button>
+          <button id="got-btn-home" type="button" class="got-go-btn got-go-secondary cursor-pointer">
+            Về trang chủ
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Toast Container (top-right, clear of global mascot) -->
   <div id="toast-region" aria-live="polite" class="no-print fixed top-3 right-3 sm:top-4 sm:right-4 z-[70] flex flex-col gap-2 max-w-[calc(100vw-24px)] sm:max-w-xs pointer-events-none"></div>

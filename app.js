@@ -8,6 +8,13 @@ import {
 } from './data-default.js';
 
 import {
+  initGodOfTower,
+  openGodOfTower,
+  isGodOfTowerOpen,
+  loadTowerRecords
+} from './god-of-tower.js';
+
+import {
   cleanRawWord,
   fallbackEx,
   formatDueLabel,
@@ -1134,6 +1141,16 @@ function renderHomeHubUI() {
   if (hubTodayCnt) hubTodayCnt.textContent = String(dueCount);
   const hubWeakCnt = document.getElementById('hub-weak-cnt');
   if (hubWeakCnt) hubWeakCnt.textContent = String(weakCount);
+
+  const hubGotSub = document.getElementById('hub-got-sub');
+  if (hubGotSub) {
+    const recs = loadTowerRecords();
+    const recKey = theme === 'bibi' ? 'bibi' : (theme === 'luna' ? 'luna' : 'rio');
+    const best = recs?.[recKey]?.floors ?? 0;
+    hubGotSub.textContent = totalCount === 0
+      ? 'Nạp từ vựng để mở khóa game xây tháp'
+      : `Xây tháp vật lý · Kỷ lục: ${best} tầng`;
+  }
 
   const startLbl = document.getElementById('hub-start-label');
   const startSub = document.getElementById('hub-start-sub');
@@ -4259,6 +4276,8 @@ function bindStaticAndDelegatedEvents() {
       queueMode = 'ALL';
       updateQueuePills();
       enterStudyFromHomeHub();
+    } else if (action === 'open-god-of-tower') {
+      openGodOfTower();
     } else if (action === 'hub-start-today') {
       queueMode = 'TODAY';
       updateQueuePills();
@@ -4465,7 +4484,7 @@ function bindStaticAndDelegatedEvents() {
 // ---- Keyboard Shortcuts (Locked inside inputs, during Splash Intro, & when any modal/drawer is open) ----
 function initKeyboardShortcuts() {
   document.addEventListener('keydown', e => {
-    if (splashActive) return;
+    if (splashActive || isGodOfTowerOpen()) return;
     if (e.key === 'Escape') {
       if (!document.getElementById('import-modal').classList.contains('hidden')) { closeImportModal(); return; }
       if (!document.getElementById('settings-drawer').classList.contains('hidden')) { closeSettingsDrawer(); return; }
@@ -4729,6 +4748,22 @@ try {
   loadAutoNextSetting();
   initSmartAudioDelegation();
   initMobileStudyGestures();
+  initGodOfTower({
+    getVocab: () => vocab,
+    getStudentName: () => getDisplayStudentName(),
+    awardXp: xp => {
+      if (!xp || xp <= 0) return;
+      profile.xp = (Number(profile.xp) || 0) + xp;
+      recordStudyActivity(profile, xp);
+      saveProfileStorage(profile);
+      renderProfile();
+      renderHomeHubUI();
+    },
+    onExit: () => {
+      renderHomeHubUI();
+    },
+    showToast: msg => showToast(msg)
+  });
   loadState();
 
   // ALWAYS land cleanly on Home Hub (Welcome Screen) after Splash Intro — never auto-jump into quiz

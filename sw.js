@@ -5,6 +5,7 @@ const CORE_ASSETS = [
   '/index.html',
   '/style.css',
   '/app.js',
+  '/god-of-tower.js',
   '/audio.js',
   '/storage.js',
   '/data-default.js',
