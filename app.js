@@ -616,7 +616,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
     const bubbleTag = document.getElementById('splash-bubble-tag');
     if (bubbleTag) {
-      bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : 'HI RIO!';
+      bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : theme === 'paimon' ? 'HI RIO!' : 'HI BO!';
     }
 
     frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');
@@ -961,7 +961,8 @@ function getDisplayStudentName() {
   const theme = rewards?.selectedTheme || 'bibi';
   if (theme === 'bibi') return 'Bối';
   if (theme === 'luna') return 'Suri';
-  return 'Rio';
+  if (theme === 'paimon') return 'Rio';
+  return 'Bo';
 }
 
 function renderProfile() {
@@ -1146,7 +1147,7 @@ function renderHomeHubUI() {
   const hubGotSub = document.getElementById('hub-got-sub');
   if (hubGotSub) {
     const recs = loadTowerRecords();
-    const recKey = theme === 'bibi' ? 'bibi' : (theme === 'luna' ? 'luna' : 'rio');
+    const recKey = theme === 'bibi' ? 'bibi' : (theme === 'luna' ? 'luna' : (theme === 'paimon' ? 'rio' : 'bo'));
     const best = recs?.[recKey]?.floors ?? 0;
     hubGotSub.textContent = totalCount === 0
       ? 'Add words to play · Nạp từ để chơi'
@@ -1177,6 +1178,12 @@ function renderHomeHubUI() {
         <svg class="absolute bottom-2 right-3" width="52" height="36" viewBox="0 0 52 36" fill="none">
           <path d="M12 6 L14 11 L19 13 L14 15 L12 20 L10 15 L5 13 L10 11 Z" fill="#FFF789" stroke="currentColor" stroke-width="1.6"/>
           <path d="M28 28 L44 12 L48 16 L32 32 L25 34 Z" fill="#B6D6FF" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>`;
+    } else if (theme === 'paimon') {
+      doodlesEl.innerHTML = `
+        <svg class="absolute bottom-2 right-3" width="56" height="36" viewBox="0 0 56 36" fill="none">
+          <path d="M12 28 C8 16, 20 8, 28 15 C22 17, 18 23, 21 30 Z" fill="#F8E6A0" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M40 8 L42.5 14 L49 15 L44 19 L45.5 25 L40 21.5 L34.5 25 L36 19 L31 15 L37.5 14 Z" fill="#86C5FF" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
         </svg>`;
     } else {
       doodlesEl.innerHTML = `
@@ -1306,16 +1313,17 @@ function loadState() {
 // ---- Kids Themes (Default LVUP!, Teacher BiBi & Kitty Luna) & Chick-to-Trophy Rewards ----
 function applyKidsTheme(theme = 'bibi', persist = true) {
   const prevTheme = rewards.selectedTheme;
-  const safeTheme = ['default', 'bibi', 'luna'].includes(theme) ? theme : 'bibi';
+  const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
   const changed = prevTheme !== safeTheme;
   rewards.selectedTheme = safeTheme;
   document.documentElement.setAttribute('data-theme', safeTheme);
 
   const isLuna = safeTheme === 'luna';
   const isDefault = safeTheme === 'default';
-  const appName = isLuna ? 'Kitty Luna' : (isDefault ? 'Ferb' : 'Teacher BiBi');
-  const splashSub = isLuna ? 'Kitty Luna · Suri' : (isDefault ? 'Ferb · Rio' : 'Teacher BiBi · Bối');
-  const themeColor = isLuna ? '#F6C1C9' : (isDefault ? '#7AB556' : '#7BB6F4');
+  const isPaimon = safeTheme === 'paimon';
+  const appName = isLuna ? 'Kitty Luna' : (isPaimon ? 'Paimon' : (isDefault ? 'Ferb' : 'Teacher BiBi'));
+  const splashSub = isLuna ? 'Kitty Luna · Suri' : (isPaimon ? 'Paimon · Rio' : (isDefault ? 'Ferb · Bo' : 'Teacher BiBi · Bối'));
+  const themeColor = isLuna ? '#F6C1C9' : (isPaimon ? '#FFA62B' : (isDefault ? '#7AB556' : '#7BB6F4'));
   document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 
@@ -1346,6 +1354,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   document.getElementById('hud-theme-default')?.setAttribute('aria-pressed', String(isDefault));
   document.getElementById('hud-theme-bibi')?.setAttribute('aria-pressed', String(safeTheme === 'bibi'));
   document.getElementById('hud-theme-luna')?.setAttribute('aria-pressed', String(isLuna));
+  document.getElementById('hud-theme-paimon')?.setAttribute('aria-pressed', String(isPaimon));
 
   setMascotTheme(safeTheme);
   renderProfile();
@@ -4269,7 +4278,7 @@ function bindStaticAndDelegatedEvents() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       sfxPop();
     } else if (action === 'cycle-theme') {
-      const order = ['default', 'bibi', 'luna'];
+      const order = ['default', 'bibi', 'luna', 'paimon'];
       const cur = order.indexOf(rewards.selectedTheme || 'bibi');
       applyKidsTheme(order[(cur + 1) % order.length], true);
     } else if (action === 'exit-to-home') exitToHomeHub();

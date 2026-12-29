@@ -17,9 +17,9 @@
     document.documentElement.classList.add('splash-pending');
     try {
       const rw = JSON.parse(localStorage.getItem('lvup_rewards_v1') || 'null');
-      const th = rw && ['default', 'bibi', 'luna'].includes(rw.selectedTheme) ? rw.selectedTheme : 'bibi';
+      const th = rw && ['default', 'bibi', 'luna', 'paimon'].includes(rw.selectedTheme) ? rw.selectedTheme : 'bibi';
       document.documentElement.setAttribute('data-theme', th);
-      const col = th === 'luna' ? '#F8C5CC' : (th === 'default' ? '#7AB556' : '#7BB6F4');
+      const col = th === 'luna' ? '#F8C5CC' : (th === 'paimon' ? '#FFA62B' : (th === 'default' ? '#7AB556' : '#7BB6F4'));
       document.getElementById('meta-theme-color')?.setAttribute('content', col);
     } catch (_) {}
     // Hard inline failsafe (1.5s): never trap user on Splash Intro if boot script stalls
@@ -210,9 +210,10 @@
         </button>
 
         <div class="finch-theme-pills inline-flex items-center gap-1 p-1 rounded-full" role="group" aria-label="Đổi mascot và giao diện">
-          <button type="button" data-action="set-theme" data-theme="default" class="hub-th-btn hub-th-default px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Ferb</button>
-          <button type="button" data-action="set-theme" data-theme="bibi" class="hub-th-btn hub-th-bibi px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">BiBi</button>
-          <button type="button" data-action="set-theme" data-theme="luna" class="hub-th-btn hub-th-luna px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Luna</button>
+          <button type="button" data-action="set-theme" data-theme="default" class="hub-th-btn hub-th-default px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Ferb</button>
+          <button type="button" data-action="set-theme" data-theme="bibi" class="hub-th-btn hub-th-bibi px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">BiBi</button>
+          <button type="button" data-action="set-theme" data-theme="luna" class="hub-th-btn hub-th-luna px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Luna</button>
+          <button type="button" data-action="set-theme" data-theme="paimon" class="hub-th-btn hub-th-paimon px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Paimon</button>
         </div>
       </div>
 
@@ -436,7 +437,7 @@
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <!-- Compact 3-Theme / Mascot Switcher in Top HUD -->
           <div id="hud-theme-switcher" class="theme-switcher-pill inline-flex items-center rounded-full p-0.5 border-[1.5px] border-[#131313]" role="group" aria-label="Chọn giao diện linh vật">
-            <button id="hud-theme-default" type="button" data-action="set-theme" data-theme="default" aria-pressed="false" title="Ferb (Rio · Ếch Xanh)"
+            <button id="hud-theme-default" type="button" data-action="set-theme" data-theme="default" aria-pressed="false" title="Ferb (Bo · Ếch Xanh)"
               class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
               Ferb
             </button>
@@ -447,6 +448,10 @@
             <button id="hud-theme-luna" type="button" data-action="set-theme" data-theme="luna" aria-pressed="false" title="Kitty Luna (Hồng Cute)"
               class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
               Luna
+            </button>
+            <button id="hud-theme-paimon" type="button" data-action="set-theme" data-theme="paimon" aria-pressed="false" title="Paimon (Rio · Khỉ Xanh)"
+              class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
+              Paimon
             </button>
           </div>
 

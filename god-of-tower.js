@@ -7,6 +7,7 @@ const HISTORY_STORAGE_KEY = 'lvup_god_of_tower_history_v1';
 const MAX_HISTORY_ITEMS = 15;
 
 const DEFAULT_RECORDS = {
+  bo: { name: 'Bo', floors: 6 },
   rio: { name: 'Rio', floors: 8 },
   bibi: { name: 'Bối', floors: 12 },
   luna: { name: 'Suri', floors: 15 }
@@ -64,6 +65,23 @@ const THEME_PALETTES = {
       { body: '#F071A8', shade: '#CC4E86', topLip: '#FFF8FC', bottomEdge: '#661F40', frame: '#E8B04B', glass: '#B4ECFF', glassSheen: '#EEF9FF' },
       { body: '#4AA8F7', shade: '#2983D4', topLip: '#FFFDF4', bottomEdge: '#193C66', frame: '#D9963D', glass: '#AEE8FF', glassSheen: '#EBF9FF' }
     ]
+  },
+  paimon: {
+    citySky: ['#FFA62B', '#F8E6A0', '#FFFDF5'],
+    cloudSky: ['#86C5FF', '#B8DFFF', '#F8E6A0'],
+    sunsetSky: ['#2E5AA7', '#EE8B43', '#F8E6A0'],
+    spaceSky: ['#102145', '#1F3E7A', '#2E5AA7'],
+    groundTop: '#86C5FF',
+    groundBot: '#2E5AA7',
+    treeColor: '#2E5AA7',
+    citySilhouette: 'rgba(46, 90, 167, 0.2)',
+    flagLine: 'rgba(46, 90, 167, 0.45)',
+    mascotType: 'paimon',
+    blocks: [
+      { body: '#4BA3FF', shade: '#2E5AA7', topLip: '#FFFDF5', bottomEdge: '#1E3C73', frame: '#FFA62B', glass: '#F8E6A0', glassSheen: '#FFFDF5' },
+      { body: '#2E5AA7', shade: '#1F4180', topLip: '#F8E6A0', bottomEdge: '#13284F', frame: '#FFA62B', glass: '#86C5FF', glassSheen: '#E3F4FF' },
+      { body: '#5FB4FF', shade: '#3578C9', topLip: '#FFFDF5', bottomEdge: '#1E3C73', frame: '#EE931B', glass: '#F8E6A0', glassSheen: '#FFFFFF' }
+    ]
   }
 };
 
@@ -103,11 +121,13 @@ function getActiveTheme() {
 function getRecordKeyForTheme(theme) {
   if (theme === 'bibi') return 'bibi';
   if (theme === 'luna') return 'luna';
-  return 'rio';
+  if (theme === 'paimon') return 'rio';
+  return 'bo';
 }
 
 export function loadTowerRecords() {
   const base = {
+    bo: { ...DEFAULT_RECORDS.bo },
     rio: { ...DEFAULT_RECORDS.rio },
     bibi: { ...DEFAULT_RECORDS.bibi },
     luna: { ...DEFAULT_RECORDS.luna }
@@ -117,7 +137,7 @@ export function loadTowerRecords() {
     if (!raw) return base;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') {
-      for (const k of ['rio', 'bibi', 'luna']) {
+      for (const k of ['bo', 'rio', 'bibi', 'luna']) {
         if (parsed[k] && Number.isFinite(Number(parsed[k].floors))) {
           base[k].floors = Math.max(0, Math.floor(Number(parsed[k].floors)));
           if (parsed[k].name) base[k].name = String(parsed[k].name);
@@ -1400,6 +1420,17 @@ function drawMiniMascotHead(c, palette, scale = 1) {
     c.beginPath(); c.arc(6, -6, 3.2, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#4C2E40';
     c.beginPath(); c.arc(-3.8, 3.5, 1.6, 0, Math.PI * 2); c.arc(3.8, 3.5, 1.6, 0, Math.PI * 2); c.fill();
+  } else if (palette.mascotType === 'paimon') {
+    c.fillStyle = '#4BA3FF';
+    c.beginPath(); c.arc(-10, 2, 4.5, 0, Math.PI * 2); c.arc(10, 2, 4.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(0, 4, 11, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#2E5AA7'; c.lineWidth = 1.6; c.stroke();
+    c.fillStyle = '#FFFDF5';
+    c.beginPath(); c.arc(0, 5.5, 7.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#2E5AA7';
+    c.beginPath(); c.arc(-3.5, 4, 1.7, 0, Math.PI * 2); c.arc(3.5, 4, 1.7, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#2E5AA7'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, 6.5, 3, 0.2, Math.PI - 0.2); c.stroke();
   } else {
     c.fillStyle = '#FFE869';
     c.beginPath(); c.arc(0, 4, 11, 0, Math.PI * 2); c.fill();

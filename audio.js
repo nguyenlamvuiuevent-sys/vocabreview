@@ -953,14 +953,17 @@ function speakIntroGreetingTts(theme) {
 
     const isLuna = theme === 'luna';
     const isDefault = theme === 'default';
-    const greetingText = isLuna ? 'Hello Suri!' : (isDefault ? 'Hello Rio!' : 'Hello Boey!');
+    const isPaimon = theme === 'paimon';
+    const greetingText = isLuna
+      ? 'Hello Suri!'
+      : (isPaimon ? 'Hello Rio!' : (isDefault ? 'Hello Bo!' : 'Hello Boey!'));
     const u = new SpeechSynthesisUtterance(greetingText);
-    const chosen = pickIntroVoice(isDefault ? 'bibi' : theme);
+    const chosen = pickIntroVoice((isDefault || isPaimon) ? 'bibi' : theme);
     u.lang = (chosen && chosen.lang) ? chosen.lang : 'en-US';
     if (chosen) u.voice = chosen;
-    // Ferb (Rio): youngest cute little boy voice — bright pitch (1.42) & lively rate (1.10)
-    u.pitch = isDefault ? 1.42 : (isLuna ? 1.85 : 1.75);
-    u.rate = isDefault ? 1.1 : (isLuna ? 1.02 : 1.05);
+    // Paimon (Rio): lively kid voice (1.45, 1.10); Ferb (Bo): youngest cute boy voice (1.35, 1.08)
+    u.pitch = isPaimon ? 1.45 : (isDefault ? 1.35 : (isLuna ? 1.85 : 1.75));
+    u.rate = isPaimon ? 1.1 : (isDefault ? 1.08 : (isLuna ? 1.02 : 1.05));
     u.volume = 1;
 
     activeSpeechUtterance = u;
@@ -978,15 +981,15 @@ function speakIntroGreetingTts(theme) {
 export function playIntroVoiceGreeting(theme = 'bibi', fromUserGesture = true) {
   try {
     if (!audioConfig.isSoundEnabled()) return;
-    const safeTheme = theme === 'luna' ? 'luna' : (theme === 'default' ? 'default' : 'bibi');
+    const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
 
     if (fromUserGesture) {
-      unlockAudio(safeTheme !== 'default' && introMp3State[safeTheme] === 'ok');
+      unlockAudio(safeTheme !== 'default' && safeTheme !== 'paimon' && introMp3State[safeTheme] === 'ok');
     }
 
-    // Ferb (Default / Rio) speaks directly with cute youngest-boy TTS ("Hello Rio!")
-    if (safeTheme === 'default') {
-      speakIntroGreetingTts('default');
+    // Ferb (Bo) & Paimon (Rio) speak directly via cute child-voice TTS
+    if (safeTheme === 'default' || safeTheme === 'paimon') {
+      speakIntroGreetingTts(safeTheme);
       return;
     }
 

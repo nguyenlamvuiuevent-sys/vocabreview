@@ -2,16 +2,16 @@
 // Explicit Rigging (#frog-ripple, #frog-shadow, #frog-lotus, #frog-body, #frog-belly, #frog-hands, #frog-eyes/#frog-pupils/#frog-eyelids, #frog-mouth, #frog-blush, #frog-fx)
 // Phase-shifted Follow-Through Physics, Spring Squash & Stretch, 10 Expression States, Safe Desktop/Mobile Eye-Tracking, Randomized Idle Life & Typewriter Lip-Sync
 import { sfxRibbit } from './audio.js';
-import { renderBibiMascot, renderLunaMascot, BIBI_LINES, LUNA_LINES } from './mascots-kids.js';
+import { renderBibiMascot, renderLunaMascot, renderPaimonMascot, BIBI_LINES, LUNA_LINES, PAIMON_LINES } from './mascots-kids.js';
 
-let activeMascotTheme = 'bibi'; // 'bibi' | 'luna'
+let activeMascotTheme = 'bibi'; // 'default' | 'bibi' | 'luna' | 'paimon'
 
 export function getMascotTheme() {
   return activeMascotTheme;
 }
 
 export function setMascotTheme(theme = 'bibi') {
-  activeMascotTheme = ['default', 'bibi', 'luna'].includes(theme) ? theme : 'bibi';
+  activeMascotTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
   const slot = document.getElementById('global-mascot-slot');
   if (slot) {
     slot.innerHTML = renderFrogMascot(mascotCurrentState, '', mascotCurrentVariant);
@@ -68,55 +68,47 @@ export const MASCOT_STATE_ALIAS = {
 
 export const MASCOT_LINES = {
   ready: [
-    'Hi Rio! Ready to jump?\nChào Rio! Sẵn sàng nhảy chưa nè?',
-    'Hey Rio! Ferb is here!\nRio ơi! Ếch Ferb tới rồi nè!',
-    "Let's hop into English, Rio!\nNhảy vào học tiếng Anh thôi Rio!",
-    '5 minutes with Ferb, Rio!\nHọc 5 phút với Ferb nha Rio!',
-    'Super Rio, let\'s level up!\nSiêu nhân Rio, lên cấp thôi!'
+    'Chào Bo! Ferb ngồi lá sen chờ Bo nãy giờ nè!',
+    'Bo ơi! Học xíu đi rồi Ferb nhảy tặng một điệu nha!',
+    'Ốp ộp! Bo tới là cả cái ao vui hẳn lên luôn á!',
+    'Bo cố lên nha, Ferb cổ vũ hết mình luôn!'
   ],
   reading: [
-    'Read the example, Rio!\nĐọc kỹ câu ví dụ nha Rio!',
-    'Open the book with Ferb!\nMở sách xem cùng Ferb nào!',
-    'Say it aloud, Rio!\nĐọc nhẩm theo giọng chuẩn là nhớ lâu~'
+    'Đọc kỹ câu ví dụ nha Bo, đáp án trốn ở đó á!',
+    'Mở sách ra xem cùng Ferb nào Bo!'
   ],
   thinking: [
-    'Hmm, you got this, Rio!\nSuy nghĩ chút là ra liền, Rio cố lên!',
-    'Need a hint, Rio? Ferb won\'t tell!\nBấm gợi ý đi Rio, Ferb giữ bí mật~',
-    'Smart thinking, Rio!\nCân nhắc kỹ quá, đúng chuẩn cao thủ!',
-    'Trust yourself, Rio!\nCứ tự tin chọn nha Rio~'
+    'Bo cố lên nha, Ferb cổ vũ hết mình luôn!',
+    'Bấm gợi ý đi Bo, Ferb hứa giữ bí mật~'
   ],
   focus: [
-    'Focus mode ON, Rio!\nTập trung cao độ! Ferb cổ vũ im lặng nè~',
-    'One letter at a time!\nTừng chữ một, chuẩn không cần chỉnh!',
-    'Sharp eyes, Rio!\nÁnh mắt sắc bén quá, chắc chắn ăn điểm!'
+    'Tập trung cao độ nha Bo! Ferb ngồi im trên lá sen cổ vũ nè!',
+    'Từng chữ một, chuẩn không cần chỉnh luôn Bo!'
   ],
   determined: [
-    'Warrior mode ON, Rio!\nChế độ chiến binh bật rồi! Quét sạch từ khó!',
-    'Rematch time, Rio!\nGặp lại từ cũ — lần này xử đẹp luôn nha!',
-    'Keep going, superstar Rio!\nGiữ vững phong độ nha siêu sao Rio!'
+    'Ốp ộp! Chế độ chiến binh bật rồi, xử đẹp từ này nha Bo!',
+    'Bo cố lên nha, Ferb cổ vũ hết mình luôn!'
   ],
   combo: [
-    'Boom! Genius Rio!\nĐúng nữa rồi! Rio thông minh dữ vậy?',
-    'Unstoppable combo, Rio!\nCombo cháy khét! Ferb vỗ tay rát màng luôn!',
-    '100% brain power, Rio!\n100 điểm trí tuệ, Ferb xỉu ngang luôn á!',
-    'Awesome jump, Rio!\nXuất sắc quá Rio! Ôm trọn từ điển luôn hả?'
+    'Đỉnh quá Bo ơi! Đúng rồi nè!',
+    'Ộp ộp! Chuẩn không cần chỉnh luôn Bo!',
+    'Bo nhớ siêu dữ vậy trời! Ferb vỗ tay rát màng luôn!'
   ],
   confused: [
-    'Oops! Tiny slip, Rio!\nTrượt tay xíu thôi, Ferb vờ chưa thấy nha~',
-    'Almost there, Rio!\nSơ suất nhẹ thôi, thử lại là đúng liền!',
-    'The web blinked, not Rio!\nChắc mạng chớp nhẹ chứ Rio sao sai được~'
+    'Hông sao đâu Bo, thử lại phát nữa là ăn ngay!',
+    'Suýt trúng rồi á Bo ơi!'
   ],
   retry: [
-    'Try again, Rio! You got it!\nLàm lại cho từ này biết mặt đi Rio!',
-    'Revenge time, Rio!\nQuay lại phục thù từ này liền, Ferb cổ vũ!'
+    'Hông sao đâu Bo, thử lại phát nữa là ăn ngay!',
+    'Suýt trúng rồi á Bo ơi! Làm lại cho oách nha!'
   ],
   lateNight: [
-    'So hardworking, Rio! Sleep soon!\nKhuya rồi vẫn học, ngủ sớm nha Rio~',
-    'Ferb is proud of you, Rio!\nChăm chỉ cỡ này, Ferb bái phục Rio luôn!'
+    'Khuya rồi vẫn học, Bo chăm chỉ quá trời! Nhớ ngủ sớm nha!',
+    'Ốp ộp! Bo tới là cả cái ao vui hẳn lên luôn á!'
   ],
   trophy: [
-    'You did it, Rio! Champion!\nXong bài rồi! Rio đỉnh lưu từ vựng luôn~',
-    'Level up, Rio! See you tomorrow!\nLên cấp rồi! Mai nhớ ghé chơi với Ferb nha~'
+    'Đỉnh quá Bo ơi! Xong bài rồi, Ferb nhảy ăn mừng nè!',
+    'Ộp ộp! Bo vô địch luôn rồi, mai nhớ ghé chơi với Ferb nha!'
   ]
 };
 
@@ -171,7 +163,9 @@ export function pickMascotLine(group = 'ready', opts = {}) {
   const allowLateBlend = opts.blendLateNight !== false;
   const bank = activeMascotTheme === 'luna'
     ? LUNA_LINES
-    : (activeMascotTheme === 'default' ? MASCOT_LINES : BIBI_LINES);
+    : (activeMascotTheme === 'paimon'
+      ? PAIMON_LINES
+      : (activeMascotTheme === 'default' ? MASCOT_LINES : BIBI_LINES));
   let pool = bank[mappedGroup] ? [...bank[mappedGroup]] : [...bank.ready];
   if (mappedGroup === 'ready' && allowLateBlend && isLateNightHour()) {
     // Prioritize lateNight group during late-night study (22:00-04:59)
@@ -212,6 +206,9 @@ export function renderFrogMascot(state = 'thinking', idPrefix = '', variant = 'i
   const normalized = MASCOT_STATE_ALIAS[state] || state;
   const safeState = VALID_MASCOT_STATES.includes(normalized) ? normalized : 'thinking';
   const safeVar = variant || (safeState === 'thinking' ? 'idle' : 'default');
+  if (activeMascotTheme === 'paimon') {
+    return renderPaimonMascot(safeState, idPrefix, safeVar);
+  }
   if (activeMascotTheme === 'default') {
     return _legacyRenderFrogMascot(safeState, idPrefix, safeVar);
   }

@@ -57,7 +57,7 @@ export const BIBI_LINES = {
 export const LUNA_LINES = {
   ready: [
     'Suri ơi! Học vui nha!',
-    'Hello Suri! Vô ôn bài nè!',
+    'Chào Suri nha! Vô ôn bài nè!',
     'Luna chờ Suri nãy giờ!'
   ],
   reading: [
@@ -92,7 +92,7 @@ export const LUNA_LINES = {
     'Suri thử lại lần nữa nha!'
   ],
   lateNight: [
-    'Hello Suri! Vô ôn bài nè!',
+    'Chào Suri nha! Vô ôn bài nè!',
     'Luna chờ Suri nãy giờ!'
   ],
   trophy: [
@@ -102,6 +102,56 @@ export const LUNA_LINES = {
   crying: [
     'Hu hu gà chạy mất rồi Suri!',
     'Thử lại bắt gà nha Suri!'
+  ]
+};
+
+export const PAIMON_LINES = {
+  ready: [
+    'Chào Rio nha! Paimon quậy tới rồi đây, học mau không Paimon khóc nhè đó!',
+    'Rio ơi! Chia cho Paimon miếng chuối rồi học bài nha!',
+    'Học lẹ đi Rio ơi, chán quá là Paimon lăn ra ăn vạ á!',
+    'Aaa Rio vào rồi! Hôm nay mình phá đảo từ vựng nha!',
+    'Paimon buồn ngủ quá… Rio học 5 từ đánh thức Paimon đi!'
+  ],
+  reading: [
+    'Đọc kỹ câu ví dụ nha Rio, Paimon nhìn lén phụ cho nè!',
+    'Từ này dễ ợt à Rio ơi, ăn một miếng chuối là nhớ liền!'
+  ],
+  thinking: [
+    'Rio ơi! Chia cho Paimon miếng chuối rồi học bài nha!',
+    'Nghĩ nhanh đi Rio ơi, không Paimon nhảy tưng tưng bây giờ á!'
+  ],
+  focus: [
+    'Suỵt! Rio đang tập trung, Paimon lắc đuôi cổ vũ nha!',
+    'Aaa Rio vào rồi! Hôm nay mình phá đảo từ vựng nha!'
+  ],
+  determined: [
+    'Không chịu thua đâu Rio ơi! Làm lại cho oách nào!',
+    'Học lẹ đi Rio ơi, chán quá là Paimon lăn ra ăn vạ á!'
+  ],
+  combo: [
+    'Quá đỉnh luôn Rio ơi! Thưởng cho quả chuối nè!',
+    'Hay quá xá! Paimon hết khóc rồi!',
+    'Waaa Rio siêu đỉnh! Paimon nhảy cẫng lên luôn nè!'
+  ],
+  confused: [
+    'Hu hu… sai mất rồi, Rio cố lại đi đừng làm Paimon khóc!',
+    'Hic, xém đúng rồi á Rio ơi!'
+  ],
+  retry: [
+    'Hic, xém đúng rồi á Rio ơi! Chọn lại phát ăn ngay nè!',
+    'Hu hu… Rio sửa lại đi cho Paimon cười nào!'
+  ],
+  lateNight: [
+    'Paimon buồn ngủ quá… Rio học 5 từ đánh thức Paimon đi!',
+    'Khuya rồi mà Rio vẫn chăm ghê, Paimon ôm chuối cổ vũ nè!'
+  ],
+  trophy: [
+    'Quá đỉnh luôn Rio ơi! Thưởng cho cả nải chuối với hoa xinh nè!',
+    'Hay quá xá! Paimon hết khóc rồi, Rio vô địch!'
+  ],
+  crying: [
+    'Hu hu… sai mất rồi, Rio cố lại đi đừng làm Paimon khóc!'
   ]
 };
 
@@ -437,7 +487,121 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
   `;
 }
 
+export function renderPaimonMascot(state = 'thinking', idPrefix = '', variant = 'idle') {
+  const safeState = state || 'thinking';
+  const safeVar = variant || 'default';
+  const isCelebrate = safeState === 'combo' || safeState === 'trophy';
+  const isCry = safeState === 'confused' || safeState === 'crying' || safeState === 'retry';
+  const isSleepy = safeState === 'late_night';
+  const ink = '#2E5AA7';
+
+  return `
+    <svg class="frog-svg paimon-svg" data-theme="paimon" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paimon (${safeState})">
+      <ellipse class="g-shadow" cx="68" cy="127" rx="34" ry="7" fill="${ink}" opacity="0.16" />
+
+      <!-- Long Star-Tipped Tail (wags continuously!) -->
+      <g class="paimon-tail">
+        <path d="M96 103 C114 102, 123 86, 118 69 C115 58, 122 48, 126 44" stroke="#4BA3FF" stroke-width="7.5" stroke-linecap="round" fill="none" />
+        <path d="M96 103 C114 102, 123 86, 118 69 C115 58, 122 48, 126 44" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.55" />
+        <path d="M126 32 L129 39 L136 40 L130.5 44.5 L132 51.5 L126 48 L120 51.5 L121.5 44.5 L116 40 L123 39 Z" fill="#FFA62B" stroke="${ink}" stroke-width="2" stroke-linejoin="round" />
+      </g>
+
+      <g class="g-body">
+        <!-- Feet -->
+        <ellipse cx="53" cy="117" rx="11" ry="6.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" />
+        <ellipse cx="83" cy="117" rx="11" ry="6.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" />
+
+        <!-- Round Chubby Blue Monkey Body + Cream Gelato Belly -->
+        <ellipse cx="68" cy="96" rx="27" ry="24" fill="#4BA3FF" stroke="${ink}" stroke-width="2.8" />
+        <ellipse cx="68" cy="98" rx="17" ry="15" fill="#F8E6A0" />
+
+        <!-- Big Round Monkey Ears -->
+        <circle cx="31" cy="57" r="13" fill="#4BA3FF" stroke="${ink}" stroke-width="2.8" />
+        <circle cx="31" cy="57" r="7.5" fill="#F8E6A0" />
+        <circle cx="105" cy="57" r="13" fill="#4BA3FF" stroke="${ink}" stroke-width="2.8" />
+        <circle cx="105" cy="57" r="7.5" fill="#F8E6A0" />
+
+        <!-- Cute Blue Monkey Head + Cream Face Mask -->
+        <circle cx="68" cy="57" r="32" fill="#4BA3FF" stroke="${ink}" stroke-width="2.8" />
+        <!-- Cheeky head tuft -->
+        <path d="M62 26 C60 17, 68 16, 70 25 C73 17, 81 20, 76 27" fill="#86C5FF" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Cream heart-shaped monkey face -->
+        <path d="M43 56 C43 42, 60 39, 68 48 C76 39, 93 42, 93 56 C95 72, 84 82, 68 82 C52 82, 41 72, 43 56 Z" fill="#FFFDF5" />
+
+        <!-- Pink Hibiscus Flower on Ear when Celebrating (Combo / Trophy) -->
+        ${isCelebrate ? `
+          <g transform="translate(93, 30) rotate(12)">
+            <circle cx="0" cy="-6" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
+            <circle cx="6" cy="-1" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
+            <circle cx="4" cy="6" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
+            <circle cx="-4" cy="6" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
+            <circle cx="-6" cy="-1" r="5.5" fill="#FF75A0" stroke="${ink}" stroke-width="1.6" />
+            <circle cx="0" cy="1" r="3.4" fill="#FFA62B" />
+          </g>
+        ` : ''}
+
+        <!-- Expressions: Eyes + Blush + Mouth -->
+        <ellipse cx="49" cy="65" rx="5.5" ry="3" fill="#FFA62B" opacity="0.45" />
+        <ellipse cx="87" cy="65" rx="5.5" ry="3" fill="#FFA62B" opacity="0.45" />
+
+        ${isCelebrate ? `
+          <!-- Happy Jumping > < Eyes + Wide Cheeky Grin -->
+          <path d="M50 54 L59 58 L50 62" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M86 54 L77 58 L86 62" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M57 67 Q68 81 79 67 Z" fill="#FF6B6B" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" />
+        ` : isCry ? `
+          <!-- Crybaby > < Eyes + Wide Pouting Mouth + Teardrops -->
+          <path d="M50 53 L59 58 L50 62" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M86 53 L77 58 L86 62" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M47 64 C44 70, 50 72, 50 66 Z" fill="#86C5FF" stroke="${ink}" stroke-width="1.4" />
+          <path d="M89 64 C86 70, 92 72, 92 66 Z" fill="#86C5FF" stroke="${ink}" stroke-width="1.4" />
+          <ellipse cx="68" cy="72" rx="10" ry="6.5" fill="#FF6B6B" stroke="${ink}" stroke-width="2.4" />
+        ` : isSleepy ? `
+          <!-- Sleepy Eyes + zZz -->
+          <path d="M51 59 Q56 63 61 59" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" fill="none" />
+          <path d="M75 59 Q80 63 85 59" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" fill="none" />
+          <circle cx="68" cy="70" r="3.5" fill="#FF8585" stroke="${ink}" stroke-width="2" />
+          <text x="98" y="34" fill="${ink}" font-size="13" font-weight="800" font-family="Quicksand, sans-serif">zZ</text>
+        ` : `
+          <!-- Bright Sparkly Mischievous Eyes + Open Grin -->
+          <circle cx="56" cy="57" r="4.8" fill="${ink}" />
+          <circle cx="80" cy="57" r="4.8" fill="${ink}" />
+          <circle cx="54.4" cy="55.2" r="1.8" fill="#FFFFFF" />
+          <circle cx="78.4" cy="55.2" r="1.8" fill="#FFFFFF" />
+          <path d="M59 67 Q68 77 77 67" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" fill="none" />
+        `}
+
+        <!-- Left Arm + Yellow Banana Companion! -->
+        <g class="g-hand-left">
+          <path d="M42 88 C30 89, 24 98, 32 104 C38 108, 44 102, 44 96" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M19 88 C16 74, 29 66, 36 74 C31 76, 26 83, 28 92 C24 94, 20 92, 19 88 Z" fill="#FFA62B" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M22 86 C21 79, 26 74, 31 75" stroke="#F8E6A0" stroke-width="2" stroke-linecap="round" />
+        </g>
+
+        <!-- Right Arm -->
+        <g class="g-hand-right">
+          <path d="M94 88 C106 89, 111 98, 103 104 C98 107, 92 101, 92 96" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
+        </g>
+      </g>
+    </svg>
+  `;
+}
+
 export function renderBrandIconSvg(theme = 'bibi', size = 36) {
+  if (theme === 'paimon') {
+    const ink = '#2E5AA7';
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Paimon">
+      <rect x="3" y="3" width="58" height="58" rx="18" fill="#FFA62B" stroke="${ink}" stroke-width="3.2" />
+      <circle cx="15" cy="32" r="7.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.4" />
+      <circle cx="49" cy="32" r="7.5" fill="#4BA3FF" stroke="${ink}" stroke-width="2.4" />
+      <circle cx="32" cy="34" r="18" fill="#4BA3FF" stroke="${ink}" stroke-width="2.6" />
+      <path d="M19 34 C19 25, 28 24, 32 29 C36 24, 45 25, 45 34 C45 43, 39 48, 32 48 C25 48, 19 43, 19 34 Z" fill="#FFFDF5" />
+      <circle cx="26" cy="34" r="2.8" fill="${ink}" />
+      <circle cx="38" cy="34" r="2.8" fill="${ink}" />
+      <path d="M27 40 Q32 45 37 40" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" />
+    </svg>`;
+  }
+
   if (theme === 'default') {
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo LVUP!">
       <rect x="3" y="3" width="58" height="58" rx="18" fill="#1C46F5" stroke="#131313" stroke-width="3.4" />
