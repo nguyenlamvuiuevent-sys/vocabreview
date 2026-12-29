@@ -1473,52 +1473,65 @@ function renderChibiCollectibleSvg(kind) {
   return icons[kind] || icons.star;
 }
 
-function buildShelfCatalog(chicks, trophies) {
+function buildShelfCatalog() {
   const trophyStore = loadTrophyCollection();
-  const totalChicksEarned = Math.max(trophyStore.totalChicksEarned, chicks);
+  const totalChicksEarned = Math.max(0, Number(trophyStore.totalChicksEarned) || 0);
   const persistedIds = new Set(trophyStore.unlockedIds || []);
-  const wordsCount = vocab.length;
-  const streak = Number(profile.streakCount) || 0;
-  const xp = Number(profile.xp) || 0;
-  const recs = loadTowerRecords();
-  const maxTower = Math.max(recs.floors || 0, recs.bo?.floors || 0, recs.rio?.floors || 0, recs.bibi?.floors || 0, recs.luna?.floors || 0);
-  const kinds = ['trophy', 'medal', 'diamond', 'sprout', 'book', 'cake', 'chick', 'star', 'crown', 'rainbow', 'rocket', 'banana', 'frog', 'bibi', 'luna', 'paimon'];
+  const catalogDefs = [
+    { kind: 'trophy', name: 'Cúp Vàng Khởi Đầu' },
+    { kind: 'medal', name: 'Huy Chương Chăm Chỉ' },
+    { kind: 'diamond', name: 'Kim Cương Tri Thức' },
+    { kind: 'sprout', name: 'Mầm Cây Từ Vựng' },
+    { kind: 'book', name: 'Sách Phép Thông Thái' },
+    { kind: 'cake', name: 'Bánh Ngọt Chiến Thắng' },
+    { kind: 'chick', name: 'Chú Gà Hoàng Kim' },
+    { kind: 'star', name: 'Ngôi Sao Lấp Lánh' },
+    { kind: 'crown', name: 'Vương Miện Nhí' },
+    { kind: 'rainbow', name: 'Cầu Vồng Rực Rỡ' },
+    { kind: 'rocket', name: 'Tên Lửa Siêu Tốc' },
+    { kind: 'banana', name: 'Quả Chuối Năng Lượng' },
+    { kind: 'frog', name: 'Linh Vật Ferb Mini' },
+    { kind: 'bibi', name: 'Linh Vật BiBi Mini' },
+    { kind: 'luna', name: 'Linh Vật Luna Mini' },
+    { kind: 'paimon', name: 'Linh Vật Paimon Mini' }
+  ];
+
   const items = [];
   const newlyUnlocked = [];
+  const unlockedTotal = Math.floor(totalChicksEarned / 10);
+
   for (let p = 1; p <= 5; p++) {
     for (let i = 0; i < 20; i++) {
       const idx = (p - 1) * 20 + i;
-      const itemId = `shelf_${idx + 1}`;
-      const kind = kinds[idx % kinds.length];
-      let unlocked = persistedIds.has(itemId);
-      let label = `Món #${idx + 1}`;
-      let hint = `Tích lũy ${idx * 25 + 25} XP để mở khóa`;
-      if (idx === 0) { unlocked = unlocked || wordsCount >= 1; label = 'Hạt Giống Đầu Tiên'; hint = 'Có ít nhất 1 từ vựng trong kho'; }
-      else if (idx === 1) { unlocked = unlocked || totalChicksEarned >= 1 || chicks >= 1 || trophies >= 1; label = 'Chú Gà Đầu Tiên'; hint = 'Hoàn thành 1 phiên học để nhận 1 chú gà'; }
-      else if (idx === 2) { unlocked = unlocked || totalChicksEarned >= 3 || trophies >= 1; label = 'Cúp Vàng Đệ Nhất'; hint = 'Tích lũy 3 chú gà hoặc đổi 1 Cúp'; }
-      else if (idx === 3) { unlocked = unlocked || streak >= 1; label = 'Ngọn Lửa Chăm Chỉ'; hint = 'Học ít nhất 1 ngày'; }
-      else if (idx === 4) { unlocked = unlocked || wordsCount >= 8; label = 'Sách Phép Từ Vựng'; hint = 'Sở hữu từ 8 từ vựng trở lên'; }
-      else if (idx === 5) { unlocked = unlocked || maxTower >= 5; label = 'Bánh Ngọt Xây Tháp'; hint = 'Đạt 5 tầng trong God of Tower'; }
-      else if (idx === 6) { unlocked = unlocked || totalChicksEarned >= 5 || xp >= 50; label = 'Kim Cương Học Tập'; hint = 'Tích lũy 5 chú gà hoặc 50 XP'; }
-      else if (idx === 7) { unlocked = unlocked || maxTower >= 10; label = 'Tên Lửa 10 Tầng'; hint = 'Đạt 10 tầng trong God of Tower'; }
-      else if (idx < 12) { unlocked = unlocked || totalChicksEarned >= (idx - 7) * 2 || xp >= (idx - 7) * 40; label = ['Ếch Ferb', 'Gà BiBi', 'Mèo Luna', 'Khỉ Paimon'][idx - 8]; hint = `Tích lũy ${(idx - 7) * 2} chú gà để mở khóa linh vật mini`; }
-      else { unlocked = unlocked || totalChicksEarned >= Math.ceil(idx / 2) || xp >= idx * 30 || trophies >= Math.floor(idx / 6); label = `Bộ Sưu Tập #${idx + 1}`; hint = `Tích lũy ${Math.ceil(idx / 2)} chú gà hoặc ${idx * 30} XP`; }
+      const milestone = (idx + 1) * 10;
+      const itemId = `trophy_${milestone}`;
+      const def = catalogDefs[idx % catalogDefs.length];
+      const tierSuffix = idx >= catalogDefs.length ? ` Lv.${Math.floor(idx / catalogDefs.length) + 1}` : '';
+      const label = `${def.name}${tierSuffix}`;
+      const unlocked = totalChicksEarned >= milestone;
+      const isNext = idx === unlockedTotal;
+      const hint = unlocked
+        ? `Đã mở (Mốc ${milestone} 🐤)`
+        : `Cần thêm ${Math.max(1, milestone - totalChicksEarned)} 🐤 (Mốc ${milestone} 🐤)`;
+
       if (unlocked && !persistedIds.has(itemId)) newlyUnlocked.push(itemId);
-      items.push({ id: itemId, page: p, kind, unlocked, label, hint });
+      items.push({ id: itemId, page: p, kind: def.kind, milestone, unlocked, isNext, label, hint });
     }
   }
-  // Persist newly unlocked IDs immediately & play soft Animal Crossing chime
+
   if (newlyUnlocked.length) {
     saveTrophyCollection({ totalChicksEarned, unlockedIds: newlyUnlocked });
     if (!splashActive) sfxUnlockBadge();
   }
-  return items;
+  return { items, totalChicksEarned, unlockedCount: unlockedTotal };
 }
 
 function renderRewardsUI() {
-  const chicks = Math.max(0, Number(rewards.chicksCollected) || 0);
-  const trophies = Math.max(0, Number(rewards.trophiesCount) || 0);
-  const canExchange = chicks >= 10;
+  const { items, totalChicksEarned, unlockedCount } = buildShelfCatalog();
+  const nextItem = items.find(it => !it.unlocked) || items[items.length - 1];
+  const nextMilestone = nextItem ? nextItem.milestone : (unlockedCount + 1) * 10;
+  const remainingChicks = Math.max(0, nextMilestone - totalChicksEarned);
+  const progressIntoStep = (totalChicksEarned % 10) / 10;
 
   const hudChickIcon = document.getElementById('hud-chick-icon');
   if (hudChickIcon && !hudChickIcon.innerHTML) hudChickIcon.innerHTML = SVG_ICONS.chick(15);
@@ -1526,36 +1539,47 @@ function renderRewardsUI() {
   if (hudTrophyIcon && !hudTrophyIcon.innerHTML) hudTrophyIcon.innerHTML = SVG_ICONS.trophy(15);
 
   const hudChicksTxt = document.getElementById('hud-chicks-txt');
-  if (hudChicksTxt) hudChicksTxt.textContent = `${chicks}/10`;
+  if (hudChicksTxt) hudChicksTxt.textContent = `${totalChicksEarned}/${nextMilestone}`;
   const hudTrophiesTxt = document.getElementById('hud-trophies-txt');
-  if (hudTrophiesTxt) hudTrophiesTxt.textContent = String(trophies);
+  if (hudTrophiesTxt) hudTrophiesTxt.textContent = String(unlockedCount);
 
-  document.getElementById('rewards-pill')?.classList.toggle('is-ready-exchange', canExchange);
+  document.getElementById('rewards-pill')?.classList.toggle('is-ready-exchange', false);
   const settingsBadge = document.getElementById('settings-rewards-badge');
-  if (settingsBadge) settingsBadge.textContent = `${chicks}/10 · ${trophies} Cúp`;
+  if (settingsBadge) settingsBadge.textContent = `${totalChicksEarned}/${nextMilestone} 🐤 · ${unlockedCount} Cúp`;
 
   const progTxt = document.getElementById('rewards-progress-txt');
-  if (progTxt) progTxt.textContent = `${chicks}/10 🐤`;
+  if (progTxt) progTxt.textContent = `${totalChicksEarned}/${nextMilestone} 🐤`;
   const progFill = document.getElementById('rewards-progress-fill');
-  if (progFill) progFill.style.transform = `scaleX(${Math.min(1, chicks / 10)})`;
+  if (progFill) progFill.style.transform = `scaleX(${Math.min(1, progressIntoStep)})`;
   const trophyCountEl = document.getElementById('rewards-trophy-count');
-  if (trophyCountEl) trophyCountEl.textContent = `${trophies} Cúp`;
+  if (trophyCountEl) trophyCountEl.textContent = `${unlockedCount} Cúp`;
 
-  // Render 5-Tier Wooden Collection Shelf (4 items per tier = 20 items per page)
+  // Render 5-Tier Wooden Collection Shelf: EMPTY until unlocked (+ 1 subtle '?' for the single next milestone)
   const shelfContainer = document.getElementById('collection-shelf-tiers');
   if (shelfContainer) {
-    const pageItems = buildShelfCatalog(chicks, trophies).filter(it => it.page === activeShelfPage);
+    const pageItems = items.filter(it => it.page === activeShelfPage);
     const tiersHtml = [];
     for (let t = 0; t < 5; t++) {
       const row = pageItems.slice(t * 4, t * 4 + 4);
       tiersHtml.push(`
         <div class="shelf-tier">
-          ${row.map(it => `
-            <button type="button" data-action="tap-shelf-item" data-label="${escHtml(it.label)}" data-hint="${escHtml(it.hint)}" data-unlocked="${it.unlocked ? '1' : '0'}"
-              class="shelf-item-btn ${it.unlocked ? '' : 'is-locked'}" aria-label="${escHtml(it.label)}">
-              ${renderChibiCollectibleSvg(it.kind)}
-            </button>
-          `).join('')}
+          ${row.map(it => {
+            if (it.unlocked) {
+              return `
+                <button type="button" data-action="tap-shelf-item" data-label="${escHtml(it.label)}" data-hint="${escHtml(it.hint)}" data-unlocked="1"
+                  class="shelf-item-btn" aria-label="${escHtml(it.label)}">
+                  ${renderChibiCollectibleSvg(it.kind)}
+                </button>`;
+            }
+            if (it.isNext) {
+              return `
+                <button type="button" data-action="tap-shelf-item" data-label="${escHtml(it.label)}" data-hint="${escHtml(it.hint)}" data-unlocked="0"
+                  class="shelf-item-btn shelf-item-next" aria-label="Huy chương sắp mở: ${escHtml(it.label)}">
+                  <span class="shelf-next-q" aria-hidden="true">?</span>
+                </button>`;
+            }
+            return `<div class="shelf-empty-slot" aria-hidden="true"></div>`;
+          }).join('')}
         </div>
       `);
     }
@@ -1568,10 +1592,15 @@ function renderRewardsUI() {
 
   const exBtn = document.getElementById('btn-exchange-trophy');
   if (exBtn) {
-    exBtn.disabled = !canExchange;
-    exBtn.innerHTML = canExchange
-      ? `<span>Đổi 10 🐤 → 🏆 Ngay!</span>`
-      : `<span>Cần ${10 - chicks} 🐤 → 🏆</span>`;
+    exBtn.disabled = true;
+    exBtn.innerHTML = `<span>Cần thêm ${remainingChicks} 🐤 → ${escHtml(nextItem?.label || 'Cúp mới')}</span>`;
+  }
+
+  const hintEl = document.getElementById('rewards-hint-txt');
+  if (hintEl) {
+    hintEl.textContent = unlockedCount === 0
+      ? `Kệ đang trống — học thêm ${remainingChicks} phiên nữa để mở ${nextItem?.label || 'Cúp đầu tiên'} nhé!`
+      : `Cần thêm ${remainingChicks} 🐤 → ${nextItem?.label || 'Huy chương tiếp theo'}`;
   }
 }
 
@@ -4647,8 +4676,8 @@ function bindStaticAndDelegatedEvents() {
       if (hintEl) {
         const isUnl = btn.dataset.unlocked === '1';
         hintEl.textContent = isUnl
-          ? `✨ ${btn.dataset.label} — Đã mở khóa! (${btn.dataset.hint})`
-          : `🔒 ${btn.dataset.label} — ${btn.dataset.hint}`;
+          ? `✨ ${btn.dataset.label} — ${btn.dataset.hint}`
+          : `🔒 Sắp mở: ${btn.dataset.label} — ${btn.dataset.hint}`;
       }
     }
     else if (action === 'exchange-trophy') exchangeChicksForTrophy();
