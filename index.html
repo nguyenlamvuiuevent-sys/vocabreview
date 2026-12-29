@@ -119,36 +119,83 @@
       </div>
     </div>
 
-    <!-- WELCOME HERO STAGE: Greeting Bubble + Mascot + Giant Cute Flying "4Lingo" Below -->
-    <div id="splash-wordmark-stage" class="splash-wordmark-stage">
-      <!-- 1. Mascot Greeting Bubble -->
-      <div class="splash-bubble-wrap">
-        <div id="splash-bubble" class="splash-bubble splash-hero-bubble">
-          <span id="splash-bubble-tag" class="splash-bubble-tag">HI BỐI!</span>
-          <span id="splash-bubble-txt" class="splash-bubble-txt">Bối ơi! Học lẹ nào!</span>
+    <!-- MID LAYER: Full Cinematic Stage (Spotlight, Beams, Speed-Lines, Confetti, Mascot + Giant Cute Flying "4Lingo") -->
+    <div id="splash-camera" class="splash-camera">
+      <div class="splash-stage">
+        <!-- 1. Mascot Greeting Bubble -->
+        <div class="splash-bubble-wrap">
+          <div id="splash-bubble" class="splash-bubble">
+            <span id="splash-bubble-tag" class="splash-bubble-tag">HI BỐI!</span>
+            <span id="splash-bubble-txt" class="splash-bubble-txt">Bối ơi! Học lẹ nào!</span>
+          </div>
+        </div>
+
+        <!-- 2. Center Active Mascot with Radial Glow, Landing Ring, Speed-Lines, Sparkle Confetti & Light Beam -->
+        <div id="splash-frog-wrap" class="splash-frog-wrap">
+          <div class="splash-hero-spot" aria-hidden="true"></div>
+
+          <!-- Hand-Drawn Landing Ink Shockwave & Paper Dust Ring -->
+          <svg class="splash-land-ring" viewBox="0 0 220 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse class="splash-land-oval" cx="110" cy="40" rx="88" ry="22" stroke="currentColor" stroke-width="2.8" stroke-dasharray="14 8" stroke-linecap="round"/>
+            <path d="M24 34 L10 24 M196 34 L210 24 M42 54 L28 64 M178 54 L192 64" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="18" cy="42" r="4" fill="currentColor" opacity="0.5"/>
+            <circle cx="202" cy="42" r="4" fill="currentColor" opacity="0.5"/>
+          </svg>
+
+          <!-- Comic Speed-Lines -->
+          <svg class="splash-speed-lines" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line class="splash-speed-line" style="--sdel:0ms" x1="36" y1="26" x2="26" y2="112" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:35ms" x1="184" y1="24" x2="194" y2="110" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:60ms" x1="62" y1="14" x2="54" y2="82" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <line class="splash-speed-line" style="--sdel:85ms" x1="158" y1="16" x2="166" y2="86" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+
+          <!-- VIP Shock Badge (!) + Comic Impact Rays -->
+          <div id="splash-bang-wrap" class="splash-bang-wrap" aria-hidden="true">
+            <svg class="splash-bang-rays" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="36" y1="2" x2="36" y2="12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="9" y1="12" x2="17" y2="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="63" y1="12" x2="55" y2="20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+              <line x1="3" y1="34" x2="12" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="69" y1="34" x2="60" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+            <span class="splash-bang-badge">!</span>
+          </div>
+
+          <!-- 360° Hand-Drawn Confetti, Stars & Pastel Hearts Layer -->
+          <div id="splash-confetti-layer" class="splash-confetti-layer" aria-hidden="true"></div>
+
+          <!-- Sweeping Light Beam under Mascot -->
+          <div class="splash-carpet-clip" aria-hidden="true">
+            <div class="splash-carpet-beam"></div>
+          </div>
+
+          <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
+        </div>
+
+        <!-- 3. Giant Cute Plump "4Lingo" Flying Up Below Mascot (No Card, No Start Button, No Subtitle) -->
+        <div class="splash-wordmark-pop splash-fly-wordmark">
+          <svg class="splash-wordmark-svg" viewBox="0 0 460 144" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4Lingo">
+            <path class="splash-sparkle sp-1" d="M36 36 L40 47 L51 51 L40 55 L36 66 L32 55 L21 51 L32 47 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="splash-sparkle sp-2" d="M424 28 L428 39 L439 43 L428 47 L424 58 L420 47 L409 43 L420 39 Z" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="splash-sparkle sp-3" d="M402 110 L405 118 L413 121 L405 124 L402 132 L399 124 L391 121 L399 118 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2" stroke-linejoin="round"/>
+            <circle class="splash-sparkle sp-4" cx="58" cy="116" r="5.5" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2"/>
+
+            <text class="splash-wm-text splash-wm-shadow-solid" x="230" y="112" text-anchor="middle">4Lingo</text>
+            <text class="splash-wm-text splash-wm-cute-outline" x="230" y="106" text-anchor="middle">4Lingo</text>
+            <text class="splash-wm-text splash-wm-cute-fill" x="230" y="106" text-anchor="middle">4Lingo</text>
+          </svg>
         </div>
       </div>
+    </div>
 
-      <!-- 2. Center Active Theme Mascot (Cleared cleanly on splash finish) -->
-      <div id="splash-frog-wrap" class="splash-hero-mascot-wrap">
-        <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
-      </div>
-
-      <!-- 3. Giant Cute Plump "4Lingo" Flying Up Below Mascot (No Card, No Start Button, No Subtitle) -->
-      <div class="splash-wordmark-pop splash-fly-wordmark">
-        <svg class="splash-wordmark-svg" viewBox="0 0 460 144" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4Lingo">
-          <!-- Cute hand-drawn sparkles popping around 4Lingo -->
-          <path class="splash-sparkle sp-1" d="M36 36 L40 47 L51 51 L40 55 L36 66 L32 55 L21 51 L32 47 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="splash-sparkle sp-2" d="M424 28 L428 39 L439 43 L428 47 L424 58 L420 47 L409 43 L420 39 Z" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="splash-sparkle sp-3" d="M402 110 L405 118 L413 121 L405 124 L402 132 L399 124 L391 121 L399 118 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2" stroke-linejoin="round"/>
-          <circle class="splash-sparkle sp-4" cx="58" cy="116" r="5.5" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2"/>
-
-          <!-- Plump Rounded Cute Wordmark: Soft Shadow + Pastel Fill + Thick Hand-Drawn Outline -->
-          <text class="splash-wm-text splash-wm-shadow-solid" x="230" y="112" text-anchor="middle">4Lingo</text>
-          <text class="splash-wm-text splash-wm-cute-outline" x="230" y="106" text-anchor="middle">4Lingo</text>
-          <text class="splash-wm-text splash-wm-cute-fill" x="230" y="106" text-anchor="middle">4Lingo</text>
-        </svg>
-      </div>
+    <!-- NEAR LAYER: Foreground Bokeh Depth Particles -->
+    <div class="splash-fg-bokeh" aria-hidden="true">
+      <span class="splash-bokeh-dot" style="left:6%;top:22%;width:20px;height:20px;background:rgba(204,255,0,0.45);--bx:22px;--by:-30px;--bdur:3.4s"></span>
+      <span class="splash-bokeh-dot" style="right:7%;top:30%;width:24px;height:24px;background:rgba(255,255,255,0.34);--bx:-24px;--by:-26px;--bdur:3.9s"></span>
+      <span class="splash-bokeh-dot" style="left:12%;bottom:16%;width:26px;height:26px;background:rgba(255,255,255,0.28);--bx:18px;--by:-22px;--bdur:4.2s"></span>
+      <span class="splash-bokeh-dot" style="right:10%;bottom:18%;width:18px;height:18px;background:rgba(204,255,0,0.42);--bx:-20px;--by:-28px;--bdur:3.2s"></span>
+      <span class="splash-bokeh-dot" style="left:46%;top:9%;width:16px;height:16px;background:rgba(204,255,0,0.35);--bx:14px;--by:18px;--bdur:3.7s"></span>
     </div>
 
     <div class="splash-skip-hint">Chạm màn hình để bỏ qua</div>

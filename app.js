@@ -157,7 +157,7 @@ let autoSpeakTimer = null;
 let splashTimers = [];
 let splashRafIds = [];
 let splashKeyHandler = null;
-const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b4', 'is-exiting', 'is-fading'];
+const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-landed', 'is-b3', 'is-b3-bubble', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-exiting', 'is-fading'];
 
 function clearAutoSpeakTimer() {
   if (autoSpeakTimer) {
@@ -542,7 +542,9 @@ function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
   document.documentElement.classList.remove('splash-pending');
 
   const overlay = document.getElementById('splash-intro');
+  const frogWrap = document.getElementById('splash-frog-wrap');
   const frogSlot = document.getElementById('splash-frog-slot');
+  const confLayer = document.getElementById('splash-confetti-layer');
   const dock = document.getElementById('global-mascot-dock');
 
   try {
@@ -550,7 +552,13 @@ function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
       dock.style.opacity = '';
       dock.style.pointerEvents = '';
     }
+    if (frogWrap) {
+      frogWrap.style.transform = '';
+      frogWrap.style.opacity = '';
+      frogWrap.style.willChange = 'auto';
+    }
     if (frogSlot) frogSlot.innerHTML = '';
+    if (confLayer) confLayer.innerHTML = '';
   } finally {
     if (overlay) {
       overlay.classList.remove(...SPLASH_STAGE_CLASSES);
@@ -584,9 +592,11 @@ function skipSplashIntro() {
 
 function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   const overlay = document.getElementById('splash-intro');
+  const frogWrap = document.getElementById('splash-frog-wrap');
   const frogSlot = document.getElementById('splash-frog-slot');
   const bubbleTag = document.getElementById('splash-bubble-tag');
   const bubbleTxt = document.getElementById('splash-bubble-txt');
+  const confLayer = document.getElementById('splash-confetti-layer');
   const dock = document.getElementById('global-mascot-dock');
   if (!overlay) {
     document.documentElement.classList.remove('splash-pending');
@@ -617,6 +627,11 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     overlay.style.pointerEvents = 'auto';
     overlay.classList.remove('is-hidden', ...SPLASH_STAGE_CLASSES);
     document.documentElement.classList.remove('splash-pending');
+    if (frogWrap) {
+      frogWrap.style.transform = '';
+      frogWrap.style.opacity = '';
+    }
+    if (confLayer) confLayer.innerHTML = '';
 
     const theme = rewards.selectedTheme || 'bibi';
     const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
@@ -627,10 +642,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       bubbleTxt.innerHTML = formatBilingualLineHtml(welcomeLine);
     }
     if (frogSlot) {
-      const variant = theme === 'bibi' ? 'happy' : 'wink';
-      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', variant);
-      const svg = frogSlot.querySelector('.frog-svg');
-      if (svg) triggerMascotLipSync(svg, 5, 110);
+      frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');
     }
 
     // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
@@ -645,50 +657,87 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     };
     window.addEventListener('keydown', splashKeyHandler, true);
 
-    // Hard failsafe timer (4.2s): Splash Intro can NEVER stay stuck on screen
+    // Hard failsafe timer (4.4s): Splash Intro can NEVER stay stuck on screen
     splashTimers.push(setTimeout(() => {
       if (splashActive || (overlay && !overlay.classList.contains('is-hidden'))) {
         finishSplashOverlay(false, false);
       }
-    }, 4200));
+    }, 4400));
 
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      overlay.classList.add('is-b1', 'is-b4');
+      overlay.classList.add('is-b1', 'is-b2', 'is-b3-bubble', 'is-b4');
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
-        overlay.classList.add('is-exiting');
+        overlay.classList.add('is-exiting', 'is-fading');
       }, 1300));
       splashTimers.push(setTimeout(() => finishSplashOverlay(true, false), 1750));
       return;
     }
 
-    // Timeline (~3.0s full / ~2.3s theme switch):
-    // 0.0s Mascot + Greeting bubble | 0.34s Giant "4Lingo" flies up below mascot | Hold ~1.45s | Clean unified fade-out
-    const tTitle  = quickThemeSwitch ? 260 : 340;
-    const tExit   = quickThemeSwitch ? 1850 : 2450;
-    const tDone   = quickThemeSwitch ? 2350 : 2960;
+    // Full Cinematic Lighting & Entrance Sequence (~3.35s full / ~2.5s theme switch):
+    // 0.0s Sunburst & Glow | 0.14s Mascot Leap | 0.36s Landing Ring + Confetti | 0.48s Bubble + Beam + Voice
+    // 0.65s Giant Cute "4Lingo" flies up below mascot | Hold ~1.55s | 2.8s Clean unified fade-out (ZERO double mascot!)
+    const tBeat2  = quickThemeSwitch ? 100 : 140;
+    const tLand   = quickThemeSwitch ? 280 : 360;
+    const tBubble = quickThemeSwitch ? 380 : 480;
+    const tTitle  = quickThemeSwitch ? 500 : 640;
+    const tExit   = quickThemeSwitch ? 2020 : 2760;
+    const tDone   = quickThemeSwitch ? 2500 : 3320;
 
+    // Beat 1 (0ms): Rotating Sunburst, Radial Glow & Floating Clouds/Motifs
     void overlay.offsetWidth;
     overlay.classList.add('is-b1');
     if (!quickThemeSwitch) playSplashCue1();
 
-    // Giant cute "4Lingo" flies up from below mascot + warm jingle & voice greeting
+    // Beat 2: Bouncy Mascot Leap into Center Spotlight
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-b2');
+      playSplashCue2();
+    }, tBeat2));
+
+    // Landing: Hand-Drawn Ink Shockwave + 360° Sparkle/Heart Confetti
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-landed');
+      launchSplashConfetti(theme, theme === 'luna');
+      if (!quickThemeSwitch) playSplashCue3();
+    }, tLand));
+
+    // Beat 3: Greeting Bubble + Sweeping Light Beam + Speed-Lines + Warm Jingle & Intro Voice
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-b3-bubble', 'is-b3', 'is-b3-bow');
+      if (frogSlot) {
+        const variant = theme === 'bibi' ? 'happy' : 'wink';
+        frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', variant);
+        const svg = frogSlot.querySelector('.frog-svg');
+        if (svg) triggerMascotLipSync(svg, 5, 110);
+      }
+      playSplashJingle3Track();
+      playIntroVoiceGreeting(theme, isReplay || quickThemeSwitch);
+      if (quickThemeSwitch) {
+        launchFireworks({ theme, intensity: 'mini' });
+      }
+    }, tBubble));
+
+    // Beat 4: Giant Cute Plump "4Lingo" Flies Up Below Mascot + Sparkles (holds clearly ~1.5s+)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       overlay.classList.add('is-b4');
-      playSplashJingle3Track();
-      playIntroVoiceGreeting(theme, isReplay || quickThemeSwitch);
+      sfxPop();
     }, tTitle));
 
-    // Unified clean fade-out (entire overlay fades together — ZERO lingering mascot over Daily Goal!)
+    // Clean Unified Exit (entire Splash fades out cleanly together — ZERO lingering mascot over Daily Goal!)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
+      if (confLayer) confLayer.innerHTML = '';
       overlay.classList.add('is-exiting', 'is-fading');
       runAppStaggerReveal();
     }, tExit));
 
-    // Complete clear & unmount (display:none; visibility:hidden; opacity:0; pointer-events:none)
+    // Complete unmount & hide (display:none; visibility:hidden; opacity:0; pointer-events:none)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       finishSplashOverlay(false, false);
