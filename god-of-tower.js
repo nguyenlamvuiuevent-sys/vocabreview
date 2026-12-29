@@ -1,6 +1,7 @@
 // ---- God of Tower Mini-Game (True Tower Bloxx Physics + Living Mascots + History) ----
 // Pure HTML5 <canvas> + vanilla JS 60fps physics, zero external libraries.
 import { speak, sfxOk, sfxErr, sfxPop, sfxComplete, ensureAudioCtx, unlockAudio } from './audio.js';
+import { ICONS, drawCanvasCrown, drawCanvasSparkle, drawCanvasFlag } from './icons.js';
 
 const RECORDS_STORAGE_KEY = 'lvup_god_of_tower_records_v1';
 const HISTORY_STORAGE_KEY = 'lvup_god_of_tower_history_v1';
@@ -112,7 +113,7 @@ function formatDateTime(date = new Date()) {
   const dd = String(date.getDate()).padStart(2, '0');
   const mo = String(date.getMonth() + 1).padStart(2, '0');
   const yyyy = date.getFullYear();
-  return `${hh}:${mm} • ${dd}/${mo}/${yyyy}`;
+  return `${hh}:${mm} - ${dd}/${mo}/${yyyy}`;
 }
 
 function getActiveTheme() {
@@ -305,8 +306,12 @@ function consumeChickPlay() {
 
 export function formatChickBadgeText() {
   const { plays, chicks, currentChickPlays } = getChickEnergy();
-  if (plays <= 0) return '🐤 0/3';
-  return chicks > 1 ? `🐤 ${currentChickPlays}/3 (+${chicks - 1})` : `🐤 ${currentChickPlays}/3`;
+  if (plays <= 0) return '0/3';
+  return chicks > 1 ? `${currentChickPlays}/3 (+${chicks - 1})` : `${currentChickPlays}/3`;
+}
+
+export function formatChickBadgeHtml() {
+  return `<span class="inline-flex items-center gap-1">${ICONS.chick(15)}<span>${formatChickBadgeText()}</span></span>`;
 }
 
 // ---- Gentle Cute WebAudio Synthesis SFX (Lowpass + Speech-Ducking, gain <= 0.18) ----
@@ -585,24 +590,25 @@ function renderBestAndHistoryUI(bestEl, listEl) {
   const bestFloors = Math.max(bestRecord?.floors || 0, recs.floors || 0);
 
   if (bestEl) {
-    bestEl.innerHTML = `🏆 Best: <strong>${bestFloors} floors</strong><span class="bilingual-sub">Kỷ lục</span>`;
+    bestEl.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">${ICONS.trophy(16)}<span>Best: <strong>${bestFloors} floors</strong></span></span><span class="bilingual-sub">Kỷ lục</span>`;
   }
 
   if (listEl) {
     if (!history.length) {
-      listEl.innerHTML = `<div class="got-history-item"><span class="got-history-meta">No plays saved yet · Chưa có lượt chơi nào.</span></div>`;
+      listEl.innerHTML = `<div class="got-history-item"><span class="got-history-meta">Chưa có lượt chơi nào.</span></div>`;
       return;
     }
     const maxFloors = Math.max(...history.map(h => h.floors));
     listEl.innerHTML = history.map(h => {
       const isCrown = h.floors === maxFloors && h.floors > 0;
+      const safeDate = String(h.playedAt || '').replace(/•/g, '-');
       return `
         <div class="got-history-item ${isCrown ? 'is-best' : ''}">
           <div>
-            <div>${isCrown ? '👑 ' : ''}${h.floors} floors · ${h.score} pts · 👥 ${h.population || 0}</div>
-            <div class="got-history-meta">${h.playedAt}</div>
+            <div class="inline-flex items-center gap-1.5 flex-wrap">${isCrown ? ICONS.crown(14) : ''}<span>${h.floors} floors</span>${ICONS.dot(4)}<span>${h.score} pts</span>${ICONS.dot(4)}${ICONS.people(14)}<span>${h.population || 0}</span></div>
+            <div class="got-history-meta">${safeDate}</div>
           </div>
-          <div class="got-history-meta">✨ ${h.perfectCount || 0}</div>
+          <div class="got-history-meta inline-flex items-center gap-1">${ICONS.sparkle(13)}<span>${h.perfectCount || 0}</span></div>
         </div>
       `;
     }).join('');
@@ -723,8 +729,8 @@ function updateHud() {
     if (state.perfectCombo >= 2) {
       dom.comboBadge.classList.remove('hidden');
       dom.comboBadge.innerHTML = state.perfectCombo >= 3
-        ? `🔥 Perfect! x${state.perfectCombo} <span class="bilingual-sub-inline">Chuẩn xác!</span>`
-        : `✨ Perfect! x${state.perfectCombo} <span class="bilingual-sub-inline">Chuẩn xác!</span>`;
+        ? `<span class="inline-flex items-center gap-1">${ICONS.flame(15)}<span>Perfect! x${state.perfectCombo}</span></span>`
+        : `<span class="inline-flex items-center gap-1">${ICONS.sparkle(14)}<span>Perfect! x${state.perfectCombo}</span></span>`;
       dom.comboBadge.classList.toggle('is-fire', state.perfectCombo >= 3);
     } else {
       dom.comboBadge.classList.add('hidden');
@@ -1144,13 +1150,13 @@ function handleBlockLanding(drop) {
       const rival = state.records[key];
       if (!rival || !rival.floors) continue;
       if (state.floor === rival.floors) {
-        spawnFloatText(`🔥 Còn 1 tầng vượt ${rival.name}!`, state.baseX, topWorld.y - 54, '#FFD8A8', 1.02);
+        spawnFloatText(`Còn 1 tầng vượt ${rival.name}!`, state.baseX, topWorld.y - 54, '#FFD8A8', 1.02);
       } else if (state.floor === rival.floors + 1 && !state.passedRivals.has(key)) {
         state.passedRivals.add(key);
         sfxMilestone();
         pulseHaptic([16, 22, 24]);
         spawnMilestoneFireworks(state.baseX, topWorld.y - 36);
-        spawnFloatText(`🚀 VƯỢT ${rival.name.toUpperCase()} RỒI!`, state.baseX, topWorld.y - 82, '#FFE066', 1.22);
+        spawnFloatText(`VƯỢT ${rival.name.toUpperCase()} RỒI!`, state.baseX, topWorld.y - 82, '#FFE066', 1.22);
       }
     }
     if (state.records && state.floor > (state.records.floors || 0)) {
@@ -1165,7 +1171,7 @@ function handleBlockLanding(drop) {
       saveTowerRecords(state.records);
       sfxMilestone();
       spawnMilestoneFireworks(state.baseX, topWorld.y - 42);
-      spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 76, '#FFE066', 1.15);
+      spawnFloatText('KỶ LỤC MỚI!', state.baseX, topWorld.y - 76, '#FFE066', 1.15);
     }
   }
 
@@ -1179,7 +1185,7 @@ function handleBlockLanding(drop) {
   if (isNearMiss) {
     const slipSide = drop.x >= prevX ? 1 : -1;
     spawnStartledWindowSlip(landPos.x, landPos.y + BLOCK_H * 0.3, slipSide, 2);
-    spawnFloatText('SUÝT RƠI! 😅', landPos.x, landPos.y - 24, '#FFD8A8', 0.98);
+    spawnFloatText('SUÝT RƠI!', landPos.x, landPos.y - 24, '#FFD8A8', 0.98);
   }
 
   if (isPerfect) {
@@ -1207,7 +1213,7 @@ function handleBlockLanding(drop) {
     spawnParticles(landPos.x - BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 5, 95);
     spawnParticles(landPos.x + BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 5, 95);
     if (!isNearMiss) {
-      spawnFloatText(`+${newResidents} 👥`, landPos.x, landPos.y - 22, '#FFFFFF', 0.98);
+      spawnFloatText(`+${newResidents}`, landPos.x, landPos.y - 22, '#FFFFFF', 0.98);
     }
   }
 
@@ -1215,7 +1221,7 @@ function handleBlockLanding(drop) {
   if (isMilestone) {
     sfxMilestone();
     spawnMilestoneFireworks(landPos.x, landPos.y - 30);
-    spawnFloatText(`🏆 MỐC ${state.floor} TẦNG!`, state.baseX, landPos.y - 68, '#FFE066', 1.25);
+    spawnFloatText(`MỐC ${state.floor} TẦNG!`, state.baseX, landPos.y - 68, '#FFE066', 1.25);
   }
 
   updateTargetCameraY();
@@ -1882,10 +1888,10 @@ function drawRecordFlags(c, palette) {
     c.stroke();
     c.restore();
 
-    const label = `🚩 ${rec.name}: ${rec.floors} tầng`;
+    const label = `${rec.name}: ${rec.floors} tầng`;
     c.font = '700 11px "Quicksand", "Be Vietnam Pro", sans-serif';
     const tw = c.measureText(label).width;
-    const pillW = tw + 16;
+    const pillW = tw + 30;
     const pillH = 22;
     const px = viewW - pillW - 8;
     const py = worldY - pillH - 3;
@@ -1894,10 +1900,11 @@ function drawRecordFlags(c, palette) {
     c.fillStyle = rec.color;
     c.fill();
 
+    drawCanvasFlag(c, px + 11, py + pillH / 2, 11, '#FFE87C', '#FFFFFF');
     c.fillStyle = '#FFFFFF';
     c.textAlign = 'left';
     c.textBaseline = 'middle';
-    c.fillText(label, px + 8, py + pillH / 2 + 0.5);
+    c.fillText(label, px + 21, py + pillH / 2 + 0.5);
   }
   c.restore();
 }
@@ -2114,11 +2121,12 @@ function drawScene() {
       ctx.quadraticCurveTo(10, dropY + 1, 14, dropY - 5);
       ctx.fill();
     } else if (reactiveMood === 'cheer' || reactiveMood === 'record') {
-      // Celebratory sparkle above head
-      ctx.fillStyle = '#FFE066';
-      ctx.font = '800 13px "Baloo 2", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(reactiveMood === 'record' ? '👑' : '✨', 0, -18);
+      // Celebratory pure-vector crown or sparkle above head
+      if (reactiveMood === 'record') {
+        drawCanvasCrown(ctx, 0, -22, 18, '#2E3440');
+      } else {
+        drawCanvasSparkle(ctx, 0, -22, 9, '#FFE066', '#2E3440');
+      }
     }
     ctx.restore();
   }
@@ -2190,7 +2198,7 @@ function syncEnergyUI() {
   const recKey = getRecordKeyForTheme(getActiveTheme());
   const { plays } = getChickEnergy(recKey);
   if (dom.lobbyEnergy) {
-    dom.lobbyEnergy.textContent = formatChickBadgeText(recKey);
+    dom.lobbyEnergy.innerHTML = formatChickBadgeHtml();
   }
   if (dom.lobbyNoChick) {
     dom.lobbyNoChick.classList.toggle('hidden', plays > 0);

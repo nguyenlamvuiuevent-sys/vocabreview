@@ -6477,3 +6477,25 @@ button,
 .guide-pulse-ring {
   animation: guidePulse 1.35s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   CUSTOM HAND-DRAWN SVG ICON ALIGNMENT (Zero System Emojis)
+   ========================================================================== */
+.ui-svg-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.ui-svg-dot {
+  display: inline-block;
+  vertical-align: middle;
+  opacity: 0.52;
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.pb-stamp-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}

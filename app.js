@@ -14,9 +14,11 @@ import {
   loadTowerRecords,
   getChickEnergy,
   addChickEnergy,
-  formatChickBadgeText,
+  formatChickBadgeHtml,
   sfxChirp
 } from './god-of-tower.js';
+
+import { ICONS } from './icons.js';
 
 import {
   initPhotoBooth,
@@ -318,7 +320,7 @@ function renderAutoNextButton() {
   const btn = document.getElementById('btn-auto-next');
   if (!btn) return;
   btn.setAttribute('aria-pressed', autoNextEnabled ? 'true' : 'false');
-  btn.title = autoNextEnabled ? 'Auto-Next ⚡: BẬT' : 'Auto-Next ⚡: TẮT';
+  btn.title = autoNextEnabled ? 'Auto-Next: BẬT' : 'Auto-Next: TẮT';
   btn.className = autoNextEnabled
     ? 'neo-btn-sm w-11 sm:w-9 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer transition-colors'
     : 'neo-btn-sm w-11 sm:w-9 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313]/45 text-[#737373] flex items-center justify-center cursor-pointer transition-colors';
@@ -330,7 +332,7 @@ function toggleAutoNext() {
   saveAutoNextStorage(autoNextEnabled);
   renderAutoNextButton();
   if (!autoNextEnabled) cancelAutoNextTimer();
-  showToast(autoNextEnabled ? '⚡ Auto-Next: BẬT' : '⚡ Auto-Next: TẮT');
+  showToast(autoNextEnabled ? 'Auto-Next: BẬT' : 'Auto-Next: TẮT');
 }
 
 function cancelAutoNextTimer() {
@@ -1001,7 +1003,7 @@ function renderProfile() {
   const pfRankBar = document.getElementById('pf-rank-bar');
   if (pfRankBar) pfRankBar.style.transform = `scaleX(${Math.max(0, Math.min(1, pct / 100))})`;
   const pfNext = document.getElementById('pf-rank-next-txt');
-  if (pfNext) pfNext.textContent = lv >= 10 ? 'MAX RANK' : `${remaining} XP → LV.${String(lv + 1).padStart(2, '0')}`;
+  if (pfNext) pfNext.textContent = lv >= 10 ? 'MAX RANK' : `${remaining} XP lên LV.${String(lv + 1).padStart(2, '0')}`;
   const pfStreak = document.getElementById('pf-streak-info');
   if (pfStreak) pfStreak.textContent = `${profile.streakCount || 0}D`;
 
@@ -1146,7 +1148,7 @@ function renderHomeHubUI() {
   if (quoteEl) quoteEl.innerHTML = formatBilingualLineHtml(pickMascotLine('ready', { blendLateNight: false }));
 
   const streakEl = document.getElementById('hub-streak-count');
-  if (streakEl) streakEl.textContent = `${streak}d Streak`;
+  if (streakEl) streakEl.innerHTML = `${ICONS.flame(15)}<span>${streak}d Streak</span>`;
 
   const goalTxt = document.getElementById('hub-daily-goal-txt');
   if (goalTxt) goalTxt.textContent = `${dailyDone} / ${goalTarget} today`;
@@ -1172,7 +1174,7 @@ function renderHomeHubUI() {
       : `Best: ${best} floors`;
   }
   if (hubGotEnergy) {
-    hubGotEnergy.textContent = formatChickBadgeText();
+    hubGotEnergy.innerHTML = formatChickBadgeHtml();
   }
 
   const startLbl = document.getElementById('hub-start-label');
@@ -1518,8 +1520,8 @@ function buildShelfCatalog() {
       const unlocked = totalChicksEarned >= milestone;
       const isNext = idx === unlockedTotal;
       const hint = unlocked
-        ? `Đã mở (Mốc ${milestone} 🐤)`
-        : `Cần thêm ${Math.max(1, milestone - totalChicksEarned)} 🐤 (Mốc ${milestone} 🐤)`;
+        ? `Đã mở (Mốc ${milestone} Gà)`
+        : `Cần thêm ${Math.max(1, milestone - totalChicksEarned)} Gà (Mốc ${milestone} Gà)`;
 
       if (unlocked && !persistedIds.has(itemId)) newlyUnlocked.push(itemId);
       items.push({ id: itemId, page: p, kind: def.kind, milestone, unlocked, isNext, label, hint });
@@ -1552,10 +1554,10 @@ function renderRewardsUI() {
 
   document.getElementById('rewards-pill')?.classList.toggle('is-ready-exchange', false);
   const settingsBadge = document.getElementById('settings-rewards-badge');
-  if (settingsBadge) settingsBadge.textContent = `${totalChicksEarned}/${nextMilestone} 🐤 · ${unlockedCount} Cúp`;
+  if (settingsBadge) settingsBadge.innerHTML = `<span class="inline-flex items-center gap-1">${totalChicksEarned}/${nextMilestone} ${ICONS.chick(13)} ${ICONS.dot(4)} ${unlockedCount} Cúp</span>`;
 
   const progTxt = document.getElementById('rewards-progress-txt');
-  if (progTxt) progTxt.textContent = `${totalChicksEarned}/${nextMilestone} 🐤`;
+  if (progTxt) progTxt.innerHTML = `<span class="inline-flex items-center gap-1">${totalChicksEarned}/${nextMilestone} ${ICONS.chick(13)}</span>`;
   const progFill = document.getElementById('rewards-progress-fill');
   if (progFill) progFill.style.transform = `scaleX(${Math.min(1, progressIntoStep)})`;
   const trophyCountEl = document.getElementById('rewards-trophy-count');
@@ -1600,12 +1602,12 @@ function renderRewardsUI() {
   const exBtn = document.getElementById('btn-exchange-trophy');
   if (exBtn) {
     exBtn.disabled = true;
-    exBtn.innerHTML = `<span>Cần thêm ${remainingChicks} 🐤 → ${escHtml(nextItem?.label || 'Cúp mới')}</span>`;
+    exBtn.innerHTML = `<span class="inline-flex items-center gap-1">Cần thêm ${remainingChicks} ${ICONS.chick(14)} ${ICONS.arrowRight(13)} ${escHtml(nextItem?.label || 'Cúp mới')}</span>`;
   }
 
   const hintEl = document.getElementById('rewards-hint-txt');
   if (hintEl) {
-    hintEl.textContent = `Cần thêm ${remainingChicks} 🐤 → ${nextItem?.label || 'Cúp mới'}`;
+    hintEl.innerHTML = `<span class="inline-flex items-center justify-center gap-1">Cần thêm ${remainingChicks} ${ICONS.chick(14)} ${ICONS.arrowRight(13)} ${escHtml(nextItem?.label || 'Cúp mới')}</span>`;
   }
 }
 
@@ -1631,7 +1633,9 @@ function renderGuideStep() {
   }
   const nextBtn = document.getElementById('guide-btn-next');
   if (nextBtn) {
-    nextBtn.textContent = activeGuideStep === 2 ? 'Đã hiểu!' : 'Tiếp →';
+    nextBtn.innerHTML = activeGuideStep === 2
+      ? `<span class="inline-flex items-center justify-center gap-1.5">${ICONS.check(15)}<span>Đã hiểu!</span></span>`
+      : `<span class="inline-flex items-center justify-center gap-1.5"><span>Tiếp</span>${ICONS.arrowRight(14)}</span>`;
   }
 }
 
@@ -1718,7 +1722,7 @@ function renderReportRewardBox({ acc, answeredCount }) {
           ${SVG_ICONS.chick(15)}<span>HOÀN HẢO 100% · +1 MÔ HÌNH GÀ CON!</span>
         </div>
         <p class="text-xs font-bold text-[#231F18]">Bạn đang có <strong>${rewards.chicksCollected}/10</strong> mô hình gà con (${rewards.trophiesCount} Cúp).</p>
-        ${canExchange ? `<button type="button" data-action="exchange-trophy" class="neo-btn-sm px-4 rounded-full bg-[#3B82F6] border-[1.5px] border-[#231F18] text-white text-xs font-extrabold cursor-pointer">Đổi 10 Gà Con → 1 Cúp!</button>` : ''}
+        ${canExchange ? `<button type="button" data-action="exchange-trophy" class="neo-btn-sm px-4 rounded-full bg-[#3B82F6] border-[1.5px] border-[#231F18] text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-1"><span>Đổi 10 Gà Con</span>${ICONS.arrowRight(13)}<span>1 Cúp!</span></button>` : ''}
       </div>
     `
     : `
@@ -1757,7 +1761,7 @@ function openLunaGiftBox() {
         <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFEAF3] border border-[#2B1B24] micro-label font-extrabold text-[#DB2777]">
           ${SVG_ICONS.chick(15)}<span>+1 BÉ GÀ CON! (${rewards.chicksCollected}/10)</span>
         </div>
-        ${canExchange ? `<button type="button" data-action="exchange-trophy" class="neo-btn-sm px-4 rounded-full bg-[#FF6BA9] border-[1.5px] border-[#2B1B24] text-white text-xs font-extrabold cursor-pointer">Đổi 10 Gà Con → 1 Cúp!</button>` : ''}
+        ${canExchange ? `<button type="button" data-action="exchange-trophy" class="neo-btn-sm px-4 rounded-full bg-[#FF6BA9] border-[1.5px] border-[#2B1B24] text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-1"><span>Đổi 10 Gà Con</span>${ICONS.arrowRight(13)}<span>1 Cúp!</span></button>` : ''}
       </div>
     `;
   } else {
@@ -2591,7 +2595,7 @@ async function toggleRec() {
       const name = err && err.name ? String(err.name) : '';
       let errMsg = 'Không thể bật Micro. Hãy kiểm tra quyền Micro trên thiết bị.';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-        errMsg = 'Chưa cấp quyền Micro trong Safari (Cài đặt → Safari → Micro).';
+        errMsg = 'Chưa cấp quyền Micro trong Safari (Cài đặt / Safari / Micro).';
       } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
         errMsg = 'Không tìm thấy Micro trên thiết bị.';
       }
@@ -3779,11 +3783,13 @@ function showFeedbackBanner({ ok, title, xpText, sub, item, activeQuality, masco
   document.getElementById('fb-sub').textContent = sub;
 
   if (mascotLineEl) {
-    mascotLineEl.textContent = mascotQuote ? `🐸 ${mascotQuote}` : '';
+    mascotLineEl.textContent = mascotQuote ? mascotQuote : '';
     mascotLineEl.classList.toggle('hidden', !mascotQuote);
   }
   if (tapCueEl) {
-    tapCueEl.textContent = willAutoNext ? '⚡ Tự chuyển...' : 'Chạm để tiếp →';
+    tapCueEl.innerHTML = willAutoNext
+      ? `<span class="inline-flex items-center gap-1">${ICONS.bolt(13)}<span>Tự chuyển...</span></span>`
+      : `<span class="inline-flex items-center gap-1"><span>Chạm để tiếp</span>${ICONS.arrowRight(12)}</span>`;
   }
 
   if (xpText) {
@@ -3828,7 +3834,9 @@ function showFeedbackBanner({ ok, title, xpText, sub, item, activeQuality, masco
   if (dictInp) dictInp.readOnly = true;
   if (dictHintBtn) dictHintBtn.classList.add('hidden');
   if (dictActionBtn) {
-    dictActionBtn.textContent = (profile.heartsMode && hearts <= 0) ? 'Tổng kết →' : 'Tiếp tục →';
+    dictActionBtn.innerHTML = (profile.heartsMode && hearts <= 0)
+      ? `<span class="inline-flex items-center justify-center gap-1"><span>Tổng kết</span>${ICONS.arrowRight(14)}</span>`
+      : `<span class="inline-flex items-center justify-center gap-1"><span>Tiếp tục</span>${ICONS.arrowRight(14)}</span>`;
     dictActionBtn.className = ok
       ? 'neo-btn flex-1 sm:flex-none px-6 rounded-full bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer'
       : 'neo-btn flex-1 sm:flex-none px-6 rounded-full bg-[#1C46F5] text-white border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer';
@@ -4005,7 +4013,7 @@ function applyAnswerOutcome(q, ok, userVal, ansVal) {
     showFeedbackBanner({
       ok: false,
       title: profile.heartsMode && hearts === 0 ? 'Hết tim!' : 'Chưa đúng',
-      xpText: `S${q.item.srs} · ×${q.item.wrongCount}`,
+      xpText: `S${q.item.srs} - Sai ${q.item.wrongCount}`,
       sub: `${ansVal} — ${q.item.meaning}`,
       item: q.item,
       activeQuality: 1,
@@ -4324,7 +4332,7 @@ function launchChickRewardBurst() {
     const el = document.createElement('div');
     el.className = 'chick-reward-flyer';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<span class="chick-fly-icon">🐤</span><span>+1 Chú Gà · +3 lượt!</span>`;
+    el.innerHTML = `<span class="chick-fly-icon">${ICONS.chick(22)}</span><span>+1 Chú Gà · +3 lượt!</span>`;
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 1450);
   } catch (_) {}
@@ -4347,8 +4355,8 @@ function finishSession() {
   launchChickRewardBurst();
   showToast(
     streakRes.incremented
-      ? `🔥 Chuỗi ${streakRes.streak.currentStreak} ngày! +1 Chú Gà 🐤`
-      : '🐤 +1 Chú Gà (+3 lượt chơi God of Tower)!'
+      ? `Chuỗi ${streakRes.streak.currentStreak} ngày! +1 Chú Gà`
+      : '+1 Chú Gà (+3 lượt chơi God of Tower)!'
   );
   renderProfile();
 
@@ -4745,9 +4753,9 @@ function bindStaticAndDelegatedEvents() {
       const hintEl = document.getElementById('rewards-hint-txt');
       if (hintEl) {
         const isUnl = btn.dataset.unlocked === '1';
-        hintEl.textContent = isUnl
-          ? `✨ ${btn.dataset.label} — ${btn.dataset.hint}`
-          : `🔒 Sắp mở: ${btn.dataset.label} — ${btn.dataset.hint}`;
+        hintEl.innerHTML = isUnl
+          ? `<span class="inline-flex items-center justify-center gap-1.5">${ICONS.sparkle(14)}<span>${escHtml(btn.dataset.label)} — ${escHtml(btn.dataset.hint)}</span></span>`
+          : `<span class="inline-flex items-center justify-center gap-1.5">${ICONS.lock(14)}<span>Sắp mở: ${escHtml(btn.dataset.label)} — ${escHtml(btn.dataset.hint)}</span></span>`;
       }
     }
     else if (action === 'exchange-trophy') exchangeChicksForTrophy();

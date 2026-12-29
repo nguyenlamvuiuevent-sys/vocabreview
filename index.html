@@ -280,8 +280,9 @@
         <!-- Collapsible Quick Stats Drawer -->
         <div id="hub-daily-goal-pop" class="finch-journey-card hidden px-4 py-3 text-[12px] font-bold flex items-center justify-between">
           <span id="hub-due-hint">0 due today</span>
-          <button type="button" data-action="hub-start-today" class="finch-white-pill px-3 py-1 rounded-full text-[11.5px] font-extrabold cursor-pointer">
-            Review Now → <span class="bilingual-sub-inline">Ôn ngay</span>
+          <button type="button" data-action="hub-start-today" class="finch-white-pill px-3 py-1 rounded-full text-[11.5px] font-extrabold cursor-pointer inline-flex items-center gap-1">
+            <span>Review Now</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </button>
         </div>
       </div>
@@ -343,7 +344,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <span id="hub-got-energy" class="finch-xp-tag px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums">🐤 3/3</span>
+          <span id="hub-got-energy" class="finch-xp-tag px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums inline-flex items-center gap-1">3/3</span>
           <span class="finch-go-circle w-10 h-10 rounded-full inline-flex items-center justify-center">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
           </span>
@@ -487,8 +488,8 @@
       <div class="lvup-header-metrics relative z-10 mt-2.5 pt-2 border-t header-divider space-y-2">
         <div class="flex items-center gap-2">
           <button type="button" data-action="exit-to-home" aria-label="Thoát về Trang chào mừng" title="Thoát về Trang chào mừng"
-            class="header-close-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0 font-extrabold text-sm">
-            ✕
+            class="header-close-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
 
           <button id="btn-study-filter" type="button" data-action="open-study-filter" aria-label="Tùy chỉnh chế độ học và dạng bài tập" title="Tùy chỉnh nhanh"
@@ -506,7 +507,7 @@
             class="rewards-hud-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-[1.5px] cursor-pointer font-extrabold text-[11px] tabular-nums shrink-0">
             <span id="hud-chick-icon" class="inline-flex items-center"></span>
             <span id="hud-chicks-txt">0/10</span>
-            <span class="opacity-60">→</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
             <span id="hud-trophy-icon" class="inline-flex items-center"></span>
             <span id="hud-trophies-txt">0</span>
           </button>
@@ -559,7 +560,7 @@
                 </button>
                 <span id="nb-rank-pill" class="px-2 py-0.5 theme-badge-accent micro-label font-extrabold">LV.01</span>
               </div>
-              <div class="text-[11.5px] font-semibold theme-muted font-hand">Sổ tay vẽ tay mỗi ngày ✎</div>
+              <div class="text-[11.5px] font-semibold theme-muted font-hand">Sổ tay vẽ tay mỗi ngày</div>
             </div>
           </div>
 
@@ -713,7 +714,7 @@
                 <div id="fb-mascot-line" class="md:hidden text-[11.5px] font-bold leading-snug opacity-90 word-wrap-safe"></div>
                 <div id="fb-example-row" class="hidden flex items-center gap-1.5 flex-wrap pt-0.5">
                   <p id="fb-example" class="selectable-text text-xs leading-relaxed opacity-95 word-wrap-safe"></p>
-                  <button id="fb-speak-ex" type="button" data-no-tap-next="true" aria-label="Nghe câu (chạm 2 lần để nghe chậm)" title="1x · 2× = 0.75x"
+                  <button id="fb-speak-ex" type="button" data-no-tap-next="true" aria-label="Nghe câu ví dụ" title="Nghe câu ví dụ"
                     class="smart-audio-trigger w-7 h-7 rounded-full bg-white text-[#131313] border border-[#131313] inline-flex items-center justify-center cursor-pointer shrink-0">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                   </button>
@@ -762,11 +763,13 @@
       <div class="study-sheet-handle mx-auto" aria-hidden="true"></div>
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="neo-display text-[18px] theme-ink leading-tight">Tùy chỉnh nhanh ✎</h3>
-          <p class="text-[11.5px] font-bold theme-muted">Đổi ngay trong phiên · Giữ nguyên XP & Tim</p>
+          <h3 class="neo-display text-[18px] theme-ink leading-tight">Tùy chỉnh nhanh</h3>
+          <p class="text-[11.5px] font-bold theme-muted">Đổi ngay trong phiên · Giữ nguyên XP &amp; Tim</p>
         </div>
         <button type="button" data-action="close-study-filter" aria-label="Đóng"
-          class="neo-btn-sm w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-sm cursor-pointer">✕</button>
+          class="neo-btn-sm ui-icon-btn theme-btn-soft w-10 h-10 rounded-full flex items-center justify-center cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
       <!-- Queue Mode Selector -->
@@ -806,8 +809,9 @@
       </div>
 
       <button type="button" data-action="close-study-filter"
-        class="hub-primary-cta neo-btn w-full py-3 text-[14.5px] font-extrabold cursor-pointer">
-        Học tiếp luôn →
+        class="hub-primary-cta neo-btn w-full py-3 text-[14.5px] font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+        <span>Học tiếp luôn</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
       </button>
     </div>
   </div>
@@ -977,7 +981,7 @@
           <div id="pf-rank-bar" class="h-full theme-progress-bar progress-fill-smooth" style="transform: scaleX(0)"></div>
         </div>
         <div class="flex items-center justify-between text-[11px] font-semibold theme-muted tabular-nums">
-          <span id="pf-rank-next-txt">50 XP → LV.02</span>
+          <span id="pf-rank-next-txt">50 XP lên LV.02</span>
           <span id="pf-streak-info" class="font-mono font-bold theme-ink">0D</span>
         </div>
 
@@ -1183,7 +1187,7 @@
         </div>
         <button id="btn-exchange-trophy" type="button" data-action="exchange-trophy"
           class="shelf-ex-btn px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1 shrink-0">
-          <span>Đổi 10 🐤 → 🏆</span>
+          <span>Đổi 10 Gà lấy 1 Cúp</span>
         </button>
       </div>
 
@@ -1226,7 +1230,9 @@
       <div id="mascot-bubble" class="mascot-bubble" role="status" aria-live="polite">
         <span id="mascot-bubble-txt" class="leading-[1.55] break-words">Dạ em ếch chào thiên tài! Vào việc nè~</span>
         <button type="button" data-action="hide-mascot-bubble" aria-label="Đóng"
-          class="mascot-bubble-close w-5 h-5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] inline-flex items-center justify-center text-[11px] font-extrabold shrink-0 cursor-pointer hover:bg-[#D2FF52]">×</button>
+          class="mascot-bubble-close w-5 h-5 rounded-full bg-[#F7F7F7] border border-[#131313] text-[#131313] inline-flex items-center justify-center shrink-0 cursor-pointer">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div id="mascot-burst-layer" class="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true"></div>
       <button id="global-mascot-btn" type="button" aria-label="Mascot 4Lingo"
@@ -1254,9 +1260,9 @@
           </div>
         </div>
         <div id="got-lives-bar" class="got-lives-inline" aria-label="Số mạng còn lại">
-          <span class="got-life-pip" aria-hidden="true">❤️</span>
-          <span class="got-life-pip" aria-hidden="true">❤️</span>
-          <span class="got-life-pip" aria-hidden="true">❤️</span>
+          <span class="got-life-pip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2C12 20.2 3.8 14.8 3.8 9.2A4.4 4.4 0 0 1 12 6.8A4.4 4.4 0 0 1 20.2 9.2C20.2 14.8 12 20.2 12 20.2Z" fill="#FB7185" stroke="#2E3440" stroke-width="2"/></svg></span>
+          <span class="got-life-pip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2C12 20.2 3.8 14.8 3.8 9.2A4.4 4.4 0 0 1 12 6.8A4.4 4.4 0 0 1 20.2 9.2C20.2 14.8 12 20.2 12 20.2Z" fill="#FB7185" stroke="#2E3440" stroke-width="2"/></svg></span>
+          <span class="got-life-pip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2C12 20.2 3.8 14.8 3.8 9.2A4.4 4.4 0 0 1 12 6.8A4.4 4.4 0 0 1 20.2 9.2C20.2 14.8 12 20.2 12 20.2Z" fill="#FB7185" stroke="#2E3440" stroke-width="2"/></svg></span>
         </div>
       </div>
 
@@ -1267,7 +1273,7 @@
         </div>
       </div>
 
-      <div id="got-combo-badge" class="got-combo-badge hidden">✨ PERFECT x2</div>
+      <div id="got-combo-badge" class="got-combo-badge hidden">PERFECT x2</div>
     </div>
 
     <!-- Phase B: Drop Block Tap Hint -->
@@ -1290,11 +1296,17 @@
         <div id="got-quiz-meaning" class="got-quiz-meaning">quả táo</div>
         <div class="got-quiz-actions">
           <button id="got-btn-true" type="button" class="got-ans-btn got-ans-true cursor-pointer">
-            <span>✓ True</span>
+            <span class="inline-flex items-center justify-center gap-1.5">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>True</span>
+            </span>
             <span class="bilingual-sub">Đúng</span>
           </button>
           <button id="got-btn-false" type="button" class="got-ans-btn got-ans-false cursor-pointer">
-            <span>✕ False</span>
+            <span class="inline-flex items-center justify-center gap-1.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <span>False</span>
+            </span>
             <span class="bilingual-sub">Sai</span>
           </button>
         </div>
@@ -1304,22 +1316,31 @@
     <!-- Game Lobby / Start Overlay (Clean Minimalist Card) -->
     <div id="got-lobby-wrap" class="got-gameover-wrap hidden">
       <div class="got-gameover-card got-lobby-card">
-        <div id="got-lobby-energy" class="got-go-badge tabular-nums">🐤 3/3</div>
+        <div id="got-lobby-energy" class="got-go-badge tabular-nums">3/3</div>
         <h2 class="got-go-title">God of Tower</h2>
 
         <div id="got-lobby-best" class="got-best-banner">
-          🏆 Best: <strong>0 floors</strong><span class="bilingual-sub">Kỷ lục</span>
+          Best: <strong>0 floors</strong><span class="bilingual-sub">Kỷ lục</span>
         </div>
 
         <!-- Gentle Out-of-Chick-Energy Gate -->
         <div id="got-lobby-no-chick" class="got-no-chick-box hidden">
-          <div class="text-[22px] leading-none">🐤💤</div>
+          <div class="flex justify-center" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10.5" cy="14.5" r="6.8" fill="#FFE87C" stroke="#2E3440" stroke-width="2"/>
+              <path d="M7.6 14 Q8.7 15.1 9.8 14" stroke="#2E3440" stroke-width="1.7"/>
+              <path d="M11.6 14 Q12.7 15.1 13.8 14" stroke="#2E3440" stroke-width="1.7"/>
+              <path d="M9.8 15.8 L10.7 17 L11.6 15.8 Z" fill="#FB923C" stroke="#2E3440" stroke-width="1.2"/>
+              <path d="M16 5.5 H20 L16 9.5 H20" stroke="#2E3440" stroke-width="1.9"/>
+              <path d="M19 11 H21.8 L19 13.8 H21.8" stroke="#2E3440" stroke-width="1.6"/>
+            </svg>
+          </div>
           <p class="text-[12.5px] font-bold leading-snug">
             Hết gà rồi! Học ngay 1 lần để nhận <strong>1 chú gà</strong> (chơi 3 lượt) nhé!
           </p>
           <button id="got-btn-go-study" type="button" class="got-go-btn got-go-primary w-full cursor-pointer">
             <span>Start Learning</span>
-            <span class="bilingual-sub">Học ngay để nhận 🐤</span>
+            <span class="bilingual-sub">Học ngay để nhận Gà</span>
           </button>
         </div>
 
@@ -1346,10 +1367,10 @@
         <div class="got-go-badge">GAME OVER</div>
         <h2 class="got-go-title">God of Tower</h2>
         <p id="got-go-subtitle" class="got-go-sub">Out of drops — try again!<span class="bilingual-sub">Hết lượt thả rồi — thử lại nào!</span></p>
-        <div id="got-go-new-record" class="got-new-record hidden">🏆 NEW BEST RECORD! <span class="bilingual-sub-inline">Kỷ lục mới!</span></div>
+        <div id="got-go-new-record" class="got-new-record hidden">NEW BEST RECORD! <span class="bilingual-sub-inline">Kỷ lục mới!</span></div>
 
         <div id="got-go-best-banner" class="got-best-banner">
-          👑 Best Record: <strong>0 floors</strong><span class="bilingual-sub">Kỷ lục cao nhất</span>
+          Best Record: <strong>0 floors</strong><span class="bilingual-sub">Kỷ lục cao nhất</span>
         </div>
 
         <div class="got-go-stats">
@@ -1407,9 +1428,7 @@
         <!-- 1. Centered Ribbon with Symmetrical Sparkles -->
         <header class="pb-header">
           <div id="pb-ribbon-txt" class="pb-ribbon">
-            <span class="pb-ribbon-star" aria-hidden="true">✦</span>
             <span>CHỨNG NHẬN BÉ GIỎI</span>
-            <span class="pb-ribbon-star" aria-hidden="true">✦</span>
           </div>
         </header>
 
@@ -1442,10 +1461,10 @@
             </svg>
             <div id="pb-mascot-slot" class="pb-mascot-slot"></div>
           </div>
-          <div id="pb-polaroid-caption" class="pb-polaroid-caption">Bối &amp; BiBi <span class="pb-dot">•</span> 00:00 <span class="pb-dot">•</span> 30/12/2026</div>
+          <div id="pb-polaroid-caption" class="pb-polaroid-caption">Bối &amp; BiBi</div>
           <!-- Mini Tilted Certification Stamp Seal -->
           <div class="pb-seal" aria-hidden="true">
-            <span>★</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1-4.5-4.3 6.1-.8Z"/></svg>
             <span>4Lingo</span>
           </div>
         </div>
@@ -1453,15 +1472,15 @@
         <!-- 3. 3 Achievement Stamps -->
         <div class="pb-stamps-grid">
           <div class="pb-stamp" style="--sdel:0ms">
-            <span id="pb-stat-words" class="pb-stamp-val">📖 10 từ</span>
+            <span id="pb-stat-words" class="pb-stamp-val">10 từ</span>
             <span class="bilingual-sub">Đã ôn</span>
           </div>
           <div class="pb-stamp pb-stamp-accent" style="--sdel:80ms">
-            <span id="pb-stat-chicks" class="pb-stamp-val">🐤 +1 Gà</span>
+            <span id="pb-stat-chicks" class="pb-stamp-val">+1 Gà</span>
             <span id="pb-stat-chicks-sub" class="bilingual-sub">Tổng 1</span>
           </div>
           <div class="pb-stamp" style="--sdel:160ms">
-            <span id="pb-stat-floors" class="pb-stamp-val">🏆 0 tầng</span>
+            <span id="pb-stat-floors" class="pb-stamp-val">0 tầng</span>
             <span class="bilingual-sub">Kỷ lục</span>
           </div>
         </div>
@@ -1470,8 +1489,8 @@
         <p id="pb-praise-txt" class="pb-praise">"Chứng nhận Bối chăm ngoan và giỏi giang lắm nha!"</p>
 
         <!-- 5. Ultra-Clean Footer (No Duplicate Date) + Tiny Credit -->
-        <footer id="pb-footer-txt" class="pb-footer">4Lingo <span class="pb-dot">•</span> Chụp màn hình hoặc bấm Lưu ảnh nha!</footer>
-        <p class="app-credit-tiny pb-credit-line" aria-hidden="true">© Lam Vu • 4Lingo</p>
+        <footer id="pb-footer-txt" class="pb-footer">4Lingo - Chụp màn hình hoặc bấm Lưu ảnh nha!</footer>
+        <p class="app-credit-tiny pb-credit-line" aria-hidden="true">© Lam Vu <svg class="ui-svg-dot" width="4" height="4" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="3"/></svg> 4Lingo</p>
       </article>
 
       <!-- External Action Bar (Outside Card — Never Clutters Screenshot/PNG) -->
@@ -1531,7 +1550,7 @@
               <rect x="26" y="42" width="268" height="62" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
               <rect x="34" y="49" width="252" height="22" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
               <text x="42" y="63" fill="#94A3B8" font-family="'Quicksand',sans-serif" font-size="9.5" font-weight="600">Dán từ mới...</text>
-              <text x="36" y="91" fill="#64748B" font-family="'Quicksand',sans-serif" font-size="9.5" font-weight="700">Tùy chọn ▾</text>
+              <text x="36" y="91" fill="#64748B" font-family="'Quicksand',sans-serif" font-size="9.5" font-weight="700">Tùy chọn</text>
 
               <!-- Target Trash Button -->
               <circle cx="204" cy="87" r="13" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.8"/>
@@ -1607,17 +1626,22 @@
               <circle cx="167" cy="42" r="2.2" fill="#2E3440"/>
               <path d="M155 49 Q160 53 165 49" stroke="#2E3440" stroke-width="1.8" stroke-linecap="round"/>
 
-              <!-- Floating Chick & Photo Rewards -->
-              <rect x="26" y="24" width="76" height="26" rx="13" fill="#FFF3B0" stroke="#6E4730" stroke-width="1.5"/>
-              <text x="64" y="41" text-anchor="middle" fill="#5A3B28" font-family="'Baloo 2',sans-serif" font-size="11" font-weight="800">🐤 +1 Gà</text>
+              <!-- Floating Chick & Photo Rewards (100% Vector SVG, Zero Emojis) -->
+              <rect x="26" y="24" width="78" height="26" rx="13" fill="#FFF3B0" stroke="#6E4730" stroke-width="1.5"/>
+              <circle cx="41" cy="37" r="6" fill="#FFE87C" stroke="#2E3440" stroke-width="1.4"/>
+              <circle cx="39" cy="36" r="1" fill="#2E3440"/><circle cx="43" cy="36" r="1" fill="#2E3440"/>
+              <path d="M40 38.2 L41 39.8 L42 38.2 Z" fill="#FB923C"/>
+              <text x="72" y="41" text-anchor="middle" fill="#5A3B28" font-family="'Baloo 2',sans-serif" font-size="11" font-weight="800">+1 Gà</text>
 
-              <rect x="214" y="24" width="80" height="26" rx="13" fill="#E0F2FE" stroke="#083D77" stroke-width="1.5"/>
-              <text x="254" y="41" text-anchor="middle" fill="#083D77" font-family="'Baloo 2',sans-serif" font-size="11" font-weight="800">📸 Ảnh đẹp</text>
+              <rect x="212" y="24" width="84" height="26" rx="13" fill="#E0F2FE" stroke="#083D77" stroke-width="1.5"/>
+              <rect x="222" y="31" width="14" height="11" rx="2.5" fill="#FFFFFF" stroke="#083D77" stroke-width="1.4"/>
+              <circle cx="229" cy="36.5" r="2.5" fill="#86C5FF" stroke="#083D77" stroke-width="1.2"/>
+              <text x="265" y="41" text-anchor="middle" fill="#083D77" font-family="'Baloo 2',sans-serif" font-size="10.5" font-weight="800">Ảnh đẹp</text>
 
               <!-- Target Start Learning Card -->
               <rect x="28" y="80" width="264" height="50" rx="16" fill="#FFFFFF" stroke="#2E3440" stroke-width="2"/>
               <rect x="38" y="90" width="30" height="30" rx="10" fill="#FFE87C"/>
-              <text x="53" y="110" text-anchor="middle" font-size="16">⭐</text>
+              <path d="M53 96 L55.4 101.2 L61 102 L56.8 105.8 L57.9 111.4 L53 108.6 L48.1 111.4 L49.2 105.8 L45 102 L50.6 101.2 Z" fill="#FFFFFF" stroke="#2E3440" stroke-width="1.5" stroke-linejoin="round"/>
               <text x="78" y="102" fill="#2E3440" font-family="'Baloo 2',sans-serif" font-size="14" font-weight="800">Học ngay</text>
               <text x="78" y="117" fill="#64748B" font-family="'Quicksand',sans-serif" font-size="10" font-weight="700">Start Learning · +10 XP</text>
               <circle cx="270" cy="105" r="14" fill="#F97316"/>
@@ -1632,7 +1656,7 @@
             </svg>
           </div>
           <h4 class="guide-step-title">Bước 3 · Học thôi &amp; Nhận quà</h4>
-          <p class="guide-step-desc">Quay ra bấm <strong>Học ngay</strong> — học xong tự có Gà 🐤 &amp; ảnh Chứng nhận!</p>
+          <p class="guide-step-desc">Quay ra bấm <strong>Học ngay</strong> — học xong tự có Gà &amp; ảnh Chứng nhận!</p>
         </div>
       </div>
 
@@ -1646,12 +1670,14 @@
       <!-- Footer Prev / Next / Done Buttons -->
       <div class="flex items-center justify-between gap-2.5 pt-1">
         <button id="guide-btn-prev" type="button" data-action="guide-prev"
-          class="neo-btn-sm theme-btn-soft min-h-[44px] px-4 rounded-full text-xs font-extrabold cursor-pointer">
-          ← Trước
+          class="neo-btn-sm theme-btn-soft min-h-[44px] px-4 rounded-full text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+          <span>Trước</span>
         </button>
         <button id="guide-btn-next" type="button" data-action="guide-next"
-          class="neo-btn-sm theme-btn-primary min-h-[44px] px-5 rounded-full text-xs font-extrabold cursor-pointer flex-1 max-w-[180px]">
-          Tiếp →
+          class="neo-btn-sm theme-btn-primary min-h-[44px] px-5 rounded-full text-xs font-extrabold cursor-pointer flex-1 max-w-[180px] inline-flex items-center justify-center gap-1.5">
+          <span>Tiếp</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </button>
       </div>
     </div>

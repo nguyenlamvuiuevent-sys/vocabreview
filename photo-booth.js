@@ -1,6 +1,15 @@
 // ---- Photo Booth Chứng Nhận Bé Giỏi (Mascot-Only Polaroid + 1080x1350 Canvas PNG Export) ----
 import { ensureAudioCtx, unlockAudio, sfxPop } from './audio.js';
 import { renderFrogMascot } from './mascot.js';
+import {
+  ICONS,
+  drawCanvasBook,
+  drawCanvasChick,
+  drawCanvasTrophy,
+  drawCanvasSparkle,
+  drawCanvasStar,
+  drawCanvasDot
+} from './icons.js';
 
 const MASCOT_META = {
   default: {
@@ -83,13 +92,13 @@ function clearPbTimers() {
   pbTimers.clear();
 }
 
-function formatNow(d = new Date()) {
+function formatNowParts(d = new Date()) {
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   const mo = String(d.getMonth() + 1).padStart(2, '0');
   const yyyy = d.getFullYear();
-  return `${hh}:${mm} • ${dd}/${mo}/${yyyy}`;
+  return { timeStr: `${hh}:${mm}`, dateStr: `${dd}/${mo}/${yyyy}` };
 }
 
 // Gentle WebAudio camera shutter "tách!" (soft filtered click + tiny mechanical slide)
@@ -179,7 +188,7 @@ export function openPhotoBooth({
   clearPbTimers();
   const safeTheme = MASCOT_META[theme] ? theme : 'bibi';
   const meta = MASCOT_META[safeTheme];
-  const nowStr = formatNow(new Date());
+  const { timeStr, dateStr } = formatNowParts(new Date());
 
   currentData = {
     theme: safeTheme,
@@ -187,28 +196,28 @@ export function openPhotoBooth({
     wordsReviewed: Math.max(0, Math.floor(Number(wordsReviewed) || 0)),
     totalChicksEarned: Math.max(1, Math.floor(Number(totalChicksEarned) || 1)),
     bestFloors: Math.max(0, Math.floor(Number(bestFloors) || 0)),
-    timestamp: nowStr,
+    timeStr,
+    dateStr,
     showToast
   };
 
-  // Populate 5-tier 4:5 postcard certificate (MASCOT ONLY, single timestamp in Polaroid caption)
+  // Populate 5-tier 4:5 postcard certificate (MASCOT ONLY, 100% custom SVG icons, zero Unicode emojis)
   if (dom.ribbon) {
-    dom.ribbon.innerHTML = `<span class="pb-ribbon-star" aria-hidden="true">✦</span><span>CHỨNG NHẬN BÉ GIỎI</span><span class="pb-ribbon-star" aria-hidden="true">✦</span>`;
+    dom.ribbon.innerHTML = `${ICONS.sparkle(14)}<span>CHỨNG NHẬN BÉ GIỎI</span>${ICONS.sparkle(14)}`;
   }
   if (dom.mascotSlot) {
     dom.mascotSlot.innerHTML = renderFrogMascot('trophy', 'pb-', 'happy');
   }
   if (dom.polaroidCap) {
-    const [timePart, datePart] = nowStr.split(' • ');
-    dom.polaroidCap.innerHTML = `${meta.studentName} &amp; ${meta.mascotName} <span class="pb-dot">•</span> ${timePart} <span class="pb-dot">•</span> ${datePart}`;
+    dom.polaroidCap.innerHTML = `${meta.studentName} &amp; ${meta.mascotName} ${ICONS.dot(5)} ${timeStr} ${ICONS.dot(5)} ${dateStr}`;
   }
-  if (dom.statWords) dom.statWords.textContent = `📖 ${currentData.wordsReviewed} từ`;
-  if (dom.statChicks) dom.statChicks.textContent = `🐤 +1 Gà`;
+  if (dom.statWords) dom.statWords.innerHTML = `${ICONS.book(16)}<span>${currentData.wordsReviewed} từ</span>`;
+  if (dom.statChicks) dom.statChicks.innerHTML = `${ICONS.chick(16)}<span>+1 Gà</span>`;
   if (dom.statChicksSub) dom.statChicksSub.textContent = `Tổng ${currentData.totalChicksEarned}`;
-  if (dom.statFloors) dom.statFloors.textContent = `🏆 ${currentData.bestFloors} tầng`;
+  if (dom.statFloors) dom.statFloors.innerHTML = `${ICONS.trophy(16)}<span>${currentData.bestFloors} tầng</span>`;
   if (dom.praise) dom.praise.textContent = `"${meta.praise}"`;
   if (dom.footer) {
-    dom.footer.innerHTML = `4Lingo <span class="pb-dot">•</span> Chụp màn hình hoặc bấm Lưu ảnh nha!`;
+    dom.footer.innerHTML = `4Lingo ${ICONS.dot(5)} Chụp màn hình hoặc bấm Lưu ảnh nha!`;
   }
   if (dom.fallbackWrap) dom.fallbackWrap.classList.add('hidden');
 
@@ -340,7 +349,7 @@ async function renderCertificateCanvasBlob(data) {
   c.stroke();
   c.restore();
 
-  // 2. Centered Ribbon: ✦ CHỨNG NHẬN BÉ GIỎI ✦
+  // 2. Centered Ribbon: CHỨNG NHẬN BÉ GIỎI + Pure Vector Sparkles
   drawRoundRect(c, 136, 128, W - 272, 92, 46);
   c.fillStyle = m.ribbon;
   c.fill();
@@ -348,7 +357,9 @@ async function renderCertificateCanvasBlob(data) {
   c.font = '800 42px "Baloo 2", "Quicksand", sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('✦   CHỨNG NHẬN BÉ GIỎI   ✦', W / 2, 176);
+  c.fillText('CHỨNG NHẬN BÉ GIỎI', W / 2, 176);
+  drawCanvasSparkle(c, W / 2 - 262, 174, 14, m.ribbonInk, null);
+  drawCanvasSparkle(c, W / 2 + 262, 174, 14, m.ribbonInk, null);
   c.textBaseline = 'alphabetic';
 
   // 3. Polaroid Frame (Mascot-only + Bunting Flags + Edge Sparkles + Mini Seal)
@@ -428,13 +439,27 @@ async function renderCertificateCanvasBlob(data) {
     c.drawImage(img, (W - sz) / 2, py + 54, sz, sz);
   } catch (_) {}
 
-  // Polaroid bottom caption (single timestamp location!)
+  // Polaroid bottom caption (single timestamp location, vector dot separators!)
   c.fillStyle = m.ink;
   c.font = '700 30px "Mali", "Quicksand", sans-serif';
-  c.textAlign = 'center';
-  c.fillText(`${m.studentName} & ${m.mascotName} • ${data.timestamp}`, W / 2, py + ph - 34);
+  c.textAlign = 'left';
+  const capPart1 = `${m.studentName} & ${m.mascotName}`;
+  const capPart2 = data.timeStr;
+  const capPart3 = data.dateStr;
+  const w1 = c.measureText(capPart1).width;
+  const w2 = c.measureText(capPart2).width;
+  const w3 = c.measureText(capPart3).width;
+  const dotGap = 28;
+  const capTotal = w1 + w2 + w3 + dotGap * 2;
+  const capX = (W - capTotal) / 2;
+  const capY = py + ph - 34;
+  c.fillText(capPart1, capX, capY);
+  drawCanvasDot(c, capX + w1 + dotGap / 2, capY - 9, 3.8, m.ink);
+  c.fillText(capPart2, capX + w1 + dotGap, capY);
+  drawCanvasDot(c, capX + w1 + dotGap + w2 + dotGap / 2, capY - 9, 3.8, m.ink);
+  c.fillText(capPart3, capX + w1 + dotGap * 2 + w2, capY);
 
-  // Mini circular Certification Seal at bottom-right of Polaroid
+  // Mini circular Certification Seal at bottom-right of Polaroid (Vector Star!)
   c.save();
   c.translate(px + pw - 16, py + ph - 12);
   c.rotate(0.18);
@@ -445,23 +470,23 @@ async function renderCertificateCanvasBlob(data) {
   c.lineWidth = 4.5;
   c.beginPath(); c.arc(0, 0, 54, 0, Math.PI * 2); c.stroke();
   c.setLineDash([]);
+  drawCanvasStar(c, 0, -14, 14, m.ribbon, null);
   c.fillStyle = m.ribbon;
   c.font = '800 22px "Baloo 2", sans-serif';
   c.textAlign = 'center';
-  c.fillText('★', 0, -6);
   c.fillText('4Lingo', 0, 22);
   c.restore();
 
-  // 4. 3 Achievement Stamps Row (with top accent bar + thin border)
+  // 4. 3 Achievement Stamps Row (100% Canvas 2D Vector Icons — ZERO Emoji fillText!)
   const stampY = 852;
   const stampH = 152;
   const gap = 24;
   const totalW = W - 180;
   const stampW = (totalW - gap * 2) / 3;
   const stamps = [
-    { val: `📖 ${data.wordsReviewed} từ`, sub: 'Đã ôn' },
-    { val: `🐤 +1 Gà`, sub: `Tổng ${data.totalChicksEarned}` },
-    { val: `🏆 ${data.bestFloors} tầng`, sub: 'Kỷ lục' }
+    { kind: 'book', val: `${data.wordsReviewed} từ`, sub: 'Đã ôn' },
+    { kind: 'chick', val: '+1 Gà', sub: `Tổng ${data.totalChicksEarned}` },
+    { kind: 'trophy', val: `${data.bestFloors} tầng`, sub: 'Kỷ lục' }
   ];
 
   stamps.forEach((st, idx) => {
@@ -482,12 +507,24 @@ async function renderCertificateCanvasBlob(data) {
     c.restore();
 
     c.fillStyle = m.ink;
-    c.font = '800 36px "Baloo 2", "Quicksand", sans-serif';
-    c.textAlign = 'center';
-    c.fillText(st.val, sx + stampW / 2, stampY + 76);
+    c.font = '800 34px "Baloo 2", "Quicksand", sans-serif';
+    const valW = c.measureText(st.val).width;
+    const iconSize = 36;
+    const pairGap = 10;
+    const startX = sx + (stampW - (iconSize + pairGap + valW)) / 2;
+    const iconCenterX = startX + iconSize / 2;
+    const iconCenterY = stampY + 64;
+    if (st.kind === 'book') drawCanvasBook(c, iconCenterX, iconCenterY, iconSize, m.ink);
+    else if (st.kind === 'chick') drawCanvasChick(c, iconCenterX, iconCenterY, iconSize, m.ink);
+    else drawCanvasTrophy(c, iconCenterX, iconCenterY, iconSize, m.ink);
+
+    c.fillStyle = m.ink;
+    c.textAlign = 'left';
+    c.fillText(st.val, startX + iconSize + pairGap, stampY + 76);
 
     c.globalAlpha = 0.72;
     c.font = '700 24px "Be Vietnam Pro", "Quicksand", sans-serif';
+    c.textAlign = 'center';
     c.fillText(st.sub, sx + stampW / 2, stampY + 120);
     c.globalAlpha = 1;
   });
@@ -508,14 +545,30 @@ async function renderCertificateCanvasBlob(data) {
     c.fillText(ln, W / 2, startY + idx * 46);
   });
 
-  // 6. Clean Footer (no duplicate date!) + Tiny Credit
+  // 6. Clean Footer + Tiny Credit (Vector Dot Separators, Zero Symbols)
   c.fillStyle = m.ink;
   c.globalAlpha = 0.62;
   c.font = '600 23px "Be Vietnam Pro", "Quicksand", sans-serif';
-  c.fillText('4Lingo • Chụp màn hình hoặc bấm Lưu ảnh nha!', W / 2, H - 92);
+  c.textAlign = 'left';
+  const fL = '4Lingo';
+  const fR = 'Chụp màn hình hoặc bấm Lưu ảnh nha!';
+  const fwL = c.measureText(fL).width;
+  const fwR = c.measureText(fR).width;
+  const fStart = (W - (fwL + 24 + fwR)) / 2;
+  c.fillText(fL, fStart, H - 92);
+  drawCanvasDot(c, fStart + fwL + 12, H - 99, 3, m.ink);
+  c.fillText(fR, fStart + fwL + 24, H - 92);
+
   c.globalAlpha = 0.45;
   c.font = '500 18px "Be Vietnam Pro", "Quicksand", sans-serif';
-  c.fillText('© Lam Vu • 4Lingo', W / 2, H - 58);
+  const cL = '© Lam Vu';
+  const cR = '4Lingo';
+  const cwL = c.measureText(cL).width;
+  const cwR = c.measureText(cR).width;
+  const cStart = (W - (cwL + 20 + cwR)) / 2;
+  c.fillText(cL, cStart, H - 58);
+  drawCanvasDot(c, cStart + cwL + 10, H - 64, 2.5, m.ink);
+  c.fillText(cR, cStart + cwL + 20, H - 58);
   c.globalAlpha = 1;
 
   return new Promise(resolve => {
@@ -543,7 +596,7 @@ async function handleSavePng() {
             files: [file],
             title: `4Lingo — Bé ${currentData.meta.studentName} học rất giỏi!`
           });
-          currentData.showToast('📸 Đã mở hộp chia sẻ / Lưu ảnh!');
+          currentData.showToast('Đã mở hộp chia sẻ / Lưu ảnh!');
           return;
         } catch (shareErr) {
           if (shareErr && shareErr.name === 'AbortError') return;
@@ -568,7 +621,7 @@ async function handleSavePng() {
     link.click();
     link.remove();
     if (blob) setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-    currentData.showToast(`💾 Đã tải ảnh ${filename}!`);
+    currentData.showToast(`Đã tải ảnh ${filename}!`);
   } catch (_) {
     currentData.showToast('Không thể xuất ảnh — bé hãy chụp màn hình nha!');
   } finally {

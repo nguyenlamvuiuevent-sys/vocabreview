@@ -17,16 +17,16 @@ export const DEFAULT_REWARDS = {
 
 export const MAX_RETRIES_PER_WORD = 99;
 
-// Seed Data (100% preserved original words + default SRS/tag/icon fields)
+// Seed Data (100% preserved original words + default SRS/tag/icon fields — zero Unicode emojis)
 export const SEED = [
-  { id: 1, word: 'Vacancy', ipa: '/ˈveɪkənsi/', meaning: 'vị trí trống', example: 'There is an open vacancy in our design team.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '💼' },
-  { id: 2, word: 'Applicant', ipa: '/ˈæplɪkənt/', meaning: 'người nộp đơn', example: 'Every applicant must submit a portfolio by Friday.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '📝' },
-  { id: 3, word: 'Eligible', ipa: '/ˈelɪdʒəbl/', meaning: 'đủ điều kiện', example: 'Students with full attendance are eligible for the bonus.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '✅' },
-  { id: 4, word: 'Qualified', ipa: '/ˈkwɒlɪfaɪd/', meaning: 'đủ năng lực', example: 'She is well qualified for the project lead role.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '🎓' },
-  { id: 5, word: 'Achievement', ipa: '/əˈtʃiːvmənt/', meaning: 'thành tựu', example: 'Finishing the marathon was a proud achievement.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '🏆' },
-  { id: 6, word: 'Puppy', ipa: '/ˈpʌpi/', meaning: 'chú cún con', example: 'A tiny puppy wags its tail.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '🐶' },
-  { id: 7, word: 'Rainbow', ipa: '/ˈreɪnbəʊ/', meaning: 'cầu vồng', example: 'A bright rainbow shines after the rain.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '🌈' },
-  { id: 8, word: 'Cookie', ipa: '/ˈkʊki/', meaning: 'bánh quy', example: 'I share a sweet cookie with my friend.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '🍪' }
+  { id: 1, word: 'Vacancy', ipa: '/ˈveɪkənsi/', meaning: 'vị trí trống', example: 'There is an open vacancy in our design team.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '' },
+  { id: 2, word: 'Applicant', ipa: '/ˈæplɪkənt/', meaning: 'người nộp đơn', example: 'Every applicant must submit a portfolio by Friday.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '' },
+  { id: 3, word: 'Eligible', ipa: '/ˈelɪdʒəbl/', meaning: 'đủ điều kiện', example: 'Students with full attendance are eligible for the bonus.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '' },
+  { id: 4, word: 'Qualified', ipa: '/ˈkwɒlɪfaɪd/', meaning: 'đủ năng lực', example: 'She is well qualified for the project lead role.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '' },
+  { id: 5, word: 'Achievement', ipa: '/əˈtʃiːvmənt/', meaning: 'thành tựu', example: 'Finishing the marathon was a proud achievement.', level: 'ADULT', srs: 1, nextReview: 0, tag: 'TOEIC / Work', icon: '' },
+  { id: 6, word: 'Puppy', ipa: '/ˈpʌpi/', meaning: 'chú cún con', example: 'A tiny puppy wags its tail.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '' },
+  { id: 7, word: 'Rainbow', ipa: '/ˈreɪnbəʊ/', meaning: 'cầu vồng', example: 'A bright rainbow shines after the rain.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '' },
+  { id: 8, word: 'Cookie', ipa: '/ˈkʊki/', meaning: 'bánh quy', example: 'I share a sweet cookie with my friend.', level: 'KIDS', srs: 1, nextReview: 0, tag: 'Kids L1', icon: '' }
 ];
 
 export const RANKS = [
