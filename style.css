@@ -6715,7 +6715,7 @@ html[data-theme="default"] .splash-wm-cute-fill { fill: #F4FBE8; }
 }
 .bibi-svg .bibi-handbag {
   transform-box: fill-box;
-  transform-origin: 50% 10%;
+  transform-origin: 50% 8%;
   animation: bibiBagSwing 3s ease-in-out infinite;
 }
 @keyframes bibiBagSwing {
@@ -6726,23 +6726,23 @@ html[data-theme="default"] .splash-wm-cute-fill { fill: #F4FBE8; }
 .bibi-svg[data-state="combo"] .g-hand-left,
 .bibi-svg[data-state="trophy"] .g-hand-left {
   transform-box: fill-box;
-  transform-origin: 80% 35%;
-  animation: bibiWingFlapL 260ms ease-in-out infinite alternate;
+  transform-origin: 85% 20%;
+  animation: bibiWingFlapL 280ms ease-in-out infinite alternate;
 }
 .bibi-svg[data-state="correct"] .g-hand-right,
 .bibi-svg[data-state="combo"] .g-hand-right,
 .bibi-svg[data-state="trophy"] .g-hand-right {
   transform-box: fill-box;
-  transform-origin: 20% 35%;
-  animation: bibiWingFlapR 260ms ease-in-out infinite alternate;
+  transform-origin: 15% 20%;
+  animation: bibiWingFlapR 280ms ease-in-out infinite alternate;
 }
 @keyframes bibiWingFlapL {
   from { transform: rotate(0deg); }
-  to   { transform: rotate(22deg); }
+  to   { transform: rotate(14deg); }
 }
 @keyframes bibiWingFlapR {
   from { transform: rotate(0deg); }
-  to   { transform: rotate(-22deg); }
+  to   { transform: rotate(-14deg); }
 }
 
 /* Luna: Cute ear twitch + bobbing bow + lucky-cat paw wave */
@@ -6763,12 +6763,12 @@ html[data-theme="default"] .splash-wm-cute-fill { fill: #F4FBE8; }
 }
 .luna-svg .luna-bow {
   transform-box: fill-box;
-  transform-origin: 50% 60%;
+  transform-origin: 50% 50%;
   animation: lunaBowBob 2.9s ease-in-out infinite;
 }
 @keyframes lunaBowBob {
-  0%, 100% { transform: translate(76px, 17px) rotate(14deg) scale(1); }
-  50%      { transform: translate(76px, 15.5px) rotate(18deg) scale(1.05); }
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  50%      { transform: rotate(4deg) scale(1.04); }
 }
 .luna-svg[data-state="ready"] .g-hand-right,
 .luna-svg[data-state="correct"] .g-hand-right,
@@ -6779,7 +6779,7 @@ html[data-theme="default"] .splash-wm-cute-fill { fill: #F4FBE8; }
 }
 @keyframes lunaLuckyPaw {
   0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(-18deg) translateY(-2px); }
+  50%      { transform: rotate(-14deg); }
 }
 
 /* Paimon: Energetic star-tail wag + bouncing red cap + playful sway */
@@ -6805,12 +6805,12 @@ html[data-theme="default"] .splash-wm-cute-fill { fill: #F4FBE8; }
 .paimon-svg[data-state="combo"] .g-hand-right,
 .paimon-svg[data-state="trophy"] .g-hand-right {
   transform-box: fill-box;
-  transform-origin: 20% 60%;
+  transform-origin: 18% 55%;
   animation: paimonWave 280ms ease-in-out infinite alternate;
 }
 @keyframes paimonWave {
   from { transform: rotate(0deg); }
-  to   { transform: rotate(-26deg) translateY(-3px); }
+  to   { transform: rotate(-18deg); }
 }
 
 /* 3. Speaking State (Head Nod + Hand-Drawn SVG Sound Waves) */

@@ -217,11 +217,13 @@ export function renderBibiMascot(state = 'thinking', idPrefix = '', variant = 'i
         <g class="g-hand-right">
           <path d="M101 82 C114 85, 117 97, 108 102 C102 105, 98 99, 99 92" fill="#5F9EF4" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M109 97 C113 101, 109 107, 103 104" fill="#FFF789" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" />
-          <g class="bibi-handbag" transform="translate(103, 95)">
-            <path d="M6 7 C6 -2, 18 -2, 18 7" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round" />
-            <rect x="1" y="7" width="22" height="19" rx="5" fill="#F97316" stroke="${ink}" stroke-width="2.3" />
-            <path d="M2 11 C8 16, 16 16, 22 11" fill="#FB923C" stroke="${ink}" stroke-width="2" />
-            <rect x="10" y="13" width="4.5" height="4.5" rx="1.2" fill="#FFF789" stroke="${ink}" stroke-width="1.3" />
+          <g transform="translate(103, 95)">
+            <g class="bibi-handbag">
+              <path d="M6 7 C6 -2, 18 -2, 18 7" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round" />
+              <rect x="1" y="7" width="22" height="19" rx="5" fill="#F97316" stroke="${ink}" stroke-width="2.3" />
+              <path d="M2 11 C8 16, 16 16, 22 11" fill="#FB923C" stroke="${ink}" stroke-width="2" />
+              <rect x="10" y="13" width="4.5" height="4.5" rx="1.2" fill="#FFF789" stroke="${ink}" stroke-width="1.3" />
+            </g>
           </g>
         </g>
 
@@ -378,11 +380,13 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
           <path d="M109 79 C120 82, 120 96, 108 98" fill="#FFF5F5" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
         </g>
 
-        <!-- Swaying Cute Matcha/Pink Bow -->
-        <g class="luna-bow" transform="translate(76, 17) rotate(14)">
-          <path d="M14 11 C7 3, 0 4, 1 11 C2 17, 9 18, 14 12 Z" fill="#A5C858" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
-          <path d="M17 11 C24 3, 31 4, 30 11 C29 17, 22 18, 17 12 Z" fill="#A5C858" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
-          <circle cx="15.5" cy="11.5" r="4" fill="#FCEDBE" stroke="${ink}" stroke-width="2.1" />
+        <!-- Swaying Cute Matcha/Pink Bow (Static outer position + pure inner rotation) -->
+        <g transform="translate(76, 17) rotate(14)">
+          <g class="luna-bow">
+            <path d="M14 11 C7 3, 0 4, 1 11 C2 17, 9 18, 14 12 Z" fill="#A5C858" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M17 11 C24 3, 31 4, 30 11 C29 17, 22 18, 17 12 Z" fill="#A5C858" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="15.5" cy="11.5" r="4" fill="#FCEDBE" stroke="${ink}" stroke-width="2.1" />
+          </g>
         </g>
 
         <!-- Wiggling Whiskers -->
