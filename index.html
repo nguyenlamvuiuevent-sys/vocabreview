@@ -119,20 +119,34 @@
       </div>
     </div>
 
-    <!-- GIANT HAND-DRAWN STROKE-DRAWING "4Lingo" WORDMARK (Zero lingering mascot / cards) -->
+    <!-- WELCOME HERO STAGE: Greeting Bubble + Mascot + Giant Cute Flying "4Lingo" Below -->
     <div id="splash-wordmark-stage" class="splash-wordmark-stage">
-      <div class="splash-wordmark-pop">
-        <svg class="splash-wordmark-svg" viewBox="0 0 460 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4Lingo">
-          <!-- Hand-drawn sparkles popping around 4Lingo -->
-          <path class="splash-sparkle sp-1" d="M34 40 L38 51 L49 55 L38 59 L34 70 L30 59 L19 55 L30 51 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="splash-sparkle sp-2" d="M426 32 L430 43 L441 47 L430 51 L426 62 L422 51 L411 47 L422 43 Z" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
-          <path class="splash-sparkle sp-3" d="M406 122 L409 130 L417 133 L409 136 L406 144 L403 136 L395 133 L403 130 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2" stroke-linejoin="round"/>
-          <circle class="splash-sparkle sp-4" cx="56" cy="128" r="6" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2"/>
+      <!-- 1. Mascot Greeting Bubble -->
+      <div class="splash-bubble-wrap">
+        <div id="splash-bubble" class="splash-bubble splash-hero-bubble">
+          <span id="splash-bubble-tag" class="splash-bubble-tag">HI BỐI!</span>
+          <span id="splash-bubble-txt" class="splash-bubble-txt">Bối ơi! Học lẹ nào!</span>
+        </div>
+      </div>
 
-          <!-- Soft Offset Shadow + Pastel Fill + Animated Hand-Drawn Stroke -->
-          <text class="splash-wm-text splash-wm-shadow" x="230" y="122" text-anchor="middle">4Lingo</text>
-          <text class="splash-wm-text splash-wm-fill" x="230" y="116" text-anchor="middle">4Lingo</text>
-          <text class="splash-wm-text splash-wm-stroke" x="230" y="116" text-anchor="middle">4Lingo</text>
+      <!-- 2. Center Active Theme Mascot (Cleared cleanly on splash finish) -->
+      <div id="splash-frog-wrap" class="splash-hero-mascot-wrap">
+        <div id="splash-frog-slot" class="relative z-[2] w-full h-full"></div>
+      </div>
+
+      <!-- 3. Giant Cute Plump "4Lingo" Flying Up Below Mascot (No Card, No Start Button, No Subtitle) -->
+      <div class="splash-wordmark-pop splash-fly-wordmark">
+        <svg class="splash-wordmark-svg" viewBox="0 0 460 144" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4Lingo">
+          <!-- Cute hand-drawn sparkles popping around 4Lingo -->
+          <path class="splash-sparkle sp-1" d="M36 36 L40 47 L51 51 L40 55 L36 66 L32 55 L21 51 L32 47 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
+          <path class="splash-sparkle sp-2" d="M424 28 L428 39 L439 43 L428 47 L424 58 L420 47 L409 43 L420 39 Z" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2" stroke-linejoin="round"/>
+          <path class="splash-sparkle sp-3" d="M402 110 L405 118 L413 121 L405 124 L402 132 L399 124 L391 121 L399 118 Z" fill="#FFE87C" stroke="var(--flat-ink, #2E3440)" stroke-width="2" stroke-linejoin="round"/>
+          <circle class="splash-sparkle sp-4" cx="58" cy="116" r="5.5" fill="#FFFFFF" stroke="var(--flat-ink, #2E3440)" stroke-width="2.2"/>
+
+          <!-- Plump Rounded Cute Wordmark: Soft Shadow + Pastel Fill + Thick Hand-Drawn Outline -->
+          <text class="splash-wm-text splash-wm-shadow-solid" x="230" y="112" text-anchor="middle">4Lingo</text>
+          <text class="splash-wm-text splash-wm-cute-outline" x="230" y="106" text-anchor="middle">4Lingo</text>
+          <text class="splash-wm-text splash-wm-cute-fill" x="230" y="106" text-anchor="middle">4Lingo</text>
         </svg>
       </div>
     </div>

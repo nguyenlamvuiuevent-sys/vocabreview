@@ -157,7 +157,7 @@ let autoSpeakTimer = null;
 let splashTimers = [];
 let splashRafIds = [];
 let splashKeyHandler = null;
-const SPLASH_STAGE_CLASSES = ['is-b1', 'is-exiting', 'is-fading'];
+const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b4', 'is-exiting', 'is-fading'];
 
 function clearAutoSpeakTimer() {
   if (autoSpeakTimer) {
@@ -542,6 +542,7 @@ function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
   document.documentElement.classList.remove('splash-pending');
 
   const overlay = document.getElementById('splash-intro');
+  const frogSlot = document.getElementById('splash-frog-slot');
   const dock = document.getElementById('global-mascot-dock');
 
   try {
@@ -549,6 +550,7 @@ function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
       dock.style.opacity = '';
       dock.style.pointerEvents = '';
     }
+    if (frogSlot) frogSlot.innerHTML = '';
   } finally {
     if (overlay) {
       overlay.classList.remove(...SPLASH_STAGE_CLASSES);
@@ -582,6 +584,9 @@ function skipSplashIntro() {
 
 function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   const overlay = document.getElementById('splash-intro');
+  const frogSlot = document.getElementById('splash-frog-slot');
+  const bubbleTag = document.getElementById('splash-bubble-tag');
+  const bubbleTxt = document.getElementById('splash-bubble-txt');
   const dock = document.getElementById('global-mascot-dock');
   if (!overlay) {
     document.documentElement.classList.remove('splash-pending');
@@ -614,6 +619,19 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     document.documentElement.classList.remove('splash-pending');
 
     const theme = rewards.selectedTheme || 'bibi';
+    const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
+    if (bubbleTag) {
+      bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : theme === 'paimon' ? 'HI RIO!' : 'HI BO!';
+    }
+    if (bubbleTxt) {
+      bubbleTxt.innerHTML = formatBilingualLineHtml(welcomeLine);
+    }
+    if (frogSlot) {
+      const variant = theme === 'bibi' ? 'happy' : 'wink';
+      frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', variant);
+      const svg = frogSlot.querySelector('.frog-svg');
+      if (svg) triggerMascotLipSync(svg, 5, 110);
+    }
 
     // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
     splashKeyHandler = e => {
@@ -636,41 +654,41 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
 
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      overlay.classList.add('is-b1');
+      overlay.classList.add('is-b1', 'is-b4');
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         overlay.classList.add('is-exiting');
-      }, 1200));
-      splashTimers.push(setTimeout(() => finishSplashOverlay(true, false), 1650));
+      }, 1300));
+      splashTimers.push(setTimeout(() => finishSplashOverlay(true, false), 1750));
       return;
     }
 
-    // 4-Beat Giant Hand-Drawn "4Lingo" Timeline (~3.35s full / ~2.35s theme switch):
-    // 0.0-1.2s Stroke draw | 1.0-1.5s Fill + pop + sparkles | 1.5-2.7s Hold | 2.7-3.35s Clean fade-out
-    const tJingle = quickThemeSwitch ? 350 : 650;
-    const tExit   = quickThemeSwitch ? 1800 : 2700;
-    const tDone   = quickThemeSwitch ? 2360 : 3340;
+    // Timeline (~3.0s full / ~2.3s theme switch):
+    // 0.0s Mascot + Greeting bubble | 0.34s Giant "4Lingo" flies up below mascot | Hold ~1.45s | Clean unified fade-out
+    const tTitle  = quickThemeSwitch ? 260 : 340;
+    const tExit   = quickThemeSwitch ? 1850 : 2450;
+    const tDone   = quickThemeSwitch ? 2350 : 2960;
 
-    // Force reflow so SVG stroke-dashoffset restarts cleanly on replay / theme switch
     void overlay.offsetWidth;
     overlay.classList.add('is-b1');
     if (!quickThemeSwitch) playSplashCue1();
 
-    // Warm splash jingle & mascot intro greeting voice
+    // Giant cute "4Lingo" flies up from below mascot + warm jingle & voice greeting
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
+      overlay.classList.add('is-b4');
       playSplashJingle3Track();
       playIntroVoiceGreeting(theme, isReplay || quickThemeSwitch);
-    }, tJingle));
+    }, tTitle));
 
-    // Clean fade-out into Home Hub (single mascot, zero lingering overlay)
+    // Unified clean fade-out (entire overlay fades together — ZERO lingering mascot over Daily Goal!)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       overlay.classList.add('is-exiting', 'is-fading');
       runAppStaggerReveal();
     }, tExit));
 
-    // Complete unmount & hide (display:none; visibility:hidden; opacity:0; pointer-events:none)
+    // Complete clear & unmount (display:none; visibility:hidden; opacity:0; pointer-events:none)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       finishSplashOverlay(false, false);
