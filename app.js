@@ -130,7 +130,7 @@ let autoSpeakTimer = null;
 let splashTimers = [];
 let splashRafIds = [];
 let splashKeyHandler = null;
-const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-landed', 'is-b3', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
+const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-landed', 'is-b3', 'is-b3-bubble', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
 
 function clearAutoSpeakTimer() {
   if (autoSpeakTimer) {
@@ -454,20 +454,26 @@ function launchSplashConfetti(theme = 'default', extraHearts = false) {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const palettes = {
     bibi: ['#FFF789', '#5F9EF4', '#B6D6FF', '#FFFFFF'],
-    luna: ['#F5B1AC', '#A5C858', '#D3E281', '#FCEDBE', '#FFFFFF'],
+    luna: ['#FFC9C9', '#FBC5C5', '#D3E281', '#E3F0B5', '#A5C858'],
     default: ['#B9C255', '#5798D7', '#FFFFFF', '#E6F1FA']
   };
   const colors = palettes[theme] || palettes.default;
-  const ink = theme === 'luna' ? '#4A3538' : '#2E3440';
-  const count = 24;
+  const ink = theme === 'luna' ? '#4A3B3C' : '#2E3440';
+  const count = 20;
   layer.innerHTML = Array.from({ length: count }, (_, i) => {
-    const angle = (Math.PI * 2 * (i / count)) + (Math.random() - 0.5) * 0.22;
-    const speed = 95 + (i % 5) * 24;
-    const cx = Math.round(Math.cos(angle) * speed);
-    const cy = Math.round(Math.sin(angle) * speed - 10);
-    const cr = Math.round((i % 2 === 0 ? 1 : -1) * (160 + (i % 5) * 48));
-    const dur = 900 + (i % 4) * 110;
-    const del = (i % 6) * 26;
+    // Launch strictly along an outer ring (left/right & outer diagonals) so pieces NEVER cover mascot face or speech bubble
+    const side = i % 2 === 0 ? 1 : -1;
+    const spread = ((Math.floor(i / 2) / (count / 2 - 1)) - 0.5) * 1.65; // -0.82 rad to +0.82 rad around horizontal
+    const angle = (side === 1 ? 0 : Math.PI) + spread * side + (Math.random() - 0.5) * 0.14;
+    const startR = 66 + (i % 3) * 12;
+    const endR = 138 + (i % 5) * 20;
+    const sx = Math.round(Math.cos(angle) * startR);
+    const sy = Math.round(Math.sin(angle) * startR * 0.72);
+    const cx = Math.round(Math.cos(angle) * endR);
+    const cy = Math.round(Math.sin(angle) * endR * 0.76);
+    const cr = Math.round(side * (140 + (i % 4) * 45));
+    const dur = 960 + (i % 4) * 100;
+    const del = (i % 5) * 28;
     const bg = colors[i % colors.length];
     const kind = (theme === 'luna' || extraHearts) && i % 3 === 0
       ? 'heart'
@@ -475,13 +481,14 @@ function launchSplashConfetti(theme = 'default', extraHearts = false) {
       ? 'star'
       : 'paper';
 
+    const style = `--sx:${sx}px;--sy:${sy}px;--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms`;
     if (kind === 'heart') {
-      return `<svg class="splash-conf-svg" width="18" height="18" viewBox="0 0 20 20" fill="none" style="--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"><path d="M10 17 C10 17 3 12.2 3 7.5 C3 5 4.9 3.2 7.2 3.2 C8.5 3.2 9.5 4 10 5 C10.5 4 11.5 3.2 12.8 3.2 C15.1 3.2 17 5 17 7.5 C17 12.2 10 17 10 17 Z" fill="${bg}" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
+      return `<svg class="splash-conf-svg" width="17" height="17" viewBox="0 0 20 20" fill="none" style="${style}"><path d="M10 17 C10 17 3 12.2 3 7.5 C3 5 4.9 3.2 7.2 3.2 C8.5 3.2 9.5 4 10 5 C10.5 4 11.5 3.2 12.8 3.2 C15.1 3.2 17 5 17 7.5 C17 12.2 10 17 10 17 Z" fill="${bg}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
     }
     if (kind === 'star') {
-      return `<svg class="splash-conf-svg" width="18" height="18" viewBox="0 0 20 20" fill="none" style="--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"><path d="M10 2 L12.2 7.5 L18 10 L12.2 12.5 L10 18 L7.8 12.5 L2 10 L7.8 7.5 Z" fill="${bg}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+      return `<svg class="splash-conf-svg" width="17" height="17" viewBox="0 0 20 20" fill="none" style="${style}"><path d="M10 2 L12.2 7.5 L18 10 L12.2 12.5 L10 18 L7.8 12.5 L2 10 L7.8 7.5 Z" fill="${bg}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
     }
-    return `<svg class="splash-conf-svg" width="16" height="12" viewBox="0 0 16 12" fill="none" style="--cx:${cx}px;--cy:${cy}px;--cr:${cr}deg;--cdur:${dur}ms;--cdel:${del}ms"><path d="M2 2 L14 1 L15 9 L1 11 Z" fill="${bg}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+    return `<svg class="splash-conf-svg" width="15" height="11" viewBox="0 0 16 12" fill="none" style="${style}"><path d="M2 2 L14 1 L15 9 L1 11 Z" fill="${bg}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
   }).join('');
 }
 
@@ -615,27 +622,28 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     return;
   }
 
-  // WOW 4-Beat Hand-Drawn Sequence (~2.85s full load / ~2.35s on zero-reload theme switch)
-  const tBeat2 = quickThemeSwitch ? 260 : 420;
-  const tLand  = quickThemeSwitch ? 560 : 740;
-  const tBeat3 = quickThemeSwitch ? 780 : 1020;
-  const tBeat4 = quickThemeSwitch ? 1280 : 1620;
-  const tExit  = quickThemeSwitch ? 2050 : 2650;
-  const tDone  = quickThemeSwitch ? 2420 : 3020;
+  // Smooth 5-Step Choreographed Hand-Drawn Sequence (~2.85s full / ~2.35s zero-reload theme switch)
+  const tBeat2  = quickThemeSwitch ? 240 : 400;
+  const tLand   = quickThemeSwitch ? 560 : 780;
+  const tBubble = tLand + 150; // Speech bubble pops in 0.15s AFTER mascot lands stably
+  const tBeat3  = quickThemeSwitch ? 760 : 980;
+  const tBeat4  = quickThemeSwitch ? 1280 : 1580;
+  const tExit   = quickThemeSwitch ? 2050 : 2650;
+  const tDone   = quickThemeSwitch ? 2420 : 3020;
 
-  // BEAT 1 (0ms): Circular Ink-Reveal + Rotating Hand-Drawn Sunburst Doodles
+  // STEP 1 (0ms): Circular Ink-Reveal + Rotating Hand-Drawn Sunburst Doodles
   void overlay.offsetWidth;
   overlay.classList.add('is-b1');
   if (!quickThemeSwitch) playSplashCue1();
 
-  // BEAT 2: Dramatic Bottom-to-Center Mascot Leap (Overshoot + Squash & Stretch)
+  // STEP 2: Fluid Bottom-to-Center Mascot Leap (Squash & Stretch)
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
     overlay.classList.add('is-b2');
     playSplashCue2();
   }, tBeat2));
 
-  // BEAT 2 LANDING: Ink Shockwave Dust Ring + 360° Torn-Paper Confetti & Hand-Drawn Stars
+  // STEP 3A (Landing): Ink Shockwave Dust Ring + Outer-Ring Confetti
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
     overlay.classList.add('is-landed');
@@ -643,7 +651,14 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     if (!quickThemeSwitch) playSplashCue3();
   }, tLand));
 
-  // BEAT 3: Character-Specific Signature Action (Default spin / BiBi wing-flap hover / Luna hop-twirl + hearts) + Speech Bubble & Voice Greeting
+  // STEP 3B (+0.15s after landing): Speech Bubble Pops In Cleanly Above Mascot
+  splashTimers.push(setTimeout(() => {
+    if (!splashActive) return;
+    overlay.classList.add('is-b3-bubble');
+    sfxPop();
+  }, tBubble));
+
+  // STEP 3C: Character-Specific Signature Greeting + Warm Cozy Marimba & Intro Voice
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
     overlay.classList.add('is-b3');
@@ -658,18 +673,16 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     if (svg) triggerMascotLipSync(svg, 5, 110);
     playSplashJingle3Track();
     playIntroVoiceGreeting(theme, isReplay || quickThemeSwitch);
-    if (theme === 'luna') {
-      launchSplashConfetti('luna', true);
-    }
     if (quickThemeSwitch) {
       launchFireworks({ theme, intensity: 'mini' });
     }
   }, tBeat3));
 
-  // BEAT 4: Staggered L-V-U-P-! Slam/Bounce + Animated Squiggle Underline + Sticker BẮT ĐẦU Button
+  // STEP 4: LVUP! Card + Washi Tape + Staggered Kinetic Letters + Squiggle Underline + BẮT ĐẦU
   splashTimers.push(setTimeout(() => {
     if (!splashActive) return;
     overlay.classList.add('is-b4');
+    sfxPop();
   }, tBeat4));
 
   // EXIT TRANSITION: Smooth FLIP Glide into Profile Card Avatar (mobile) or Global Mascot Dock (desktop)
@@ -1009,7 +1022,7 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   const isDefault = safeTheme === 'default';
   const appName = isLuna ? 'Kitty Luna' : (isDefault ? 'LVUP!' : 'Teacher BiBi');
   const splashSub = isLuna ? 'Kitty Luna' : (isDefault ? "Lam Vu's English Lab" : 'Teacher BiBi');
-  const themeColor = isLuna ? '#FCE8E7' : (isDefault ? '#E6F1FA' : '#FFF789');
+  const themeColor = isLuna ? '#FFF5F5' : (isDefault ? '#E6F1FA' : '#FFF789');
   document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
 

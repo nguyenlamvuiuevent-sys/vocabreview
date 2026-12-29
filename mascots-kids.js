@@ -291,17 +291,17 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
       <ellipse class="g-shadow" cx="70" cy="126" rx="34" ry="7" fill="${ink}" opacity="0.14" />
 
       <g class="g-body">
-        <ellipse cx="55" cy="117" rx="8" ry="5" fill="#F5B1AC" stroke="${ink}" stroke-width="2.4" />
-        <ellipse cx="85" cy="117" rx="8" ry="5" fill="#F5B1AC" stroke="${ink}" stroke-width="2.4" />
+        <ellipse cx="55" cy="117" rx="8" ry="5" fill="#FFC9C9" stroke="${ink}" stroke-width="2.4" />
+        <ellipse cx="85" cy="117" rx="8" ry="5" fill="#FFC9C9" stroke="${ink}" stroke-width="2.4" />
 
         <!-- Independently Twitching Kitty Ears -->
         <g class="luna-ear-l">
-          <path d="M40 44 L34 20 L57 31 Z" fill="#F5B1AC" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
-          <path d="M42 40 L39 27 L52 33 Z" fill="#FCE8E7" />
+          <path d="M40 44 L34 20 L57 31 Z" fill="#FFC9C9" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M42 40 L39 27 L52 33 Z" fill="#FFF5F5" />
         </g>
         <g class="luna-ear-r">
-          <path d="M100 44 L106 20 L83 31 Z" fill="#F5B1AC" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
-          <path d="M98 40 L101 27 L88 33 Z" fill="#FCE8E7" />
+          <path d="M100 44 L106 20 L83 31 Z" fill="#FFC9C9" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M98 40 L101 27 L88 33 Z" fill="#FFF5F5" />
         </g>
 
         <!-- Hand-drawn Streak Crown (on Combo / Trophy!) -->
@@ -312,15 +312,15 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
           </g>
         ` : ''}
 
-        <ellipse cx="70" cy="76" rx="40" ry="42" fill="#F5B1AC" stroke="${ink}" stroke-width="2.8" />
+        <ellipse cx="70" cy="76" rx="40" ry="42" fill="#FFC9C9" stroke="${ink}" stroke-width="2.8" />
         <ellipse cx="70" cy="96" rx="22" ry="17" fill="#FFFDFB" opacity="0.95" />
 
         <!-- Independently Waving Wing-Paws -->
         <g class="g-hand-left">
-          <path d="M31 79 C20 82, 20 96, 32 98" fill="#FCE8E7" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M31 79 C20 82, 20 96, 32 98" fill="#FFF5F5" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
         </g>
         <g class="g-hand-right">
-          <path d="M109 79 C120 82, 120 96, 108 98" fill="#FCE8E7" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M109 79 C120 82, 120 96, 108 98" fill="#FFF5F5" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
         </g>
 
         <!-- Swaying Cute Matcha/Pink Bow -->
@@ -390,8 +390,8 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
           `}
 
           <g class="g-eyelids">
-            <rect class="eyelid-blink" x="47" y="53" width="16" height="16" rx="8" fill="#F5B1AC" />
-            <rect class="eyelid-blink" x="77" y="53" width="16" height="16" rx="8" fill="#F5B1AC" />
+            <rect class="eyelid-blink" x="47" y="53" width="16" height="16" rx="8" fill="#FFC9C9" />
+            <rect class="eyelid-blink" x="77" y="53" width="16" height="16" rx="8" fill="#FFC9C9" />
           </g>
         </g>
 

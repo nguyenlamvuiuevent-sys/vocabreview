@@ -3315,25 +3315,25 @@ html[data-theme="bibi"] {
 }
 
 html[data-theme="luna"] {
-  --ink: #43322F;
-  --muted: #705853;
-  --bg: #FCE8E7;
+  --ink: #4A3B3C;
+  --muted: #766163;
+  --bg: #FFF5F5;
   --paper-dot: rgba(165, 200, 88, 0.28);
-  --surface: #FFFDFB;
-  --surface-soft: #FCEDBE;
-  --surface-panel: #FCE8E7;
-  --accent: #F5B1AC;
-  --accent-soft: #FCEDBE;
+  --surface: #FFFFFF;
+  --surface-soft: #FEF0F1;
+  --surface-panel: #FFF5F5;
+  --accent: #FFC9C9;
+  --accent-soft: #E3F0B5;
   --secondary-pastel: #D3E281;
   --primary: #A5C858;
   --primary-ink: #2E3422;
-  --header-bg: #F5B1AC;
-  --header-ink: #43322F;
-  --border: #43322F;
-  --border-strong: #43322F;
-  --washi-a: rgba(165, 200, 88, 0.58);
-  --washi-b: rgba(211, 226, 129, 0.72);
-  --album-bg: #FCEDBE;
+  --header-bg: #FFC9C9;
+  --header-ink: #4A3B3C;
+  --border: #4A3B3C;
+  --border-strong: #4A3B3C;
+  --washi-a: rgba(165, 200, 88, 0.56);
+  --washi-b: rgba(251, 197, 197, 0.72);
+  --album-bg: #FEF0F1;
 }
 
 html[data-theme="default"] {
@@ -3557,7 +3557,7 @@ html[data-theme="bibi"] .splash-bg {
   background-color: #FFF789 !important;
 }
 html[data-theme="luna"] .splash-bg {
-  background-color: #FCE8E7 !important;
+  background-color: #FFF5F5 !important;
 }
 html[data-theme="default"] .splash-bg {
   background-color: #E6F1FA !important;
@@ -3876,11 +3876,16 @@ html[data-theme="default"] .header-add-btn { background-color: #B9C255 !importan
 
 /* ==========================================================================
    WOW 4-BEAT HAND-DRAWN SPLASH INTRO (DEFAULT, TEACHER BIBI & KITTY LUNA)
-   100% Sketchbook Ink & Paper · GPU-Only (transform, opacity, clip-path)
+   Strict Z-Index Layering · Generous Vertical Spacing (28-36px) · 60fps GPU
    ========================================================================== */
 
-/* Beat 1: Circular Ink-Reveal & Rotating Hand-Drawn Sunburst */
+.splash-overlay {
+  overflow: hidden !important;
+}
+
+/* Layer 1: Paper Background & Hand-Drawn Sunburst */
 .splash-overlay .splash-bg {
+  z-index: 1;
   clip-path: circle(0% at 50% 50%);
   will-change: clip-path, opacity;
 }
@@ -3889,7 +3894,7 @@ html[data-theme="default"] .header-add-btn { background-color: #B9C255 !importan
 .splash-overlay.is-b3 .splash-bg,
 .splash-overlay.is-b4 .splash-bg,
 .splash-overlay.is-b5 .splash-bg {
-  animation: splashInkReveal 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: splashInkReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes splashInkReveal {
   0% { clip-path: circle(0% at 50% 50%); }
@@ -3899,9 +3904,10 @@ html[data-theme="default"] .header-add-btn { background-color: #B9C255 !importan
 .splash-sketch-sunburst {
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: min(92vw, 440px);
-  height: min(92vw, 440px);
+  top: 48%;
+  z-index: 1;
+  width: min(92vw, 460px);
+  height: min(92vw, 460px);
   transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
   opacity: 0;
   color: var(--ink);
@@ -3912,182 +3918,245 @@ html[data-theme="default"] .header-add-btn { background-color: #B9C255 !importan
 .splash-overlay.is-b2 .splash-sketch-sunburst,
 .splash-overlay.is-b3 .splash-sketch-sunburst,
 .splash-overlay.is-b4 .splash-sketch-sunburst {
-  opacity: 0.22;
-  animation: splashSunburstSpin 14s linear infinite, splashSunburstPop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  opacity: 0.18;
+  animation: splashSunburstPop 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards, splashSunburstSpin 18s linear 560ms infinite;
 }
 @keyframes splashSunburstPop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-18deg); }
-  100% { opacity: 0.22; transform: translate(-50%, -50%) scale(1.06) rotate(0deg); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-14deg); }
+  100% { opacity: 0.18; transform: translate(-50%, -50%) scale(1.06) rotate(0deg); }
 }
 @keyframes splashSunburstSpin {
   from { transform: translate(-50%, -50%) scale(1.06) rotate(0deg); }
   to { transform: translate(-50%, -50%) scale(1.06) rotate(360deg); }
 }
 
-/* Remove old industrial glow/bokeh during hand-drawn splash */
+/* Remove old industrial glow/bokeh/bang clutter so hand-drawn layers stay clean & uncrowded */
 html[data-theme] .splash-bg-glow,
-html[data-theme] .splash-fg-bokeh {
+html[data-theme] .splash-fg-bokeh,
+html[data-theme] .splash-bang-wrap,
+html[data-theme] .splash-speed-lines,
+html[data-theme] .splash-carpet-clip {
   display: none !important;
 }
 
-/* Beat 2: Dramatic Bottom-to-Center Mascot Leap (Overshoot + Squash & Stretch) */
+/* Generous Vertical Spacing (28-36px) & Strict Stacking Contexts */
+.splash-camera {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+.splash-stage {
+  position: relative;
+  z-index: 2;
+  gap: 32px !important;
+  padding: max(28px, env(safe-area-inset-top, 20px)) 20px max(28px, env(safe-area-inset-bottom, 20px)) !important;
+}
+@media (max-width: 640px) {
+  .splash-stage {
+    gap: 28px !important;
+  }
+  .splash-frog-wrap {
+    width: 156px !important;
+    height: 156px !important;
+  }
+}
+
+/* Layer 4: Speech Bubble (top, generous breathing room above mascot head/crown) */
+.splash-bubble-wrap {
+  position: relative;
+  z-index: 4 !important;
+  min-height: 64px;
+  margin-bottom: 4px;
+}
+
+/* Layer 2 (Confetti & Landing Dust) vs Layer 3 (Mascot) */
+.splash-frog-wrap {
+  position: relative;
+  z-index: 3 !important;
+  margin: 4px 0;
+}
+#splash-frog-slot {
+  position: relative;
+  z-index: 3 !important;
+}
+.splash-confetti-layer {
+  position: absolute;
+  inset: -40px;
+  z-index: 2 !important;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Layer 4: LVUP! Brand Lockup Card (bottom, clear separation below mascot feet) */
+#splash-logo-wrap {
+  position: relative;
+  z-index: 4 !important;
+  margin-top: 6px;
+}
+
+/* Beat 2: Fluid 2D Cartoon Bottom-to-Center Leap (Zero Mid-Air Stutter) */
 .splash-overlay.is-b1 .splash-frog-wrap {
   opacity: 0;
-  transform: translate3d(0, 120%, 0) scale(1.2, 0.78);
+  transform: translate3d(0, 115%, 0) scale(1.18, 0.8);
 }
 .splash-overlay.is-b2 .splash-frog-wrap {
   opacity: 1;
-  animation: splashMascotLeap 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: splashMascotLeap 740ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes splashMascotLeap {
-  0%   { opacity: 0; transform: translate3d(0, 118%, 0) scale(1.24, 0.74); }
-  16%  { opacity: 1; transform: translate3d(0, 62%, 0) scale(0.84, 1.24); }
-  52%  { opacity: 1; transform: translate3d(0, -22%, 0) scale(0.92, 1.12); }
-  74%  { opacity: 1; transform: translate3d(0, 4%, 0) scale(1.18, 0.82); }
-  88%  { opacity: 1; transform: translate3d(0, -5%, 0) scale(0.96, 1.05); }
+  0%   { opacity: 0; transform: translate3d(0, 115%, 0) scale(1.2, 0.78); }
+  18%  { opacity: 1; transform: translate3d(0, 48%, 0) scale(0.86, 1.18); }
+  54%  { opacity: 1; transform: translate3d(0, -14%, 0) scale(0.94, 1.09); }
+  78%  { opacity: 1; transform: translate3d(0, 3%, 0) scale(1.12, 0.88); }
+  90%  { opacity: 1; transform: translate3d(0, -3%, 0) scale(0.98, 1.03); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1, 1); }
 }
 
-/* Beat 2 Landing Ink Shockwave & Paper Dust Ring */
+/* Layer 2: Hand-Drawn Landing Ink Shockwave & Paper Dust Ring */
 .splash-land-ring {
   position: absolute;
   left: 50%;
-  bottom: -10px;
+  bottom: -14px;
   width: 210px;
-  height: 72px;
+  height: 70px;
   transform: translateX(-50%) scale(0.35);
   opacity: 0;
   color: var(--ink);
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
   will-change: transform, opacity;
 }
 .splash-overlay.is-landed .splash-land-ring {
-  animation: splashLandRing 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: splashLandRing 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes splashLandRing {
-  0%   { opacity: 0.9; transform: translateX(-50%) scale(0.35); }
-  55%  { opacity: 0.65; transform: translateX(-50%) scale(1.08); }
-  100% { opacity: 0; transform: translateX(-50%) scale(1.38); }
+  0%   { opacity: 0.85; transform: translateX(-50%) scale(0.35); }
+  55%  { opacity: 0.6; transform: translateX(-50%) scale(1.06); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.32); }
 }
 
-/* Beat 2/3 Torn-Paper Confetti, Hand-Drawn Stars & Pastel Hearts */
+/* Layer 2: Outer-Ring Torn-Paper Confetti, Stars & Pastel Hearts (Never over face/text) */
 .splash-conf-svg {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 50%;
   pointer-events: none;
   opacity: 0;
   will-change: transform, opacity;
-  animation: splashConfBurst var(--cdur, 1100ms) cubic-bezier(0.16, 1, 0.3, 1) var(--cdel, 0ms) forwards;
+  animation: splashConfBurst var(--cdur, 1150ms) cubic-bezier(0.22, 1, 0.36, 1) var(--cdel, 0ms) forwards;
 }
 @keyframes splashConfBurst {
-  0%   { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.4) rotate(0deg); }
-  15%  { opacity: 1; }
-  75%  { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(calc(-50% + var(--cx, 0px)), calc(-50% + var(--cy, -80px)), 0) scale(1.05) rotate(var(--cr, 240deg)); }
+  0%   { opacity: 0; transform: translate3d(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px)), 0) scale(0.45) rotate(0deg); }
+  16%  { opacity: 0.95; }
+  76%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(calc(-50% + var(--cx, 0px)), calc(-50% + var(--cy, -120px)), 0) scale(1) rotate(var(--cr, 200deg)); }
 }
 
-/* Beat 3: Character-Specific Signature Actions (1.05s -> 2.15s) */
-/* 1. Default Frog Mascot: Excited Jump + Playful 360° Spin + Wave + Sparkles */
+/* Beat 3: Character-Specific Signature Actions (Smooth Elastic 2D Bounce) */
+/* 1. Default Frog Mascot: Excited Jump + Playful Wave + Wink */
 html[data-theme="default"] .splash-overlay.is-b3 .splash-frog-wrap .frog-svg {
-  animation: splashDefaultSpin 920ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: splashDefaultSpin 880ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 @keyframes splashDefaultSpin {
   0%   { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  20%  { transform: translateY(6px) scale(1.12, 0.88) rotate(-8deg); }
-  55%  { transform: translateY(-22px) scale(0.95, 1.08) rotate(360deg); }
-  80%  { transform: translateY(3px) scale(1.08, 0.92) rotate(364deg); }
+  22%  { transform: translateY(5px) scale(1.1, 0.9) rotate(-6deg); }
+  55%  { transform: translateY(-14px) scale(0.96, 1.06) rotate(360deg); }
+  82%  { transform: translateY(2px) scale(1.05, 0.95) rotate(363deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(360deg); }
 }
 
-/* 2. Teacher BiBi (Bối): Rapid Wing-Flap Hover Leap + Strong Crest Wiggle + Energetic Bounce */
+/* 2. Teacher BiBi (Bối): Rapid Wing-Flap Hover + Crest Wiggle + Energetic Bounce */
 html[data-theme="bibi"] .splash-overlay.is-b3 .splash-frog-wrap .bibi-svg {
-  animation: splashBibiHover 960ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: splashBibiHover 920ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 html[data-theme="bibi"] .splash-overlay.is-b3 .splash-frog-wrap .g-hand-left,
 html[data-theme="bibi"] .splash-overlay.is-b4 .splash-frog-wrap .g-hand-left {
-  animation: bibiSplashFlapL 160ms ease-in-out infinite alternate !important;
+  animation: bibiSplashFlapL 170ms cubic-bezier(0.22, 1, 0.36, 1) infinite alternate !important;
 }
 html[data-theme="bibi"] .splash-overlay.is-b3 .splash-frog-wrap .g-hand-right,
 html[data-theme="bibi"] .splash-overlay.is-b4 .splash-frog-wrap .g-hand-right {
-  animation: bibiSplashFlapR 160ms ease-in-out infinite alternate !important;
+  animation: bibiSplashFlapR 170ms cubic-bezier(0.22, 1, 0.36, 1) infinite alternate !important;
 }
 html[data-theme="bibi"] .splash-overlay.is-b3 .splash-frog-wrap .bibi-crest {
-  animation: bibiCrestHyper 220ms ease-in-out infinite alternate !important;
+  animation: bibiCrestHyper 220ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate !important;
 }
 @keyframes splashBibiHover {
   0%   { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  22%  { transform: translateY(-24px) scale(0.96, 1.07) rotate(-7deg); }
-  45%  { transform: translateY(-18px) scale(1.03, 0.98) rotate(7deg); }
-  68%  { transform: translateY(4px) scale(1.14, 0.86) rotate(-4deg); }
-  85%  { transform: translateY(-8px) scale(0.98, 1.04) rotate(3deg); }
+  24%  { transform: translateY(-14px) scale(0.96, 1.06) rotate(-6deg); }
+  48%  { transform: translateY(-10px) scale(1.02, 0.98) rotate(6deg); }
+  72%  { transform: translateY(3px) scale(1.1, 0.9) rotate(-3deg); }
+  88%  { transform: translateY(-4px) scale(0.98, 1.02) rotate(2deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 @keyframes bibiSplashFlapL {
-  0%   { transform: rotate(-14deg); }
-  100% { transform: rotate(34deg); }
+  0%   { transform: rotate(-12deg); }
+  100% { transform: rotate(30deg); }
 }
 @keyframes bibiSplashFlapR {
-  0%   { transform: rotate(14deg); }
-  100% { transform: rotate(-34deg); }
+  0%   { transform: rotate(12deg); }
+  100% { transform: rotate(-30deg); }
 }
 @keyframes bibiCrestHyper {
-  0%   { transform: rotate(-14deg); }
-  100% { transform: rotate(14deg); }
+  0%   { transform: rotate(-12deg); }
+  100% { transform: rotate(12deg); }
 }
 
-/* 3. Kitty Luna (Suri): Playful Hop + Mid-Air Twirl + Ear Twitch + Bow Sway + Both Paws Wave */
+/* 3. Kitty Luna (Suri): Playful Hop + Mid-Air Twirl + Ear Twitch + Bow Sway */
 html[data-theme="luna"] .splash-overlay.is-b3 .splash-frog-wrap .luna-svg {
-  animation: splashLunaTwirl 980ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: splashLunaTwirl 920ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 html[data-theme="luna"] .splash-overlay.is-b3 .splash-frog-wrap .luna-ear-l,
 html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-ear-l {
-  animation: lunaSplashEarL 260ms ease-in-out infinite alternate !important;
+  animation: lunaSplashEarL 260ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate !important;
 }
 html[data-theme="luna"] .splash-overlay.is-b3 .splash-frog-wrap .luna-ear-r,
 html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-ear-r {
-  animation: lunaSplashEarR 260ms ease-in-out infinite alternate !important;
+  animation: lunaSplashEarR 260ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate !important;
 }
 html[data-theme="luna"] .splash-overlay.is-b3 .splash-frog-wrap .luna-bow,
 html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-bow {
-  animation: lunaSplashBow 320ms ease-in-out infinite alternate !important;
+  animation: lunaSplashBow 320ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate !important;
 }
 @keyframes splashLunaTwirl {
   0%   { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  18%  { transform: translateY(5px) scale(1.12, 0.88) rotate(-6deg); }
-  48%  { transform: translateY(-24px) scale(0.95, 1.08) rotate(14deg); }
-  72%  { transform: translateY(-10px) scale(1.04, 0.96) rotate(-12deg); }
-  88%  { transform: translateY(3px) scale(1.08, 0.92) rotate(4deg); }
+  20%  { transform: translateY(4px) scale(1.1, 0.9) rotate(-5deg); }
+  50%  { transform: translateY(-15px) scale(0.96, 1.06) rotate(12deg); }
+  74%  { transform: translateY(-6px) scale(1.03, 0.97) rotate(-10deg); }
+  88%  { transform: translateY(2px) scale(1.06, 0.94) rotate(3deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 @keyframes lunaSplashEarL {
-  0%   { transform: rotate(-14deg); }
-  100% { transform: rotate(6deg); }
+  0%   { transform: rotate(-13deg); }
+  100% { transform: rotate(5deg); }
 }
 @keyframes lunaSplashEarR {
-  0%   { transform: rotate(14deg); }
-  100% { transform: rotate(-6deg); }
+  0%   { transform: rotate(13deg); }
+  100% { transform: rotate(-5deg); }
 }
 @keyframes lunaSplashBow {
   0%   { transform: translate(76px, 17px) rotate(6deg) scale(1.06); }
-  100% { transform: translate(76px, 17px) rotate(24deg) scale(0.96); }
+  100% { transform: translate(76px, 17px) rotate(22deg) scale(0.96); }
 }
 
-/* Hand-Drawn Speech Bubble Pop-In during Beat 3 & 4 ("HI BỐI!" / "HI SURI!") */
+/* Layer 4: Speech Bubble Pops In 0.15s AFTER Mascot Lands Stably (is-b3-bubble) */
 .splash-bubble {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   background: #FFFFFF !important;
   color: var(--ink) !important;
   border: 2.5px solid var(--ink) !important;
   border-radius: var(--sketch-r-card) !important;
   box-shadow: 3px 3px 0 var(--ink) !important;
+  will-change: transform, opacity;
 }
 .splash-bubble-tag {
   display: inline-block;
-  padding: 2px 9px;
+  padding: 2px 10px;
   background: var(--accent);
   color: var(--ink);
   border: 2px solid var(--ink);
@@ -4099,34 +4168,34 @@ html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-bow {
   transform: rotate(-3deg);
   white-space: nowrap;
 }
-.splash-overlay.is-b3 .splash-bubble,
+.splash-overlay.is-b3-bubble .splash-bubble,
 .splash-overlay.is-b4 .splash-bubble,
 .splash-overlay.is-b5 .splash-bubble {
   opacity: 1 !important;
   transform: translate3d(0, 0, 0) scale(1) !important;
-  animation: splashBubblePop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: splashBubblePop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 @keyframes splashBubblePop {
-  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.65) rotate(-5deg); }
-  70%  { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.07) rotate(2deg); }
+  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.68) rotate(-4deg); }
+  70%  { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.06) rotate(1.5deg); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
 }
 
-/* Beat 4: Staggered Kinetic L-V-U-P-! Slam/Bounce + SVG Squiggle Draw + Sticker BẮT ĐẦU */
+/* Layer 4 (Beat 4): Staggered Kinetic L-V-U-P-! Slam/Bounce + SVG Squiggle Draw + Sticker BẮT ĐẦU */
 .splash-char {
   display: inline-block;
   opacity: 0;
-  transform: translate3d(0, -28px, 0) scale(0.5) rotate(-14deg);
+  transform: translate3d(0, -24px, 0) scale(0.55) rotate(-12deg);
   will-change: transform, opacity;
 }
 .splash-overlay.is-b4 .splash-char,
 .splash-overlay.is-b5 .splash-char {
-  animation: splashCharSlam 460ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--ci, 0) * 85ms) forwards;
+  animation: splashCharSlam 480ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--ci, 0) * 80ms) forwards;
 }
 @keyframes splashCharSlam {
-  0%   { opacity: 0; transform: translate3d(0, -28px, 0) scale(0.5) rotate(-14deg); }
-  65%  { opacity: 1; transform: translate3d(0, 4px, 0) scale(1.18, 0.86) rotate(5deg); }
-  85%  { opacity: 1; transform: translate3d(0, -2px, 0) scale(0.95, 1.05) rotate(-2deg); }
+  0%   { opacity: 0; transform: translate3d(0, -24px, 0) scale(0.55) rotate(-12deg); }
+  66%  { opacity: 1; transform: translate3d(0, 3px, 0) scale(1.15, 0.88) rotate(4deg); }
+  86%  { opacity: 1; transform: translate3d(0, -2px, 0) scale(0.96, 1.04) rotate(-1.5deg); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
 }
 
@@ -4136,7 +4205,7 @@ html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-bow {
 }
 .splash-overlay.is-b4 .splash-squiggle-path,
 .splash-overlay.is-b5 .splash-squiggle-path {
-  animation: splashSquiggleDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) 420ms forwards;
+  animation: splashSquiggleDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) 400ms forwards;
 }
 @keyframes splashSquiggleDraw {
   from { stroke-dashoffset: 1; }
@@ -4152,7 +4221,8 @@ html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-bow {
   justify-content: center;
   touch-action: manipulation;
   box-shadow: 2px 2px 0 var(--ink);
-  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+  transition: transform 80ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 80ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
 #btn-splash-start:active {
   transform: translate3d(2px, 2px, 0) rotate(-3deg);
@@ -4160,11 +4230,11 @@ html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-bow {
 }
 .splash-overlay.is-b4 #btn-splash-start,
 .splash-overlay.is-b5 #btn-splash-start {
-  animation: splashStartPop 440ms cubic-bezier(0.34, 1.56, 0.64, 1) 480ms forwards;
+  animation: splashStartPop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 440ms forwards;
 }
 @keyframes splashStartPop {
-  0%   { opacity: 0; transform: scale(0.55) rotate(-10deg) translateY(8px); }
-  70%  { opacity: 1; transform: scale(1.1) rotate(-1deg) translateY(-2px); }
+  0%   { opacity: 0; transform: scale(0.58) rotate(-10deg) translateY(8px); }
+  70%  { opacity: 1; transform: scale(1.08) rotate(-1deg) translateY(-2px); }
   100% { opacity: 1; transform: scale(1) rotate(-3deg) translateY(0); }
 }
 
