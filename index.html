@@ -181,7 +181,7 @@
             </svg>
             <span id="splash-brand-sub" class="micro-label font-extrabold opacity-80">Teacher BiBi</span>
           </div>
-          <button type="button" id="btn-splash-start" class="sketch-start-stamp ml-1 px-3 py-1.5 text-[12px] font-extrabold cursor-pointer">BẮT ĐẦU ✎</button>
+          <button type="button" id="btn-splash-start" class="sketch-start-stamp ml-1 px-3 py-1.5 text-[12px] font-extrabold cursor-pointer">START <span class="bilingual-sub">Bắt đầu</span></button>
         </div>
       </div>
     </div>
@@ -195,7 +195,7 @@
       <span class="splash-bokeh-dot" style="left:46%;top:9%;width:16px;height:16px;background:rgba(204,255,0,0.35);--bx:14px;--by:18px;--bdur:3.7s"></span>
     </div>
 
-    <div class="splash-skip-hint">Chạm hoặc bấm Space để bỏ qua</div>
+    <div class="splash-skip-hint">Tap or press Space to skip · <span class="opacity-70">Chạm hoặc bấm Space để bỏ qua</span></div>
   </div>
 
   <!-- WELCOME / HOME HUB (Finch-Style Flat, Soft & Warm Tonal UI) -->
@@ -210,7 +210,7 @@
         </button>
 
         <div class="finch-theme-pills inline-flex items-center gap-1 p-1 rounded-full" role="group" aria-label="Đổi mascot và giao diện">
-          <button type="button" data-action="set-theme" data-theme="default" class="hub-th-btn hub-th-default px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">LVUP</button>
+          <button type="button" data-action="set-theme" data-theme="default" class="hub-th-btn hub-th-default px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Ferb</button>
           <button type="button" data-action="set-theme" data-theme="bibi" class="hub-th-btn hub-th-bibi px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">BiBi</button>
           <button type="button" data-action="set-theme" data-theme="luna" class="hub-th-btn hub-th-luna px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer">Luna</button>
         </div>
@@ -222,7 +222,8 @@
         <button id="hub-mascot-slot" type="button" data-action="tap-hub-mascot" aria-label="Chạm vào mascot"
           class="finch-mascot-btn relative z-10 w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center bg-transparent border-0 cursor-pointer p-0"></button>
         <p id="hub-mascot-quote" class="finch-quote-pill relative z-10 mt-1 px-4 py-1.5 rounded-full text-[13px] font-bold text-center">
-          Bối ơi! Học lẹ nào!
+          Let's learn together!
+          <span class="bilingual-sub">Cùng học thôi nào!</span>
         </p>
       </div>
 
@@ -232,11 +233,14 @@
           class="finch-journey-card w-full p-4 text-left cursor-pointer space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="font-display text-[16px] font-bold">Đang ôn tập</span>
-              <span id="hub-words-stat" class="finch-soft-chip px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums">0 / 0 từ</span>
+              <div>
+                <span class="font-display text-[15.5px] font-bold leading-tight block">Daily Goal</span>
+                <span class="bilingual-sub">Mục tiêu hôm nay</span>
+              </div>
+              <span id="hub-words-stat" class="finch-soft-chip px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums">0 / 0 words</span>
             </div>
             <span id="hub-streak-count" class="finch-soft-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11.5px] font-extrabold tabular-nums">
-              0 ngày
+              0d Streak
             </span>
           </div>
 
@@ -254,46 +258,49 @@
           </div>
 
           <div class="flex items-center justify-between text-[11.5px] font-bold opacity-85 tabular-nums">
-            <span id="hub-daily-goal-txt">0 / 20 câu hôm nay</span>
+            <span id="hub-daily-goal-txt">0 / 20 today</span>
             <span id="hub-xp-hint">0 XP</span>
           </div>
         </button>
 
         <!-- Collapsible Quick Stats Drawer -->
         <div id="hub-daily-goal-pop" class="finch-journey-card hidden px-4 py-3 text-[12px] font-bold flex items-center justify-between">
-          <span id="hub-due-hint">0 từ cần ôn hôm nay</span>
+          <span id="hub-due-hint">0 due today</span>
           <button type="button" data-action="hub-start-today" class="finch-white-pill px-3 py-1 rounded-full text-[11.5px] font-extrabold cursor-pointer">
-            Ôn ngay →
+            Review Now → <span class="bilingual-sub-inline">Ôn ngay</span>
           </button>
         </div>
       </div>
 
-      <!-- 3. GOALS HEADER ROW (Calendar + "Mục tiêu hôm nay" | Filter + Trophy Icons) -->
+      <!-- 3. GOALS HEADER ROW -->
       <div class="flex items-center justify-between gap-2 pt-1 px-1">
         <div class="flex items-center gap-2">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          <h2 class="font-display text-[17px] font-bold">Mục tiêu hôm nay</h2>
+          <div>
+            <h2 class="font-display text-[16.5px] font-bold leading-tight">Today's Goals</h2>
+            <span class="bilingual-sub">Mục tiêu hôm nay</span>
+          </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" data-action="open-study-filter" aria-label="Tùy chỉnh dạng bài" title="Tùy chỉnh dạng bài"
+          <button type="button" data-action="open-study-filter" aria-label="Study Modes" title="Study Modes · Tùy chỉnh dạng bài"
             class="finch-icon-btn w-9 h-9 rounded-[14px] inline-flex items-center justify-center cursor-pointer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
           </button>
-          <button type="button" data-action="open-rewards" aria-label="Kho thành tựu" title="Kho thành tựu"
+          <button type="button" data-action="open-rewards" aria-label="Trophies" title="Trophies · Kho thành tựu"
             class="finch-icon-btn w-9 h-9 rounded-[14px] inline-flex items-center justify-center cursor-pointer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- 4. MAIN TASK / CTA WHITE CARD ("Bắt đầu học" + XP + Check/Arrow Circle) -->
+      <!-- 4. MAIN TASK / CTA WHITE CARD ("Start Learning") -->
       <button id="btn-hub-start" type="button" data-action="hub-start-study"
         class="finch-task-card w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer">
         <div class="flex items-center gap-3 min-w-0">
           <span id="hub-task-icon" class="finch-task-iconbox w-12 h-12 rounded-[14px] inline-flex items-center justify-center shrink-0"></span>
           <div class="min-w-0">
-            <span id="hub-start-label" class="block font-display text-[17px] font-bold leading-snug truncate">Bắt đầu học</span>
-            <span id="hub-start-sub" class="block text-[12px] font-semibold opacity-70 truncate">Ôn tập thông minh 9 dạng bài</span>
+            <span id="hub-start-label" class="block font-display text-[17px] font-bold leading-snug truncate">Start Learning</span>
+            <span id="hub-start-sub" class="bilingual-sub truncate">Bắt đầu học · 9 dạng bài</span>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -304,7 +311,7 @@
         </div>
       </button>
 
-      <!-- 4B. MINI-GAME CARD: GOD OF TOWER (Tower Bloxx Physics + Quick Quiz) -->
+      <!-- 4B. MINI-GAME CARD: GOD OF TOWER -->
       <button id="btn-hub-god-of-tower" type="button" data-action="open-god-of-tower"
         class="finch-task-card got-hub-card w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer">
         <div class="flex items-center gap-3 min-w-0">
@@ -318,7 +325,7 @@
           </span>
           <div class="min-w-0">
             <span class="block font-display text-[16.5px] font-bold leading-snug truncate">God of Tower</span>
-            <span id="hub-got-sub" class="block text-[12px] font-semibold opacity-70 truncate">Xây tháp vật lý · Kỷ lục: 0 tầng</span>
+            <span id="hub-got-sub" class="bilingual-sub truncate">Xây tháp · Best Record: 0 floors</span>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -329,60 +336,70 @@
         </div>
       </button>
 
-      <!-- 5. HIGHLIGHT / REMINDER TONAL CARD ("Ôn từ yếu" / "Xem thành tựu" + Mini Mascot) -->
+      <!-- 5. HIGHLIGHT / QUICK REVIEW CARD -->
       <div class="finch-highlight-card p-4 flex items-center justify-between gap-3">
         <div class="space-y-2 min-w-0 flex-1">
           <div>
-            <div id="hub-highlight-title" class="font-display text-[15.5px] font-bold leading-snug">Luyện nhanh từ cần nhớ</div>
-            <p id="hub-highlight-desc" class="text-[12px] font-semibold opacity-85 leading-snug">Ôn từ đến hạn hoặc từ hay quên để giữ chuỗi ngày học.</p>
+            <div id="hub-highlight-title" class="font-display text-[15.5px] font-bold leading-snug">Quick Review</div>
+            <p id="hub-highlight-desc" class="bilingual-sub leading-snug">Luyện nhanh · Ôn từ yếu và từ đến hạn</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" data-action="hub-start-weak"
-              class="finch-white-pill px-3.5 py-2 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums">
-              Ôn từ yếu (<span id="hub-weak-cnt">0</span>)
+              class="finch-white-pill px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums text-center">
+              <span>Weak Words (<span id="hub-weak-cnt">0</span>)</span>
+              <span class="bilingual-sub">Từ yếu</span>
             </button>
             <button type="button" data-action="hub-start-today"
-              class="finch-soft-chip px-3 py-2 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums">
-              Đến hạn (<span id="hub-today-cnt">0</span>)
+              class="finch-soft-chip px-3 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer tabular-nums text-center">
+              <span>Due Now (<span id="hub-today-cnt">0</span>)</span>
+              <span class="bilingual-sub">Đến hạn</span>
             </button>
           </div>
         </div>
         <div id="hub-highlight-art" class="w-16 h-16 shrink-0 flex items-center justify-center"></div>
       </div>
 
-      <!-- 6. SUBTLE HIDDEN SECONDARY ACTION BAR ("+ Nạp từ mới") -->
+      <!-- 6. SUBTLE SECONDARY ACTION BAR ("+ Add Words") -->
       <button type="button" data-action="open-drawer-quick"
-        class="finch-ghost-add w-full py-3.5 px-4 rounded-[20px] flex items-center justify-center gap-2 text-[14px] font-extrabold cursor-pointer">
+        class="finch-ghost-add w-full py-3 px-4 rounded-[20px] flex items-center justify-center gap-2 text-[14px] font-extrabold cursor-pointer">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        <span>Nạp từ mới</span>
+        <span class="text-left leading-tight">
+          <span class="block">Add Words</span>
+          <span class="bilingual-sub">Nạp từ mới</span>
+        </span>
       </button>
 
       <!-- Hidden badges container kept for quick sync -->
       <div id="hub-badges-grid" class="hidden"></div>
     </div>
 
-    <!-- 7. MINIMAL FLAT BOTTOM NAVIGATION BAR (Safe-Area Aware) -->
-    <nav class="finch-bottom-nav" aria-label="Điều hướng chính">
+    <!-- 7. MINIMAL FLAT BOTTOM NAVIGATION BAR (Bilingual EN / VI) -->
+    <nav class="finch-bottom-nav" aria-label="Main navigation">
       <div class="max-w-md sm:max-w-lg mx-auto grid grid-cols-5 gap-1">
         <button type="button" data-action="hub-nav-home" class="finch-nav-item is-active">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
-          <span>Trang chủ</span>
+          <span>Home</span>
+          <span class="bilingual-sub">Trang chủ</span>
         </button>
         <button type="button" data-action="open-drawer" class="finch-nav-item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          <span>Kho từ</span>
+          <span>Words</span>
+          <span class="bilingual-sub">Kho từ</span>
         </button>
         <button type="button" data-action="open-rewards" class="finch-nav-item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-          <span>Thành tựu</span>
+          <span>Trophies</span>
+          <span class="bilingual-sub">Thành tựu</span>
         </button>
         <button type="button" data-action="cycle-theme" class="finch-nav-item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="9.5" r="1" fill="currentColor"/></svg>
           <span>Mascot</span>
+          <span class="bilingual-sub">Linh vật</span>
         </button>
         <button type="button" data-action="open-settings" class="finch-nav-item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Cài đặt</span>
+          <span>Settings</span>
+          <span class="bilingual-sub">Cài đặt</span>
         </button>
       </div>
     </nav>
@@ -419,9 +436,9 @@
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <!-- Compact 3-Theme / Mascot Switcher in Top HUD -->
           <div id="hud-theme-switcher" class="theme-switcher-pill inline-flex items-center rounded-full p-0.5 border-[1.5px] border-[#131313]" role="group" aria-label="Chọn giao diện linh vật">
-            <button id="hud-theme-default" type="button" data-action="set-theme" data-theme="default" aria-pressed="false" title="LVUP! Default (Ếch Xanh)"
+            <button id="hud-theme-default" type="button" data-action="set-theme" data-theme="default" aria-pressed="false" title="Ferb (Rio · Ếch Xanh)"
               class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
-              LVUP
+              Ferb
             </button>
             <button id="hud-theme-bibi" type="button" data-action="set-theme" data-theme="bibi" aria-pressed="true" title="Teacher BiBi (Gà Vàng)"
               class="theme-sw-btn px-2 py-1 rounded-full text-[11px] font-extrabold cursor-pointer transition-all">
@@ -1241,16 +1258,16 @@
 
     <!-- Phase B: Drop Block Tap Hint -->
     <div id="got-drop-hint" class="got-drop-hint hidden" aria-live="polite">
-      Chạm bất kỳ đâu (hoặc Space) để thả tầng!
+      Tap to Drop! <span class="bilingual-sub-inline">Chạm để thả!</span>
     </div>
 
     <!-- Phase A: Quick Quiz Card (Positioned Higher in Center-Upper Zone) -->
     <div id="got-quiz-wrap" class="got-quiz-wrap hidden">
       <div id="got-quiz-card" class="got-quiz-card">
-        <div class="got-quiz-tag">NẠP GẠCH · TRUE OR FALSE?</div>
+        <div class="got-quiz-tag">LOAD BLOCK · TRUE OR FALSE? <span class="bilingual-sub-inline">Nạp gạch</span></div>
         <div class="got-quiz-word-row">
           <span id="got-quiz-word" class="got-quiz-word">Apple</span>
-          <button id="got-quiz-speak" type="button" aria-label="Nghe phát âm" title="Nghe phát âm"
+          <button id="got-quiz-speak" type="button" aria-label="Listen" title="Listen · Nghe phát âm"
             class="got-speak-btn cursor-pointer">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           </button>
@@ -1259,10 +1276,12 @@
         <div id="got-quiz-meaning" class="got-quiz-meaning">quả táo</div>
         <div class="got-quiz-actions">
           <button id="got-btn-true" type="button" class="got-ans-btn got-ans-true cursor-pointer">
-            ✓ True
+            <span>✓ True</span>
+            <span class="bilingual-sub">Đúng</span>
           </button>
           <button id="got-btn-false" type="button" class="got-ans-btn got-ans-false cursor-pointer">
-            ✕ False
+            <span>✕ False</span>
+            <span class="bilingual-sub">Sai</span>
           </button>
         </div>
       </div>
@@ -1273,18 +1292,20 @@
       <div class="got-gameover-card got-lobby-card">
         <div class="got-go-badge">TOWER BLOXX · VOCAB</div>
         <h2 class="got-go-title">God of Tower</h2>
-        <p class="got-go-sub">Trả lời nhanh True / False để thả tầng xây tháp thật cao!</p>
+        <p class="got-go-sub">Answer True / False to drop floors!<span class="bilingual-sub">Trả lời nhanh để thả tầng xây tháp thật cao!</span></p>
 
         <div id="got-lobby-best" class="got-best-banner">
-          👑 Kỷ lục cao nhất: <strong>0 tầng</strong>
+          👑 Best Record: <strong>0 floors</strong><span class="bilingual-sub">Kỷ lục cao nhất</span>
         </div>
 
         <div class="got-go-actions">
           <button id="got-btn-start" type="button" class="got-go-btn got-go-primary cursor-pointer">
-            Bắt đầu xây tháp
+            <span>Start Building</span>
+            <span class="bilingual-sub">Bắt đầu xây tháp</span>
           </button>
           <button id="got-btn-lobby-history" type="button" class="got-go-btn got-go-secondary cursor-pointer">
-            Lịch sử chơi ▾
+            <span>Play History ▾</span>
+            <span class="bilingual-sub">Lịch sử chơi</span>
           </button>
         </div>
 
@@ -1295,40 +1316,46 @@
     <!-- Game Over Summary Card -->
     <div id="got-gameover-wrap" class="got-gameover-wrap hidden">
       <div class="got-gameover-card">
-        <div class="got-go-badge">TỔNG KẾT VÁN</div>
+        <div class="got-go-badge">GAME OVER</div>
         <h2 class="got-go-title">God of Tower</h2>
-        <p id="got-go-subtitle" class="got-go-sub">Hết lượt thả rồi — thử lại nào!</p>
-        <div id="got-go-new-record" class="got-new-record hidden">🏆 PHÁ KỶ LỤC CÁ NHÂN!</div>
+        <p id="got-go-subtitle" class="got-go-sub">Out of drops — try again!<span class="bilingual-sub">Hết lượt thả rồi — thử lại nào!</span></p>
+        <div id="got-go-new-record" class="got-new-record hidden">🏆 NEW BEST RECORD! <span class="bilingual-sub-inline">Kỷ lục mới!</span></div>
 
         <div id="got-go-best-banner" class="got-best-banner">
-          👑 Kỷ lục cao nhất: <strong>0 tầng</strong>
+          👑 Best Record: <strong>0 floors</strong><span class="bilingual-sub">Kỷ lục cao nhất</span>
         </div>
 
         <div class="got-go-stats">
           <div class="got-go-stat-box">
-            <span class="got-go-stat-lbl">SỐ TẦNG</span>
-            <span id="got-go-floors" class="got-go-stat-val tabular-nums">0 tầng</span>
+            <span class="got-go-stat-lbl">FLOORS</span>
+            <span id="got-go-floors" class="got-go-stat-val tabular-nums">0</span>
+            <span class="bilingual-sub">Tầng</span>
           </div>
           <div class="got-go-stat-box">
-            <span class="got-go-stat-lbl">DÂN SỐ</span>
+            <span class="got-go-stat-lbl">PEOPLE</span>
             <span id="got-go-pop" class="got-go-stat-val tabular-nums">0</span>
+            <span class="bilingual-sub">Dân số</span>
           </div>
           <div class="got-go-stat-box got-go-stat-xp">
-            <span class="got-go-stat-lbl">THƯỞNG XP</span>
+            <span class="got-go-stat-lbl">BONUS XP</span>
             <span id="got-go-xp" class="got-go-stat-val tabular-nums">+0 XP</span>
+            <span class="bilingual-sub">Thưởng XP</span>
           </div>
         </div>
 
         <div class="got-go-actions">
           <button id="got-btn-replay" type="button" class="got-go-btn got-go-primary cursor-pointer">
-            Chơi lại
+            <span>Play Again</span>
+            <span class="bilingual-sub">Chơi lại</span>
           </button>
           <div class="got-go-row-actions">
             <button id="got-btn-go-history" type="button" class="got-go-btn got-go-secondary cursor-pointer">
-              Lịch sử chơi ▾
+              <span>Play History ▾</span>
+              <span class="bilingual-sub">Lịch sử chơi</span>
             </button>
             <button id="got-btn-home" type="button" class="got-go-btn got-go-secondary cursor-pointer">
-              Trang chủ
+              <span>Back Home</span>
+              <span class="bilingual-sub">Về trang chủ</span>
             </button>
           </div>
         </div>

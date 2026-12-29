@@ -68,66 +68,71 @@ export const MASCOT_STATE_ALIAS = {
 
 export const MASCOT_LINES = {
   ready: [
-    'Trời ơi, rồng đến nhà tôm! Học xíu nha~',
-    'Dạ em ếch chào thiên tài! Vào việc nè~',
-    'Quý hóa quá! Cho em xin 5 phút thôi ạ~',
-    'Vừa xinh vừa chăm, mê chữ ê kéo dài!',
-    'Giỏi sẵn rồi, học xíu nữa cho ai chơi lại!'
+    'Hi Rio! Ready to jump?\nChào Rio! Sẵn sàng nhảy chưa nè?',
+    'Hey Rio! Ferb is here!\nRio ơi! Ếch Ferb tới rồi nè!',
+    "Let's hop into English, Rio!\nNhảy vào học tiếng Anh thôi Rio!",
+    '5 minutes with Ferb, Rio!\nHọc 5 phút với Ferb nha Rio!',
+    'Super Rio, let\'s level up!\nSiêu nhân Rio, lên cấp thôi!'
   ],
   reading: [
-    'Đọc kỹ câu ví dụ nha, đáp án núp ở đó á~',
-    'Mở sách ra xem cùng em ếch nào!',
-    'Đọc nhẩm theo giọng chuẩn là nhớ siêu lâu~'
+    'Read the example, Rio!\nĐọc kỹ câu ví dụ nha Rio!',
+    'Open the book with Ferb!\nMở sách xem cùng Ferb nào!',
+    'Say it aloud, Rio!\nĐọc nhẩm theo giọng chuẩn là nhớ lâu~'
   ],
   thinking: [
-    'Dáng suy nghĩ thôi cũng thấy khí chất!',
-    'Bấm gợi ý đi, em hứa giữ bí mật~',
-    'Cân nhắc kỹ quá, đúng phong thái người giàu!',
-    'Đọc khẽ xem, giọng hay là ra đáp án liền!',
-    'Chăm chú nhìn cưng xỉu! Cứ tự tin chọn nha~'
+    'Hmm, you got this, Rio!\nSuy nghĩ chút là ra liền, Rio cố lên!',
+    'Need a hint, Rio? Ferb won\'t tell!\nBấm gợi ý đi Rio, Ferb giữ bí mật~',
+    'Smart thinking, Rio!\nCân nhắc kỹ quá, đúng chuẩn cao thủ!',
+    'Trust yourself, Rio!\nCứ tự tin chọn nha Rio~'
   ],
   focus: [
-    'Tập trung cao độ! Em ếch giữ im lặng cổ vũ nè~',
-    'Từng chữ một, chuẩn không cần chỉnh luôn!',
-    'Ánh mắt sắc bén quá, câu này chắc chắn ăn điểm!'
+    'Focus mode ON, Rio!\nTập trung cao độ! Ferb cổ vũ im lặng nè~',
+    'One letter at a time!\nTừng chữ một, chuẩn không cần chỉnh!',
+    'Sharp eyes, Rio!\nÁnh mắt sắc bén quá, chắc chắn ăn điểm!'
   ],
   determined: [
-    'Chế độ chiến binh bật rồi! Quét sạch từ khó nào!',
-    'Gặp lại từ cũ — lần này xử đẹp luôn nha!',
-    'Giữ vững phong độ, thiên tài không bao giờ chùn bước!'
+    'Warrior mode ON, Rio!\nChế độ chiến binh bật rồi! Quét sạch từ khó!',
+    'Rematch time, Rio!\nGặp lại từ cũ — lần này xử đẹp luôn nha!',
+    'Keep going, superstar Rio!\nGiữ vững phong độ nha siêu sao Rio!'
   ],
   combo: [
-    'Đúng nữa rồi! Ăn gì thông minh dữ vậy?',
-    'Xỉu ngang luôn á! 100 điểm trí tuệ!',
-    'Ủa thần đồng hả trời? Ngưỡng mộ ghê~',
-    'Combo cháy khét! Vỗ rát cả chân màng!',
-    'Xuất sắc! Định ôm trọn từ điển luôn hả?',
-    'Não dát vàng hay gì mà nhớ dai dữ!'
+    'Boom! Genius Rio!\nĐúng nữa rồi! Rio thông minh dữ vậy?',
+    'Unstoppable combo, Rio!\nCombo cháy khét! Ferb vỗ tay rát màng luôn!',
+    '100% brain power, Rio!\n100 điểm trí tuệ, Ferb xỉu ngang luôn á!',
+    'Awesome jump, Rio!\nXuất sắc quá Rio! Ôm trọn từ điển luôn hả?'
   ],
   confused: [
-    'Chắc web lag chứ bạn làm gì biết sai!',
-    'Trượt tay xíu thôi, em vờ chưa thấy nha~',
-    'Ông trời sợ bạn giỏi quá nên cho vấp nhẹ~',
-    'Sơ suất nhẹ thôi, thử lại là đúng liền!'
+    'Oops! Tiny slip, Rio!\nTrượt tay xíu thôi, Ferb vờ chưa thấy nha~',
+    'Almost there, Rio!\nSơ suất nhẹ thôi, thử lại là đúng liền!',
+    'The web blinked, not Rio!\nChắc mạng chớp nhẹ chứ Rio sao sai được~'
   ],
   retry: [
-    'Từ này hỗn ghê! Bấm lại cho nó biết mặt!',
-    'Sai xíu cho khiêm tốn đúng không? Làm lại nè!',
-    'Quay lại phục thù từ này liền, em cổ vũ hết mình!'
+    'Try again, Rio! You got it!\nLàm lại cho từ này biết mặt đi Rio!',
+    'Revenge time, Rio!\nQuay lại phục thù từ này liền, Ferb cổ vũ!'
   ],
   lateNight: [
-    'Khuya rồi vẫn học, thương ghê! Ngủ sớm đẹp da nha~',
-    'Bận vậy mà vẫn ghé thăm em, cảm động quá trời!',
-    'Chăm chỉ cỡ này, em ếch xin cúi đầu bái phục!',
-    'Giữ chuỗi nha người đẹp, web sáng bừng nhờ bạn á!'
+    'So hardworking, Rio! Sleep soon!\nKhuya rồi vẫn học, ngủ sớm nha Rio~',
+    'Ferb is proud of you, Rio!\nChăm chỉ cỡ này, Ferb bái phục Rio luôn!'
   ],
   trophy: [
-    'Phước mấy đời mới được học cùng nhân tài!',
-    "Lên cấp rồi! Gọi bạn là 'Đỉnh lưu từ vựng' nha~",
-    'Xong bài rồi! Mai nhớ ghé, không là em nhớ xỉu!',
-    'Level up! Mai mốt nổi tiếng đừng quên em nha~'
+    'You did it, Rio! Champion!\nXong bài rồi! Rio đỉnh lưu từ vựng luôn~',
+    'Level up, Rio! See you tomorrow!\nLên cấp rồi! Mai nhớ ghé chơi với Ferb nha~'
   ]
 };
+
+function escapeMascotHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export function formatBilingualLineHtml(line) {
+  const raw = String(line || '');
+  const parts = raw.split('\n');
+  if (parts.length <= 1) return escapeMascotHtml(raw);
+  return `<span>${escapeMascotHtml(parts[0])}</span><span class="bilingual-sub">${escapeMascotHtml(parts.slice(1).join(' '))}</span>`;
+}
 
 // Backward-compatible line-group aliases
 const LINE_GROUP_ALIAS = {
@@ -222,28 +227,30 @@ export function _legacyRenderFrogMascot(state = 'thinking', idPrefix = '', varia
   const safeVar = variant || (safeState === 'thinking' ? 'idle' : 'default');
   const p = idPrefix || '';
   return `
-    <svg class="frog-svg" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chú ếch xanh LVUP (${safeState})">
+    <svg class="frog-svg" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferb the Frog (${safeState})">
       <!-- 1. #frog-ripple: Concentric water ripple rings around lotus pad -->
       <g id="${p}frog-ripple" class="g-frog-ripple">
-        <ellipse class="splash-ripple-ring" cx="70" cy="116" rx="52" ry="14" stroke="rgba(28,70,245,0.45)" stroke-width="2" fill="none" />
-        <ellipse class="splash-ripple-ring-2" cx="70" cy="116" rx="52" ry="14" stroke="#CCFF00" stroke-width="1.8" fill="none" />
-        <ellipse class="idle-ripple-ring" cx="70" cy="116" rx="49" ry="13" stroke="#1C46F5" stroke-width="1.8" fill="none" />
+        <ellipse class="splash-ripple-ring" cx="70" cy="122" rx="52" ry="13" stroke="rgba(28,70,245,0.45)" stroke-width="2" fill="none" />
+        <ellipse class="splash-ripple-ring-2" cx="70" cy="122" rx="52" ry="13" stroke="#CCFF00" stroke-width="1.8" fill="none" />
+        <ellipse class="idle-ripple-ring" cx="70" cy="122" rx="49" ry="12" stroke="#1C46F5" stroke-width="1.8" fill="none" />
       </g>
 
-      <!-- 2. #frog-shadow: Dynamic ground contact shadow (inversely scales with jump height) -->
+      <!-- 2. #frog-shadow: Dynamic ground contact shadow -->
       <g id="${p}frog-shadow" class="g-frog-shadow">
-        <ellipse class="frog-shadow" cx="70" cy="126" rx="44" ry="8.5" fill="#131313" opacity="0.24" />
+        <ellipse class="frog-shadow" cx="70" cy="131" rx="44" ry="7.5" fill="#131313" opacity="0.22" />
       </g>
 
-      <!-- 3. #frog-lotus: Independent floating lotus leaf (phase-shifted 80-120ms follow-through) -->
+      <!-- 3. #frog-lotus: Always drawn strictly BELOW Ferb so he sits cleanly on top of the lilypad -->
       <g id="${p}frog-lotus" class="g-lotus-leaf g-frog-lotus">
-        <path d="M117 115 C114 125 94 130 68 130 C40 130 21 123 21 114 C21 105 42 99 70 99 C91 99 108 102 115 108 L96 113 L117 115 Z"
-          fill="#1E8242" stroke="#131313" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M38 115 Q56 112 74 114" stroke="#36B35C" stroke-width="2.8" stroke-linecap="round" />
-        <path d="M52 106 Q68 104 82 106" stroke="#8CEB34" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
+        <g transform="translate(0, 7)">
+          <path d="M117 115 C114 125 94 130 68 130 C40 130 21 123 21 114 C21 105 42 99 70 99 C91 99 108 102 115 108 L96 113 L117 115 Z"
+            fill="#1E8242" stroke="#131313" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M38 115 Q56 112 74 114" stroke="#36B35C" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M52 106 Q68 104 82 106" stroke="#8CEB34" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
+        </g>
       </g>
 
-      <!-- 4. #frog-body: Chubby frog torso + breathing belly/throat + head root (Squash & Stretch at 50% 100%) -->
+      <!-- 4. #frog-body: Ferb sitting firmly ON TOP of the lilypad -->
       <g id="${p}frog-body" class="g-frog-body">
         <!-- Stubby feet -->
         <path d="M39 103 C37 112 44 117 53 116 C59 115 62 110 62 104"
@@ -401,10 +408,6 @@ export function _legacyRenderFrogMascot(state = 'thinking', idPrefix = '', varia
             fill="#FF8DA1" stroke="#131313" stroke-width="2.6" />
         </g>
       </g>
-
-      <!-- Front lotus rim occlusion used ONLY during Splash Beat 1-2 behind-leaf peek -->
-      <path class="lotus-front-rim" d="M117 115 C114 125 94 130 68 130 C40 130 21 123 21 114 C21 107 40 101 69 101 C90 101 107 104 115 108 L96 113 L117 115 Z"
-        fill="#1E8242" stroke="#131313" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
 
       <!-- 9. #frog-fx: All expressive FX overlays -->
       <g id="${p}frog-fx" class="g-fx-layer">
@@ -657,8 +660,8 @@ export function showMascotBubble(msg, durationMs = 3000) {
   bubble.style.setProperty('--bubble-shift-x', '0px');
   bubble.classList.add('is-visible');
 
-  if (reducedMotion) {
-    txt.textContent = fullText;
+  if (reducedMotion || fullText.includes('\n')) {
+    txt.innerHTML = formatBilingualLineHtml(fullText);
     requestAnimationFrame(() => clampMascotBubbleInViewport());
   } else {
     const chars = [...fullText];

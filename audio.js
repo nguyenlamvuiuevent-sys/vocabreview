@@ -952,12 +952,15 @@ function speakIntroGreetingTts(theme) {
     } catch (_) {}
 
     const isLuna = theme === 'luna';
-    const u = new SpeechSynthesisUtterance(isLuna ? 'Hello Suri!' : 'Hello Boey!');
-    const chosen = pickIntroVoice(theme);
+    const isDefault = theme === 'default';
+    const greetingText = isLuna ? 'Hello Suri!' : (isDefault ? 'Hello Rio!' : 'Hello Boey!');
+    const u = new SpeechSynthesisUtterance(greetingText);
+    const chosen = pickIntroVoice(isDefault ? 'bibi' : theme);
     u.lang = (chosen && chosen.lang) ? chosen.lang : 'en-US';
     if (chosen) u.voice = chosen;
-    u.pitch = isLuna ? 1.85 : 1.75;
-    u.rate = isLuna ? 1.02 : 1.05;
+    // Ferb (Rio): youngest cute little boy voice — bright pitch (1.42) & lively rate (1.10)
+    u.pitch = isDefault ? 1.42 : (isLuna ? 1.85 : 1.75);
+    u.rate = isDefault ? 1.1 : (isLuna ? 1.02 : 1.05);
     u.volume = 1;
 
     activeSpeechUtterance = u;
@@ -975,13 +978,19 @@ function speakIntroGreetingTts(theme) {
 export function playIntroVoiceGreeting(theme = 'bibi', fromUserGesture = true) {
   try {
     if (!audioConfig.isSoundEnabled()) return;
-    const safeTheme = theme === 'luna' ? 'luna' : 'bibi';
-    const mp3Url = INTRO_MP3_URLS[safeTheme];
+    const safeTheme = theme === 'luna' ? 'luna' : (theme === 'default' ? 'default' : 'bibi');
 
     if (fromUserGesture) {
-      unlockAudio(introMp3State[safeTheme] === 'ok');
+      unlockAudio(safeTheme !== 'default' && introMp3State[safeTheme] === 'ok');
     }
 
+    // Ferb (Default / Rio) speaks directly with cute youngest-boy TTS ("Hello Rio!")
+    if (safeTheme === 'default') {
+      speakIntroGreetingTts('default');
+      return;
+    }
+
+    const mp3Url = INTRO_MP3_URLS[safeTheme];
     const reqId = ++ttsRequestSeq;
     const fallbackFn = () => speakIntroGreetingTts(safeTheme);
 

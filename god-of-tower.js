@@ -392,17 +392,17 @@ function renderBestAndHistoryUI(bestEl, listEl) {
 
   if (bestEl) {
     if (bestRecord && bestRecord.floors > 0) {
-      bestEl.innerHTML = `👑 Kỷ lục cao nhất: <strong>${bestRecord.floors} tầng</strong> — Đạt lúc ${bestRecord.achievedAt}`;
+      bestEl.innerHTML = `👑 Best Record: <strong>${bestRecord.floors} floors</strong> · ${bestRecord.achievedAt}<span class="bilingual-sub">Kỷ lục cao nhất</span>`;
     } else if (fallbackBest > 0) {
-      bestEl.innerHTML = `👑 Kỷ lục mục tiêu: <strong>${fallbackBest} tầng</strong> — Chơi ngay để ghi dấu thời gian!`;
+      bestEl.innerHTML = `👑 Target Record: <strong>${fallbackBest} floors</strong><span class="bilingual-sub">Kỷ lục mục tiêu · Chơi để ghi dấu thời gian!</span>`;
     } else {
-      bestEl.innerHTML = `👑 Chưa có kỷ lục — Hãy xây tầng đầu tiên nhé!`;
+      bestEl.innerHTML = `👑 No Best Record yet<span class="bilingual-sub">Hãy xây tầng đầu tiên nhé!</span>`;
     }
   }
 
   if (listEl) {
     if (!history.length) {
-      listEl.innerHTML = `<div class="got-history-item"><span class="got-history-meta">Chưa có lượt chơi nào được lưu.</span></div>`;
+      listEl.innerHTML = `<div class="got-history-item"><span class="got-history-meta">No plays saved yet · Chưa có lượt chơi nào.</span></div>`;
       return;
     }
     const maxFloors = Math.max(...history.map(h => h.floors));
@@ -411,7 +411,7 @@ function renderBestAndHistoryUI(bestEl, listEl) {
       return `
         <div class="got-history-item ${isCrown ? 'is-best' : ''}">
           <div>
-            <div>${isCrown ? '👑 ' : ''}${h.floors} tầng · ${h.score}đ · 👥 ${h.population || 0}</div>
+            <div>${isCrown ? '👑 ' : ''}${h.floors} floors · ${h.score} pts · 👥 ${h.population || 0}</div>
             <div class="got-history-meta">${h.playedAt}</div>
           </div>
           <div class="got-history-meta">✨ ${h.perfectCount || 0}</div>
@@ -534,9 +534,9 @@ function updateHud() {
   if (dom.comboBadge) {
     if (state.perfectCombo >= 2) {
       dom.comboBadge.classList.remove('hidden');
-      dom.comboBadge.textContent = state.perfectCombo >= 3
-        ? `🔥 x${state.perfectCombo} · CỨU LẮC!`
-        : `✨ PERFECT x${state.perfectCombo}`;
+      dom.comboBadge.innerHTML = state.perfectCombo >= 3
+        ? `🔥 Perfect! x${state.perfectCombo} <span class="bilingual-sub-inline">Chuẩn xác!</span>`
+        : `✨ Perfect! x${state.perfectCombo} <span class="bilingual-sub-inline">Chuẩn xác!</span>`;
       dom.comboBadge.classList.toggle('is-fire', state.perfectCombo >= 3);
     } else {
       dom.comboBadge.classList.add('hidden');
@@ -1042,16 +1042,18 @@ function endGame(reason = 'lives') {
 
   if (state.floor > 0) sfxComplete();
 
-  if (dom.goFloors) dom.goFloors.textContent = `${state.floor} tầng`;
+  if (dom.goFloors) dom.goFloors.textContent = `${state.floor}`;
   if (dom.goPop) dom.goPop.textContent = `${state.population}`;
   if (dom.goXp) dom.goXp.textContent = `+${state.xpEarned} XP`;
   if (dom.goNewRecord) {
     dom.goNewRecord.classList.toggle('hidden', !state.newRecordAchieved);
   }
   if (dom.goSubtitle) {
-    dom.goSubtitle.textContent = reason === 'collapse'
-      ? 'Tháp nghiêng quá rồi — canh Perfect để cứu lắc nhé!'
-      : (state.floor >= 10 ? 'Kỹ sư xây tháp siêu đỉnh!' : 'Hết lượt thả rồi — thử lại nào!');
+    dom.goSubtitle.innerHTML = reason === 'collapse'
+      ? 'Tower tilted too far!<span class="bilingual-sub">Tháp nghiêng quá rồi — canh Perfect để cứu lắc nhé!</span>'
+      : (state.floor >= 10
+        ? 'Awesome Tower Master!<span class="bilingual-sub">Kỹ sư xây tháp siêu đỉnh!</span>'
+        : 'Out of drops — try again!<span class="bilingual-sub">Hết lượt thả rồi — thử lại nào!</span>');
   }
 
   renderBestAndHistoryUI(dom.goBestBanner, dom.goHistoryList);

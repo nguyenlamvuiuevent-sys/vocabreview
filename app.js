@@ -77,6 +77,7 @@ import {
   configureMascot,
   isLateNightHour,
   pickMascotLine,
+  formatBilingualLineHtml,
   getRestMascotState,
   renderFrogMascot,
   clearMascotLipSyncTimers,
@@ -615,12 +616,12 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
     const bubbleTag = document.getElementById('splash-bubble-tag');
     if (bubbleTag) {
-      bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : 'LVUP! GO!';
+      bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : 'HI RIO!';
     }
 
     frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');
     if (bubbleTxt) {
-      bubbleTxt.textContent = welcomeLine;
+      bubbleTxt.innerHTML = formatBilingualLineHtml(welcomeLine);
     }
 
     // Capture-phase keydown intercepts Space/Enter/Escape so quiz shortcuts underneath NEVER fire
@@ -960,7 +961,7 @@ function getDisplayStudentName() {
   const theme = rewards?.selectedTheme || 'bibi';
   if (theme === 'bibi') return 'Bối';
   if (theme === 'luna') return 'Suri';
-  return (profile.name || 'Lâm Vũ').trim() || 'Lâm Vũ';
+  return 'Rio';
 }
 
 function renderProfile() {
@@ -1121,19 +1122,19 @@ function renderHomeHubUI() {
   const lvEl = document.getElementById('hub-level-pill');
   if (lvEl) lvEl.textContent = `LV.${String(lv).padStart(2, '0')}`;
   const wordsEl = document.getElementById('hub-words-stat');
-  if (wordsEl) wordsEl.textContent = `${learnedCount} / ${totalCount} từ`;
+  if (wordsEl) wordsEl.textContent = `${learnedCount} / ${totalCount} words`;
   const quoteEl = document.getElementById('hub-mascot-quote');
-  if (quoteEl) quoteEl.textContent = pickMascotLine('ready', { blendLateNight: false });
+  if (quoteEl) quoteEl.innerHTML = formatBilingualLineHtml(pickMascotLine('ready', { blendLateNight: false }));
 
   const streakEl = document.getElementById('hub-streak-count');
-  if (streakEl) streakEl.textContent = `${streak} ngày`;
+  if (streakEl) streakEl.textContent = `${streak}d Streak`;
 
   const goalTxt = document.getElementById('hub-daily-goal-txt');
-  if (goalTxt) goalTxt.textContent = `${dailyDone} / ${goalTarget} câu hôm nay`;
+  if (goalTxt) goalTxt.textContent = `${dailyDone} / ${goalTarget} today`;
   const goalFill = document.getElementById('hub-daily-goal-fill');
   if (goalFill) goalFill.style.transform = `scaleX(${dailyPct / 100})`;
   const dueHint = document.getElementById('hub-due-hint');
-  if (dueHint) dueHint.textContent = `${dueCount} từ cần ôn hôm nay`;
+  if (dueHint) dueHint.textContent = `${dueCount} due today · ${dueCount} từ đến hạn`;
   const xpHint = document.getElementById('hub-xp-hint');
   if (xpHint) xpHint.textContent = `${totalPoints} XP`;
   const weakCount = getWeakWords(vocab, 'ALL', 'ALL', 'ALL').length;
@@ -1148,17 +1149,17 @@ function renderHomeHubUI() {
     const recKey = theme === 'bibi' ? 'bibi' : (theme === 'luna' ? 'luna' : 'rio');
     const best = recs?.[recKey]?.floors ?? 0;
     hubGotSub.textContent = totalCount === 0
-      ? 'Nạp từ vựng để mở khóa game xây tháp'
-      : `Xây tháp vật lý · Kỷ lục: ${best} tầng`;
+      ? 'Add words to play · Nạp từ để chơi'
+      : `Xây tháp · Best Record: ${best} floors`;
   }
 
   const startLbl = document.getElementById('hub-start-label');
   const startSub = document.getElementById('hub-start-sub');
-  if (startLbl) startLbl.textContent = totalCount === 0 ? 'Nạp từ mới để học' : 'Bắt đầu học';
+  if (startLbl) startLbl.textContent = totalCount === 0 ? 'Add Words' : 'Start Learning';
   if (startSub) {
     startSub.textContent = totalCount === 0
-      ? 'Kho từ đang trống — chạm để thêm từ'
-      : (dueCount > 0 ? `${dueCount} từ cần ôn hôm nay · 9 dạng bài` : `${learnedCount}/${totalCount} từ đã nhớ · Ôn luyện ngay`);
+      ? 'Nạp từ mới để bắt đầu học'
+      : (dueCount > 0 ? `Bắt đầu học · ${dueCount} từ đến hạn` : `Bắt đầu học · ${learnedCount}/${totalCount} từ đã nhớ`);
   }
 
   // Per-Theme Subtle Postcard Corner Doodles
@@ -1312,8 +1313,8 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
 
   const isLuna = safeTheme === 'luna';
   const isDefault = safeTheme === 'default';
-  const appName = isLuna ? 'Kitty Luna' : (isDefault ? 'LVUP!' : 'Teacher BiBi');
-  const splashSub = isLuna ? 'Kitty Luna' : (isDefault ? "Lam Vu's English Lab" : 'Teacher BiBi');
+  const appName = isLuna ? 'Kitty Luna' : (isDefault ? 'Ferb' : 'Teacher BiBi');
+  const splashSub = isLuna ? 'Kitty Luna · Suri' : (isDefault ? 'Ferb · Rio' : 'Teacher BiBi · Bối');
   const themeColor = isLuna ? '#F6C1C9' : (isDefault ? '#7AB556' : '#7BB6F4');
   document.title = isDefault ? "LVUP! — Lam Vu's English Lab" : `${appName} — LVUP! English Review`;
   document.getElementById('meta-theme-color')?.setAttribute('content', themeColor);
@@ -4346,7 +4347,7 @@ function bindStaticAndDelegatedEvents() {
       }
       sfxRibbit();
       const qEl = document.getElementById('hub-mascot-quote');
-      if (qEl) qEl.textContent = pickMascotLine('combo');
+      if (qEl) qEl.innerHTML = formatBilingualLineHtml(pickMascotLine('combo'));
     }
     else if (action === 'start-session') startSession();
     else if (action === 'skip-q') skipQ();
