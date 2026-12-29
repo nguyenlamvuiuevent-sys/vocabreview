@@ -1209,41 +1209,45 @@
   <section id="god-of-tower-view" class="no-print got-overlay hidden" role="dialog" aria-modal="true" aria-label="Mini-game God of Tower">
     <canvas id="got-canvas" class="got-canvas"></canvas>
 
-    <!-- Top HUD Bar -->
+    <!-- Minimalist Top HUD (Left: Close + Floors + 3 Lives | Right: Score/Pop) -->
     <div class="got-hud-top">
-      <button id="got-btn-close" type="button" aria-label="Về trang chủ" title="Về trang chủ"
-        class="got-hud-pill got-close-btn cursor-pointer">
-        ✕
-      </button>
-      <div class="got-hud-center">
-        <div class="got-hud-pill got-stat-pill">
-          <span class="got-stat-lbl">TẦNG</span>
-          <span id="got-floor-val" class="got-stat-num tabular-nums">0</span>
+      <div class="got-hud-left">
+        <div class="got-hud-row">
+          <button id="got-btn-close" type="button" aria-label="Về trang chủ" title="Về trang chủ"
+            class="got-hud-pill got-close-btn cursor-pointer">
+            ✕
+          </button>
+          <div class="got-hud-pill got-stat-pill" aria-label="Số tầng">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>
+            <span id="got-floor-val" class="got-stat-num tabular-nums">0</span>
+          </div>
         </div>
-        <div class="got-hud-pill got-stat-pill">
-          <span class="got-stat-lbl">ĐIỂM</span>
+        <div id="got-lives-bar" class="got-lives-inline" aria-label="Số mạng còn lại">
+          <span class="got-life-pip" aria-hidden="true">❤️</span>
+          <span class="got-life-pip" aria-hidden="true">❤️</span>
+          <span class="got-life-pip" aria-hidden="true">❤️</span>
+        </div>
+      </div>
+
+      <div class="got-hud-right">
+        <div class="got-hud-pill got-stat-pill got-score-pill" aria-label="Điểm dân số">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.87 0-7 2-7 4.5V20h14v-1.5c0-2.5-3.13-4.5-7-4.5Z"/></svg>
           <span id="got-score-val" class="got-stat-num tabular-nums">0</span>
         </div>
       </div>
-      <div id="got-combo-badge" class="got-combo-badge hidden">✨ PERFECT x2</div>
-    </div>
 
-    <!-- Left Vertical 3-Life Bar -->
-    <div id="got-lives-bar" class="got-lives-bar" aria-label="Số mạng còn lại">
-      <span class="got-life-pip" aria-hidden="true">❤️</span>
-      <span class="got-life-pip" aria-hidden="true">❤️</span>
-      <span class="got-life-pip" aria-hidden="true">❤️</span>
+      <div id="got-combo-badge" class="got-combo-badge hidden">✨ PERFECT x2</div>
     </div>
 
     <!-- Phase B: Drop Block Tap Hint -->
     <div id="got-drop-hint" class="got-drop-hint hidden" aria-live="polite">
-      Chạm màn hình (hoặc phím Space) để thả tầng!
+      Chạm bất kỳ đâu (hoặc Space) để thả tầng!
     </div>
 
-    <!-- Phase A: Quick Quiz Card (Load Block) -->
+    <!-- Phase A: Quick Quiz Card (Positioned Higher in Center-Upper Zone) -->
     <div id="got-quiz-wrap" class="got-quiz-wrap hidden">
       <div id="got-quiz-card" class="got-quiz-card">
-        <div class="got-quiz-tag">NẠP GẠCH · NGHĨA NÀY ĐÚNG HAY SAI?</div>
+        <div class="got-quiz-tag">NẠP GẠCH · TRUE OR FALSE?</div>
         <div class="got-quiz-word-row">
           <span id="got-quiz-word" class="got-quiz-word">Apple</span>
           <button id="got-quiz-speak" type="button" aria-label="Nghe phát âm" title="Nghe phát âm"
@@ -1255,10 +1259,10 @@
         <div id="got-quiz-meaning" class="got-quiz-meaning">quả táo</div>
         <div class="got-quiz-actions">
           <button id="got-btn-true" type="button" class="got-ans-btn got-ans-true cursor-pointer">
-            ✓ Đúng
+            ✓ True
           </button>
           <button id="got-btn-false" type="button" class="got-ans-btn got-ans-false cursor-pointer">
-            ✕ Sai
+            ✕ False
           </button>
         </div>
       </div>

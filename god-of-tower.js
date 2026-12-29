@@ -1,4 +1,4 @@
-// ---- God of Tower Mini-Game (Tower Bloxx Physics + Vocab Quick Quiz) ----
+// ---- God of Tower Mini-Game (Tower Bloxx Physics + Vibrant Living Canvas + Vocab Quiz) ----
 // Pure HTML5 <canvas> + vanilla JS 60fps physics, zero external libraries.
 import { speak, sfxOk, sfxErr, sfxPop, sfxComplete, ensureAudioCtx, unlockAudio } from './audio.js';
 
@@ -9,67 +9,52 @@ const DEFAULT_RECORDS = {
   luna: { name: 'Suri', floors: 15 }
 };
 
-// Theme palettes matching Default (LVUP Frog), Teacher BiBi (Yellow + Sky), Kitty Luna (Pastel Pink + Mint)
+// Theme accents blended with vibrant high-contrast Tower Bloxx blocks
 const THEME_PALETTES = {
   default: {
-    skyTop: '#A8D87B',
-    skyMid: '#C9E9A2',
-    skyBot: '#EEF8DE',
-    cloud: 'rgba(255, 255, 255, 0.78)',
-    groundTop: '#6CA649',
-    groundBot: '#508434',
-    crane: '#3B5C28',
-    rope: '#2E4720',
-    blockPalette: [
-      { body: '#FFF9DB', roof: '#7AB556', window: '#A6D8FF', trim: '#5E963D' },
-      { body: '#E8F7E2', roof: '#5B9A42', window: '#FFF1A6', trim: '#447A30' },
-      { body: '#F4FBE9', roof: '#8CC665', window: '#BCE3FF', trim: '#6AA147' }
-    ],
-    flagBg: '#3D6129',
-    flagText: '#FFFDF0',
-    flagLine: 'rgba(61, 97, 41, 0.42)',
-    ink: '#24351B',
-    mascotType: 'frog'
+    citySky: ['#7EC850', '#B6E589', '#E9F8D4'],
+    cloudSky: ['#4DA3E8', '#89C8F5', '#D6EEFF'],
+    spaceSky: ['#0D1633', '#1D2F5E', '#3A4F8A'],
+    groundTop: '#64A142',
+    groundBot: '#46762C',
+    citySilhouette: 'rgba(56, 94, 38, 0.22)',
+    flagLine: 'rgba(255, 255, 255, 0.5)',
+    mascotType: 'frog',
+    blocks: [
+      { body: '#2F95F5', shade: '#1E74CA', topLip: '#FFF9D6', bottomEdge: '#153A66', frame: '#C98A3A', glass: '#9CE0FF', glassSheen: '#E3F7FF' },
+      { body: '#3BA9F8', shade: '#2482CF', topLip: '#FFFDF0', bottomEdge: '#173E6B', frame: '#D99B43', glass: '#AEE8FF', glassSheen: '#ECFAFF' },
+      { body: '#49B66B', shade: '#31904F', topLip: '#FFFBE0', bottomEdge: '#1B4B2A', frame: '#C98A3A', glass: '#A8E6FF', glassSheen: '#E6F9FF' }
+    ]
   },
   bibi: {
-    skyTop: '#7BB6F4',
-    skyMid: '#B5D9FA',
-    skyBot: '#EAF5FF',
-    cloud: 'rgba(255, 255, 255, 0.88)',
-    groundTop: '#FFE77A',
-    groundBot: '#F2C94C',
-    crane: '#3B6CB7',
-    rope: '#2C4E86',
-    blockPalette: [
-      { body: '#FFFDF0', roof: '#5FA2F2', window: '#FFE87C', trim: '#3B7DD8' },
-      { body: '#FFF6C8', roof: '#4D90E8', window: '#D8EEFF', trim: '#2F6EC4' },
-      { body: '#EDF6FF', roof: '#F5C443', window: '#7BB6F4', trim: '#D6A126' }
-    ],
-    flagBg: '#2C5AA0',
-    flagText: '#FFFDF0',
-    flagLine: 'rgba(44, 90, 160, 0.38)',
-    ink: '#352A18',
-    mascotType: 'chick'
+    citySky: ['#5AA5F5', '#9BCEFA', '#E5F3FF'],
+    cloudSky: ['#347CE0', '#7AB4F6', '#D4EBFF'],
+    spaceSky: ['#0E1838', '#1F3466', '#405B9B'],
+    groundTop: '#FFE36E',
+    groundBot: '#EAB938',
+    citySilhouette: 'rgba(42, 86, 152, 0.18)',
+    flagLine: 'rgba(255, 255, 255, 0.52)',
+    mascotType: 'chick',
+    blocks: [
+      { body: '#2B93F6', shade: '#1A71C8', topLip: '#FFF9CC', bottomEdge: '#13355E', frame: '#D99A3B', glass: '#9EE2FF', glassSheen: '#E4F8FF' },
+      { body: '#3EA4FA', shade: '#237FD0', topLip: '#FFFDF0', bottomEdge: '#163D6B', frame: '#E5AA46', glass: '#B0E9FF', glassSheen: '#EDFAFF' },
+      { body: '#2A84E8', shade: '#1964BD', topLip: '#FFEFA8', bottomEdge: '#112E54', frame: '#CC8D34', glass: '#96DDFF', glassSheen: '#DFF6FF' }
+    ]
   },
   luna: {
-    skyTop: '#F8C5CC',
-    skyMid: '#FCE0E6',
-    skyBot: '#ECFDF5',
-    cloud: 'rgba(255, 255, 255, 0.88)',
-    groundTop: '#8BE2C4',
-    groundBot: '#5CCBA5',
-    crane: '#D96B98',
-    rope: '#9C4268',
-    blockPalette: [
-      { body: '#FFF8FB', roof: '#FF9EC7', window: '#CCFBF1', trim: '#E574A4' },
-      { body: '#ECFDF5', roof: '#F48FB1', window: '#FFEAF4', trim: '#D86A92' },
-      { body: '#FFF0F6', roof: '#6EE7B7', window: '#FFFFFF', trim: '#34B88A' }
-    ],
-    flagBg: '#B84B78',
-    flagText: '#FFF8FB',
-    flagLine: 'rgba(184, 75, 120, 0.36)',
-    ink: '#4C2E40',
-    mascotType: 'kitty'
+    citySky: ['#F4AEBC', '#FAD3DC', '#E8FBF3'],
+    cloudSky: ['#C48AE0', '#E5B2EC', '#FCE4F0'],
+    spaceSky: ['#161333', '#2E235C', '#5C3B7E'],
+    groundTop: '#7EDEC0',
+    groundBot: '#4FC09C',
+    citySilhouette: 'rgba(130, 64, 96, 0.18)',
+    flagLine: 'rgba(255, 255, 255, 0.54)',
+    mascotType: 'kitty',
+    blocks: [
+      { body: '#3699F6', shade: '#2176CC', topLip: '#FFF6FB', bottomEdge: '#18375E', frame: '#D99B43', glass: '#A4E4FF', glassSheen: '#E6F9FF' },
+      { body: '#F071A8', shade: '#CC4E86', topLip: '#FFF8FC', bottomEdge: '#661F40', frame: '#E8B04B', glass: '#B4ECFF', glassSheen: '#EEF9FF' },
+      { body: '#4AA8F7', shade: '#2983D4', topLip: '#FFFDF4', bottomEdge: '#193C66', frame: '#D9963D', glass: '#AEE8FF', glassSheen: '#EBF9FF' }
+    ]
   }
 };
 
@@ -79,6 +64,21 @@ function clamp(v, min, max) {
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
+}
+
+function hexToRgb(hex) {
+  const clean = hex.replace('#', '');
+  const n = parseInt(clean, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function lerpColor(hexA, hexB, t) {
+  const a = hexToRgb(hexA);
+  const b = hexToRgb(hexB);
+  const r = Math.round(lerp(a[0], b[0], t));
+  const g = Math.round(lerp(a[1], b[1], t));
+  const bl = Math.round(lerp(a[2], b[2], t));
+  return `rgb(${r}, ${g}, ${bl})`;
 }
 
 function getActiveTheme() {
@@ -120,7 +120,7 @@ function saveTowerRecords(records) {
   } catch (_) {}
 }
 
-// Custom WebAudio chimes for tower physics (ascending perfect ting, soft thud, slip whoosh, collapse)
+// Custom WebAudio chimes for tower physics
 function playTowerTone({ freq = 520, endFreq = null, dur = 0.14, peak = 0.16, type = 'sine', offset = 0 }) {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
@@ -176,14 +176,14 @@ let hooks = {
   showToast: () => {}
 };
 
-const BLOCK_W = 104;
-const BLOCK_H = 56;
-const GRAVITY = 1580; // px/s^2
-const ROPE_LEN = 98;
+const BLOCK_W = 108;
+const BLOCK_H = 58;
+const GRAVITY = 1620; // px/s^2
+const ROPE_LEN = 96;
 const PERFECT_TOLERANCE = 10; // px
 const MAX_LAND_DIFF = 45; // px
 const MAX_LIVES = 3;
-const COLLAPSE_ANGLE_RAD = 0.26; // ~15 degrees
+const COLLAPSE_ANGLE_RAD = 0.26;
 
 let isOpen = false;
 let rafId = null;
@@ -194,6 +194,11 @@ let ctx = null;
 let viewW = 390;
 let viewH = 720;
 let dpr = 1;
+
+// Ambient weather & sky stars
+let rainDrops = [];
+let bgStars = [];
+let cityBuildings = [];
 
 // Game state
 let state = {
@@ -217,10 +222,10 @@ let state = {
   // Tower
   baseX: 195,
   groundY: 600,
-  blocks: [], // { relX, yIndex, colorIdx, squash, squashVel, glow, perfect, falling?, x, y, vx, vy, angle, vAngle }
+  blocks: [], // { relX, yIndex, colorIdx, squash, squashVel, glow, perfect, fireBorder, resident?, falling?, x, y, vx, vy, angle, vAngle }
   cumulativeOffset: 0,
   swayPhase: 0,
-  swayAmp: 0.008, // radians
+  swayAmp: 0.008,
   swayAngle: 0,
   collapseDir: 1,
   collapseTimer: 0,
@@ -231,22 +236,22 @@ let state = {
   pendulumAngVel: 0,
   pendulumSpeed: 2.05,
   pendulumMaxAngle: 0.46,
-  cranePivotY: 0,
   nextColorIdx: 0,
 
-  // Active falling/slipping blocks
-  droppingBlock: null, // { x, y, vx, vy, angle, vAngle, colorIdx, slipping }
-  debris: [], // shattered pieces or slipped blocks
-  particles: [], // sparks, stars, dust
-  floatTexts: [], // { text, x, y, vy, life, maxLife, color, scale }
-  parachuteMascot: null, // { x, y, vx, vy, phase, active }
+  // Active falling/slipping blocks & FX
+  droppingBlock: null,
+  debris: [],
+  particles: [],
+  seamFlashes: [], // { x, y, life, maxLife, width }
+  floatTexts: [],
+  parachuteMascot: null, // red parachute mascot on miss
+  gliders: [], // living mini-residents gliding in with red/green shirt or dark-blue umbrella
 
   // Current Quiz
-  quiz: null, // { wordObj, shownMeaning, isTrue }
+  quiz: null,
   quizLocked: false
 };
 
-// Cached DOM elements
 let dom = {};
 
 function cacheDom() {
@@ -279,6 +284,41 @@ function cacheDom() {
   ctx = canvas ? canvas.getContext('2d') : null;
 }
 
+function initAmbientEnvironment() {
+  // Diagonal white rain streaks
+  rainDrops = [];
+  for (let i = 0; i < 34; i++) {
+    rainDrops.push({
+      x: Math.random() * viewW,
+      y: Math.random() * viewH,
+      len: 14 + Math.random() * 18,
+      speed: 340 + Math.random() * 210,
+      alpha: 0.18 + Math.random() * 0.28
+    });
+  }
+
+  // Stars for high altitude (night / space sky)
+  bgStars = [];
+  for (let i = 0; i < 42; i++) {
+    bgStars.push({
+      x: Math.random() * viewW,
+      y: Math.random() * viewH * 0.85,
+      r: 0.9 + Math.random() * 1.9,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  // Soft city skyline silhouettes at ground level
+  cityBuildings = [];
+  let cx = -10;
+  while (cx < viewW + 40) {
+    const bw = 28 + Math.random() * 34;
+    const bh = 42 + Math.random() * 88;
+    cityBuildings.push({ x: cx, w: bw, h: bh });
+    cx += bw + 4 + Math.random() * 10;
+  }
+}
+
 function resizeCanvas() {
   if (!canvas || !dom.overlay) return;
   const rect = canvas.getBoundingClientRect();
@@ -288,15 +328,23 @@ function resizeCanvas() {
   canvas.width = Math.round(viewW * dpr);
   canvas.height = Math.round(viewH * dpr);
   state.baseX = viewW * 0.5;
-  state.groundY = viewH - Math.max(82, viewH * 0.13);
+  // Ground sits ~14% from bottom so floors 1-2 start naturally in the bottom zone
+  state.groundY = viewH - Math.max(88, viewH * 0.14);
+  initAmbientEnvironment();
+  updateTargetCameraY();
 }
 
-// Convert tower block index to world Y (groundY is bottom of block 0)
-function blockTopY(yIndex) {
-  return state.groundY - (yIndex + 1) * BLOCK_H;
+// Keep top surface of tower pinned at ~1/4 - 1/3 from bottom of screen (viewH * 0.72) once 2+ blocks are stacked
+function updateTargetCameraY() {
+  if (state.blocks.length <= 2) {
+    state.targetCameraY = 0;
+    return;
+  }
+  const desiredTopScreenY = viewH * 0.72; // 28% from bottom — always shows top 2-3 floors clearly
+  const topWorldY = state.groundY - state.blocks.length * BLOCK_H;
+  state.targetCameraY = Math.min(0, topWorldY - desiredTopScreenY);
 }
 
-// Compute world (x, y) of a block on the swaying tower
 function getTowerBlockWorldPos(relX, yIndex) {
   const pivotX = state.baseX;
   const pivotY = state.groundY;
@@ -328,17 +376,18 @@ function getTopOfTowerWorld() {
   };
 }
 
+// Twin cables anchor right at the very top edge of the screen
 function getCranePivotWorldY() {
-  // Always stays near top of screen in world space
-  return state.cameraY + Math.max(58, viewH * 0.085);
+  return state.cameraY - 4;
 }
 
 function getHangingBlockPos() {
   const pivotX = state.baseX;
   const pivotY = getCranePivotWorldY();
-  const bx = pivotX + Math.sin(state.pendulumAngle) * ROPE_LEN;
-  const by = pivotY + Math.cos(state.pendulumAngle) * ROPE_LEN + BLOCK_H * 0.5;
-  return { pivotX, pivotY, bx, by };
+  const cableLen = ROPE_LEN + Math.max(24, viewH * 0.04);
+  const bx = pivotX + Math.sin(state.pendulumAngle) * cableLen;
+  const by = pivotY + Math.cos(state.pendulumAngle) * cableLen + BLOCK_H * 0.5;
+  return { pivotX, pivotY, bx, by, cableLen };
 }
 
 function updateHud() {
@@ -349,7 +398,7 @@ function updateHud() {
     if (state.perfectCombo >= 2) {
       dom.comboBadge.classList.remove('hidden');
       dom.comboBadge.textContent = state.perfectCombo >= 3
-        ? `🔥 x${state.perfectCombo} · 2X ĐIỂM`
+        ? `🔥 x${state.perfectCombo} · 2X`
         : `✨ PERFECT x${state.perfectCombo}`;
       dom.comboBadge.classList.toggle('is-fire', state.perfectCombo >= 3);
     } else {
@@ -367,7 +416,7 @@ function updateHud() {
   }
 }
 
-function spawnParticles(x, y, color, count = 12, speed = 150) {
+function spawnParticles(x, y, color, count = 14, speed = 165) {
   for (let i = 0; i < count; i++) {
     const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
     const spd = speed * (0.45 + Math.random() * 0.75);
@@ -376,22 +425,32 @@ function spawnParticles(x, y, color, count = 12, speed = 150) {
       y,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd - 45,
-      size: 3.5 + Math.random() * 4,
+      size: 3 + Math.random() * 3.8,
       color,
-      life: 0.45 + Math.random() * 0.3,
-      maxLife: 0.75
+      life: 0.42 + Math.random() * 0.28,
+      maxLife: 0.7
     });
   }
 }
 
-function spawnFloatText(text, x, y, color = '#FFD43B', scale = 1) {
+function spawnSeamFlash(x, y, width = BLOCK_W) {
+  state.seamFlashes.push({
+    x,
+    y,
+    width,
+    life: 0.36,
+    maxLife: 0.36
+  });
+}
+
+function spawnFloatText(text, x, y, color = '#FFF3B0', scale = 1) {
   state.floatTexts.push({
     text,
     x,
     y,
-    vy: -62,
-    life: 0.95,
-    maxLife: 0.95,
+    vy: -105, // fast upward pop & fade
+    life: 0.78,
+    maxLife: 0.78,
     color,
     scale
   });
@@ -407,12 +466,33 @@ function spawnParachuteMascot() {
   const fromLeft = Math.random() < 0.5;
   state.parachuteMascot = {
     x: fromLeft ? -36 : viewW + 36,
-    y: state.cameraY + viewH * 0.24,
-    vx: fromLeft ? 105 : -105,
-    vy: 38,
+    y: state.cameraY + viewH * 0.28,
+    vx: fromLeft ? 110 : -110,
+    vy: 36,
     phase: 0,
     active: true
   };
+}
+
+// Spawn a lively mini-resident gliding into the new floor (red/green shirt or dark-blue umbrella)
+function spawnLivingResidentGlider(targetX, targetY) {
+  const fromLeft = Math.random() < 0.5;
+  const startX = fromLeft ? -22 : viewW + 22;
+  const startY = targetY - 120 - Math.random() * 55;
+  const hasUmbrella = Math.random() < 0.55;
+  const shirtColors = ['#E5484D', '#2F9E44', '#F59F00'];
+  state.gliders.push({
+    x: startX,
+    y: startY,
+    targetX,
+    targetY,
+    vx: (fromLeft ? 1 : -1) * (82 + Math.random() * 44),
+    vy: 52 + Math.random() * 24,
+    phase: Math.random() * Math.PI * 2,
+    shirt: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+    hasUmbrella,
+    life: 3.4
+  });
 }
 
 // ---- Phase A: Quick Quiz (Load Block) ----
@@ -426,7 +506,6 @@ function generateQuizQuestion() {
   let isTrue = Math.random() < 0.5;
   let shownMeaning = trueMeaning;
 
-  // Build candidate wrong meanings from other words in mochinook_vocab_v2
   const otherMeanings = list
     .filter(v => v !== picked && String(v.meaning || '').trim() && String(v.meaning || '').trim().toLowerCase() !== trueMeaning.toLowerCase())
     .map(v => String(v.meaning).trim());
@@ -434,7 +513,6 @@ function generateQuizQuestion() {
   if (!isTrue && otherMeanings.length > 0) {
     shownMeaning = otherMeanings[Math.floor(Math.random() * otherMeanings.length)];
   } else if (!isTrue && otherMeanings.length === 0) {
-    // Only 1 word in vocab: create a clearly distinct fallback decoy meaning
     const fallbacks = ['quả táo đỏ', 'ngôi nhà nhỏ', 'bầu trời xanh', 'quyển sách mới'];
     const decoy = fallbacks.find(f => f.toLowerCase() !== trueMeaning.toLowerCase()) || 'một đồ vật khác';
     shownMeaning = decoy;
@@ -468,7 +546,6 @@ function enterQuizPhase() {
   if (dom.dropHint) dom.dropHint.classList.add('hidden');
   if (dom.gameoverWrap) dom.gameoverWrap.classList.add('hidden');
 
-  // Auto-speak gently if audio enabled
   try {
     speak(q.wordObj.word, 1, q.wordObj.lang || 'en', true);
   } catch (_) {}
@@ -486,7 +563,6 @@ function handleQuizAnswer(userSaysTrue) {
     if (dom.quizWrap) dom.quizWrap.classList.add('hidden');
     enterSwingPhase();
   } else {
-    // Wrong answer: shake card, crane block drops away, reset combo, -1 life
     if (dom.quizCard) {
       dom.quizCard.classList.remove('is-shake');
       void dom.quizCard.offsetWidth;
@@ -496,12 +572,11 @@ function handleQuizAnswer(userSaysTrue) {
     state.perfectCombo = 0;
     state.lives = Math.max(0, state.lives - 1);
 
-    // Visual block slips off crane
     const { bx, by } = getHangingBlockPos();
     state.debris.push({
       x: bx,
       y: by,
-      vx: (Math.random() < 0.5 ? -1 : 1) * 110,
+      vx: (Math.random() < 0.5 ? -1 : 1) * 115,
       vy: 40,
       angle: state.pendulumAngle,
       vAngle: (Math.random() < 0.5 ? -1 : 1) * 4.5,
@@ -521,16 +596,15 @@ function handleQuizAnswer(userSaysTrue) {
         state.nextColorIdx = (state.nextColorIdx + 1) % 3;
         enterQuizPhase();
       }
-    }, 520);
+    }, 500);
   }
 }
 
 // ---- Phase B: Swing & Drop ----
 function enterSwingPhase() {
   state.phase = 'SWING';
-  // Gently ramp pendulum speed & amplitude with floor
   state.pendulumSpeed = clamp(2.05 + state.floor * 0.085, 2.05, 4.35);
-  state.pendulumMaxAngle = clamp(0.45 + state.floor * 0.015, 0.45, 0.72);
+  state.pendulumMaxAngle = clamp(0.44 + state.floor * 0.015, 0.44, 0.7);
   if (dom.dropHint) dom.dropHint.classList.remove('hidden');
 }
 
@@ -539,17 +613,16 @@ function releaseHangingBlock() {
   unlockAudio();
   sfxDropCut();
 
-  const { bx, by } = getHangingBlockPos();
-  // Retain horizontal momentum from pendulum angular velocity
+  const { bx, by, cableLen } = getHangingBlockPos();
   const damping = 0.42;
-  const vx = state.pendulumAngVel * ROPE_LEN * Math.cos(state.pendulumAngle) * damping;
+  const vx = state.pendulumAngVel * cableLen * Math.cos(state.pendulumAngle) * damping;
 
   state.droppingBlock = {
     x: bx,
     y: by,
     vx,
-    vy: 60,
-    angle: state.pendulumAngle * 0.6,
+    vy: 65,
+    angle: state.pendulumAngle * 0.55,
     vAngle: 0,
     colorIdx: state.nextColorIdx,
     slipping: false
@@ -564,25 +637,21 @@ function updateTowerSwayParams() {
     state.swayAmp = 0.004;
     return;
   }
-  // Compute center-of-mass horizontal offset
   let sumX = 0;
   for (const b of state.blocks) sumX += b.relX;
   const comOffset = sumX / n;
   state.cumulativeOffset = comOffset;
 
-  // Higher floor + larger CoM offset = stronger sway
   const heightFactor = Math.max(0, n - 1) * 0.0055;
   const offsetFactor = Math.abs(comOffset) * 0.0022;
   let targetAmp = heightFactor + offsetFactor;
 
-  // Perfect x3+ combo temporarily stabilizes tower
   if (state.stabilizeTimer > 0) {
     targetAmp *= 0.32;
   }
 
   state.swayAmp = clamp(targetAmp, 0.005, 0.34);
 
-  // Check collapse threshold
   if (n >= 3 && (Math.abs(comOffset) > 48 || state.swayAmp >= COLLAPSE_ANGLE_RAD)) {
     triggerTowerCollapse(comOffset >= 0 ? 1 : -1);
   }
@@ -600,7 +669,6 @@ function triggerTowerCollapse(dir = 1) {
   triggerShake(9, 0.28);
   spawnParachuteMascot();
 
-  // Convert blocks into tumbling physics objects from top to bottom
   state.blocks.forEach((b, idx) => {
     const pos = getTowerBlockWorldPos(b.relX, b.yIndex);
     b.falling = true;
@@ -620,7 +688,6 @@ function handleBlockLanding(drop) {
   const diff = Math.abs(drop.x - prevX);
 
   if (diff > MAX_LAND_DIFF && state.blocks.length > 0) {
-    // Miss / slip off tower
     drop.slipping = true;
     const side = drop.x >= prevX ? 1 : -1;
     drop.vx = side * 145;
@@ -641,8 +708,8 @@ function handleBlockLanding(drop) {
 
     sfxSlipFall();
     triggerShake(7, 0.12);
-    spawnParticles(drop.x, drop.y + BLOCK_H * 0.4, '#FF6B6B', 14, 170);
-    spawnFloatText('TRƯỢT RỒI!', drop.x, drop.y - 20, '#FF6B6B', 1.05);
+    spawnParticles(drop.x, drop.y + BLOCK_H * 0.4, '#FF6B6B', 14, 175);
+    spawnFloatText('MISS!', drop.x, drop.y - 18, '#FF6B6B', 1.05);
     spawnParachuteMascot();
 
     state.perfectCombo = 0;
@@ -659,7 +726,7 @@ function handleBlockLanding(drop) {
         if (isOpen && state.phase !== 'GAMEOVER' && state.phase !== 'COLLAPSING') {
           enterQuizPhase();
         }
-      }, 580);
+      }, 560);
     }
     return;
   }
@@ -673,7 +740,6 @@ function handleBlockLanding(drop) {
   if (isFirstBlock) {
     placedRelX = isPerfect ? 0 : clamp(drop.x - state.baseX, -35, 35);
   } else if (isPerfect) {
-    // Auto-snap cleanly to center
     placedRelX = prevRelX;
   } else {
     placedRelX = prevRelX + (drop.x - prevX);
@@ -683,23 +749,31 @@ function handleBlockLanding(drop) {
   if (isPerfect) {
     state.perfectCombo += 1;
     if (state.perfectCombo >= 3) {
-      // Stabilize tower sway temporarily
       state.stabilizeTimer = 6.5;
     }
   } else {
     state.perfectCombo = 0;
   }
 
+  // Give landed floors occasional living mini-resident peeking at a window
+  const hasWindowResident = Math.random() < 0.65;
+  const resident = hasWindowResident ? {
+    windowIdx: Math.floor(Math.random() * 3),
+    shirt: Math.random() < 0.5 ? '#E5484D' : '#2F9E44',
+    phase: Math.random() * Math.PI * 2
+  } : null;
+
   const yIndex = state.blocks.length;
   state.blocks.push({
     relX: placedRelX,
     yIndex,
     colorIdx: drop.colorIdx,
-    squash: 0.22, // squash & stretch spring impulse
+    squash: 0.22,
     squashVel: 0,
     glow: isPerfect ? 1.0 : 0,
     perfect: isPerfect,
     fireBorder: isPerfect && state.perfectCombo >= 3,
+    resident,
     falling: false
   });
   state.droppingBlock = null;
@@ -718,35 +792,38 @@ function handleBlockLanding(drop) {
     state.records[recKey].floors = state.floor;
     state.newRecordAchieved = true;
     saveTowerRecords(state.records);
-    spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 68, '#FFD43B', 1.15);
+    spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 72, '#FFE066', 1.15);
   }
 
-  // Juice: squash, camera shake (80-120ms), particles, SFX
   const landPos = getTowerBlockWorldPos(placedRelX, yIndex);
+  const seamY = landPos.y + BLOCK_H * 0.5;
+
+  // Occasionally glide a living mini-resident with umbrella/parachute into the new floor
+  if (isPerfect || Math.random() < 0.6) {
+    spawnLivingResidentGlider(landPos.x, landPos.y);
+  }
+
   if (isPerfect) {
     sfxPerfect(state.perfectCombo);
     triggerShake(4.5, 0.09);
-    spawnParticles(landPos.x, landPos.y + BLOCK_H * 0.45, '#FFD43B', 18, 195);
-    const label = state.perfectCombo >= 3
-      ? `PERFECT x${state.perfectCombo}! 🔥`
-      : (state.perfectCombo === 2 ? 'PERFECT x2! ✨' : 'PERFECT! ✨');
-    spawnFloatText(label, landPos.x, landPos.y - 26, '#FFB703', 1.15);
+    spawnSeamFlash(landPos.x, seamY, BLOCK_W + 12);
+    spawnParticles(landPos.x, seamY, '#FFF3B0', 14, 195);
+    spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 150);
+    const label = state.perfectCombo >= 2
+      ? `x${state.perfectCombo} PERFECT!`
+      : '+1 PERFECT!';
+    spawnFloatText(label, landPos.x, landPos.y - 26, '#FFF3B0', 1.18);
   } else {
     sfxLandSoft();
     triggerShake(3.5, 0.085);
-    spawnParticles(landPos.x, landPos.y + BLOCK_H * 0.45, '#FFFFFF', 10, 115);
-    spawnFloatText(`+${gainedScore}`, landPos.x, landPos.y - 22, '#FFFFFF', 0.95);
+    spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 115);
+    spawnFloatText(`+${gainedScore}`, landPos.x, landPos.y - 22, '#FFFFFF', 0.98);
   }
 
-  // Smooth camera follow from floor 3+
-  if (state.floor >= 3) {
-    state.targetCameraY = -(state.floor - 2) * BLOCK_H;
-  }
-
+  updateTargetCameraY();
   updateHud();
   updateTowerSwayParams();
 
-  // If tower did not collapse, proceed to next floor's Phase A quiz
   if (state.phase !== 'COLLAPSING') {
     state.nextColorIdx = (state.nextColorIdx + 1) % 3;
     setTimeout(() => {
@@ -768,7 +845,6 @@ function endGame(reason = 'lives') {
   const recKey = getRecordKeyForTheme(theme);
   const personalBest = state.records?.[recKey]?.floors ?? state.floor;
 
-  // Award XP to main LVUP profile
   if (state.xpEarned > 0) {
     hooks.awardXp(state.xpEarned);
   }
@@ -791,37 +867,45 @@ function endGame(reason = 'lives') {
 
 // ---- Physics Step (dt clamped to 0..0.05s) ----
 function updatePhysics(dt) {
-  // Smooth camera follow (lerp)
   state.cameraY = lerp(state.cameraY, state.targetCameraY, Math.min(1, dt * 5.2));
 
-  // Screen shake decay
   if (state.shakeTime > 0) {
     state.shakeTime = Math.max(0, state.shakeTime - dt);
   }
 
-  // Stabilize buff countdown
   if (state.stabilizeTimer > 0) {
     state.stabilizeTimer = Math.max(0, state.stabilizeTimer - dt);
     if (state.stabilizeTimer === 0) updateTowerSwayParams();
   }
 
-  // Pendulum harmonic motion: theta = maxAngle * Math.sin(t * speed)
+  // Diagonal white rain streaks (subtle wind shift with altitude)
+  const windX = -85 - Math.min(90, state.floor * 4);
+  for (const r of rainDrops) {
+    r.x += windX * dt;
+    r.y += r.speed * dt;
+    if (r.y > viewH + 30) {
+      r.y = -25;
+      r.x = Math.random() * (viewW + 120);
+    }
+    if (r.x < -40) r.x = viewW + 30;
+  }
+
+  // Pendulum harmonic motion
   const prevAngle = state.pendulumAngle;
   state.pendulumTime += dt;
   state.pendulumAngle = state.pendulumMaxAngle * Math.sin(state.pendulumTime * state.pendulumSpeed);
   state.pendulumAngVel = dt > 0 ? (state.pendulumAngle - prevAngle) / dt : 0;
 
-  // Tower sway (damped harmonic / inverted pendulum feel)
+  // Tower sway
   if (state.phase !== 'COLLAPSING' && state.phase !== 'GAMEOVER') {
     const swayFreq = clamp(1.35 + state.blocks.length * 0.04, 1.35, 2.3);
     state.swayPhase += dt * swayFreq;
     state.swayAngle = Math.sin(state.swayPhase) * state.swayAmp;
   }
 
-  // Block squash & stretch spring animation
+  // Block squash & stretch spring + window resident animation
   for (const b of state.blocks) {
     if (!b.falling) {
-      // Damped spring back to 0
       const k = 140;
       const damp = 12;
       const acc = -k * b.squash - damp * b.squashVel;
@@ -831,9 +915,9 @@ function updatePhysics(dt) {
         b.squash = 0;
         b.squashVel = 0;
       }
-      if (b.glow > 0) b.glow = Math.max(0, b.glow - dt * 1.1);
+      if (b.glow > 0) b.glow = Math.max(0, b.glow - dt * 1.15);
+      if (b.resident) b.resident.phase += dt * 3.2;
     } else {
-      // Collapsing block physics
       b.vy += GRAVITY * 0.85 * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
@@ -841,7 +925,6 @@ function updatePhysics(dt) {
     }
   }
 
-  // Collapsing sequence timer -> Game Over
   if (state.phase === 'COLLAPSING') {
     state.collapseTimer += dt;
     if (state.collapseTimer >= 1.35) {
@@ -887,7 +970,14 @@ function updatePhysics(dt) {
     if (p.life <= 0) state.particles.splice(i, 1);
   }
 
-  // Floating feedback texts
+  // Seam flashes
+  for (let i = state.seamFlashes.length - 1; i >= 0; i--) {
+    const sf = state.seamFlashes[i];
+    sf.life -= dt;
+    if (sf.life <= 0) state.seamFlashes.splice(i, 1);
+  }
+
+  // Floating combo texts
   for (let i = state.floatTexts.length - 1; i >= 0; i--) {
     const ft = state.floatTexts[i];
     ft.y += ft.vy * dt;
@@ -895,7 +985,19 @@ function updatePhysics(dt) {
     if (ft.life <= 0) state.floatTexts.splice(i, 1);
   }
 
-  // Parachute mascot flyby
+  // Living mini-resident gliders
+  for (let i = state.gliders.length - 1; i >= 0; i--) {
+    const g = state.gliders[i];
+    g.phase += dt * 5.2;
+    g.x += g.vx * dt;
+    g.y += (g.vy + Math.sin(g.phase) * 14) * dt;
+    g.life -= dt;
+    if (g.life <= 0 || g.x < -50 || g.x > viewW + 50 || g.y > state.groundY + 60) {
+      state.gliders.splice(i, 1);
+    }
+  }
+
+  // Red parachute mascot flyby on miss
   if (state.parachuteMascot && state.parachuteMascot.active) {
     const pm = state.parachuteMascot;
     pm.phase += dt * 4.5;
@@ -919,11 +1021,116 @@ function drawRoundedRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
+// Smooth altitude sky: City (0-6) -> Cloud Layer (7-14) -> Night / Space (15+)
+function drawAltitudeSky(c, palette) {
+  const alt = Math.max(0, -state.cameraY / BLOCK_H);
+  let topCol, midCol, botCol;
+
+  if (alt <= 7) {
+    const t = clamp(alt / 7, 0, 1);
+    topCol = lerpColor(palette.citySky[0], palette.cloudSky[0], t);
+    midCol = lerpColor(palette.citySky[1], palette.cloudSky[1], t);
+    botCol = lerpColor(palette.citySky[2], palette.cloudSky[2], t);
+  } else {
+    const t = clamp((alt - 7) / 10, 0, 1);
+    topCol = lerpColor(palette.cloudSky[0], palette.spaceSky[0], t);
+    midCol = lerpColor(palette.cloudSky[1], palette.spaceSky[1], t);
+    botCol = lerpColor(palette.cloudSky[2], palette.spaceSky[2], t);
+  }
+
+  const grad = c.createLinearGradient(0, 0, 0, viewH);
+  grad.addColorStop(0, topCol);
+  grad.addColorStop(0.55, midCol);
+  grad.addColorStop(1, botCol);
+  c.fillStyle = grad;
+  c.fillRect(0, 0, viewW, viewH);
+
+  // Twinkling stars fade in above floor 10
+  const starAlpha = clamp((alt - 9) / 6, 0, 1);
+  if (starAlpha > 0.02) {
+    c.save();
+    for (const s of bgStars) {
+      const twinkle = 0.55 + 0.45 * Math.sin(state.pendulumTime * 2.5 + s.phase);
+      c.globalAlpha = starAlpha * twinkle;
+      c.fillStyle = '#FFFFFF';
+      c.beginPath();
+      c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+}
+
+function drawCitySkyline(c, palette) {
+  const parallaxY = state.cameraY * 0.45;
+  const baseLine = state.groundY - parallaxY;
+  if (baseLine > viewH + 140) return;
+
+  c.save();
+  c.fillStyle = palette.citySilhouette;
+  for (const b of cityBuildings) {
+    c.fillRect(b.x, baseLine - b.h, b.w, b.h + 80);
+  }
+  c.restore();
+}
+
+function drawClouds(c) {
+  const alt = Math.max(0, -state.cameraY / BLOCK_H);
+  const cloudAlpha = clamp(1 - (alt - 13) / 6, 0.15, 0.86);
+  const parallaxY = state.cameraY * 0.28;
+  const clouds = [
+    { x: viewW * 0.16, y: 140, s: 1.0 },
+    { x: viewW * 0.82, y: 230, s: 0.88 },
+    { x: viewW * 0.25, y: -60, s: 1.15 },
+    { x: viewW * 0.76, y: -230, s: 0.95 },
+    { x: viewW * 0.2, y: -420, s: 1.05 },
+    { x: viewW * 0.8, y: -610, s: 0.92 }
+  ];
+
+  c.save();
+  c.fillStyle = `rgba(255, 255, 255, ${cloudAlpha.toFixed(2)})`;
+  for (const cl of clouds) {
+    const sy = cl.y - parallaxY;
+    if (sy < -80 || sy > viewH + 80) continue;
+    c.save();
+    c.translate(cl.x, sy);
+    c.scale(cl.s, cl.s);
+    c.beginPath();
+    c.arc(0, 0, 20, 0, Math.PI * 2);
+    c.arc(19, -5, 16, 0, Math.PI * 2);
+    c.arc(-18, -3, 15, 0, Math.PI * 2);
+    c.arc(33, 2, 13, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
+}
+
+function drawDiagonalRain(c) {
+  const alt = Math.max(0, -state.cameraY / BLOCK_H);
+  // Rain gently fades into cosmic space above floor 17
+  const rainFade = clamp(1 - (alt - 16) / 5, 0.12, 1);
+  const tiltX = -0.26 - Math.min(0.14, state.floor * 0.008);
+
+  c.save();
+  c.lineCap = 'round';
+  c.lineWidth = 1.4;
+  for (const r of rainDrops) {
+    c.strokeStyle = `rgba(255, 255, 255, ${(r.alpha * rainFade).toFixed(2)})`;
+    c.beginPath();
+    c.moveTo(r.x, r.y);
+    c.lineTo(r.x + r.len * tiltX, r.y + r.len);
+    c.stroke();
+  }
+  c.restore();
+}
+
+// High-Contrast Vibrant House Block (bright top rim on landed floors, darker underside on dropping/hanging block)
 function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
-  const style = palette.blockPalette[colorIdx % palette.blockPalette.length];
+  const style = palette.blocks[colorIdx % palette.blocks.length];
   const squash = opts.squash || 0;
-  const scaleX = 1 + squash * 0.45;
-  const scaleY = 1 - squash * 0.35;
+  const scaleX = 1 + squash * 0.44;
+  const scaleY = 1 - squash * 0.34;
 
   c.save();
   c.translate(x, y);
@@ -938,58 +1145,171 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
   // Golden / Fire glow for PERFECT or Combo x3+
   if (opts.fireBorder || (opts.glow && opts.glow > 0.05)) {
     c.save();
-    c.shadowColor = opts.fireBorder ? '#FF8C00' : '#FFD43B';
-    c.shadowBlur = opts.fireBorder ? 20 : 16 * (opts.glow || 1);
-    drawRoundedRect(c, -hw - 2, -hh - 2, w + 4, h + 4, 11);
-    c.strokeStyle = opts.fireBorder ? '#FF9F1C' : '#FFD43B';
-    c.lineWidth = opts.fireBorder ? 3.5 : 2.5;
+    c.shadowColor = opts.fireBorder ? '#FF9500' : '#FFE066';
+    c.shadowBlur = opts.fireBorder ? 22 : 18 * (opts.glow || 1);
+    drawRoundedRect(c, -hw - 2, -hh - 2, w + 4, h + 4, 8);
+    c.strokeStyle = opts.fireBorder ? '#FFA94D' : '#FFF3B0';
+    c.lineWidth = opts.fireBorder ? 3.5 : 2.6;
     c.stroke();
     c.restore();
   }
 
-  // Main flat pastel body
-  drawRoundedRect(c, -hw, -hh, w, h, 9);
+  // Main vibrant facade body
+  drawRoundedRect(c, -hw, -hh, w, h, 7);
   c.fillStyle = style.body;
   c.fill();
+
+  // Subtle right-side depth shade for crisp 3D-flat pop
+  c.fillStyle = style.shade;
+  c.fillRect(hw - 12, -hh + 6, 12, h - 10);
+
+  // Outer crisp stroke
+  drawRoundedRect(c, -hw, -hh, w, h, 7);
   c.lineWidth = 2;
-  c.strokeStyle = style.trim;
+  c.strokeStyle = style.bottomEdge;
   c.stroke();
 
-  // Top roof / cornice strip
-  drawRoundedRect(c, -hw - 3, -hh - 2, w + 6, 12, 6);
-  c.fillStyle = style.roof;
-  c.fill();
+  // HIGH-CONTRAST BOTTOM EDGE (darker shaded underside on hanging/dropping block for clear hitbox alignment)
+  c.fillStyle = style.bottomEdge;
+  c.fillRect(-hw + 1, hh - (opts.isUpper ? 7 : 4), w - 2, opts.isUpper ? 7 : 4);
 
-  // Cute windows (2 side windows + center balcony/window)
-  const winY = -hh + 18;
-  const winW = 19;
-  const winH = 22;
-  const positions = [-32, -9.5, 13];
-  for (const wx of positions) {
-    drawRoundedRect(c, wx, winY, winW, winH, 5);
-    c.fillStyle = style.window;
+  // HIGH-CONTRAST TOP CORNICE / BRIGHT LUMINOUS RIM (makes lower landing surface crystal clear!)
+  drawRoundedRect(c, -hw - 3, -hh - 2, w + 6, 9, 4);
+  c.fillStyle = style.frame;
+  c.fill();
+  // Bright luminous top highlight lip
+  c.fillStyle = style.topLip;
+  c.fillRect(-hw - 1, -hh - 2, w + 2, 3.2);
+
+  // 3 Windows with warm brown/gold frames & diagonal light-blue glass reflection
+  const winY = -hh + 15;
+  const winW = 21;
+  const winH = 26;
+  const positions = [-35, -10.5, 14];
+
+  positions.forEach((wx, idx) => {
+    // Warm brown/gold outer frame
+    drawRoundedRect(c, wx - 2, winY - 2, winW + 4, winH + 4, 4);
+    c.fillStyle = style.frame;
     c.fill();
-    c.strokeStyle = style.trim;
+
+    // Light-blue glass pane
+    c.save();
+    drawRoundedRect(c, wx, winY, winW, winH, 3);
+    c.fillStyle = style.glass;
+    c.fill();
+    c.clip();
+
+    // Diagonal light reflection across window
+    c.fillStyle = style.glassSheen;
+    c.beginPath();
+    c.moveTo(wx - 4, winY + winH);
+    c.lineTo(wx + winW * 0.55, winY);
+    c.lineTo(wx + winW * 0.92, winY);
+    c.lineTo(wx + winW * 0.35, winY + winH);
+    c.closePath();
+    c.fill();
+
+    // Optional living mini-resident peeking at window!
+    if (opts.resident && opts.resident.windowIdx === idx) {
+      const bob = Math.sin(opts.resident.phase) * 1.4;
+      // Little shoulders/shirt
+      c.fillStyle = opts.resident.shirt;
+      c.beginPath();
+      c.arc(wx + winW * 0.5, winY + winH + 1 + bob, 6.5, Math.PI, 0);
+      c.fill();
+      // Little head
+      c.fillStyle = '#FFE0BD';
+      c.beginPath();
+      c.arc(wx + winW * 0.5, winY + winH - 7 + bob, 4.2, 0, Math.PI * 2);
+      c.fill();
+      // Cute dark hair cap
+      c.fillStyle = '#2B2118';
+      c.beginPath();
+      c.arc(wx + winW * 0.5, winY + winH - 8.5 + bob, 4.1, Math.PI, 0);
+      c.fill();
+    }
+    c.restore();
+
+    // Window mullion bars
+    c.strokeStyle = style.frame;
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(wx + winW / 2, winY);
+    c.lineTo(wx + winW / 2, winY + winH);
+    c.moveTo(wx, winY + winH * 0.52);
+    c.lineTo(wx + winW, winY + winH * 0.52);
+    c.stroke();
+  });
+
+  // Floor number stamp
+  if (opts.floorNumber) {
+    c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    c.font = '800 9.5px "Quicksand", sans-serif';
+    c.textAlign = 'right';
+    c.fillText(`T${opts.floorNumber}`, hw - 6, hh - 6);
+  }
+
+  c.restore();
+}
+
+// Draw living mini-resident gliding in with dark-blue umbrella or mini parachute
+function drawResidentGlider(c, g) {
+  c.save();
+  c.translate(g.x, g.y);
+  c.rotate(Math.sin(g.phase) * 0.14);
+
+  if (g.hasUmbrella) {
+    // Dark-blue umbrella canopy
+    c.beginPath();
+    c.arc(0, -14, 15, Math.PI, 0, false);
+    c.closePath();
+    c.fillStyle = '#1D3557';
+    c.fill();
+    c.strokeStyle = '#0F1F36';
+    c.lineWidth = 1.5;
+    c.stroke();
+    // Handle
+    c.beginPath();
+    c.moveTo(0, -14);
+    c.lineTo(0, 2);
+    c.strokeStyle = '#3D2B1F';
+    c.lineWidth = 1.8;
+    c.stroke();
+  } else {
+    // Mini pastel parachute
+    c.beginPath();
+    c.arc(0, -16, 14, Math.PI, 0, false);
+    c.closePath();
+    c.fillStyle = '#FFE066';
+    c.fill();
+    c.strokeStyle = '#D97706';
     c.lineWidth = 1.4;
     c.stroke();
-    // Window cross-bar
     c.beginPath();
-    c.moveTo(wx + winW / 2, winY + 2);
-    c.lineTo(wx + winW / 2, winY + winH - 2);
-    c.moveTo(wx + 2, winY + winH * 0.52);
-    c.lineTo(wx + winW - 2, winY + winH * 0.52);
-    c.strokeStyle = 'rgba(255,255,255,0.65)';
-    c.lineWidth = 1.2;
+    c.moveTo(-12, -16); c.lineTo(-3, 0);
+    c.moveTo(12, -16); c.lineTo(3, 0);
+    c.strokeStyle = '#555';
+    c.lineWidth = 1;
     c.stroke();
   }
 
-  // Subtle floor number badge on bottom-right
-  if (opts.floorNumber) {
-    c.fillStyle = style.trim;
-    c.font = '700 10px "Quicksand", sans-serif';
-    c.textAlign = 'right';
-    c.fillText(`T${opts.floorNumber}`, hw - 6, hh - 4);
-  }
+  // Mini character head
+  c.fillStyle = '#FFE0BD';
+  c.beginPath();
+  c.arc(0, 2, 4.5, 0, Math.PI * 2);
+  c.fill();
+  // Shirt (red / green / amber)
+  c.fillStyle = g.shirt;
+  drawRoundedRect(c, -4.5, 6, 9, 9, 3);
+  c.fill();
+  // Tiny dangling legs
+  c.strokeStyle = '#1E293B';
+  c.lineWidth = 1.8;
+  c.beginPath();
+  c.moveTo(-2, 15); c.lineTo(-3, 20);
+  c.moveTo(2, 15); c.lineTo(3, 20);
+  c.stroke();
 
   c.restore();
 }
@@ -997,10 +1317,9 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
 function drawParachuteMascot(c, pm, palette) {
   c.save();
   c.translate(pm.x, pm.y);
-  const swing = Math.sin(pm.phase) * 0.16;
-  c.rotate(swing);
+  c.rotate(Math.sin(pm.phase) * 0.16);
 
-  // Cute little RED parachute canopy
+  // Cute little RED parachute
   c.beginPath();
   c.arc(0, -24, 24, Math.PI, 0, false);
   c.closePath();
@@ -1010,7 +1329,6 @@ function drawParachuteMascot(c, pm, palette) {
   c.lineWidth = 2;
   c.stroke();
 
-  // White stripe on red parachute
   c.beginPath();
   c.moveTo(0, -48);
   c.quadraticCurveTo(-7, -36, -8, -24);
@@ -1019,116 +1337,45 @@ function drawParachuteMascot(c, pm, palette) {
   c.fillStyle = 'rgba(255,255,255,0.75)';
   c.fill();
 
-  // Parachute strings
   c.beginPath();
-  c.moveTo(-20, -24);
-  c.lineTo(-7, -2);
-  c.moveTo(20, -24);
-  c.lineTo(7, -2);
-  c.moveTo(0, -24);
-  c.lineTo(0, -2);
-  c.strokeStyle = '#6B7280';
+  c.moveTo(-20, -24); c.lineTo(-7, -2);
+  c.moveTo(20, -24); c.lineTo(7, -2);
+  c.moveTo(0, -24); c.lineTo(0, -2);
+  c.strokeStyle = '#4B5563';
   c.lineWidth = 1.3;
   c.stroke();
 
-  // Theme mascot head
   if (palette.mascotType === 'frog') {
-    // Frog on tiny lotus collar
     c.fillStyle = '#8CC665';
-    c.beginPath();
-    c.arc(0, 6, 13, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#3D6129';
-    c.lineWidth = 1.8;
-    c.stroke();
-    // Eyes
+    c.beginPath(); c.arc(0, 6, 13, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#3D6129'; c.lineWidth = 1.8; c.stroke();
     c.fillStyle = '#FFFFFF';
-    c.beginPath();
-    c.arc(-6, -4, 5, 0, Math.PI * 2);
-    c.arc(6, -4, 5, 0, Math.PI * 2);
-    c.fill();
+    c.beginPath(); c.arc(-6, -4, 5, 0, Math.PI * 2); c.arc(6, -4, 5, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#24351B';
-    c.beginPath();
-    c.arc(-6, -4, 2.2, 0, Math.PI * 2);
-    c.arc(6, -4, 2.2, 0, Math.PI * 2);
-    c.fill();
+    c.beginPath(); c.arc(-6, -4, 2.2, 0, Math.PI * 2); c.arc(6, -4, 2.2, 0, Math.PI * 2); c.fill();
   } else if (palette.mascotType === 'kitty') {
-    // Kitty Luna
     c.fillStyle = '#FFFFFF';
-    c.beginPath();
-    c.arc(0, 6, 13, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#5A3A4A';
-    c.lineWidth = 1.8;
-    c.stroke();
-    // Ears
+    c.beginPath(); c.arc(0, 6, 13, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#5A3A4A'; c.lineWidth = 1.8; c.stroke();
     c.beginPath();
     c.moveTo(-11, -1); c.lineTo(-10, -11); c.lineTo(-3, -5);
     c.moveTo(11, -1); c.lineTo(10, -11); c.lineTo(3, -5);
-    c.fillStyle = '#FFFFFF';
-    c.fill();
-    c.stroke();
-    // Pink bow
+    c.fillStyle = '#FFFFFF'; c.fill(); c.stroke();
     c.fillStyle = '#FF75B5';
-    c.beginPath();
-    c.arc(7, -6, 3.8, 0, Math.PI * 2);
-    c.fill();
-    // Eyes
+    c.beginPath(); c.arc(7, -6, 3.8, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#4C2E40';
-    c.beginPath();
-    c.arc(-4.5, 5, 1.8, 0, Math.PI * 2);
-    c.arc(4.5, 5, 1.8, 0, Math.PI * 2);
-    c.fill();
+    c.beginPath(); c.arc(-4.5, 5, 1.8, 0, Math.PI * 2); c.arc(4.5, 5, 1.8, 0, Math.PI * 2); c.fill();
   } else {
-    // Teacher BiBi Chick
     c.fillStyle = '#FFE869';
-    c.beginPath();
-    c.arc(0, 6, 13, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#4A3B1F';
-    c.lineWidth = 1.8;
-    c.stroke();
-    // Eyes
+    c.beginPath(); c.arc(0, 6, 13, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#4A3B1F'; c.lineWidth = 1.8; c.stroke();
     c.fillStyle = '#4A3B1F';
-    c.beginPath();
-    c.arc(-4.5, 4, 1.9, 0, Math.PI * 2);
-    c.arc(4.5, 4, 1.9, 0, Math.PI * 2);
-    c.fill();
-    // Beak
+    c.beginPath(); c.arc(-4.5, 4, 1.9, 0, Math.PI * 2); c.arc(4.5, 4, 1.9, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#FF8A2B';
-    c.beginPath();
-    c.moveTo(-3, 7); c.lineTo(3, 7); c.lineTo(0, 11); c.closePath();
-    c.fill();
+    c.beginPath(); c.moveTo(-3, 7); c.lineTo(3, 7); c.lineTo(0, 11); c.closePath(); c.fill();
   }
 
   c.restore();
-}
-
-function drawClouds(c, palette) {
-  c.fillStyle = palette.cloud;
-  const parallaxY = state.cameraY * 0.25;
-  const clouds = [
-    { x: viewW * 0.18, y: 120, s: 1.0 },
-    { x: viewW * 0.78, y: 210, s: 0.85 },
-    { x: viewW * 0.28, y: -40, s: 1.1 },
-    { x: viewW * 0.74, y: -220, s: 0.9 },
-    { x: viewW * 0.22, y: -420, s: 1.0 },
-    { x: viewW * 0.8, y: -620, s: 0.95 }
-  ];
-  for (const cl of clouds) {
-    const sy = cl.y - parallaxY;
-    if (sy < -80 || sy > viewH + 80) continue;
-    c.save();
-    c.translate(cl.x, sy);
-    c.scale(cl.s, cl.s);
-    c.beginPath();
-    c.arc(0, 0, 20, 0, Math.PI * 2);
-    c.arc(18, -5, 16, 0, Math.PI * 2);
-    c.arc(-18, -3, 15, 0, Math.PI * 2);
-    c.arc(32, 2, 13, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-  }
 }
 
 function drawRecordFlags(c, palette) {
@@ -1146,7 +1393,6 @@ function drawRecordFlags(c, palette) {
     const screenY = worldY - state.cameraY;
     if (screenY < 86 || screenY > viewH + 30) continue;
 
-    // Dashed horizontal milestone line on right side
     c.save();
     c.setLineDash([6, 6]);
     c.strokeStyle = palette.flagLine;
@@ -1157,7 +1403,6 @@ function drawRecordFlags(c, palette) {
     c.stroke();
     c.restore();
 
-    // Flag pill on right edge
     const label = `🚩 ${rec.name}: ${rec.floors} tầng`;
     c.font = '700 11px "Quicksand", sans-serif';
     const tw = c.measureText(label).width;
@@ -1185,16 +1430,15 @@ function drawScene() {
   ctx.save();
   ctx.scale(dpr, dpr);
 
-  // 1. Sky gradient background (shifts subtly brighter/deeper as tower climbs)
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
-  skyGrad.addColorStop(0, palette.skyTop);
-  skyGrad.addColorStop(0.55, palette.skyMid);
-  skyGrad.addColorStop(1, palette.skyBot);
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, viewW, viewH);
+  // 1. Dynamic Altitude Sky (City -> Cloud Layer -> Night/Space)
+  drawAltitudeSky(ctx, palette);
 
-  // Clouds in parallax
-  drawClouds(ctx, palette);
+  // 2. Parallax City Skyline & Clouds
+  drawCitySkyline(ctx, palette);
+  drawClouds(ctx);
+
+  // 3. Diagonal White Rain Streaks (screen space)
+  drawDiagonalRain(ctx);
 
   // Apply screen shake + camera offset
   let shakeX = 0;
@@ -1208,22 +1452,24 @@ function drawScene() {
   ctx.save();
   ctx.translate(shakeX, -state.cameraY + shakeY);
 
-  // 2. Right-side dashed milestone record flags (Rio / Bối / Suri)
+  // 4. Right-side dashed milestone record flags
   drawRecordFlags(ctx, palette);
 
-  // 3. Ground & foundation pad
-  const groundGrad = ctx.createLinearGradient(0, state.groundY, 0, state.groundY + 140);
+  // 5. Ground & foundation plinth
+  const groundGrad = ctx.createLinearGradient(0, state.groundY, 0, state.groundY + 160);
   groundGrad.addColorStop(0, palette.groundTop);
   groundGrad.addColorStop(1, palette.groundBot);
   ctx.fillStyle = groundGrad;
-  ctx.fillRect(-40, state.groundY, viewW + 80, 260);
+  ctx.fillRect(-40, state.groundY, viewW + 80, 280);
 
-  // Foundation plinth under tower
-  drawRoundedRect(ctx, state.baseX - BLOCK_W * 0.68, state.groundY - 6, BLOCK_W * 1.36, 14, 7);
-  ctx.fillStyle = palette.crane;
+  // Foundation pad with bright top lip
+  drawRoundedRect(ctx, state.baseX - BLOCK_W * 0.65, state.groundY - 7, BLOCK_W * 1.3, 14, 6);
+  ctx.fillStyle = '#2B3A4A';
   ctx.fill();
+  ctx.fillStyle = '#FFF9D6';
+  ctx.fillRect(state.baseX - BLOCK_W * 0.62, state.groundY - 7, BLOCK_W * 1.24, 2.8);
 
-  // 4. Stacked Tower Blocks
+  // 6. Stacked Tower Blocks
   for (let i = 0; i < state.blocks.length; i++) {
     const b = state.blocks[i];
     if (b.falling) {
@@ -1234,66 +1480,97 @@ function drawScene() {
         squash: b.squash,
         glow: b.glow,
         fireBorder: b.fireBorder,
+        resident: b.resident,
         floorNumber: i + 1
       });
     }
   }
 
-  // 5. Slipped debris blocks
+  // 7. Slipped debris blocks
   for (const db of state.debris) {
     ctx.save();
     ctx.globalAlpha = db.alpha;
-    drawHouseBlock(ctx, db.x, db.y, db.angle, db.colorIdx, palette);
+    drawHouseBlock(ctx, db.x, db.y, db.angle, db.colorIdx, palette, { isUpper: true });
     ctx.restore();
   }
 
-  // 6. Crane cable + hanging block (visible in QUIZ and SWING)
+  // 8. Twin Black Crane Cables from Top Edge + Swinging House Block
   if (state.phase === 'QUIZ' || state.phase === 'SWING') {
     const { pivotX, pivotY, bx, by } = getHangingBlockPos();
+    const blockAngle = -state.pendulumAngle * 0.42;
+    const cos = Math.cos(blockAngle);
+    const sin = Math.sin(blockAngle);
 
-    // Crane overhead beam
-    ctx.fillStyle = palette.crane;
-    ctx.fillRect(pivotX - 24, pivotY - 22, 48, 12);
-    ctx.beginPath();
-    ctx.arc(pivotX, pivotY, 7, 0, Math.PI * 2);
-    ctx.fill();
+    // Compute top-left & top-right cable attachment points on the block roof
+    const hookOffsetX = BLOCK_W * 0.34;
+    const hookOffsetY = -BLOCK_H * 0.5;
+    const leftHookX = bx + (-hookOffsetX * cos - hookOffsetY * sin);
+    const leftHookY = by + (-hookOffsetX * sin + hookOffsetY * cos);
+    const rightHookX = bx + (hookOffsetX * cos - hookOffsetY * sin);
+    const rightHookY = by + (hookOffsetX * sin + hookOffsetY * cos);
 
-    // Rope line
-    const hookX = pivotX + Math.sin(state.pendulumAngle) * ROPE_LEN;
-    const hookY = pivotY + Math.cos(state.pendulumAngle) * ROPE_LEN;
+    // 2 crisp black cables anchored from top edge of screen
+    ctx.save();
+    ctx.strokeStyle = '#181C24';
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(pivotX, pivotY);
-    ctx.lineTo(hookX, hookY);
-    ctx.strokeStyle = palette.rope;
-    ctx.lineWidth = 3;
+    ctx.moveTo(pivotX - 16, pivotY);
+    ctx.lineTo(leftHookX, leftHookY);
+    ctx.moveTo(pivotX + 16, pivotY);
+    ctx.lineTo(rightHookX, rightHookY);
     ctx.stroke();
 
-    // Hook circle
+    // Small steel hook rings on block roof
+    ctx.fillStyle = '#2B303A';
     ctx.beginPath();
-    ctx.arc(hookX, hookY, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = palette.crane;
+    ctx.arc(leftHookX, leftHookY, 3.4, 0, Math.PI * 2);
+    ctx.arc(rightHookX, rightHookY, 3.4, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
-    // Hanging house block tilted by rope angle
-    drawHouseBlock(ctx, bx, by, -state.pendulumAngle * 0.45, state.nextColorIdx, palette, {
+    drawHouseBlock(ctx, bx, by, blockAngle, state.nextColorIdx, palette, {
+      isUpper: true,
       fireBorder: state.perfectCombo >= 3
     });
   }
 
-  // 7. Actively dropping block
+  // 9. Actively dropping block
   if (state.droppingBlock) {
     const d = state.droppingBlock;
     drawHouseBlock(ctx, d.x, d.y, d.angle, d.colorIdx, palette, {
+      isUpper: true,
       fireBorder: state.perfectCombo >= 3
     });
   }
 
-  // 8. Parachute mascot flyby
+  // 10. Perfect white-gold contact seam flash
+  for (const sf of state.seamFlashes) {
+    const t = clamp(sf.life / sf.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = t;
+    const hw = (sf.width * (1.28 - 0.28 * t)) / 2;
+    const flashGrad = ctx.createLinearGradient(sf.x - hw, sf.y, sf.x + hw, sf.y);
+    flashGrad.addColorStop(0, 'rgba(255, 243, 176, 0)');
+    flashGrad.addColorStop(0.25, 'rgba(255, 243, 176, 0.95)');
+    flashGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
+    flashGrad.addColorStop(0.75, 'rgba(255, 243, 176, 0.95)');
+    flashGrad.addColorStop(1, 'rgba(255, 243, 176, 0)');
+    ctx.fillStyle = flashGrad;
+    ctx.fillRect(sf.x - hw, sf.y - 4.5, hw * 2, 9);
+    ctx.restore();
+  }
+
+  // 11. Living mini-resident gliders
+  for (const g of state.gliders) {
+    drawResidentGlider(ctx, g);
+  }
+
+  // 12. Parachute mascot flyby (on miss)
   if (state.parachuteMascot && state.parachuteMascot.active) {
     drawParachuteMascot(ctx, state.parachuteMascot, palette);
   }
 
-  // 9. Particles
+  // 13. Particles
   for (const p of state.particles) {
     ctx.save();
     ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
@@ -1304,15 +1581,15 @@ function drawScene() {
     ctx.restore();
   }
 
-  // 10. Floating feedback texts
+  // 14. Fast-rising Combo / Score texts
   for (const ft of state.floatTexts) {
     const alpha = clamp(ft.life / ft.maxLife, 0, 1);
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.font = `800 ${Math.round(18 * ft.scale)}px "Baloo 2", "Quicksand", sans-serif`;
+    ctx.font = `800 ${Math.round(19 * ft.scale)}px "Baloo 2", "Quicksand", sans-serif`;
     ctx.textAlign = 'center';
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(35, 31, 24, 0.72)';
+    ctx.lineWidth = 4.2;
+    ctx.strokeStyle = 'rgba(20, 26, 38, 0.8)';
     ctx.strokeText(ft.text, ft.x, ft.y);
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, ft.x, ft.y);
@@ -1365,7 +1642,9 @@ function resetGameState() {
   state.droppingBlock = null;
   state.debris = [];
   state.particles = [];
+  state.seamFlashes = [];
   state.floatTexts = [];
+  state.gliders = [];
   state.parachuteMascot = null;
   state.quiz = null;
   state.quizLocked = false;
@@ -1424,15 +1703,14 @@ function bindEvents() {
   cacheDom();
   if (!dom.overlay) return;
 
-  // Tap anywhere on canvas during Phase B to drop block
-  if (canvas) {
-    const onCanvasDrop = e => {
-      if (state.phase !== 'SWING') return;
-      e.preventDefault();
-      releaseHangingBlock();
-    };
-    canvas.addEventListener('pointerdown', onCanvasDrop, { passive: false });
-  }
+  // Whole screen acts as tap-to-drop button during Phase B (excluding close button)
+  const onScreenDrop = e => {
+    if (state.phase !== 'SWING') return;
+    if (e.target && e.target.closest && e.target.closest('#got-btn-close')) return;
+    e.preventDefault();
+    releaseHangingBlock();
+  };
+  dom.overlay.addEventListener('pointerdown', onScreenDrop, { passive: false });
 
   // Phase A Quiz buttons
   dom.quizTrueBtn?.addEventListener('click', () => handleQuizAnswer(true));

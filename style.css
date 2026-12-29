@@ -5180,65 +5180,85 @@ body.is-god-of-tower #global-mascot-layer {
   touch-action: none;
 }
 
-/* Top HUD Bar */
+/* Top HUD Bar (Minimalist 2-Corner Layout — Clear Crane Trajectory) */
 .got-hud-top {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 10px);
-  left: 12px;
-  right: 12px;
+  left: 10px;
+  right: 10px;
   z-index: 18;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   pointer-events: none;
 }
-.got-hud-top > * {
-  pointer-events: auto;
+.got-hud-left,
+.got-hud-right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
 }
-.got-hud-center {
+.got-hud-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 .got-hud-pill {
-  background: rgba(255, 255, 255, 0.92);
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.9);
   color: var(--flat-ink, #2E3440);
   border-radius: 999px;
-  box-shadow: 0 4px 14px rgba(35, 31, 24, 0.08);
+  box-shadow: 0 3px 10px rgba(20, 28, 45, 0.12);
   backdrop-filter: blur(6px);
 }
 .got-close-btn {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 16px;
+  font-size: 15px;
   border: none;
 }
 .got-stat-pill {
   display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 14px;
-}
-.got-stat-lbl {
-  font-size: 10px;
-  font-weight: 800;
-  opacity: 0.65;
-  letter-spacing: 0.04em;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
 }
 .got-stat-num {
   font-family: "Baloo 2", "Quicksand", sans-serif;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
   line-height: 1;
 }
+.got-lives-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 3px 10px rgba(20, 28, 45, 0.1);
+  width: fit-content;
+}
+.got-life-pip {
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 220ms ease, opacity 220ms ease, filter 220ms ease;
+}
+.got-life-pip.is-lost {
+  opacity: 0.22;
+  filter: grayscale(1);
+  transform: scale(0.78);
+}
 .got-combo-badge {
   position: absolute;
-  top: 48px;
+  top: 44px;
   left: 50%;
   transform: translateX(-50%);
   background: #FFF3B0;
@@ -5248,7 +5268,7 @@ body.is-god-of-tower #global-mascot-layer {
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
   pointer-events: none;
 }
 .got-combo-badge.is-fire {
@@ -5256,48 +5276,21 @@ body.is-god-of-tower #global-mascot-layer {
   color: #5C2200;
 }
 
-/* Left Vertical 3-Life Bar */
-.got-lives-bar {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 4px 14px rgba(35, 31, 24, 0.08);
-  pointer-events: none;
-}
-.got-life-pip {
-  font-size: 18px;
-  line-height: 1;
-  transition: transform 220ms ease, opacity 220ms ease, filter 220ms ease;
-}
-.got-life-pip.is-lost {
-  opacity: 0.22;
-  filter: grayscale(1);
-  transform: scale(0.8);
-}
-
 /* Phase B Drop Hint */
 .got-drop-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
   transform: translateX(-50%);
   z-index: 10;
-  padding: 9px 18px;
+  padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--flat-ink, #2E3440);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(35, 31, 24, 0.12);
+  box-shadow: 0 6px 16px rgba(20, 28, 45, 0.14);
   pointer-events: none;
   animation: gotPulseHint 1.6s ease-in-out infinite;
 }
@@ -5306,16 +5299,16 @@ body.is-god-of-tower #global-mascot-layer {
   50% { transform: translateX(-50%) scale(1.04); }
 }
 
-/* Phase A Quiz Overlay Card */
+/* Phase A Quiz Overlay Card (Higher in Upper-Middle Action Zone — Clears Tower Top) */
 .got-quiz-wrap {
   position: absolute;
   inset: 0;
   z-index: 15;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 22px);
-  background: rgba(25, 32, 46, 0.16);
+  padding: calc(env(safe-area-inset-top, 0px) + 54px) 16px min(26dvh, 210px);
+  background: rgba(20, 28, 45, 0.14);
 }
 .got-quiz-card {
   width: 100%;
