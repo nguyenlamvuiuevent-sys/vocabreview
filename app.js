@@ -979,6 +979,72 @@ function renderProfile() {
 }
 
 // ---- Welcome / Home Hub (Postcard Profile + Streak + Spiral Notebook Achievements) ----
+const ALL_STUDY_MODS = [1, 2, 3, 5, 7, 8, 9, 10, 11];
+let enabledStudyMods = [...ALL_STUDY_MODS];
+
+function renderStudyFilterSheetUI() {
+  const lvl = document.getElementById('level-filter')?.value || 'ALL';
+  const tag = document.getElementById('tag-filter')?.value || 'ALL';
+  const lang = profile.langFilter || 'ALL';
+  const dueCnt = getDueWords(vocab, lvl, tag, lang).length;
+  const weakCnt = getWeakWords(vocab, lvl, tag, lang).length;
+
+  const sToday = document.getElementById('sheet-today-cnt');
+  if (sToday) sToday.textContent = `(${dueCnt})`;
+  const sWeak = document.getElementById('sheet-weak-cnt');
+  if (sWeak) sWeak.textContent = `(${weakCnt})`;
+
+  document.querySelectorAll('.sheet-q-btn').forEach(b => {
+    b.classList.toggle('is-active', (b.dataset.queue || 'ALL') === queueMode);
+  });
+  document.querySelectorAll('.sheet-mod-chip').forEach(b => {
+    const m = Number(b.dataset.mod);
+    b.classList.toggle('is-active', enabledStudyMods.includes(m));
+  });
+}
+
+function openStudyFilterSheet() {
+  renderStudyFilterSheetUI();
+  const el = document.getElementById('study-filter-sheet');
+  if (el) {
+    el.classList.remove('hidden');
+    sfxPop();
+  }
+}
+
+function closeStudyFilterSheet() {
+  const el = document.getElementById('study-filter-sheet');
+  if (el) el.classList.add('hidden');
+}
+
+function refreshSessionQueueInPlace() {
+  clearAutoSpeakTimer();
+  clearAutoNextTimer();
+  try { stopAllSpeech(); } catch (_) {}
+  stopRecordingCleanup();
+
+  const newList = buildSessionList();
+  if (!newList.length) {
+    showToast(queueMode === 'TODAY' ? 'Hôm nay không có từ đến hạn!' : (queueMode === 'WEAK' ? 'Chưa có từ yếu nào!' : 'Chưa có từ phù hợp!'));
+    if (queueMode !== 'ALL') {
+      queueMode = 'ALL';
+      updateQueuePills();
+      renderStudyFilterSheetUI();
+    }
+    return;
+  }
+
+  // Keep current XP, hearts, score, combo, elapsed & answered records intact!
+  session = newList;
+  qIdx = 0;
+  updateQueuePills();
+  renderStudyFilterSheetUI();
+  if (!document.body.classList.contains('is-home-hub')) {
+    renderQ();
+  }
+  saveActiveSession();
+}
+
 function renderHomeHubUI() {
   const hub = document.getElementById('home-hub');
   if (!hub) return;
@@ -1021,6 +1087,11 @@ function renderHomeHubUI() {
   if (dueHint) dueHint.textContent = `${dueCount} từ cần ôn hôm nay`;
   const xpHint = document.getElementById('hub-xp-hint');
   if (xpHint) xpHint.textContent = `${totalPoints} XP tích lũy`;
+  const weakCount = getWeakWords(vocab, 'ALL', 'ALL', 'ALL').length;
+  const hubTodayCnt = document.getElementById('hub-today-cnt');
+  if (hubTodayCnt) hubTodayCnt.textContent = String(dueCount);
+  const hubWeakCnt = document.getElementById('hub-weak-cnt');
+  if (hubWeakCnt) hubWeakCnt.textContent = String(weakCount);
 
   // Per-Theme Subtle Postcard Corner Doodles
   const doodlesEl = document.getElementById('hub-theme-doodles');
@@ -2369,7 +2440,7 @@ function buildSessionList(customItems = null) {
   const list = [];
   let prevMod = -1;
   let prevWordId = null;
-  const allMods = [1, 2, 3, 5, 7, 8, 9, 10, 11];
+  const allMods = (enabledStudyMods && enabledStudyMods.length) ? enabledStudyMods : ALL_STUDY_MODS;
   let modBag = [];
 
   for (let i = 0; i < count; i++) {
@@ -4045,7 +4116,16 @@ function bindStaticAndDelegatedEvents() {
   on('pill-today', 'click', () => toggleQueueMode('TODAY'));
   on('pill-weak', 'click', () => toggleQueueMode('WEAK'));
   on('pill-lang-active', 'click', () => setLangFilter('ALL'));
-  on('mod-filter', 'change', e => { e.target.blur(); startSession(); });
+  on('mod-filter', 'change', e => {
+    const val = e.target.value;
+    enabledStudyMods = val === 'ALL' ? [...ALL_STUDY_MODS] : [Number(val)].filter(n => ALL_STUDY_MODS.includes(n));
+    if (!enabledStudyMods.length) enabledStudyMods = [...ALL_STUDY_MODS];
+    e.target.blur();
+    refreshSessionQueueInPlace();
+  });
+  on('study-filter-sheet', 'click', e => {
+    if (e.target && e.target.id === 'study-filter-sheet') closeStudyFilterSheet();
+  });
   on('btn-auto-next', 'click', () => toggleAutoNext());
   on('btn-prog-hint', 'click', () => triggerProgressiveHint());
   on('fb-next', 'click', () => nextQ());
@@ -4108,7 +4188,60 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'open-settings') openSettingsDrawer();
     else if (action === 'replay-intro') playSplashIntro(true);
     else if (action === 'exit-to-home') exitToHomeHub();
-    else if (action === 'hub-start-study') enterStudyFromHomeHub();
+    else if (action === 'hub-start-study') {
+      queueMode = 'ALL';
+      updateQueuePills();
+      enterStudyFromHomeHub();
+    } else if (action === 'hub-start-today') {
+      queueMode = 'TODAY';
+      updateQueuePills();
+      document.body.classList.remove('is-home-hub');
+      startSession();
+    } else if (action === 'hub-start-weak') {
+      queueMode = 'WEAK';
+      updateQueuePills();
+      document.body.classList.remove('is-home-hub');
+      startSession();
+    } else if (action === 'open-study-filter') {
+      openStudyFilterSheet();
+    } else if (action === 'close-study-filter') {
+      closeStudyFilterSheet();
+    } else if (action === 'sheet-set-queue') {
+      const nextQMode = btn.dataset.queue || 'ALL';
+      if (queueMode !== nextQMode) {
+        queueMode = nextQMode;
+        sfxPop();
+        refreshSessionQueueInPlace();
+      } else {
+        sfxPop();
+      }
+    } else if (action === 'sheet-toggle-mod') {
+      const raw = btn.dataset.mod;
+      const modSel = document.getElementById('mod-filter');
+      if (raw === 'ALL') {
+        enabledStudyMods = [...ALL_STUDY_MODS];
+        if (modSel) modSel.value = 'ALL';
+      } else {
+        const m = Number(raw);
+        if (ALL_STUDY_MODS.includes(m)) {
+          if (enabledStudyMods.includes(m)) {
+            if (enabledStudyMods.length > 1) {
+              enabledStudyMods = enabledStudyMods.filter(x => x !== m);
+            } else {
+              showToast('Cần bật ít nhất 1 dạng bài tập.');
+              return;
+            }
+          } else {
+            enabledStudyMods = [...enabledStudyMods, m];
+          }
+          if (modSel) {
+            modSel.value = enabledStudyMods.length === 1 ? String(enabledStudyMods[0]) : 'ALL';
+          }
+        }
+      }
+      sfxPop();
+      refreshSessionQueueInPlace();
+    }
     else if (action === 'toggle-hub-goal') {
       const pop = document.getElementById('hub-daily-goal-pop');
       const tgBtn = document.getElementById('btn-hub-streak');

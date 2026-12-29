@@ -284,6 +284,20 @@
           <span>Bắt đầu học</span>
         </button>
 
+        <!-- Quick Queue Shortcuts on Home Hub: Ôn ngay & Từ yếu -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-action="hub-start-today"
+            class="hub-quick-pill neo-btn-sm py-2.5 px-3 flex items-center justify-center gap-1.5 text-[12.5px] font-extrabold cursor-pointer tabular-nums">
+            <span>Ôn ngay</span>
+            <span id="hub-today-cnt" class="hub-pill-accent px-1.5 py-0.5 text-[10.5px]">0</span>
+          </button>
+          <button type="button" data-action="hub-start-weak"
+            class="hub-quick-pill neo-btn-sm py-2.5 px-3 flex items-center justify-center gap-1.5 text-[12.5px] font-extrabold cursor-pointer tabular-nums">
+            <span>Từ yếu</span>
+            <span id="hub-weak-cnt" class="hub-pill-soft px-1.5 py-0.5 text-[10.5px]">0</span>
+          </button>
+        </div>
+
         <div class="grid grid-cols-3 gap-2">
           <button type="button" data-action="open-rewards"
             class="hub-sec-btn neo-btn-sm py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-[11.5px] font-extrabold cursor-pointer">
@@ -396,9 +410,10 @@
             ✕
           </button>
 
-          <button id="btn-toggle-home-card" type="button" aria-expanded="false" aria-label="Mở hồ sơ và chọn dạng bài" title="Hồ sơ & Chọn dạng"
-            class="study-home-toggle hidden md:hidden px-2.5 h-9 rounded-full border-[1.5px] text-[11px] font-extrabold items-center gap-1 cursor-pointer shrink-0">
-            <span>Hồ sơ</span>
+          <button id="btn-study-filter" type="button" data-action="open-study-filter" aria-label="Tùy chỉnh chế độ học và dạng bài tập" title="Tùy chỉnh nhanh"
+            class="study-filter-trigger inline-flex items-center gap-1 px-2.5 h-9 rounded-full border-[1.8px] text-[11px] font-extrabold cursor-pointer shrink-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2.2" fill="currentColor"/></svg>
+            <span class="hidden xs:inline sm:inline">Tùy chỉnh</span>
           </button>
 
           <div id="progress-track-wrap" class="flex-1 h-3.5 header-progress-track rounded-full overflow-hidden p-[2px] relative">
@@ -656,6 +671,62 @@
         </div>
       </div>
     </main>
+    </div>
+  </div>
+
+  <!-- QUICK STUDY FILTER BOTTOM SHEET (In-Session Queue & Mode Switcher — Hand-Drawn, Safe-Area Aware) -->
+  <div id="study-filter-sheet" class="no-print study-sheet-overlay hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/35 p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="Tùy chỉnh phiên học">
+    <div class="study-sheet-card w-full sm:max-w-md space-y-4">
+      <div class="study-sheet-handle mx-auto" aria-hidden="true"></div>
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="neo-display text-[18px] theme-ink leading-tight">Tùy chỉnh nhanh ✎</h3>
+          <p class="text-[11.5px] font-bold theme-muted">Đổi ngay trong phiên · Giữ nguyên XP & Tim</p>
+        </div>
+        <button type="button" data-action="close-study-filter" aria-label="Đóng"
+          class="neo-btn-sm w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <!-- Queue Mode Selector -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-extrabold uppercase tracking-wide theme-muted">Chế độ học</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-action="sheet-set-queue" data-queue="ALL" class="sheet-q-btn neo-btn-sm px-2 py-2 text-[12px] font-extrabold cursor-pointer">
+            Tất cả
+          </button>
+          <button type="button" data-action="sheet-set-queue" data-queue="TODAY" class="sheet-q-btn neo-btn-sm px-2 py-2 text-[12px] font-extrabold cursor-pointer tabular-nums">
+            Ôn ngay <span id="sheet-today-cnt" class="opacity-80">(0)</span>
+          </button>
+          <button type="button" data-action="sheet-set-queue" data-queue="WEAK" class="sheet-q-btn neo-btn-sm px-2 py-2 text-[12px] font-extrabold cursor-pointer tabular-nums">
+            Từ yếu <span id="sheet-weak-cnt" class="opacity-80">(0)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exercise Modes Toggle Chips (9 modes only — NO Mode 4 / NO Mode 6) -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wide theme-muted">Dạng bài tập</span>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="ALL" id="sheet-mod-all-btn"
+            class="text-[11.5px] font-extrabold underline bg-transparent border-0 cursor-pointer theme-ink">Chọn tất cả (9)</button>
+        </div>
+        <div id="sheet-modes-grid" class="flex flex-wrap gap-1.5">
+          <button type="button" data-action="sheet-toggle-mod" data-mod="1" class="sheet-mod-chip">1. Nghe & chọn</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="2" class="sheet-mod-chip">2. Ghép chữ</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="3" class="sheet-mod-chip">3. Chọn từ</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="5" class="sheet-mod-chip">4. Ghép câu</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="7" class="sheet-mod-chip">5. Nối cặp</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="8" class="sheet-mod-chip">6. Luyện nói</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="9" class="sheet-mod-chip">7. Nghe chép</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="10" class="sheet-mod-chip">8. Ngữ cảnh</button>
+          <button type="button" data-action="sheet-toggle-mod" data-mod="11" class="sheet-mod-chip">9. Flashcard</button>
+        </div>
+      </div>
+
+      <button type="button" data-action="close-study-filter"
+        class="hub-primary-cta neo-btn w-full py-3 text-[14.5px] font-extrabold cursor-pointer">
+        Học tiếp luôn →
+      </button>
     </div>
   </div>
 

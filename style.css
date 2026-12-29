@@ -4612,3 +4612,91 @@ html[data-theme="luna"] .hub-th-luna { background: #A5C858; color: #2E3422; }
   box-shadow: none;
   opacity: 0.78;
 }
+.hub-quick-pill {
+  background: var(--hub-card) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 16px 14px 18px 15px / 15px 18px 14px 16px !important;
+}
+
+/* ---- Compact Header Study Filter Trigger & Hand-Drawn Bottom Sheet ---- */
+.study-filter-trigger {
+  background: var(--surface, #FFFFFF);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+}
+.study-filter-trigger:active {
+  transform: translate3d(2px, 2px, 0);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.study-sheet-overlay {
+  backdrop-filter: blur(2px);
+}
+.study-sheet-card {
+  background: var(--hub-card, var(--surface, #FFFFFF));
+  color: var(--ink);
+  border-top: 2.5px solid var(--ink);
+  border-left: 2.5px solid var(--ink);
+  border-right: 2.5px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -4px 0 var(--ink);
+  padding: 12px 18px max(22px, calc(16px + env(safe-area-inset-bottom, 0px)));
+  max-height: 82dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: sheetSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@media (min-width: 640px) {
+  .study-sheet-card {
+    border: 2.5px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 18px 20px 20px;
+  }
+}
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.study-sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0.25;
+}
+.sheet-q-btn {
+  background: var(--hub-bg, var(--surface-soft));
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+}
+.sheet-q-btn.is-active {
+  background: var(--hub-cta-bg, var(--primary)) !important;
+  color: var(--hub-cta-ink, var(--primary-ink)) !important;
+}
+.sheet-mod-chip {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 2px solid var(--ink);
+  border-radius: 14px 12px 15px 12px / 12px 15px 12px 14px;
+  background: var(--hub-bg, #FFFFFF);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 70ms ease-out, background-color 120ms ease;
+}
+.sheet-mod-chip.is-active {
+  background: var(--hub-accent, var(--accent));
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.sheet-mod-chip:active {
+  transform: translate3d(1px, 1px, 0);
+}
