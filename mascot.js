@@ -816,15 +816,33 @@ function scheduleMascotBlink() {
   }, delay);
 }
 
+export function pulseMascotSinging(durationMs = 1500) {
+  const svg = getGlobalMascotSvg();
+  if (!svg) return;
+  svg.classList.add('is-singing');
+  clearTimeout(svg._singTid);
+  svg._singTid = setTimeout(() => {
+    const cur = getGlobalMascotSvg();
+    if (cur) cur.classList.remove('is-singing');
+  }, durationMs);
+}
+
 function scheduleMascotIdleMicro() {
   clearTimeout(mascotIdleMicroTimer);
-  const delay = 5500 + Math.random() * 4000;
+  const delay = 4200 + Math.random() * 3400;
   mascotIdleMicroTimer = setTimeout(() => {
     const { splashActive } = mascotContextGetter();
     const svg = getGlobalMascotSvg();
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (svg && !splashActive && !reducedMotion && ['thinking', 'reading', 'focus', 'ready'].includes(mascotCurrentState)) {
-      if (Math.random() < 0.5) {
+      const r = Math.random();
+      if (r < 0.42) {
+        // Curious head tilt (left-right organic look)
+        svg.classList.remove('is-curious-tilt');
+        void svg.getBoundingClientRect();
+        svg.classList.add('is-curious-tilt');
+        setTimeout(() => svg.classList.remove('is-curious-tilt'), 1400);
+      } else if (r < 0.76) {
         // Gentle side-glance within safe ±2.2px bounds
         const dirX = Math.random() < 0.5 ? -2.2 : 2.2;
         const dirY = isMobileMascotDocked() ? 1.4 : -0.8;
@@ -1187,7 +1205,8 @@ export function tapMascot(btnEl) {
   const quote = pickMascotLine(tapGroup, { blendLateNight: tapGroup === 'ready' });
   showMascotBubble(quote, 3200);
 
-  const tapState = mascotTapIdx % 3 === 0 ? 'ready' : (combo >= 3 ? 'combo' : 'ready');
-  const tapVariant = tapState === 'ready' ? (mascotTapIdx % 2 === 0 ? 'bow' : 'wave') : 'combo-heart';
-  setMascotState(tapState, 1450, tapVariant);
+  const tapVariants = ['wink', 'shy', 'wave'];
+  const tapState = combo >= 3 ? 'combo' : 'ready';
+  const tapVariant = tapState === 'ready' ? tapVariants[mascotTapIdx % tapVariants.length] : 'combo-heart';
+  setMascotState(tapState, 1600, tapVariant);
 }

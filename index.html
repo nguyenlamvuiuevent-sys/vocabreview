@@ -279,7 +279,8 @@
         <span class="washi-tape washi-tape-r" aria-hidden="true"></span>
         <div class="flex items-center justify-between gap-2.5 flex-wrap">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span id="nb-mascot-avatar" class="nb-avatar w-10 h-10 inline-flex items-center justify-center shrink-0"></span>
+            <button id="nb-mascot-avatar" type="button" data-action="tap-profile-avatar" aria-label="Chạm vào linh vật" title="Chạm vào linh vật!"
+              class="nb-avatar w-10 h-10 inline-flex items-center justify-center shrink-0 p-0"></button>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span id="nb-student-name" class="neo-display text-[15px] sm:text-[17px] theme-ink truncate">Bối</span>
@@ -795,6 +796,7 @@
       <!-- Celebratory Mascot & Rank Header -->
       <div class="relative z-20 flex flex-col items-center text-center space-y-1.5">
         <div id="rep-mascot-slot" class="w-28 h-28 sm:w-32 sm:h-32 -mt-1"></div>
+        <div id="rep-stars-row" class="rep-stars-row" aria-hidden="true"></div>
         <p id="rep-mascot-quote" class="px-3 py-1 rounded-full bg-[#F7F7F7] border-[1.5px] border-[#131313] text-xs font-extrabold text-[#131313] max-w-full"></p>
         <h3 id="report-modal-title" class="neo-display text-[22px] text-[#131313] pt-0.5">HOÀN THÀNH · <span id="rep-name">LÂM VŨ</span></h3>
         <div class="flex items-center justify-center gap-1.5 flex-wrap">

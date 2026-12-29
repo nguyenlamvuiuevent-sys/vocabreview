@@ -108,13 +108,18 @@ export const LUNA_LINES = {
 export function renderBibiMascot(state = 'thinking', idPrefix = '', variant = 'idle') {
   const safeState = state || 'thinking';
   const safeVar = variant || 'default';
-  const isHappy = ['combo', 'trophy', 'ready'].includes(safeState) && safeVar !== 'grumpy';
-  const isGrumpy = !isHappy && safeState !== 'late_night';
+  const isWink = safeVar === 'wink';
+  const isShy = safeVar === 'shy';
+  const isCombo = safeState === 'combo' || safeState === 'trophy';
+  const isHappy = (['combo', 'trophy', 'ready'].includes(safeState) && safeVar !== 'grumpy') || isWink || isShy;
+  const isConfused = safeState === 'confused';
+  const isGrumpy = !isHappy && !isConfused && safeState !== 'late_night';
   const isSleepy = safeState === 'late_night';
-  const ink = '#4A3B1F';
+  const isThinking = ['thinking', 'reading', 'focus'].includes(safeState);
+  const ink = '#2E3440';
 
   return `
-    <svg class="frog-svg bibi-svg" data-theme="bibi" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teacher Bibi (${safeState})">
+    <svg class="frog-svg bibi-svg" data-theme="bibi" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teacher BiBi (${safeState})">
       <ellipse class="g-shadow" cx="70" cy="126" rx="34" ry="7" fill="${ink}" opacity="0.14" />
 
       <g class="g-body">
@@ -124,49 +129,75 @@ export function renderBibiMascot(state = 'thinking', idPrefix = '', variant = 'i
           <path d="M81 113 L83 123 M83 123 L77 124 M83 123 L83 126 M83 123 L89 125" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
         </g>
 
-        <!-- Head Crest Feathers -->
-        <path d="M62 24 C58 12, 70 10, 71 21 C74 11, 85 15, 79 25" fill="#FFD84D" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-
-        <!-- Round Fluffy Yellow Chick Head & Body Base -->
-        <ellipse cx="68" cy="68" rx="37" ry="42" fill="#FFE869" stroke="${ink}" stroke-width="3" />
-        <ellipse cx="56" cy="40" rx="12" ry="6" fill="#FFFBEB" opacity="0.78" transform="rotate(-14 56 40)" />
-
-        <!-- SKY-BLUE SHIRT (Teacher Bibi's signature male outfit) -->
-        <g class="bibi-shirt">
-          <path d="M34 80 C34 74, 102 74, 102 80 L104 108 C104 114, 92 118, 68 118 C44 118, 32 114, 32 108 Z" fill="#4D96FF" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
-          <path d="M53 76 L68 88 L83 76" fill="#DBEAFE" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" />
-          <path d="M68 88 L68 117" stroke="#2563EB" stroke-width="2" />
-          <circle cx="68" cy="96" r="2.2" fill="#FFD84D" stroke="${ink}" stroke-width="1.3" />
-          <circle cx="68" cy="106" r="2.2" fill="#FFD84D" stroke="${ink}" stroke-width="1.3" />
-          <rect x="77" y="92" width="13" height="11" rx="2.5" fill="#3B82F6" stroke="${ink}" stroke-width="1.8" />
-          <path d="M81 92 L83 87" stroke="#FFD84D" stroke-width="2.2" stroke-linecap="round" />
+        <!-- Animated Head Crest Feathers -->
+        <g class="bibi-crest">
+          <path d="M62 24 C58 12, 70 10, 71 21 C74 11, 85 15, 79 25" fill="#FFF789" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
         </g>
 
-        <!-- Left Wing -->
+        <!-- Hand-drawn Streak Crown (on Combo / Trophy!) -->
+        ${isCombo ? `
+          <g class="mascot-crown" transform="translate(49, 4) rotate(-5)">
+            <path d="M4 20 L8 6 L16 14 L22 3 L28 14 L36 6 L40 20 Z" fill="#FFF789" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="22" cy="14" r="2.2" fill="#5F9EF4" />
+          </g>
+        ` : ''}
+
+        <!-- Round Fluffy Yellow Chick Head & Body Base -->
+        <ellipse cx="68" cy="68" rx="37" ry="42" fill="#FFF789" stroke="${ink}" stroke-width="2.8" />
+        <ellipse cx="56" cy="40" rx="12" ry="6" fill="#FFFFFF" opacity="0.65" transform="rotate(-14 56 40)" />
+
+        <!-- CRYSTAL SKY-BLUE SHIRT -->
+        <g class="bibi-shirt">
+          <path d="M34 80 C34 74, 102 74, 102 80 L104 108 C104 114, 92 118, 68 118 C44 118, 32 114, 32 108 Z" fill="#5F9EF4" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M53 76 L68 88 L83 76" fill="#B6D6FF" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M68 88 L68 117" stroke="${ink}" stroke-width="1.8" opacity="0.5" />
+          <circle cx="68" cy="96" r="2.2" fill="#FFF789" stroke="${ink}" stroke-width="1.3" />
+          <circle cx="68" cy="106" r="2.2" fill="#FFF789" stroke="${ink}" stroke-width="1.3" />
+          <rect x="77" y="92" width="13" height="11" rx="2.5" fill="#B6D6FF" stroke="${ink}" stroke-width="1.8" />
+          <path d="M81 92 L83 87" stroke="#FFF789" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+
+        <!-- Left Wing (fluttering / waving!) -->
         <g class="g-hand-left">
-          <path d="M34 82 C21 85, 19 98, 28 103 C34 106, 38 99, 37 92" fill="#4D96FF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M27 97 C23 101, 27 107, 33 104" fill="#FFE869" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M34 82 C21 85, 19 98, 28 103 C34 106, 38 99, 37 92" fill="#5F9EF4" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M27 97 C23 101, 27 107, 33 104" fill="#FFF789" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" />
         </g>
 
         <!-- Right Wing + Cute HANDBAG -->
         <g class="g-hand-right">
-          <path d="M101 82 C114 85, 117 97, 108 102 C102 105, 98 99, 99 92" fill="#4D96FF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M109 97 C113 101, 109 107, 103 104" fill="#FFE869" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M101 82 C114 85, 117 97, 108 102 C102 105, 98 99, 99 92" fill="#5F9EF4" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M109 97 C113 101, 109 107, 103 104" fill="#FFF789" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" />
           <g class="bibi-handbag" transform="translate(103, 95)">
             <path d="M6 7 C6 -2, 18 -2, 18 7" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round" />
             <rect x="1" y="7" width="22" height="19" rx="5" fill="#F97316" stroke="${ink}" stroke-width="2.3" />
             <path d="M2 11 C8 16, 16 16, 22 11" fill="#FB923C" stroke="${ink}" stroke-width="2" />
-            <rect x="10" y="13" width="4.5" height="4.5" rx="1.2" fill="#FFD84D" stroke="${ink}" stroke-width="1.3" />
+            <rect x="10" y="13" width="4.5" height="4.5" rx="1.2" fill="#FFF789" stroke="${ink}" stroke-width="1.3" />
           </g>
         </g>
 
-        <!-- Rosy Cheeks -->
-        <ellipse cx="44" cy="64" rx="5.5" ry="3.2" fill="#FF9EC7" opacity="${isHappy ? '0.85' : '0.45'}" />
-        <ellipse cx="92" cy="64" rx="5.5" ry="3.2" fill="#FF9EC7" opacity="${isHappy ? '0.85' : '0.45'}" />
+        <!-- Sketchy Rosy Cheeks -->
+        <g class="g-blush" opacity="${isHappy || isShy ? '0.92' : '0.48'}">
+          <ellipse cx="44" cy="64" rx="6" ry="3.4" fill="#F5B1AC" />
+          <ellipse cx="92" cy="64" rx="6" ry="3.4" fill="#F5B1AC" />
+          <path d="M41 64 L43 62 M45 65 L47 63 M89 64 L91 62 M93 65 L95 63" stroke="#E07A74" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
+        </g>
 
         <!-- EYES -->
         <g class="g-eyes">
-          ${isHappy ? `
+          ${isWink ? `
+            <circle cx="54" cy="54" r="7.2" fill="#FFFFFF" stroke="${ink}" stroke-width="2.4" />
+            <g class="eye-pupils"><circle cx="55" cy="54" r="4" fill="${ink}" /><circle cx="53.5" cy="52.2" r="1.5" fill="#FFFFFF" /></g>
+            <path d="M75 55 Q82 47 89 55" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          ` : isConfused ? `
+            <!-- Confused o_O eyes -->
+            <circle cx="54" cy="54" r="5.5" fill="#FFFFFF" stroke="${ink}" stroke-width="2.4" />
+            <circle cx="82" cy="53" r="8.5" fill="#FFFFFF" stroke="${ink}" stroke-width="2.4" />
+            <g class="eye-pupils">
+              <circle cx="54" cy="54.5" r="2.6" fill="${ink}" />
+              <circle cx="82" cy="53.5" r="4.2" fill="${ink}" />
+              <circle cx="80.5" cy="51.8" r="1.4" fill="#FFFFFF" />
+            </g>
+          ` : isHappy ? `
             <path d="M47 55 Q54 47 61 55" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
             <path d="M75 55 Q82 47 89 55" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
             <g class="eye-pupils" opacity="0"><circle cx="54" cy="54" r="1" /><circle cx="82" cy="54" r="1" /></g>
@@ -186,13 +217,13 @@ export function renderBibiMascot(state = 'thinking', idPrefix = '', variant = 'i
           `}
 
           <g class="g-eyelids">
-            <rect class="eyelid-blink" x="45" y="45" width="18" height="18" rx="8" fill="#FFE869" />
-            <rect class="eyelid-blink" x="73" y="45" width="18" height="18" rx="8" fill="#FFE869" />
+            <rect class="eyelid-blink" x="45" y="45" width="18" height="18" rx="8" fill="#FFF789" />
+            <rect class="eyelid-blink" x="73" y="45" width="18" height="18" rx="8" fill="#FFF789" />
           </g>
 
           ${isGrumpy ? `
-            <path d="M44 43 L62 49" stroke="${ink}" stroke-width="3.6" stroke-linecap="round" />
-            <path d="M92 43 L74 49" stroke="${ink}" stroke-width="3.6" stroke-linecap="round" />
+            <path d="M44 43 L62 49" stroke="${ink}" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M92 43 L74 49" stroke="${ink}" stroke-width="3.5" stroke-linecap="round" />
           ` : isHappy ? `
             <path d="M46 43 Q54 39 61 43" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
             <path d="M75 43 Q82 39 90 43" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
@@ -207,15 +238,35 @@ export function renderBibiMascot(state = 'thinking', idPrefix = '', variant = 'i
         </g>
       </g>
 
+      <!-- Expressive Hand-Drawn FX Layer -->
       <g class="g-fx">
-        ${(safeState === 'confused' || safeState === 'determined' || safeState === 'retry') ? `
+        ${isConfused ? `
+          <g class="mascot-sweat-q" transform="translate(100, 18)">
+            <path d="M6 2 C11 2, 13 6, 9 9 C7 10.5, 7 12, 7 13.5" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none" />
+            <circle cx="7" cy="18" r="1.7" fill="${ink}" />
+            <path d="M20 14 C17 20, 16 24, 20 26 C24 24, 23 20, 20 14 Z" fill="#B6D6FF" stroke="${ink}" stroke-width="1.6" />
+          </g>
+        ` : (safeState === 'determined' || safeState === 'retry') ? `
           <g class="bibi-anger-mark" transform="translate(96, 22)">
             <path d="M0 7 Q5 7 5 2 M12 2 Q12 7 17 7 M5 16 Q5 11 0 11 M17 11 Q12 11 12 16" stroke="#EF4444" stroke-width="2.6" stroke-linecap="round" fill="none" />
           </g>
         ` : ''}
+        ${isThinking ? `
+          <g class="mascot-think-dots" transform="translate(102, 22)">
+            <circle class="think-dot" style="animation-delay:0ms" cx="4" cy="8" r="2.6" fill="#5F9EF4" stroke="${ink}" stroke-width="1.3" />
+            <circle class="think-dot" style="animation-delay:220ms" cx="13" cy="5" r="3" fill="#FFF789" stroke="${ink}" stroke-width="1.3" />
+            <circle class="think-dot" style="animation-delay:440ms" cx="22" cy="8" r="2.6" fill="#B6D6FF" stroke="${ink}" stroke-width="1.3" />
+          </g>
+        ` : ''}
+        <!-- Floating Musical Notes when speaking/playing audio -->
+        <g class="mascot-music-notes" transform="translate(14, 18)">
+          <path class="music-note-1" d="M6 16 V5 L15 3 V14" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <circle class="music-note-1" cx="4" cy="16.5" r="2.5" fill="#5F9EF4" stroke="${ink}" stroke-width="1.4" />
+          <circle class="music-note-1" cx="13" cy="14.5" r="2.5" fill="#FFF789" stroke="${ink}" stroke-width="1.4" />
+        </g>
         ${isHappy ? `
-          <path class="kid-fx-spark" d="M22 28 L25 35 L32 38 L25 41 L22 48 L19 41 L12 38 L19 35 Z" fill="#FFD84D" stroke="${ink}" stroke-width="1.5" />
-          <path class="kid-fx-spark" style="animation-delay:180ms" d="M114 22 L116.5 27.5 L122 30 L116.5 32.5 L114 38 L111.5 32.5 L106 30 L111.5 27.5 Z" fill="#4D96FF" stroke="${ink}" stroke-width="1.3" />
+          <path class="kid-fx-spark" d="M20 26 L23 33 L30 36 L23 39 L20 46 L17 39 L10 36 L17 33 Z" fill="#FFF789" stroke="${ink}" stroke-width="1.6" />
+          <path class="kid-fx-spark" style="animation-delay:180ms" d="M114 22 L116.5 27.5 L122 30 L116.5 32.5 L114 38 L111.5 32.5 L106 30 L111.5 27.5 Z" fill="#5F9EF4" stroke="${ink}" stroke-width="1.4" />
         ` : ''}
       </g>
     </svg>
@@ -226,40 +277,71 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
   const safeState = state || 'thinking';
   const safeVar = variant || 'default';
   const isCrying = safeState === 'crying' || (safeState === 'confused' && safeVar === 'cry');
-  const isHappy = ['combo', 'trophy', 'ready'].includes(safeState) && !isCrying;
+  const isWink = safeVar === 'wink' && !isCrying;
+  const isShy = safeVar === 'shy' && !isCrying;
+  const isCombo = (safeState === 'combo' || safeState === 'trophy') && !isCrying;
+  const isHappy = (['combo', 'trophy', 'ready'].includes(safeState) || isWink || isShy) && !isCrying;
+  const isConfused = safeState === 'confused' && !isCrying;
   const isSleepy = safeState === 'late_night';
-  const ink = '#5A3A4A';
+  const isThinking = ['thinking', 'reading', 'focus'].includes(safeState);
+  const ink = '#43322F';
 
   return `
     <svg class="frog-svg luna-svg" data-theme="luna" data-state="${safeState}" data-variant="${safeVar}" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kitty Luna (${safeState})">
-      <ellipse class="g-shadow" cx="70" cy="126" rx="34" ry="7" fill="#FF9EC7" opacity="0.32" />
+      <ellipse class="g-shadow" cx="70" cy="126" rx="34" ry="7" fill="${ink}" opacity="0.14" />
 
       <g class="g-body">
-        <ellipse cx="55" cy="117" rx="8" ry="5" fill="#FF9EC7" stroke="${ink}" stroke-width="2.4" />
-        <ellipse cx="85" cy="117" rx="8" ry="5" fill="#FF9EC7" stroke="${ink}" stroke-width="2.4" />
+        <ellipse cx="55" cy="117" rx="8" ry="5" fill="#F5B1AC" stroke="${ink}" stroke-width="2.4" />
+        <ellipse cx="85" cy="117" rx="8" ry="5" fill="#F5B1AC" stroke="${ink}" stroke-width="2.4" />
 
-        <path d="M40 44 L34 20 L57 31 Z" fill="#FFC4DF" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
-        <path d="M42 40 L39 27 L52 33 Z" fill="#FF85B8" />
-        <path d="M100 44 L106 20 L83 31 Z" fill="#FFC4DF" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
-        <path d="M98 40 L101 27 L88 33 Z" fill="#FF85B8" />
-
-        <ellipse cx="70" cy="76" rx="40" ry="42" fill="#FFD6E8" stroke="${ink}" stroke-width="2.8" />
-        <ellipse cx="70" cy="96" rx="22" ry="17" fill="#FFFFFF" opacity="0.92" />
-
-        <path d="M31 79 C20 82, 20 96, 32 98" fill="#FFC4DF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
-        <path d="M109 79 C120 82, 120 96, 108 98" fill="#FFC4DF" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
-
-        <g class="luna-bow" transform="translate(76, 17) rotate(14)">
-          <path d="M14 11 C7 3, 0 4, 1 11 C2 17, 9 18, 14 12 Z" fill="#FF6FAE" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
-          <path d="M17 11 C24 3, 31 4, 30 11 C29 17, 22 18, 17 12 Z" fill="#FF6FAE" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
-          <circle cx="15.5" cy="11.5" r="4" fill="#FFD84D" stroke="${ink}" stroke-width="2.1" />
+        <!-- Independently Twitching Kitty Ears -->
+        <g class="luna-ear-l">
+          <path d="M40 44 L34 20 L57 31 Z" fill="#F5B1AC" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M42 40 L39 27 L52 33 Z" fill="#FCE8E7" />
+        </g>
+        <g class="luna-ear-r">
+          <path d="M100 44 L106 20 L83 31 Z" fill="#F5B1AC" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M98 40 L101 27 L88 33 Z" fill="#FCE8E7" />
         </g>
 
-        <path d="M27 68 L38 69 M26 75 L37 74" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
-        <path d="M113 68 L102 69 M114 75 L103 74" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
+        <!-- Hand-drawn Streak Crown (on Combo / Trophy!) -->
+        ${isCombo ? `
+          <g class="mascot-crown" transform="translate(50, 6) rotate(-4)">
+            <path d="M4 18 L8 5 L15 13 L20 2 L25 13 L32 5 L36 18 Z" fill="#FCEDBE" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="20" cy="12" r="2.2" fill="#A5C858" />
+          </g>
+        ` : ''}
 
-        <ellipse cx="45" cy="72" rx="6.5" ry="3.8" fill="#FF85B8" opacity="0.65" />
-        <ellipse cx="95" cy="72" rx="6.5" ry="3.8" fill="#FF85B8" opacity="0.65" />
+        <ellipse cx="70" cy="76" rx="40" ry="42" fill="#F5B1AC" stroke="${ink}" stroke-width="2.8" />
+        <ellipse cx="70" cy="96" rx="22" ry="17" fill="#FFFDFB" opacity="0.95" />
+
+        <!-- Independently Waving Wing-Paws -->
+        <g class="g-hand-left">
+          <path d="M31 79 C20 82, 20 96, 32 98" fill="#FCE8E7" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
+        </g>
+        <g class="g-hand-right">
+          <path d="M109 79 C120 82, 120 96, 108 98" fill="#FCE8E7" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" />
+        </g>
+
+        <!-- Swaying Cute Matcha/Pink Bow -->
+        <g class="luna-bow" transform="translate(76, 17) rotate(14)">
+          <path d="M14 11 C7 3, 0 4, 1 11 C2 17, 9 18, 14 12 Z" fill="#A5C858" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M17 11 C24 3, 31 4, 30 11 C29 17, 22 18, 17 12 Z" fill="#A5C858" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="15.5" cy="11.5" r="4" fill="#FCEDBE" stroke="${ink}" stroke-width="2.1" />
+        </g>
+
+        <!-- Wiggling Whiskers -->
+        <g class="luna-whiskers">
+          <path d="M27 68 L38 69 M26 75 L37 74" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" opacity="0.72" />
+          <path d="M113 68 L102 69 M114 75 L103 74" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" opacity="0.72" />
+        </g>
+
+        <!-- Sketchy Rosy Blush Cheeks -->
+        <g class="g-blush" opacity="${isHappy || isShy ? '0.95' : '0.62'}">
+          <ellipse cx="45" cy="72" rx="6.5" ry="3.8" fill="#E9867F" />
+          <ellipse cx="95" cy="72" rx="6.5" ry="3.8" fill="#E9867F" />
+          <path d="M42 72 L44 70 M46 73 L48 71 M92 72 L94 70 M96 73 L98 71" stroke="#C85D55" stroke-width="1.2" stroke-linecap="round" opacity="0.6" />
+        </g>
 
         <g class="g-eyes">
           ${isCrying ? `
@@ -272,6 +354,21 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
               <circle class="luna-tear-drop" style="animation-delay:700ms" cx="92" cy="86" r="2.6" fill="#93C5FD" />
             </g>
             <g class="eye-pupils" opacity="0"><circle cx="55" cy="61" r="1" /><circle cx="85" cy="61" r="1" /></g>
+          ` : isWink ? `
+            <g class="eye-pupils">
+              <circle cx="55" cy="61" r="6.5" fill="${ink}" />
+              <circle cx="52.8" cy="58.6" r="2.2" fill="#FFFFFF" />
+            </g>
+            <path d="M77 62 Q85 54 93 62" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          ` : isConfused ? `
+            <!-- Cute confused o_O eyes -->
+            <circle cx="55" cy="61" r="5" fill="#FFFFFF" stroke="${ink}" stroke-width="2.2" />
+            <circle cx="85" cy="60" r="7.5" fill="#FFFFFF" stroke="${ink}" stroke-width="2.2" />
+            <g class="eye-pupils">
+              <circle cx="55" cy="61" r="2.4" fill="${ink}" />
+              <circle cx="85" cy="60" r="3.8" fill="${ink}" />
+              <circle cx="83.6" cy="58.6" r="1.2" fill="#FFFFFF" />
+            </g>
           ` : isHappy ? `
             <path d="M47 62 Q55 53 63 62" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
             <path d="M77 62 Q85 53 93 62" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
@@ -293,28 +390,47 @@ export function renderLunaMascot(state = 'thinking', idPrefix = '', variant = 'i
           `}
 
           <g class="g-eyelids">
-            <rect class="eyelid-blink" x="47" y="53" width="16" height="16" rx="8" fill="#FFD6E8" />
-            <rect class="eyelid-blink" x="77" y="53" width="16" height="16" rx="8" fill="#FFD6E8" />
+            <rect class="eyelid-blink" x="47" y="53" width="16" height="16" rx="8" fill="#F5B1AC" />
+            <rect class="eyelid-blink" x="77" y="53" width="16" height="16" rx="8" fill="#F5B1AC" />
           </g>
         </g>
 
         <g class="g-mouth">
-          ${isCrying ? `
+          ${isCrying || isConfused ? `
             <path class="mouth-idle" d="M64 76 Q70 71 76 76" stroke="${ink}" stroke-width="2.5" stroke-linecap="round" fill="none" />
-            <ellipse class="mouth-talk-open" cx="70" cy="75" rx="4.5" ry="3.5" fill="#FF85B8" stroke="${ink}" stroke-width="2" />
+            <ellipse class="mouth-talk-open" cx="70" cy="75" rx="4.5" ry="3.5" fill="#E9867F" stroke="${ink}" stroke-width="2" />
             <path class="mouth-talk-mid" d="M65 75 Q70 72 75 75" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" />
           ` : `
             <path class="mouth-idle" d="M64 71 Q67 75 70 71 Q73 75 76 71" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" />
-            <ellipse class="mouth-talk-open" cx="70" cy="73" rx="4.5" ry="4" fill="#FF6FAE" stroke="${ink}" stroke-width="2" />
+            <ellipse class="mouth-talk-open" cx="70" cy="73" rx="4.5" ry="4" fill="#A5C858" stroke="${ink}" stroke-width="2" />
             <path class="mouth-talk-mid" d="M65 72 Q70 76 75 72" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none" />
           `}
         </g>
       </g>
 
       <g class="g-fx">
+        ${isConfused ? `
+          <g class="mascot-sweat-q" transform="translate(102, 22)">
+            <path d="M6 2 C11 2, 13 6, 9 9 C7 10.5, 7 12, 7 13.5" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none" />
+            <circle cx="7" cy="18" r="1.7" fill="${ink}" />
+            <path d="M20 14 C17 20, 16 24, 20 26 C24 24, 23 20, 20 14 Z" fill="#93C5FD" stroke="${ink}" stroke-width="1.5" />
+          </g>
+        ` : ''}
+        ${isThinking ? `
+          <g class="mascot-think-dots" transform="translate(102, 24)">
+            <circle class="think-dot" style="animation-delay:0ms" cx="4" cy="8" r="2.6" fill="#A5C858" stroke="${ink}" stroke-width="1.3" />
+            <circle class="think-dot" style="animation-delay:220ms" cx="13" cy="5" r="3" fill="#FCEDBE" stroke="${ink}" stroke-width="1.3" />
+            <circle class="think-dot" style="animation-delay:440ms" cx="22" cy="8" r="2.6" fill="#D3E281" stroke="${ink}" stroke-width="1.3" />
+          </g>
+        ` : ''}
+        <g class="mascot-music-notes" transform="translate(12, 22)">
+          <path class="music-note-1" d="M6 16 V5 L15 3 V14" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <circle class="music-note-1" cx="4" cy="16.5" r="2.5" fill="#A5C858" stroke="${ink}" stroke-width="1.4" />
+          <circle class="music-note-1" cx="13" cy="14.5" r="2.5" fill="#FCEDBE" stroke="${ink}" stroke-width="1.4" />
+        </g>
         ${isHappy ? `
-          <path class="kid-fx-spark" d="M24 38 C24 34, 18 34, 18 38 C18 42, 24 46, 24 46 C24 46, 30 42, 30 38 C30 34, 24 34, 24 38 Z" fill="#FF6FAE" stroke="${ink}" stroke-width="1.5" />
-          <path class="kid-fx-spark" style="animation-delay:220ms" d="M116 32 L118 37 L123 39 L118 41 L116 46 L114 41 L109 39 L114 37 Z" fill="#FFD84D" stroke="${ink}" stroke-width="1.3" />
+          <path class="kid-fx-spark" d="M24 38 C24 34, 18 34, 18 38 C18 42, 24 46, 24 46 C24 46, 30 42, 30 38 C30 34, 24 34, 24 38 Z" fill="#A5C858" stroke="${ink}" stroke-width="1.5" />
+          <path class="kid-fx-spark" style="animation-delay:220ms" d="M116 32 L118 37 L123 39 L118 41 L116 46 L114 41 L109 39 L114 37 Z" fill="#FCEDBE" stroke="${ink}" stroke-width="1.3" />
         ` : ''}
       </g>
     </svg>

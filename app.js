@@ -84,7 +84,8 @@ import {
   initFrogMascots,
   setMascotState,
   setMascotTheme,
-  getMascotTheme
+  getMascotTheme,
+  pulseMascotSinging
 } from './mascot.js';
 
 import {
@@ -402,11 +403,13 @@ function initSmartAudioDelegation() {
       lastTapTime = 0;
       lastTapTarget = null;
       speak(payload.text, 0.75, payload.lang);
+      pulseMascotSinging(1600);
       flashSlowAudioBadge(trg);
     } else {
       lastTapTarget = trg;
       lastTapTime = now;
       speak(payload.text, 1, payload.lang);
+      pulseMascotSinging(1350);
     }
   });
 }
@@ -3616,6 +3619,14 @@ function finishSession() {
   const repQuote = pickMascotLine('complete');
   const repMascotSlot = document.getElementById('rep-mascot-slot');
   const repMascotQuote = document.getElementById('rep-mascot-quote');
+  const repStarsRow = document.getElementById('rep-stars-row');
+  if (repStarsRow) {
+    const earnedStars = acc >= 90 ? 3 : (acc >= 60 ? 2 : (records.length > 0 ? 1 : 0));
+    repStarsRow.innerHTML = [0, 1, 2].map(i => {
+      const lit = i < earnedStars;
+      return `<svg class="rep-star-pop" style="animation-delay:${i * 150}ms" width="28" height="28" viewBox="0 0 24 24" fill="${lit ? '#FFF789' : 'none'}" stroke="#2E3440" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"/></svg>`;
+    }).join('');
+  }
   if (repMascotSlot) {
     repMascotSlot.innerHTML = renderFrogMascot(reportMascotState, 'rep-', reportMascotVariant);
   }
@@ -3810,6 +3821,18 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'edit-profile-note') {
       openSettingsDrawer();
       setTimeout(() => document.getElementById('pf-name-input')?.focus(), 180);
+    } else if (action === 'tap-profile-avatar') {
+      const av = document.getElementById('nb-mascot-avatar');
+      if (av) {
+        av.classList.remove('is-hopped');
+        void av.offsetWidth;
+        av.classList.add('is-hopped');
+        setTimeout(() => av.classList.remove('is-hopped'), 560);
+      }
+      sfxPop();
+      launchMascotBurst(true);
+      setMascotState('ready', 1500, Math.random() < 0.5 ? 'wink' : 'shy');
+      showMascotBubble(pickMascotLine('ready'), 2600);
     }
   });
 
