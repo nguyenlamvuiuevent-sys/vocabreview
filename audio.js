@@ -965,8 +965,8 @@ function speakIntroGreetingTts(theme) {
         const u1 = new SpeechSynthesisUtterance('Hello');
         u1.lang = (enVoice && enVoice.lang) ? enVoice.lang : 'en-US';
         if (enVoice) u1.voice = enVoice;
-        u1.pitch = 1.8;
-        u1.rate = 1.15;
+        u1.pitch = 1.3;
+        u1.rate = 1.08;
         u1.volume = 1;
 
         activeSpeechUtterance = u1;
@@ -976,8 +976,8 @@ function speakIntroGreetingTts(theme) {
             const u2 = new SpeechSynthesisUtterance('Bo!');
             u2.lang = viVoice.lang || 'vi-VN';
             u2.voice = viVoice;
-            u2.pitch = 1.8;
-            u2.rate = 1.15;
+            u2.pitch = 1.3;
+            u2.rate = 1.08;
             u2.volume = 1;
             activeSpeechUtterance = u2;
             window.__currentUtterance = u2;
@@ -1001,8 +1001,8 @@ function speakIntroGreetingTts(theme) {
       const u = new SpeechSynthesisUtterance(isGb ? 'Hello Bor!' : 'Hello Boe!');
       u.lang = (enVoice && enVoice.lang) ? enVoice.lang : 'en-US';
       if (enVoice) u.voice = enVoice;
-      u.pitch = 1.8;
-      u.rate = 1.15;
+      u.pitch = 1.3;
+      u.rate = 1.08;
       u.volume = 1;
       activeSpeechUtterance = u;
       window.__currentUtterance = u;
@@ -1021,9 +1021,9 @@ function speakIntroGreetingTts(theme) {
     const chosen = pickIntroVoice(isPaimon ? 'bibi' : theme);
     u.lang = (chosen && chosen.lang) ? chosen.lang : 'en-US';
     if (chosen) u.voice = chosen;
-    // Paimon (Rio): loud, hyper energetic kid voice (pitch 1.65, rate 1.28)
-    u.pitch = isPaimon ? 1.65 : (isLuna ? 1.85 : 1.75);
-    u.rate = isPaimon ? 1.28 : (isLuna ? 1.02 : 1.05);
+    // Paimon (Rio): lively kid voice without distortion (pitch 1.38, rate 1.18)
+    u.pitch = isPaimon ? 1.38 : (isLuna ? 1.85 : 1.75);
+    u.rate = isPaimon ? 1.18 : (isLuna ? 1.02 : 1.05);
     u.volume = 1;
 
     activeSpeechUtterance = u;
