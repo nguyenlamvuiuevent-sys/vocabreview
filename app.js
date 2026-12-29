@@ -1605,6 +1605,44 @@ function renderRewardsUI() {
   }
 }
 
+let activeGuideStep = 0;
+
+function renderGuideStep() {
+  const modal = document.getElementById('guide-modal');
+  if (!modal) return;
+  modal.querySelectorAll('[data-guide-slide]').forEach(el => {
+    el.classList.toggle('hidden', Number(el.dataset.guideSlide) !== activeGuideStep);
+  });
+  modal.querySelectorAll('.guide-dot').forEach(dot => {
+    const isAct = Number(dot.dataset.step) === activeGuideStep;
+    dot.classList.toggle('is-active', isAct);
+    dot.setAttribute('aria-selected', String(isAct));
+  });
+  const pill = document.getElementById('guide-step-pill');
+  if (pill) pill.textContent = `${activeGuideStep + 1} / 3`;
+  const prevBtn = document.getElementById('guide-btn-prev');
+  if (prevBtn) {
+    prevBtn.disabled = activeGuideStep === 0;
+    prevBtn.style.opacity = activeGuideStep === 0 ? '0.4' : '1';
+  }
+  const nextBtn = document.getElementById('guide-btn-next');
+  if (nextBtn) {
+    nextBtn.textContent = activeGuideStep === 2 ? 'Đã hiểu!' : 'Tiếp →';
+  }
+}
+
+function openGuideModal() {
+  sfxPop();
+  activeGuideStep = 0;
+  renderGuideStep();
+  openAnimatedModal('guide-modal');
+}
+
+function closeGuideModal() {
+  sfxPop();
+  closeAnimatedModal('guide-modal');
+}
+
 function openRewardsModal() {
   closeAnimatedModal('settings-drawer');
   renderRewardsUI();
@@ -4661,6 +4699,18 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'set-theme') applyKidsTheme(btn.dataset.theme || 'bibi', true);
     else if (action === 'open-rewards') openRewardsModal();
     else if (action === 'close-rewards') closeRewardsModal();
+    else if (action === 'open-guide') openGuideModal();
+    else if (action === 'close-guide') closeGuideModal();
+    else if (action === 'guide-prev') {
+      if (activeGuideStep > 0) { activeGuideStep--; sfxPop(); renderGuideStep(); }
+    } else if (action === 'guide-next') {
+      if (activeGuideStep < 2) { activeGuideStep++; sfxPop(); renderGuideStep(); }
+      else closeGuideModal();
+    } else if (action === 'guide-dot') {
+      activeGuideStep = Math.max(0, Math.min(2, Number(btn.dataset.step) || 0));
+      sfxPop();
+      renderGuideStep();
+    }
     else if (action === 'open-photo-booth') {
       closeRewardsModal();
       const tStore = loadTrophyCollection();
@@ -4804,6 +4854,9 @@ function bindStaticAndDelegatedEvents() {
   on('report-modal', 'click', e => {
     if (e.target.id === 'report-modal') closeReport();
   });
+  on('guide-modal', 'click', e => {
+    if (e.target.id === 'guide-modal') closeGuideModal();
+  });
 }
 
 // ---- Keyboard Shortcuts (Locked inside inputs, during Splash Intro, & when any modal/drawer is open) ----
@@ -4811,6 +4864,7 @@ function initKeyboardShortcuts() {
   document.addEventListener('keydown', e => {
     if (splashActive || isGodOfTowerOpen()) return;
     if (e.key === 'Escape') {
+      if (!document.getElementById('guide-modal')?.classList.contains('hidden')) { closeGuideModal(); return; }
       if (!document.getElementById('import-modal').classList.contains('hidden')) { closeImportModal(); return; }
       if (!document.getElementById('settings-drawer').classList.contains('hidden')) { closeSettingsDrawer(); return; }
       if (!document.getElementById('vocab-modal').classList.contains('hidden')) { closeDrawer(); return; }
