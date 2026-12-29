@@ -11,7 +11,10 @@ import {
   initGodOfTower,
   openGodOfTower,
   isGodOfTowerOpen,
-  loadTowerRecords
+  loadTowerRecords,
+  getChickEnergy,
+  addChickEnergy,
+  formatChickBadgeText
 } from './god-of-tower.js';
 
 import {
@@ -1145,13 +1148,17 @@ function renderHomeHubUI() {
   if (hubWeakCnt) hubWeakCnt.textContent = String(weakCount);
 
   const hubGotSub = document.getElementById('hub-got-sub');
+  const hubGotEnergy = document.getElementById('hub-got-energy');
+  const recKey = theme === 'bibi' ? 'bibi' : (theme === 'luna' ? 'luna' : (theme === 'paimon' ? 'rio' : 'bo'));
   if (hubGotSub) {
     const recs = loadTowerRecords();
-    const recKey = theme === 'bibi' ? 'bibi' : (theme === 'luna' ? 'luna' : (theme === 'paimon' ? 'rio' : 'bo'));
     const best = recs?.[recKey]?.floors ?? 0;
     hubGotSub.textContent = totalCount === 0
       ? 'Add words to play · Nạp từ để chơi'
       : `Xây tháp · Best Record: ${best} floors`;
+  }
+  if (hubGotEnergy) {
+    hubGotEnergy.textContent = formatChickBadgeText(recKey);
   }
 
   const startLbl = document.getElementById('hub-start-label');
@@ -1370,10 +1377,65 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   }
 }
 
+let activeShelfPage = 1;
+
+function renderChibiCollectibleSvg(kind) {
+  const b = '#6E4730';
+  const icons = {
+    trophy: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M10 8h16v8a8 8 0 0 1-16 0V8Z" fill="#FFD84D" stroke="${b}" stroke-width="2.2"/><path d="M10 10H6a3 3 0 0 0 0 6h4M26 10h4a3 3 0 0 1 0 6h-4" stroke="${b}" stroke-width="2.2"/><path d="M18 24v5M12 30h12" stroke="${b}" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    medal: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M12 6l4 10h4l4-10" fill="#FF85A1" stroke="${b}" stroke-width="2"/><circle cx="18" cy="23" r="9" fill="#FFE066" stroke="${b}" stroke-width="2.2"/><path d="M18 18l1.6 3.2 3.5.5-2.5 2.4.6 3.5L18 26l-3.2 1.6.6-3.5-2.5-2.4 3.5-.5Z" fill="#FFFDF5"/></svg>`,
+    diamond: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M10 10h16l5 7-13 14L5 17l5-7Z" fill="#86C5FF" stroke="${b}" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 17h26M14 10l4 21 4-21" stroke="#FFFDF5" stroke-width="1.6"/></svg>`,
+    sprout: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 30V16" stroke="${b}" stroke-width="2.4" stroke-linecap="round"/><path d="M18 18c-8 0-11-6-9-11 6-1 10 3 9 11Z" fill="#8CEB34" stroke="${b}" stroke-width="2.2"/><path d="M18 20c8 0 11-5 9-10-6-1-10 3-9 10Z" fill="#64C94C" stroke="${b}" stroke-width="2.2"/></svg>`,
+    book: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="7" y="7" width="22" height="23" rx="4" fill="#B197FC" stroke="${b}" stroke-width="2.2"/><path d="M12 7v23M16 14h8M16 19h6" stroke="#FFFDF5" stroke-width="2" stroke-linecap="round"/></svg>`,
+    cake: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="7" y="16" width="22" height="14" rx="4" fill="#FFC9DE" stroke="${b}" stroke-width="2.2"/><path d="M7 21h22" stroke="#FFFDF5" stroke-width="3"/><circle cx="18" cy="12" r="3.5" fill="#FF6B6B" stroke="${b}" stroke-width="2"/></svg>`,
+    crown: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 27L9 12l9 7 9-7 3 15H6Z" fill="#FFD84D" stroke="${b}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="18" cy="21" r="2.2" fill="#FF6B9D"/></svg>`,
+    star: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 5l3.8 7.8 8.6 1.2-6.2 6 1.5 8.5L18 24.4l-7.7 4.1 1.5-8.5-6.2-6 8.6-1.2L18 5Z" fill="#FFE066" stroke="${b}" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+    banana: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M10 27c2-11 10-18 18-17-2 9-9 17-18 17Z" fill="#FFA62B" stroke="${b}" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+    chick: SVG_ICONS.chick(34),
+    frog: renderBrandIconSvg('default', 32),
+    bibi: renderBrandIconSvg('bibi', 32),
+    luna: renderBrandIconSvg('luna', 32),
+    paimon: renderBrandIconSvg('paimon', 32),
+    rocket: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 5c5 4 7 11 7 18H11c0-7 2-14 7-18Z" fill="#FF8787" stroke="${b}" stroke-width="2.2"/><circle cx="18" cy="16" r="3.2" fill="#A5D8FF" stroke="${b}" stroke-width="1.8"/><path d="M11 21l-4 5h4M25 21l4 5h-4" fill="#FFD84D" stroke="${b}" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    rainbow: `<svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 27a12 12 0 0 1 24 0" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/><path d="M10 27a8 8 0 0 1 16 0" stroke="#FFD84D" stroke-width="4" stroke-linecap="round"/><path d="M14 27a4 4 0 0 1 8 0" stroke="#74C0FC" stroke-width="4" stroke-linecap="round"/></svg>`
+  };
+  return icons[kind] || icons.star;
+}
+
+function buildShelfCatalog(chicks, trophies) {
+  const wordsCount = vocab.length;
+  const streak = Number(profile.streakCount) || 0;
+  const xp = Number(profile.xp) || 0;
+  const recs = loadTowerRecords();
+  const maxTower = Math.max(recs.bo?.floors || 0, recs.rio?.floors || 0, recs.bibi?.floors || 0, recs.luna?.floors || 0);
+  const kinds = ['trophy', 'medal', 'diamond', 'sprout', 'book', 'cake', 'chick', 'star', 'crown', 'rainbow', 'rocket', 'banana', 'frog', 'bibi', 'luna', 'paimon'];
+  const items = [];
+  for (let p = 1; p <= 5; p++) {
+    for (let i = 0; i < 20; i++) {
+      const idx = (p - 1) * 20 + i;
+      const kind = kinds[idx % kinds.length];
+      let unlocked = false;
+      let label = `Món #${idx + 1}`;
+      let hint = `Đạt ${idx * 25 + 25} XP để mở khóa`;
+      if (idx === 0) { unlocked = wordsCount >= 1; label = 'Hạt Giống Đầu Tiên'; hint = 'Có ít nhất 1 từ vựng trong kho'; }
+      else if (idx === 1) { unlocked = chicks >= 1 || trophies >= 1; label = 'Chú Gà Đầu Tiên'; hint = 'Sưu tầm 1 chú gà con'; }
+      else if (idx === 2) { unlocked = trophies >= 1; label = 'Cúp Vàng Đệ Nhất'; hint = 'Đổi 10 Gà Con lấy 1 Cúp'; }
+      else if (idx === 3) { unlocked = streak >= 1; label = 'Ngọn Lửa Chăm Chỉ'; hint = 'Học ít nhất 1 ngày'; }
+      else if (idx === 4) { unlocked = wordsCount >= 8; label = 'Sách Phép Từ Vựng'; hint = 'Sở hữu từ 8 từ vựng trở lên'; }
+      else if (idx === 5) { unlocked = maxTower >= 5; label = 'Bánh Ngọt Xây Tháp'; hint = 'Đạt 5 tầng trong God of Tower'; }
+      else if (idx === 6) { unlocked = xp >= 50; label = 'Kim Cương Học Tập'; hint = 'Tích lũy 50 XP'; }
+      else if (idx === 7) { unlocked = maxTower >= 10; label = 'Tên Lửa 10 Tầng'; hint = 'Đạt 10 tầng trong God of Tower'; }
+      else if (idx < 12) { unlocked = idx < 8 + Math.min(4, Math.floor(xp / 40)); label = ['Ếch Ferb', 'Gà BiBi', 'Mèo Luna', 'Khỉ Paimon'][idx - 8]; hint = `Đạt ${(idx - 7) * 40} XP để mở khóa linh vật mini`; }
+      else { unlocked = xp >= idx * 30 || trophies >= Math.floor(idx / 6); label = `Bộ Sưu Tập #${idx + 1}`; hint = `Tích lũy ${idx * 30} XP hoặc ${Math.floor(idx / 6)} Cúp`; }
+      items.push({ page: p, kind, unlocked, label, hint });
+    }
+  }
+  return items;
+}
+
 function renderRewardsUI() {
   const chicks = Math.max(0, Number(rewards.chicksCollected) || 0);
   const trophies = Math.max(0, Number(rewards.trophiesCount) || 0);
-  const displayProgress = Math.min(10, chicks);
   const canExchange = chicks >= 10;
 
   const hudChickIcon = document.getElementById('hud-chick-icon');
@@ -1387,52 +1449,47 @@ function renderRewardsUI() {
   if (hudTrophiesTxt) hudTrophiesTxt.textContent = String(trophies);
 
   document.getElementById('rewards-pill')?.classList.toggle('is-ready-exchange', canExchange);
-
   const settingsBadge = document.getElementById('settings-rewards-badge');
   if (settingsBadge) settingsBadge.textContent = `${chicks}/10 · ${trophies} Cúp`;
 
-  // Multi-Tier Display Cabinet contents
   const progTxt = document.getElementById('rewards-progress-txt');
-  if (progTxt) progTxt.textContent = `${chicks} / 10`;
+  if (progTxt) progTxt.textContent = `${chicks}/10 🐤`;
   const progFill = document.getElementById('rewards-progress-fill');
   if (progFill) progFill.style.transform = `scaleX(${Math.min(1, chicks / 10)})`;
-
   const trophyCountEl = document.getElementById('rewards-trophy-count');
   if (trophyCountEl) trophyCountEl.textContent = `${trophies} Cúp`;
 
-  // Page 1: 6 Collectible Trophies & Medals with pastel cards, 3 stars & mystery ? locks
-  const trophyShelf = document.getElementById('rewards-trophy-shelf');
-  if (trophyShelf) {
-    const starSvg = (filled) => `<svg width="10" height="10" viewBox="0 0 24 24" fill="${filled ? '#F59E0B' : 'none'}" stroke="${filled ? '#B45309' : '#CBD5E1'}" stroke-width="2.2"><path d="M12 2l3 6.2 6.8 1-4.9 4.8 1.2 6.8L12 17.6 5.9 20.8l1.2-6.8L2.2 9.2l6.8-1L12 2z"/></svg>`;
-    trophyShelf.innerHTML = Array.from({ length: 6 }, (_, idx) => {
-      const unlocked = idx < trophies;
-      const isMedalSlot = idx % 2 === 1;
-      const iconHtml = unlocked
-        ? (isMedalSlot ? renderMedalSvg(34, false) : SVG_ICONS.trophy(34))
-        : `<span class="album-mystery-q" aria-hidden="true">?</span>`;
-      const starsHtml = `<span class="album-stars">${starSvg(unlocked)}${starSvg(unlocked)}${starSvg(unlocked)}</span>`;
-      return `<div class="album-card pastel-${idx % 5} ${unlocked ? '' : 'is-locked'}" title="${unlocked ? (isMedalSlot ? 'Huy hiệu đã mở khóa' : 'Cúp vàng đã mở khóa') : 'Chưa mở khóa'}">${iconHtml}${starsHtml}</div>`;
-    }).join('');
+  // Render 5-Tier Wooden Collection Shelf (4 items per tier = 20 items per page)
+  const shelfContainer = document.getElementById('collection-shelf-tiers');
+  if (shelfContainer) {
+    const pageItems = buildShelfCatalog(chicks, trophies).filter(it => it.page === activeShelfPage);
+    const tiersHtml = [];
+    for (let t = 0; t < 5; t++) {
+      const row = pageItems.slice(t * 4, t * 4 + 4);
+      tiersHtml.push(`
+        <div class="shelf-tier">
+          ${row.map(it => `
+            <button type="button" data-action="tap-shelf-item" data-label="${escHtml(it.label)}" data-hint="${escHtml(it.hint)}" data-unlocked="${it.unlocked ? '1' : '0'}"
+              class="shelf-item-btn ${it.unlocked ? '' : 'is-locked'}" aria-label="${escHtml(it.label)}">
+              ${renderChibiCollectibleSvg(it.kind)}
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+    shelfContainer.innerHTML = tiersHtml.join('');
   }
 
-  // Page 2: 10 Baby Chick Collectible Cards (5 per row, pastel frames & mystery ? locks)
-  const renderChickSlots = (startIdx, count) => Array.from({ length: count }, (_, offset) => {
-    const idx = startIdx + offset;
-    const filled = idx < displayProgress;
-    return `<div class="album-card pastel-${idx % 5} ${filled ? '' : 'is-locked'}" aria-label="${filled ? 'Đã có gà con' : 'Chưa mở khóa'}">${filled ? SVG_ICONS.chick(28) : '<span class="album-mystery-q" style="width:26px;height:26px;font-size:14px">?</span>'}</div>`;
-  }).join('');
-
-  const shelf1 = document.getElementById('rewards-chick-shelf-1');
-  if (shelf1) shelf1.innerHTML = renderChickSlots(0, 5);
-  const shelf2 = document.getElementById('rewards-chick-shelf-2');
-  if (shelf2) shelf2.innerHTML = renderChickSlots(5, 5);
+  document.querySelectorAll('#shelf-page-tabs .shelf-tab').forEach(btn => {
+    btn.classList.toggle('is-active', Number(btn.dataset.page) === activeShelfPage);
+  });
 
   const exBtn = document.getElementById('btn-exchange-trophy');
   if (exBtn) {
     exBtn.disabled = !canExchange;
     exBtn.innerHTML = canExchange
-      ? `${SVG_ICONS.trophy(18)}<span>Đổi 10 Gà Con → 1 Cúp Ngay!</span>`
-      : `${SVG_ICONS.chick(18)}<span>Cần thêm ${10 - chicks} Gà Con để đổi Cúp</span>`;
+      ? `<span>Đổi 10 🐤 → 🏆 Ngay!</span>`
+      : `<span>Cần ${10 - chicks} 🐤 → 🏆</span>`;
   }
 }
 
@@ -4030,6 +4087,11 @@ function finishSession() {
   clearInterval(timerId);
   clearActiveSession();
   sfxComplete();
+  // Award +1 Chick Energy (+3 God of Tower plays) on completing a Study Session
+  const finishTheme = rewards.selectedTheme || 'bibi';
+  const finishRecKey = finishTheme === 'bibi' ? 'bibi' : (finishTheme === 'luna' ? 'luna' : (finishTheme === 'paimon' ? 'rio' : 'bo'));
+  addChickEnergy(finishRecKey, 1);
+  showToast('🐤 +1 Chú Gà (+3 lượt chơi God of Tower)!');
   renderProfile();
 
   const total = Math.max(1, records.length || questions.length || 1);
@@ -4375,6 +4437,23 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'set-theme') applyKidsTheme(btn.dataset.theme || 'bibi', true);
     else if (action === 'open-rewards') openRewardsModal();
     else if (action === 'close-rewards') closeRewardsModal();
+    else if (action === 'shelf-page') {
+      activeShelfPage = Math.max(1, Math.min(5, Number(btn.dataset.page) || 1));
+      sfxPop();
+      renderRewardsUI();
+    } else if (action === 'tap-shelf-item') {
+      btn.classList.remove('is-wiggle');
+      void btn.offsetWidth;
+      btn.classList.add('is-wiggle');
+      sfxPop();
+      const hintEl = document.getElementById('rewards-hint-txt');
+      if (hintEl) {
+        const isUnl = btn.dataset.unlocked === '1';
+        hintEl.textContent = isUnl
+          ? `✨ ${btn.dataset.label} — Đã mở khóa! (${btn.dataset.hint})`
+          : `🔒 ${btn.dataset.label} — ${btn.dataset.hint}`;
+      }
+    }
     else if (action === 'exchange-trophy') exchangeChicksForTrophy();
     else if (action === 'open-gift-box') openLunaGiftBox();
     else if (action === 'edit-profile-note') {
@@ -4771,6 +4850,11 @@ try {
     },
     onExit: () => {
       renderHomeHubUI();
+    },
+    onGoStudy: () => {
+      queueMode = 'ALL';
+      updateQueuePills();
+      enterStudyFromHomeHub();
     },
     showToast: msg => showToast(msg)
   });

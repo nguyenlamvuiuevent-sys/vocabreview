@@ -330,7 +330,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <span class="finch-xp-tag px-2.5 py-1 rounded-full text-[11px] font-extrabold">MINI GAME</span>
+          <span id="hub-got-energy" class="finch-xp-tag px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums">🐤 3/3</span>
           <span class="finch-go-circle w-10 h-10 rounded-full inline-flex items-center justify-center">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
           </span>
@@ -1154,59 +1154,54 @@
     </div>
   </div>
 
-  <!-- 2-PAGE COLLECTIBLE ALBUM / TROPHY CABINET MODAL (#rewards-modal) -->
-  <div id="rewards-modal" class="no-print neo-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <!-- 5-TIER PASTEL WOODEN COLLECTION SHELF MODAL (#rewards-modal) -->
+  <div id="rewards-modal" class="no-print neo-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="rewards-modal-title"
-      class="neo-sheet trophy-cabinet-modal border-t-[2px] sm:border-[2px] theme-border rounded-t-[28px] sm:rounded-[28px] max-w-2xl w-full p-5 pb-[max(22px,env(safe-area-inset-bottom))] space-y-4 max-h-[92dvh] overflow-y-auto thin-scroll">
-      <div class="sm:hidden flex justify-center -mt-1">
-        <span class="w-10 h-1 rounded-full opacity-25 bg-current"></span>
-      </div>
-
+      class="neo-sheet shelf-modal-frame max-w-lg w-full p-4 pb-[max(18px,env(safe-area-inset-bottom))] space-y-3 max-h-[92dvh] overflow-y-auto thin-scroll">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <span class="micro-label font-extrabold theme-accent-text">SỔ SƯU TẦM PHẦN THƯỞNG</span>
-          <h3 id="rewards-modal-title" class="neo-display text-[21px] theme-ink">TỦ CÚP & BỘ SƯU TẬP</h3>
+          <span class="micro-label font-extrabold opacity-70">COLLECTION SHELF · TỦ CÚP SƯU TẦM</span>
+          <h3 id="rewards-modal-title" class="neo-display text-[20px] leading-tight">Trophies &amp; Collectibles</h3>
         </div>
-        <button type="button" data-action="close-rewards" aria-label="Đóng"
-          class="neo-btn-sm theme-btn-soft w-10 rounded-full flex items-center justify-center cursor-pointer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- OPEN 2-PAGE NOTEBOOK ALBUM SPREAD -->
-      <div class="album-spread grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-[22px]">
-        <!-- Left Page: Trophies & Medals with 3 Stars & Mystery ? Locks -->
-        <div class="album-page rounded-2xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="micro-label font-extrabold theme-ink">TRANG 1 · CÚP & HUY HIỆU</span>
-            <span id="rewards-trophy-count" class="px-2.5 py-0.5 rounded-full theme-badge-accent text-[10.5px] font-extrabold tabular-nums">0 Cúp</span>
-          </div>
-          <div id="rewards-trophy-shelf" class="grid grid-cols-3 gap-2"></div>
-        </div>
-
-        <!-- Right Page: 10 Baby Chick Collectible Cards (0/10) -->
-        <div class="album-page rounded-2xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="micro-label font-extrabold theme-ink">TRANG 2 · GÀ CON SƯU TẦM</span>
-            <span id="rewards-progress-txt" class="text-[11px] font-mono font-extrabold tabular-nums theme-ink">0 / 10</span>
-          </div>
-          <div class="h-2.5 bg-white/90 rounded-full border theme-border overflow-hidden">
-            <div id="rewards-progress-fill" class="h-full rewards-progress-bar progress-glossy-fill progress-fill-smooth" style="transform: scaleX(0)"></div>
-          </div>
-          <div id="rewards-chick-shelf-1" class="grid grid-cols-5 gap-1.5"></div>
-          <div id="rewards-chick-shelf-2" class="grid grid-cols-5 gap-1.5"></div>
+        <div class="flex items-center gap-1.5">
+          <span id="rewards-trophy-count" class="px-2.5 py-0.5 rounded-full theme-badge-accent text-[11px] font-extrabold tabular-nums">0 Cúp</span>
+          <span id="rewards-progress-txt" class="px-2.5 py-0.5 rounded-full bg-white/85 text-[11px] font-mono font-extrabold tabular-nums">0/10</span>
         </div>
       </div>
 
-      <!-- Dedicated Exchange 10 Chicks -> 1 Trophy CTA -->
-      <div class="space-y-2">
+      <!-- Compact Chick-to-Trophy Exchange Bar -->
+      <div class="shelf-exchange-strip flex items-center gap-2">
+        <div class="flex-1 h-2 bg-white/85 rounded-full overflow-hidden">
+          <div id="rewards-progress-fill" class="h-full rewards-progress-bar progress-fill-smooth" style="transform: scaleX(0)"></div>
+        </div>
         <button id="btn-exchange-trophy" type="button" data-action="exchange-trophy"
-          class="neo-btn w-full min-h-[52px] rounded-2xl text-sm font-extrabold cursor-pointer flex items-center justify-center gap-2 transition-all">
-          <span>Đổi 10 Gà Con → 1 Cúp</span>
+          class="shelf-ex-btn px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer inline-flex items-center gap-1 shrink-0">
+          <span>Đổi 10 🐤 → 🏆</span>
         </button>
-        <p id="rewards-hint-txt" class="text-[11.5px] text-center font-semibold theme-muted">
-          Đạt 100% cùng Teacher BiBi hoặc mở hộp quà cùng Kitty Luna để mở khóa toàn bộ trang sổ sưu tầm nhé!
-        </p>
+      </div>
+
+      <!-- 5-Tier Wooden Display Shelf (4 chibi items per tier) -->
+      <div id="collection-shelf-tiers" class="shelf-cabinet"></div>
+
+      <!-- Item Hint Banner -->
+      <p id="rewards-hint-txt" class="text-[11.5px] text-center font-bold opacity-80 min-h-[18px]">
+        Tap any item to see how to unlock! · Chạm vào món đồ để xem cách mở khóa!
+      </p>
+
+      <!-- 5 Sticker Pagination Tabs: 1 | 2 | 3 | 4 | 5 -->
+      <div id="shelf-page-tabs" class="shelf-page-tabs" role="tablist" aria-label="Shelf pages">
+        <button type="button" data-action="shelf-page" data-page="1" class="shelf-tab is-active">1</button>
+        <button type="button" data-action="shelf-page" data-page="2" class="shelf-tab">2</button>
+        <button type="button" data-action="shelf-page" data-page="3" class="shelf-tab">3</button>
+        <button type="button" data-action="shelf-page" data-page="4" class="shelf-tab">4</button>
+        <button type="button" data-action="shelf-page" data-page="5" class="shelf-tab">5</button>
+      </div>
+
+      <!-- Centered Warm Brown/Orange Close Pill -->
+      <div class="flex justify-center pt-0.5">
+        <button type="button" data-action="close-rewards" class="shelf-close-pill cursor-pointer">
+          Close <span class="bilingual-sub-inline">Đóng</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1295,12 +1290,27 @@
     <!-- Game Lobby / Start Overlay (Best Record + Expandable Play History) -->
     <div id="got-lobby-wrap" class="got-gameover-wrap hidden">
       <div class="got-gameover-card got-lobby-card">
-        <div class="got-go-badge">TOWER BLOXX · VOCAB</div>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <div class="got-go-badge">TOWER BLOXX · VOCAB</div>
+          <div id="got-lobby-energy" class="got-go-badge tabular-nums">🐤 3/3 lượt</div>
+        </div>
         <h2 class="got-go-title">God of Tower</h2>
         <p class="got-go-sub">Answer True / False to drop floors!<span class="bilingual-sub">Trả lời nhanh để thả tầng xây tháp thật cao!</span></p>
 
         <div id="got-lobby-best" class="got-best-banner">
           👑 Best Record: <strong>0 floors</strong><span class="bilingual-sub">Kỷ lục cao nhất</span>
+        </div>
+
+        <!-- Gentle Out-of-Chick-Energy Gate -->
+        <div id="got-lobby-no-chick" class="got-no-chick-box hidden">
+          <div class="text-[22px] leading-none">🐤💤</div>
+          <p class="text-[12.5px] font-bold leading-snug">
+            Hết gà rồi! Học ngay 1 lần để nhận <strong>1 chú gà</strong> (chơi 3 lượt) nhé!
+          </p>
+          <button id="got-btn-go-study" type="button" class="got-go-btn got-go-primary w-full cursor-pointer">
+            <span>Start Learning</span>
+            <span class="bilingual-sub">Học ngay để nhận 🐤</span>
+          </button>
         </div>
 
         <div class="got-go-actions">

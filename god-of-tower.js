@@ -4,6 +4,8 @@ import { speak, sfxOk, sfxErr, sfxPop, sfxComplete, ensureAudioCtx, unlockAudio 
 
 const RECORDS_STORAGE_KEY = 'lvup_god_of_tower_records_v1';
 const HISTORY_STORAGE_KEY = 'lvup_god_of_tower_history_v1';
+const CHICK_ENERGY_STORAGE_KEY = 'lvup_chick_energy_v1';
+const PLAYS_PER_CHICK = 3;
 const MAX_HISTORY_ITEMS = 15;
 
 const DEFAULT_RECORDS = {
@@ -213,7 +215,57 @@ function recordGameRunToHistory(recKey, run) {
   return { bestRecord, history: nextHistory, isNewBest };
 }
 
-// Custom WebAudio chimes for tower physics
+// ---- Chick Energy System (lvup_chick_energy_v1 · 1 Chick = 3 Plays) ----
+function loadChickEnergyStore() {
+  try {
+    const raw = localStorage.getItem(CHICK_ENERGY_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveChickEnergyStore(store) {
+  try {
+    localStorage.setItem(CHICK_ENERGY_STORAGE_KEY, JSON.stringify(store));
+  } catch (_) {}
+}
+
+export function getChickEnergy(recKey = 'bibi') {
+  const store = loadChickEnergyStore();
+  // Brand-new profile starts with 1 starter Chick (3 plays) so kids can try right away
+  const rawPlays = store[recKey] !== undefined ? Number(store[recKey]) : PLAYS_PER_CHICK;
+  const plays = Math.max(0, Math.floor(Number.isFinite(rawPlays) ? rawPlays : PLAYS_PER_CHICK));
+  const chicks = Math.ceil(plays / PLAYS_PER_CHICK);
+  const currentChickPlays = plays === 0 ? 0 : (((plays - 1) % PLAYS_PER_CHICK) + 1);
+  return { plays, chicks, currentChickPlays };
+}
+
+export function addChickEnergy(recKey = 'bibi', chicksCount = 1) {
+  const store = loadChickEnergyStore();
+  const cur = getChickEnergy(recKey).plays;
+  store[recKey] = cur + Math.max(1, Math.floor(chicksCount)) * PLAYS_PER_CHICK;
+  saveChickEnergyStore(store);
+  return getChickEnergy(recKey);
+}
+
+function consumeChickPlay(recKey = 'bibi') {
+  const cur = getChickEnergy(recKey).plays;
+  if (cur <= 0) return false;
+  const store = loadChickEnergyStore();
+  store[recKey] = cur - 1;
+  saveChickEnergyStore(store);
+  return true;
+}
+
+export function formatChickBadgeText(recKey = 'bibi') {
+  const { plays, chicks, currentChickPlays } = getChickEnergy(recKey);
+  if (plays <= 0) return '🐤 0/3';
+  return chicks > 1 ? `🐤 ${currentChickPlays}/3 (+${chicks - 1})` : `🐤 ${currentChickPlays}/3`;
+}
+
+// ---- Upgraded WebAudio Synthesis SFX (Zero External MP3s, iOS-Safe) ----
 function playTowerTone({ freq = 520, endFreq = null, dur = 0.14, peak = 0.16, type = 'sine', offset = 0 }) {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
@@ -223,9 +275,9 @@ function playTowerTone({ freq = 520, endFreq = null, dur = 0.14, peak = 0.16, ty
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
-    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(50, endFreq), now + dur);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + 0.008);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -234,36 +286,83 @@ function playTowerTone({ freq = 520, endFreq = null, dur = 0.14, peak = 0.16, ty
   } catch (_) {}
 }
 
-function sfxPerfect(combo) {
-  const semitones = Math.min(12, Math.max(0, combo - 1));
-  const baseFreq = 587.33 * Math.pow(2, semitones / 12);
-  playTowerTone({ freq: baseFreq, dur: 0.18, peak: 0.16, type: 'sine', offset: 0 });
-  playTowerTone({ freq: baseFreq * 1.5, dur: 0.22, peak: 0.12, type: 'triangle', offset: 0.05 });
-}
-
-function sfxLandSoft() {
-  playTowerTone({ freq: 185, endFreq: 92, dur: 0.11, peak: 0.17, type: 'triangle' });
-  playTowerTone({ freq: 340, endFreq: 420, dur: 0.08, peak: 0.07, type: 'sine', offset: 0.02 });
-}
-
+// Filtered airy Whoosh when cutting cables
 function sfxDropCut() {
-  playTowerTone({ freq: 440, endFreq: 260, dur: 0.09, peak: 0.1, type: 'sine' });
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const dur = 0.14;
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(920, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + dur);
+    filter.Q.setValueAtTime(1.4, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+  } catch (_) {}
+  playTowerTone({ freq: 520, endFreq: 210, dur: 0.11, peak: 0.08, type: 'sine' });
 }
 
+// Heavy compressed Thud ("Cộp!") on landing
+function sfxLandSoft() {
+  playTowerTone({ freq: 145, endFreq: 46, dur: 0.13, peak: 0.24, type: 'sine' });
+  playTowerTone({ freq: 240, endFreq: 88, dur: 0.07, peak: 0.12, type: 'triangle' });
+}
+
+// Snappy 2-note cheerful dyad on True/False correct (zero flow break)
+function sfxQuizOk() {
+  playTowerTone({ freq: 523.25, dur: 0.09, peak: 0.13, type: 'triangle', offset: 0 });
+  playTowerTone({ freq: 783.99, dur: 0.12, peak: 0.13, type: 'sine', offset: 0.045 });
+}
+
+// Sparkling bell with pitch escalation across combo streak (triangle + sine overtone)
+function sfxPerfect(combo) {
+  const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  const semis = scale[Math.min(scale.length - 1, Math.max(0, combo - 1))];
+  const baseFreq = 587.33 * Math.pow(2, semis / 12);
+  playTowerTone({ freq: baseFreq, dur: 0.22, peak: 0.16, type: 'triangle', offset: 0 });
+  playTowerTone({ freq: baseFreq * 2, dur: 0.26, peak: 0.09, type: 'sine', offset: 0.025 });
+  playTowerTone({ freq: baseFreq * 1.5, dur: 0.2, peak: 0.11, type: 'sine', offset: 0.055 });
+  // Subtle crunchy thud underneath so Perfect still feels weighty
+  playTowerTone({ freq: 135, endFreq: 52, dur: 0.1, peak: 0.16, type: 'sine', offset: 0 });
+}
+
+// Playful soft descending "bụp" (never harsh)
 function sfxSlipFall() {
-  playTowerTone({ freq: 320, endFreq: 130, dur: 0.28, peak: 0.14, type: 'triangle' });
-  sfxErr();
+  playTowerTone({ freq: 280, endFreq: 108, dur: 0.22, peak: 0.15, type: 'triangle' });
+  playTowerTone({ freq: 165, endFreq: 76, dur: 0.18, peak: 0.12, type: 'sine', offset: 0.05 });
 }
 
 function sfxCollapse() {
-  playTowerTone({ freq: 220, endFreq: 68, dur: 0.36, peak: 0.18, type: 'triangle', offset: 0 });
-  playTowerTone({ freq: 160, endFreq: 55, dur: 0.42, peak: 0.15, type: 'sine', offset: 0.14 });
+  playTowerTone({ freq: 220, endFreq: 64, dur: 0.36, peak: 0.18, type: 'triangle', offset: 0 });
+  playTowerTone({ freq: 155, endFreq: 50, dur: 0.42, peak: 0.15, type: 'sine', offset: 0.14 });
 }
 
+// Classic arcade 5-note arpeggio for milestones & record breaks
 function sfxMilestone() {
-  [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-    playTowerTone({ freq: f, dur: 0.22, peak: 0.14, type: 'triangle', offset: idx * 0.07 });
+  [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, idx) => {
+    playTowerTone({ freq: f, dur: 0.2, peak: 0.13, type: 'triangle', offset: idx * 0.055 });
+    playTowerTone({ freq: f * 2, dur: 0.16, peak: 0.05, type: 'sine', offset: idx * 0.055 + 0.015 });
   });
+}
+
+// Cute "chíp chíp!" double chirp when consuming 1 Chick Energy play
+function sfxChirp() {
+  playTowerTone({ freq: 1080, endFreq: 1560, dur: 0.065, peak: 0.13, type: 'sine', offset: 0 });
+  playTowerTone({ freq: 1180, endFreq: 1680, dur: 0.075, peak: 0.13, type: 'sine', offset: 0.09 });
 }
 
 function pulseHaptic(pattern) {
@@ -280,6 +379,7 @@ let hooks = {
   getStudentName: () => 'Bối',
   awardXp: () => {},
   onExit: () => {},
+  onGoStudy: () => {},
   showToast: () => {}
 };
 
@@ -385,6 +485,9 @@ function cacheDom() {
     dropHint: document.getElementById('got-drop-hint'),
     lobbyWrap: document.getElementById('got-lobby-wrap'),
     lobbyBest: document.getElementById('got-lobby-best'),
+    lobbyEnergy: document.getElementById('got-lobby-energy'),
+    lobbyNoChick: document.getElementById('got-lobby-no-chick'),
+    btnGoStudy: document.getElementById('got-btn-go-study'),
     lobbyHistoryBtn: document.getElementById('got-btn-lobby-history'),
     lobbyHistoryList: document.getElementById('got-lobby-history-list'),
     btnStart: document.getElementById('got-btn-start'),
@@ -729,8 +832,8 @@ function handleQuizAnswer(userSaysTrue) {
   const isCorrect = Boolean(userSaysTrue) === Boolean(state.quiz.isTrue);
 
   if (isCorrect) {
-    // Zero-friction: immediately hide quiz & jump straight into swinging drop!
-    sfxOk(Math.max(1, state.perfectCombo + 1));
+    // Zero-friction: snappy 2-note dyad & immediately jump into swinging drop!
+    sfxQuizOk();
     if (dom.quizWrap) dom.quizWrap.classList.add('hidden');
     enterSwingPhase();
   } else {
@@ -979,6 +1082,8 @@ function handleBlockLanding(drop) {
       state.records[recKey].floors = state.floor;
       state.newRecordAchieved = true;
       saveTowerRecords(state.records);
+      sfxMilestone();
+      spawnMilestoneFireworks(state.baseX, topWorld.y - 42);
       spawnFloatText('KỶ LỤC MỚI! 🏆', state.baseX, topWorld.y - 76, '#FFE066', 1.15);
     }
   }
@@ -1930,6 +2035,22 @@ function resetGameState() {
   updateHud();
 }
 
+function syncEnergyUI() {
+  const recKey = getRecordKeyForTheme(getActiveTheme());
+  const { plays, chicks, currentChickPlays } = getChickEnergy(recKey);
+  if (dom.lobbyEnergy) {
+    dom.lobbyEnergy.textContent = plays > 0
+      ? `🐤 ${currentChickPlays}/3 lượt (${chicks} Chú Gà)`
+      : '🐤 0/3 lượt (Hết gà!)';
+  }
+  if (dom.lobbyNoChick) {
+    dom.lobbyNoChick.classList.toggle('hidden', plays > 0);
+  }
+  if (dom.btnStart) {
+    dom.btnStart.classList.toggle('hidden', plays <= 0);
+  }
+}
+
 function openLobbyScreen() {
   resetGameState();
   resizeCanvas();
@@ -1938,11 +2059,19 @@ function openLobbyScreen() {
   if (dom.dropHint) dom.dropHint.classList.add('hidden');
   if (dom.gameoverWrap) dom.gameoverWrap.classList.add('hidden');
   renderBestAndHistoryUI(dom.lobbyBest, dom.lobbyHistoryList);
+  syncEnergyUI();
   if (dom.lobbyHistoryList) dom.lobbyHistoryList.classList.add('hidden');
   if (dom.lobbyWrap) dom.lobbyWrap.classList.remove('hidden');
 }
 
 function startNewRun() {
+  const recKey = getRecordKeyForTheme(getActiveTheme());
+  if (!consumeChickPlay(recKey)) {
+    sfxSlipFall();
+    openLobbyScreen();
+    return;
+  }
+  sfxChirp();
   resetGameState();
   resizeCanvas();
   enterQuizPhase();
@@ -2005,8 +2134,11 @@ function bindEvents() {
   // Lobby buttons
   dom.btnStart?.addEventListener('click', () => {
     unlockAudio();
-    sfxPop();
     startNewRun();
+  });
+  dom.btnGoStudy?.addEventListener('click', () => {
+    closeGodOfTower();
+    hooks.onGoStudy();
   });
   dom.lobbyHistoryBtn?.addEventListener('click', () => {
     sfxPop();
