@@ -23,7 +23,7 @@
       const col = th === 'luna' ? '#F8C5CC' : (th === 'paimon' ? '#EE964B' : (th === 'default' ? '#7AB556' : '#7BB6F4'));
       document.getElementById('meta-theme-color')?.setAttribute('content', col);
     } catch (_) {}
-    // Hard inline failsafe (1.5s): never trap user on Splash Intro if boot script stalls
+    // Hard inline failsafe (4.5s): never trap user on Splash Intro if boot script stalls
     setTimeout(function () {
       if (document.documentElement.classList.contains('splash-pending')) {
         document.documentElement.classList.remove('splash-pending');
@@ -34,7 +34,7 @@
           s.style.pointerEvents = 'none';
         }
       }
-    }, 1500);
+    }, 4500);
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -157,7 +157,7 @@ let autoSpeakTimer = null;
 let splashTimers = [];
 let splashRafIds = [];
 let splashKeyHandler = null;
-const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-landed', 'is-b3', 'is-b3-bubble', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-b5', 'is-flipping', 'is-fading'];
+const SPLASH_STAGE_CLASSES = ['is-b1', 'is-b2', 'is-landed', 'is-b3', 'is-b3-bubble', 'is-b3-bow', 'is-cam-impact', 'is-b4', 'is-logo-fading', 'is-b5', 'is-flipping', 'is-fading'];
 
 function clearAutoSpeakTimer() {
   if (autoSpeakTimer) {
@@ -654,12 +654,12 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     };
     window.addEventListener('keydown', splashKeyHandler, true);
 
-    // Hard failsafe timer (max 1.5s): Splash Intro can NEVER stay stuck on screen
+    // Hard failsafe timer (4.4s): Splash Intro can NEVER stay stuck on screen
     splashTimers.push(setTimeout(() => {
       if (splashActive || (overlay && !overlay.classList.contains('is-hidden'))) {
         finishSplashOverlay(false, false);
       }
-    }, 1500));
+    }, 4400));
 
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
@@ -669,33 +669,37 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       splashTimers.push(setTimeout(() => {
         if (!splashActive) return;
         overlay.classList.add('is-fading');
-      }, 260));
-      splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 420));
+      }, 1400));
+      splashTimers.push(setTimeout(() => finishSplashOverlay(false, false), 1750));
       return;
     }
 
-    // Snappy 5-Step Choreographed Hand-Drawn Sequence (~1.42s total, hard-capped at 1.5s)
-    const tBeat2  = quickThemeSwitch ? 140 : 180;
-    const tLand   = quickThemeSwitch ? 340 : 420;
-    const tBubble = tLand + 120;
-    const tBeat3  = quickThemeSwitch ? 500 : 580;
-    const tBeat4  = quickThemeSwitch ? 760 : 860;
-    const tExit   = quickThemeSwitch ? 1120 : 1220;
-    const tDone   = quickThemeSwitch ? 1360 : 1460;
+    // 4-Beat Choreographed Timeline (~3.4s full / ~2.5s theme switch):
+    // 0.0-0.6s Mascot pop | 0.55-1.15s "4Lingo" bounce | 1.15-2.55s HOLD 1.4s | 2.55-3.4s Clean exit
+    const tBeat2    = quickThemeSwitch ? 100 : 140;
+    const tLand     = quickThemeSwitch ? 300 : 380;
+    const tBubble   = quickThemeSwitch ? 400 : 480;
+    const tBeat4    = quickThemeSwitch ? 460 : 550;
+    const tLogoFade = quickThemeSwitch ? 1850 : 2520;
+    const tExit     = quickThemeSwitch ? 2020 : 2720;
+    const tDone     = quickThemeSwitch ? 2520 : 3380;
 
-    // STEP 1 (0ms): Circular Ink-Reveal + Rotating Hand-Drawn Sunburst Doodles
+    // Reset any prior logo-fade class so 4Lingo always animates cleanly on theme switch
+    overlay.classList.remove('is-logo-fading');
+
+    // BEAT 1 (0ms): Circular Ink-Reveal + Sunburst Doodles
     void overlay.offsetWidth;
     overlay.classList.add('is-b1');
     if (!quickThemeSwitch) playSplashCue1();
 
-    // STEP 2: Fluid Bottom-to-Center Mascot Leap (Squash & Stretch)
+    // BEAT 1B: Mascot Leaps to Center (0.0s - 0.6s)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       overlay.classList.add('is-b2');
       playSplashCue2();
     }, tBeat2));
 
-    // STEP 3A (Landing): Ink Shockwave Dust Ring + Outer-Ring Confetti
+    // Landing + Light Sparkles
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       overlay.classList.add('is-landed');
@@ -703,17 +707,10 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       if (!quickThemeSwitch) playSplashCue3();
     }, tLand));
 
-    // STEP 3B (+0.15s after landing): Speech Bubble Pops In Cleanly Above Mascot
+    // Mascot Greeting + Voice-Over
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
-      overlay.classList.add('is-b3-bubble');
-      sfxPop();
-    }, tBubble));
-
-    // STEP 3C: Character-Specific Signature Greeting + Warm Cozy Marimba & Intro Voice
-    splashTimers.push(setTimeout(() => {
-      if (!splashActive) return;
-      overlay.classList.add('is-b3');
+      overlay.classList.add('is-b3-bubble', 'is-b3');
       if (theme === 'default') {
         frogSlot.innerHTML = renderFrogMascot('combo', 'splash-', 'wink');
       } else if (theme === 'bibi') {
@@ -728,25 +725,36 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       if (quickThemeSwitch) {
         launchFireworks({ theme, intensity: 'mini' });
       }
-    }, tBeat3));
+    }, tBubble));
 
-    // STEP 4: LVUP! Card + Washi Tape + Staggered Kinetic Letters + Squiggle Underline + BẮT ĐẦU
+    // BEAT 2 (0.55s - 1.15s): "4Lingo" Title Pops In Clearly + Holds until 2.52s
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       overlay.classList.add('is-b4');
       sfxPop();
     }, tBeat4));
 
-    // EXIT TRANSITION: Smooth FLIP Glide into Profile Card Avatar (mobile) or Global Mascot Dock (desktop)
+    // BEAT 4A (2.52s): Fade out "4Lingo" logo, bubble & confetti FIRST so Daily Goal is never covered
+    splashTimers.push(setTimeout(() => {
+      if (!splashActive) return;
+      overlay.classList.add('is-logo-fading');
+      if (confLayer) confLayer.innerHTML = '';
+    }, tLogoFade));
+
+    // BEAT 4B (2.72s): Smooth FLIP Glide into Home Mascot / Global Mascot Dock + Background Fade
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       overlay.classList.add('is-b5');
       playSplashCue5();
       const rafId = requestAnimationFrame(() => {
         if (!splashActive) return;
+        const dstHub = document.getElementById('hub-mascot-slot');
         const dstBtn = document.getElementById('global-mascot-btn');
         const dstAvatar = document.getElementById('nb-mascot-avatar');
-        const dstEl = (dstBtn && dstBtn.getBoundingClientRect().width > 0) ? dstBtn : dstAvatar;
+        const isHome = document.body.classList.contains('is-home-hub');
+        const dstEl = (isHome && dstHub && dstHub.getBoundingClientRect().width > 0)
+          ? dstHub
+          : ((dstBtn && dstBtn.getBoundingClientRect().width > 0) ? dstBtn : dstAvatar);
         const srcRect = frogWrap.getBoundingClientRect();
         const dstRect = dstEl ? dstEl.getBoundingClientRect() : null;
 
@@ -758,6 +766,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
           const scale = Math.max(0.24, Math.min(1.12, dstRect.width / srcRect.width));
           void frogWrap.getBoundingClientRect();
           frogWrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+          frogWrap.style.opacity = '0';
         } else {
           frogWrap.style.transform = 'translate3d(38vw, 38vh, 0) scale(0.45)';
           frogWrap.style.opacity = '0';
@@ -767,7 +776,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       splashRafIds.push(rafId);
     }, tExit));
 
-    // Clean unmount & handoff
+    // Clean unmount & handoff (3.38s)
     splashTimers.push(setTimeout(() => {
       if (!splashActive) return;
       finishSplashOverlay(false, false);

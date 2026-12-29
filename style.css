@@ -4201,7 +4201,20 @@ html[data-theme="luna"] .splash-overlay.is-b4 .splash-frog-wrap .luna-bow {
 }
 .splash-overlay.is-b4 .splash-char,
 .splash-overlay.is-b5 .splash-char {
-  animation: splashCharSlam 480ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--ci, 0) * 80ms) forwards;
+  animation: splashCharSlam 380ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--ci, 0) * 55ms) both;
+}
+.splash-overlay.is-logo-fading .splash-logo-wrap,
+.splash-overlay.is-fading .splash-logo-wrap {
+  opacity: 0 !important;
+  transform: translate3d(0, 10px, 0) scale(0.94);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.splash-overlay.is-logo-fading .splash-bubble,
+.splash-overlay.is-logo-fading .splash-confetti-layer,
+.splash-overlay.is-fading .splash-confetti-layer {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 200ms ease;
 }
 @keyframes splashCharSlam {
   0%   { opacity: 0; transform: translate3d(0, -24px, 0) scale(0.55) rotate(-12deg); }
