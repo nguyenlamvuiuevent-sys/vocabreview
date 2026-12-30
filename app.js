@@ -89,6 +89,8 @@ import {
   prefetchUpcomingWords,
   speak,
   CHARACTER_GREETING_LINES,
+  POST_SELECT_WELCOME_LINES,
+  playGateIntroVoice,
   playIntroVoiceGreeting
 } from './audio.js';
 
@@ -287,7 +289,7 @@ function renderHeroCharacterStage(direction = 'none', { speakIntro = false } = {
 
   if (speakIntro && profile && profile.soundEnabled !== false) {
     try {
-      playIntroVoiceGreeting(char.theme, true);
+      playGateIntroVoice(char.theme, true);
     } catch (_) {}
   }
 }
@@ -1122,12 +1124,12 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     if (confLayer) confLayer.innerHTML = '';
 
     const theme = rewards.selectedTheme || 'bibi';
-    const welcomeLine = CHARACTER_GREETING_LINES[theme] || pickMascotLine('ready', { blendLateNight: false });
+    const welcomeEntry = POST_SELECT_WELCOME_LINES[theme] || POST_SELECT_WELCOME_LINES.bibi;
     if (bubbleTag) {
       bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : theme === 'paimon' ? 'HI RIO!' : 'HI BO!';
     }
     if (bubbleTxt) {
-      bubbleTxt.textContent = welcomeLine;
+      bubbleTxt.textContent = welcomeEntry.display;
     }
     if (frogSlot) {
       frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');

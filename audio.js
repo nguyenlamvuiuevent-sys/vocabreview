@@ -1039,70 +1039,85 @@ export const CHARACTER_GREETING_LINES = {
   default: 'Xin chào Bo! Mình là Ferb, cùng khám phá đại dương mới nào!'
 };
 
-const KID_VI_VOICE_PROFILES = {
+export const POST_SELECT_WELCOME_LINES = {
+  paimon: { display: 'Hello Rio!', speech: 'Hello Rio!' },
+  luna: { display: 'Hello Suri!', speech: 'Hello Suri!' },
+  bibi: { display: 'Hello Bối!', speech: 'Hello Boey!' },
+  default: { display: 'Hello Bo!', speech: 'Hello Bo!' }
+};
+
+const KID_VOICE_PROFILES = {
   // Luna (SURI): female kid voice (higher pitch ~1.25–1.35, rate ~1.02–1.08)
-  luna: { lang: 'vi-VN', pitch: 1.30, rate: 1.05, preferFemale: true },
+  luna: { pitch: 1.30, rate: 1.05, preferFemale: true },
   // Paimon (RIO), BiBi (BỐI), Ferb (BO): light, youthful boy/kid voice (pitch ~1.15–1.25, rate ~1.0–1.08)
-  paimon: { lang: 'vi-VN', pitch: 1.22, rate: 1.06, preferFemale: false },
-  bibi: { lang: 'vi-VN', pitch: 1.18, rate: 1.03, preferFemale: false },
-  default: { lang: 'vi-VN', pitch: 1.20, rate: 1.02, preferFemale: false }
+  paimon: { pitch: 1.22, rate: 1.06, preferFemale: false },
+  bibi: { pitch: 1.18, rate: 1.03, preferFemale: false },
+  default: { pitch: 1.20, rate: 1.02, preferFemale: false }
 };
 
 let lastGreetingSpeakAt = 0;
 
-function pickVietnameseKidVoice(theme = 'bibi') {
+function pickKidVoiceForLang(theme = 'bibi', targetLang = 'en-US') {
   try {
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
 
-    const viVoices = voices.filter(v => /^vi(-|_)?(vn)?/i.test(v.lang || '') || /vietnam|tiếng việt/i.test(v.name || ''));
-    if (!viVoices.length) return null;
+    const isVi = /^vi/i.test(targetLang);
+    const langVoices = isVi
+      ? voices.filter(v => /^vi(-|_)?(vn)?/i.test(v.lang || '') || /vietnam|tiếng việt/i.test(v.name || ''))
+      : voices.filter(v => /^en(-|_)?(us|gb)?/i.test(v.lang || ''));
+
+    if (!langVoices.length) return null;
 
     const isLuna = theme === 'luna';
     if (isLuna) {
-      const femalePref = ['Linh', 'HoaiMy', 'Hoài My', 'An', 'Google Tiếng Việt', 'Female', 'Nữ'];
+      const femalePref = isVi
+        ? ['Linh', 'HoaiMy', 'Hoài My', 'An', 'Google Tiếng Việt', 'Female', 'Nữ']
+        : ['Samantha', 'Karen', 'Google US English', 'Ava', 'Allison', 'Jenny', 'Aria', 'Zira'];
       for (const kw of femalePref) {
-        const hit = viVoices.find(v => (v.name || '').toLowerCase().includes(kw.toLowerCase()));
+        const hit = langVoices.find(v => (v.name || '').toLowerCase().includes(kw.toLowerCase()));
         if (hit) return hit;
       }
-      return viVoices[0];
+      return langVoices[0];
     }
 
-    // Boy/kid voice (RIO, BỐI, BO): avoid deep adult male voices where lighter vi-VN voices exist
-    const avoidDeepMale = v => /(namminh|nam minh|male|man|deep)/i.test(v.name || '');
-    const lightVi = viVoices.filter(v => !avoidDeepMale(v));
-    const pool = lightVi.length ? lightVi : viVoices;
-    const youthPref = ['Linh', 'An', 'Google Tiếng Việt', 'HoaiMy'];
+    // Boy/kid voice (RIO, BỐI, BO): avoid deep adult male voices where lighter voices exist
+    const avoidDeepMale = v => /(namminh|nam minh|fred|bruce|ralph|albert|bad news|bahh|bells|boing|bubbles|zarvox|male|man|deep)/i.test(v.name || '');
+    const lightPool = langVoices.filter(v => !avoidDeepMale(v));
+    const pool = lightPool.length ? lightPool : langVoices;
+    const youthPref = isVi
+      ? ['Linh', 'An', 'Google Tiếng Việt', 'HoaiMy']
+      : ['Samantha', 'Aaron', 'Google US English', 'Karen', 'Alex'];
     for (const kw of youthPref) {
       const hit = pool.find(v => (v.name || '').toLowerCase().includes(kw.toLowerCase()));
       if (hit) return hit;
     }
-    return pool[0] || viVoices[0];
+    return pool[0] || langVoices[0];
   } catch (_) {
     return null;
   }
 }
 
-function speakIntroGreetingTts(theme) {
+function speakKidUtterance(theme, text, targetLang) {
   try {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+    if (!text) return;
     const now = Date.now();
-    if (now - lastGreetingSpeakAt < 250) return;
+    if (now - lastGreetingSpeakAt < 220) return;
     lastGreetingSpeakAt = now;
 
     const synth = window.speechSynthesis;
     const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
-    const profile = KID_VI_VOICE_PROFILES[safeTheme] || KID_VI_VOICE_PROFILES.bibi;
-    const greetingText = CHARACTER_GREETING_LINES[safeTheme] || CHARACTER_GREETING_LINES.bibi;
+    const profile = KID_VOICE_PROFILES[safeTheme] || KID_VOICE_PROFILES.bibi;
 
     try {
       if (synth.speaking || synth.pending) synth.cancel();
     } catch (_) {}
 
-    const u = new SpeechSynthesisUtterance(greetingText);
-    const chosen = pickVietnameseKidVoice(safeTheme);
-    u.lang = (chosen && chosen.lang) ? chosen.lang : profile.lang;
+    const u = new SpeechSynthesisUtterance(String(text));
+    const chosen = pickKidVoiceForLang(safeTheme, targetLang);
+    u.lang = (chosen && chosen.lang) ? chosen.lang : targetLang;
     if (chosen) u.voice = chosen;
     u.pitch = profile.pitch;
     u.rate = profile.rate;
@@ -1120,16 +1135,25 @@ function speakIntroGreetingTts(theme) {
   }
 }
 
+// Character Gate self-intro (full Vietnamese greeting line)
+export function playGateIntroVoice(theme = 'bibi', fromUserGesture = true) {
+  try {
+    if (!audioConfig.isSoundEnabled()) return;
+    const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
+    if (fromUserGesture) unlockAudio(false);
+    const text = CHARACTER_GREETING_LINES[safeTheme] || CHARACTER_GREETING_LINES.bibi;
+    speakKidUtterance(safeTheme, text, 'vi-VN');
+  } catch (_) {}
+}
+
+// Post-select welcome intro: speak ONLY "Hello <Name>!" (never replay long gate line)
 export function playIntroVoiceGreeting(theme = 'bibi', fromUserGesture = true) {
   try {
     if (!audioConfig.isSoundEnabled()) return;
     const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
-
-    if (fromUserGesture) {
-      unlockAudio(false);
-    }
-
-    speakIntroGreetingTts(safeTheme);
+    if (fromUserGesture) unlockAudio(false);
+    const entry = POST_SELECT_WELCOME_LINES[safeTheme] || POST_SELECT_WELCOME_LINES.bibi;
+    speakKidUtterance(safeTheme, entry.speech, 'en-US');
   } catch (_) {
     // Fail silently without blocking intro animation
   }
