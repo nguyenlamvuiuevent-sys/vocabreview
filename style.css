@@ -7538,8 +7538,36 @@ body.is-character-gate #mobile-mascot-bar {
    ============================================================================ */
 
 .char-gate-screen {
-  background: var(--gate-bg, linear-gradient(165deg, #F5FAFF 0%, #FFFDF4 52%, #FFF3F8 100%));
-  transition: background-color 280ms ease, opacity 220ms ease;
+  background-color: #7ED4FC;
+  background-image: url('./assets/gate-bg.jpg');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transition: opacity 220ms ease;
+}
+
+.char-gate-screen .char-gate-blob,
+.char-gate-screen .char-gate-dots {
+  display: none;
+}
+
+.char-gate-screen .char-gate-title {
+  color: #1F2633;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+
+.char-gate-screen .char-gate-sub-vi {
+  color: #1F2633;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 2px 12px;
+  border-radius: 9999px;
+}
+
+.char-gate-screen .char-gate-foot {
+  color: #1F2633;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 4px 12px;
+  border-radius: 9999px;
 }
 
 .char-gate-inner {

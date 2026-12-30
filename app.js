@@ -88,6 +88,7 @@ import {
   prefetchDictionaryAudio,
   prefetchUpcomingWords,
   speak,
+  CHARACTER_GREETING_LINES,
   playIntroVoiceGreeting
 } from './audio.js';
 
@@ -286,8 +287,7 @@ function renderHeroCharacterStage(direction = 'none', { speakIntro = false } = {
 
   if (speakIntro && profile && profile.soundEnabled !== false) {
     try {
-      stopAllSpeech();
-      if (char.introEn) speak(char.introEn, 'en');
+      playIntroVoiceGreeting(char.theme, true);
     } catch (_) {}
   }
 }
@@ -1122,12 +1122,12 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
     if (confLayer) confLayer.innerHTML = '';
 
     const theme = rewards.selectedTheme || 'bibi';
-    const welcomeLine = pickMascotLine('ready', { blendLateNight: false });
+    const welcomeLine = CHARACTER_GREETING_LINES[theme] || pickMascotLine('ready', { blendLateNight: false });
     if (bubbleTag) {
       bubbleTag.textContent = theme === 'bibi' ? 'HI BỐI!' : theme === 'luna' ? 'HI SURI!' : theme === 'paimon' ? 'HI RIO!' : 'HI BO!';
     }
     if (bubbleTxt) {
-      bubbleTxt.innerHTML = formatBilingualLineHtml(welcomeLine);
+      bubbleTxt.textContent = welcomeLine;
     }
     if (frogSlot) {
       frogSlot.innerHTML = renderFrogMascot('ready', 'splash-', 'idle');

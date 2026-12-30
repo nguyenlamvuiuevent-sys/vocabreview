@@ -1032,35 +1032,80 @@ export function speakAsFerb(text = 'Hello Bo!') {
   } catch (_) {}
 }
 
+export const CHARACTER_GREETING_LINES = {
+  paimon: 'Xin chào Rio! Mình là Paimon, cùng khám phá hành trình mới nào!',
+  luna: 'Xin chào Suri! Mình là Luna, cùng chơi đồ hàng nào!',
+  bibi: 'Xin chào Bối! Mình là BiBi, cùng vẽ tranh nào!',
+  default: 'Xin chào Bo! Mình là Ferb, cùng khám phá đại dương mới nào!'
+};
+
+const KID_VI_VOICE_PROFILES = {
+  // Luna (SURI): female kid voice (higher pitch ~1.25–1.35, rate ~1.02–1.08)
+  luna: { lang: 'vi-VN', pitch: 1.30, rate: 1.05, preferFemale: true },
+  // Paimon (RIO), BiBi (BỐI), Ferb (BO): light, youthful boy/kid voice (pitch ~1.15–1.25, rate ~1.0–1.08)
+  paimon: { lang: 'vi-VN', pitch: 1.22, rate: 1.06, preferFemale: false },
+  bibi: { lang: 'vi-VN', pitch: 1.18, rate: 1.03, preferFemale: false },
+  default: { lang: 'vi-VN', pitch: 1.20, rate: 1.02, preferFemale: false }
+};
+
+let lastGreetingSpeakAt = 0;
+
+function pickVietnameseKidVoice(theme = 'bibi') {
+  try {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+
+    const viVoices = voices.filter(v => /^vi(-|_)?(vn)?/i.test(v.lang || '') || /vietnam|tiếng việt/i.test(v.name || ''));
+    if (!viVoices.length) return null;
+
+    const isLuna = theme === 'luna';
+    if (isLuna) {
+      const femalePref = ['Linh', 'HoaiMy', 'Hoài My', 'An', 'Google Tiếng Việt', 'Female', 'Nữ'];
+      for (const kw of femalePref) {
+        const hit = viVoices.find(v => (v.name || '').toLowerCase().includes(kw.toLowerCase()));
+        if (hit) return hit;
+      }
+      return viVoices[0];
+    }
+
+    // Boy/kid voice (RIO, BỐI, BO): avoid deep adult male voices where lighter vi-VN voices exist
+    const avoidDeepMale = v => /(namminh|nam minh|male|man|deep)/i.test(v.name || '');
+    const lightVi = viVoices.filter(v => !avoidDeepMale(v));
+    const pool = lightVi.length ? lightVi : viVoices;
+    const youthPref = ['Linh', 'An', 'Google Tiếng Việt', 'HoaiMy'];
+    for (const kw of youthPref) {
+      const hit = pool.find(v => (v.name || '').toLowerCase().includes(kw.toLowerCase()));
+      if (hit) return hit;
+    }
+    return pool[0] || viVoices[0];
+  } catch (_) {
+    return null;
+  }
+}
+
 function speakIntroGreetingTts(theme) {
   try {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+    const now = Date.now();
+    if (now - lastGreetingSpeakAt < 250) return;
+    lastGreetingSpeakAt = now;
+
     const synth = window.speechSynthesis;
-
-    const isLuna = theme === 'luna';
-    const isDefault = theme === 'default';
-    const isPaimon = theme === 'paimon';
-
-    // Ferb (Bo): strictly 1 cached voice, 1 utterance, 500ms anti-double-trigger guard
-    if (isDefault) {
-      speakAsFerb('Hello Bo!');
-      return;
-    }
+    const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
+    const profile = KID_VI_VOICE_PROFILES[safeTheme] || KID_VI_VOICE_PROFILES.bibi;
+    const greetingText = CHARACTER_GREETING_LINES[safeTheme] || CHARACTER_GREETING_LINES.bibi;
 
     try {
-      synth.cancel();
+      if (synth.speaking || synth.pending) synth.cancel();
     } catch (_) {}
 
-    const greetingText = isLuna
-      ? 'Hello Suri!'
-      : (isPaimon ? 'Yaaaa! Hello Rio!' : 'Hello Boey!');
     const u = new SpeechSynthesisUtterance(greetingText);
-    const chosen = pickIntroVoice(isPaimon ? 'bibi' : theme);
-    u.lang = (chosen && chosen.lang) ? chosen.lang : 'en-US';
+    const chosen = pickVietnameseKidVoice(safeTheme);
+    u.lang = (chosen && chosen.lang) ? chosen.lang : profile.lang;
     if (chosen) u.voice = chosen;
-    // Paimon (Rio): lively kid voice without distortion (pitch 1.38, rate 1.18)
-    u.pitch = isPaimon ? 1.38 : (isLuna ? 1.85 : 1.75);
-    u.rate = isPaimon ? 1.18 : (isLuna ? 1.02 : 1.05);
+    u.pitch = profile.pitch;
+    u.rate = profile.rate;
     u.volume = 1;
 
     activeSpeechUtterance = u;
@@ -1081,28 +1126,10 @@ export function playIntroVoiceGreeting(theme = 'bibi', fromUserGesture = true) {
     const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
 
     if (fromUserGesture) {
-      unlockAudio(safeTheme !== 'default' && safeTheme !== 'paimon' && introMp3State[safeTheme] === 'ok');
+      unlockAudio(false);
     }
 
-    // Ferb (Bo) & Paimon (Rio) speak directly via cute child-voice TTS
-    if (safeTheme === 'default' || safeTheme === 'paimon') {
-      speakIntroGreetingTts(safeTheme);
-      return;
-    }
-
-    const mp3Url = INTRO_MP3_URLS[safeTheme];
-    const reqId = ++ttsRequestSeq;
-    const fallbackFn = () => speakIntroGreetingTts(safeTheme);
-
-    if (introMp3State[safeTheme] === 'missing') {
-      fallbackFn();
-      return;
-    }
-
-    playMp3UrlSync(mp3Url, false, reqId, () => {
-      introMp3State[safeTheme] = 'missing';
-      fallbackFn();
-    });
+    speakIntroGreetingTts(safeTheme);
   } catch (_) {
     // Fail silently without blocking intro animation
   }

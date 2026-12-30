@@ -38,8 +38,8 @@ export const CHARACTERS = [
     softBg: '#EFF9E6',
     border: '#5E983C',
     greeting: 'HI BO!',
-    introVi: 'Xin chào! Mình là Bo cùng ếch xanh Ferb!',
-    introEn: "Hi there! Let's hop into English together!",
+    introVi: 'Xin chào Bo! Mình là Ferb, cùng khám phá đại dương mới nào!',
+    introEn: "Hi Bo! I'm Ferb — let's explore a new ocean together!",
     subtitle: 'Ếch xanh Ferb'
   },
   {
@@ -52,8 +52,8 @@ export const CHARACTERS = [
     softBg: '#FFF3E4',
     border: '#D9772B',
     greeting: 'HI RIO!',
-    introVi: 'Xin chào! Mình là Rio cùng khỉ con Paimon!',
-    introEn: 'Hey friend! Ready for a fun word adventure?',
+    introVi: 'Xin chào Rio! Mình là Paimon, cùng khám phá hành trình mới nào!',
+    introEn: "Hi Rio! I'm Paimon — let's start a brand-new adventure!",
     subtitle: 'Khỉ con Paimon'
   },
   {
@@ -66,8 +66,8 @@ export const CHARACTERS = [
     softBg: '#FFF0F5',
     border: '#DB6B8B',
     greeting: 'HI SURI!',
-    introVi: 'Xin chào! Mình là Suri cùng mèo hồng Luna!',
-    introEn: "Hello sweetie! Let's learn cute new words!",
+    introVi: 'Xin chào Suri! Mình là Luna, cùng chơi đồ hàng nào!',
+    introEn: "Hi Suri! I'm Luna — let's play and learn together!",
     subtitle: 'Mèo hồng Luna'
   },
   {
@@ -80,8 +80,8 @@ export const CHARACTERS = [
     softBg: '#EDF5FF',
     border: '#3C7CE0',
     greeting: 'HI BỐI!',
-    introVi: 'Xin chào! Mình là Bối cùng gà vàng BiBi!',
-    introEn: "Hi buddy! Let's shine bright together!",
+    introVi: 'Xin chào Bối! Mình là BiBi, cùng vẽ tranh nào!',
+    introEn: "Hi Bối! I'm BiBi — let's draw and learn together!",
     subtitle: 'Gà vàng BiBi'
   }
 ];
