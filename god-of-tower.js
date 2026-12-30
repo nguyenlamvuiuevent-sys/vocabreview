@@ -533,24 +533,25 @@ function playTowerTone({ freq = 480, endFreq = null, dur = 0.13, peak = 0.12, ty
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => {
+      try { osc.disconnect(); } catch (_) {}
+      try { filter.disconnect(); } catch (_) {}
+      try { gain.disconnect(); } catch (_) {}
+    };
     osc.start(now);
     osc.stop(now + dur + 0.02);
   } catch (_) {}
 }
 
-// Ultra-soft airy "phụt" when cutting cables
+// Ultra-soft airy "phụt" when cutting cables — reuses cached noise buffer (zero allocation on tap!)
 function sfxDropCut() {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
     const dur = 0.11;
-    const bufSize = Math.floor(ctx.sampleRate * dur);
-    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
     const src = ctx.createBufferSource();
-    src.buffer = buf;
+    src.buffer = getWeatherNoiseBuffer(ctx);
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(720, now);
@@ -564,7 +565,12 @@ function sfxDropCut() {
     src.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
-    src.start(now);
+    src.onended = () => {
+      try { src.disconnect(); } catch (_) {}
+      try { filter.disconnect(); } catch (_) {}
+      try { gain.disconnect(); } catch (_) {}
+    };
+    src.start(now, 0, dur + 0.02);
   } catch (_) {}
   playTowerTone({ freq: 410, endFreq: 210, dur: 0.09, peak: 0.06, type: 'sine', lpf: 1200 });
 }
@@ -615,13 +621,8 @@ export function sfxChirp() {
   playTowerTone({ freq: 1020, endFreq: 1360, dur: 0.07, peak: 0.095, type: 'sine', offset: 0.085, lpf: 2100 });
 }
 
-function pulseHaptic(pattern) {
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(pattern);
-    }
-  } catch (_) {}
-}
+// Disabled navigator.vibrate on landing to avoid main-thread stalls on mobile devices
+function pulseHaptic() {}
 
 // ---- Main Game Controller ----
 let hooks = {
@@ -1193,7 +1194,7 @@ function enterSwingPhase() {
 
 function releaseHangingBlock() {
   if (state.phase !== 'SWING') return;
-  unlockAudio();
+  // AudioContext is already unlocked on Play; avoid synchronous unlock overhead on drop tap
   sfxDropCut();
 
   const { bx, by, cableLen } = getHangingBlockPos();
@@ -1282,16 +1283,14 @@ function handleBlockLanding(drop) {
     state.droppingBlock = null;
 
     sfxSlipFall();
-    pulseHaptic([28, 32, 28]);
     triggerShake(7, 0.12);
-    spawnParticles(drop.x, drop.y + BLOCK_H * 0.4, '#FF6B6B', 14, 175);
+    spawnParticles(drop.x, drop.y + BLOCK_H * 0.4, '#FF6B6B', 10, 175);
     spawnFloatText('MISS!', drop.x, drop.y - 18, '#FF6B6B', 1.05);
     spawnParachuteMascot();
 
     state.perfectCombo = 0;
     state.lives = Math.max(0, state.lives - 1);
-    hudCache = { floor: -1, pop: -1, combo: -1, lives: -1 };
-  updateHud();
+    updateHud();
 
     if (state.lives <= 0) {
       setTimeout(() => { if (isOpen) endGame('lives'); }, 650);
@@ -1397,7 +1396,9 @@ function handleBlockLanding(drop) {
         state.records[recKey].floors = state.floor;
       }
       state.newRecordAchieved = true;
-      saveTowerRecords(state.records);
+      // Defer localStorage write off the landing frame to prevent synchronous I/O stutter
+      const recSnapshot = state.records;
+      setTimeout(() => { saveTowerRecords(recSnapshot); }, 90);
       sfxMilestone();
       spawnMilestoneFireworks(state.baseX, topWorld.y - 42);
       spawnFloatText('KỶ LỤC MỚI!', state.baseX, topWorld.y - 76, '#FFE066', 1.15);
@@ -1419,28 +1420,26 @@ function handleBlockLanding(drop) {
 
   if (isPerfect) {
     sfxPerfect(state.perfectCombo);
-    pulseHaptic([14, 24, 18]);
     triggerShake(5.2, 0.095);
     state.mascotMood = state.newRecordAchieved ? 'record' : 'cheer';
     state.mascotMoodTimer = 1.6;
     spawnSeamFlash(landPos.x, seamY, BLOCK_W + 16);
-    // Lateral contact-edge sparks from both left & right corners
-    spawnParticles(landPos.x - BLOCK_W * 0.45, seamY, '#FFF3B0', 9, 200);
-    spawnParticles(landPos.x + BLOCK_W * 0.45, seamY, '#FFF3B0', 9, 200);
-    spawnParticles(landPos.x, seamY, '#FFFFFF', 10, 155);
+    // Lightweight 12-particle burst (4 left + 4 right + 4 center) for instant 60fps landing
+    spawnParticles(landPos.x - BLOCK_W * 0.45, seamY, '#FFF3B0', 4, 190);
+    spawnParticles(landPos.x + BLOCK_W * 0.45, seamY, '#FFF3B0', 4, 190);
+    spawnParticles(landPos.x, seamY, '#FFFFFF', 4, 150);
     const label = state.perfectCombo >= 2 ? `x${state.perfectCombo} PERFECT!` : '+1 PERFECT!';
     spawnFloatText(label, landPos.x, landPos.y - 28, '#FFF3B0', 1.18);
   } else {
     sfxLandSoft();
-    pulseHaptic(12);
     triggerShake(4, 0.085);
     if (isNearMiss) {
       state.mascotMood = 'sweat';
       state.mascotMoodTimer = 1.5;
     }
-    // Soft lateral dust puffs at both contact corners
-    spawnParticles(landPos.x - BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 5, 95);
-    spawnParticles(landPos.x + BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 5, 95);
+    // Lightweight 8-particle dust puff (4 left + 4 right)
+    spawnParticles(landPos.x - BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 4, 95);
+    spawnParticles(landPos.x + BLOCK_W * 0.42, seamY, 'rgba(255,255,255,0.85)', 4, 95);
     if (!isNearMiss) {
       spawnFloatText(`+${newResidents}`, landPos.x, landPos.y - 22, '#FFFFFF', 0.98);
     }
@@ -1454,7 +1453,6 @@ function handleBlockLanding(drop) {
   }
 
   updateTargetCameraY();
-  hudCache = { floor: -1, pop: -1, combo: -1, lives: -1 };
   updateHud();
   updateTowerSwayParams();
 
@@ -2298,13 +2296,15 @@ function drawScene() {
     drawParachuteMascot(ctx, state.parachuteMascot, palette);
   }
 
-  for (const p of state.particles) {
+  if (state.particles.length > 0) {
     ctx.save();
-    ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
+    for (let i = 0; i < state.particles.length; i++) {
+      const p = state.particles[i];
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      const sz = p.size * 1.6;
+      ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+    }
     ctx.restore();
   }
 
@@ -2528,6 +2528,9 @@ export function openGodOfTower() {
 
 export function closeGodOfTower() {
   if (!isOpen) return;
+  if (state.newRecordAchieved && state.records) {
+    saveTowerRecords(state.records);
+  }
   isOpen = false;
   stopWeatherAmbience(true);
   clearAllGotTimers();
@@ -2545,14 +2548,13 @@ function bindEvents() {
   cacheDom();
   if (!dom.overlay) return;
 
-  // Whole screen acts as tap-to-drop button during Phase B (excluding close button)
+  // Whole screen acts as instant passive pointerdown tap-to-drop button during Phase B
   const onScreenDrop = e => {
     if (state.phase !== 'SWING') return;
     if (e.target && e.target.closest && e.target.closest('#got-btn-close')) return;
-    e.preventDefault();
     releaseHangingBlock();
   };
-  dom.overlay.addEventListener('pointerdown', onScreenDrop, { passive: false });
+  dom.overlay.addEventListener('pointerdown', onScreenDrop, { passive: true });
 
   // Lobby buttons
   dom.btnStart?.addEventListener('click', () => {

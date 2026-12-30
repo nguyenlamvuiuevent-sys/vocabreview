@@ -5238,6 +5238,7 @@ body.is-god-of-tower .lvup-shell * {
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   font-family: "Quicksand", "Mali", system-ui, sans-serif;
 }
@@ -5246,7 +5247,10 @@ body.is-god-of-tower .lvup-shell * {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   will-change: transform;
   transform: translateZ(0);
 }
