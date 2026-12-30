@@ -189,6 +189,8 @@ function clearAutoSpeakTimer() {
 
 let activeCharacter = null;
 let characterGateOpen = false;
+let gateHeroIdx = 3; // Default highlight: Bối (BiBi), cycles cleanly through Bo -> Rio -> Suri -> Bối
+let gateInteractionsBound = false;
 let petFlashActive = false;
 let petFlashTimers = [];
 let petFlashKeyHandler = null;
@@ -213,53 +215,157 @@ function updateSheetsSyncUI() {
 
   if (sheetsSyncStatus === 'syncing') {
     dot.classList.add('is-syncing');
-    lbl.textContent = 'Đang đồng bộ...';
+    lbl.textContent = 'Đang lưu...';
   } else if (sheetsSyncStatus === 'synced' && pending === 0) {
     dot.classList.add('is-synced');
-    lbl.textContent = activeCharacter ? `Sheets · ${activeCharacter.tab}` : 'Đã đồng bộ';
+    lbl.textContent = 'Đã lưu';
   } else if (sheetsSyncStatus === 'offline' || sheetsSyncStatus === 'error') {
     dot.classList.add('is-offline');
-    lbl.textContent = pending > 0 ? `Chờ sync (${pending})` : 'Thử lại';
+    lbl.textContent = pending > 0 ? 'Chạm để lưu' : 'Cập nhật';
   } else {
     dot.classList.add('is-local');
-    lbl.textContent = pending > 0 ? `Cache (${pending})` : (activeCharacter ? `Cache · ${activeCharacter.tab}` : 'Cache');
+    lbl.textContent = 'Đã lưu';
   }
   if (btn) {
-    btn.title = isSheetsSyncConfigured()
-      ? `Google Sheets tab ${activeCharacter ? activeCharacter.tab : ''} · Chạm để đồng bộ lại`
-      : 'Chế độ Offline Cache (chưa cấu hình SHEETS_WEBAPP_URL)';
+    btn.title = 'Chạm để cập nhật kho từ của bạn';
   }
 }
 
-function renderCharacterGateGrid() {
-  const grid = document.getElementById('char-gate-grid');
-  if (!grid) return;
-  grid.innerHTML = CHARACTERS.map(ch => {
-    const cachedCount = getTabCachedCount(ch.tab);
-    const pendingCount = readPendingQueue(ch.tab).length;
-    const metaText = cachedCount !== null
-      ? `${cachedCount} từ${pendingCount > 0 ? ` · ${pendingCount} chờ sync` : ''}`
-      : 'Sẵn sàng học';
-    return `
+function renderHeroCharacterStage(direction = 'none', { speakIntro = false } = {}) {
+  const gate = document.getElementById('character-gate');
+  const char = CHARACTERS[gateHeroIdx] || CHARACTERS[0];
+  if (!gate || !char) return;
+
+  gate.style.setProperty('--gate-bg', char.softBg || '#EDF5FF');
+  gate.style.setProperty('--gate-accent', char.accent || '#5F9EF4');
+
+  const introViEl = document.getElementById('char-hero-intro-vi');
+  const introEnEl = document.getElementById('char-hero-intro-en');
+  const bubbleEl = document.getElementById('char-hero-bubble');
+  const mascotSlot = document.getElementById('char-hero-mascot-slot');
+  const nameEl = document.getElementById('char-hero-name');
+  const petEl = document.getElementById('char-hero-pet');
+  const ctaTxt = document.getElementById('char-hero-cta-txt');
+  const mascotBtn = document.getElementById('char-hero-mascot-btn');
+  const pillsEl = document.getElementById('char-gate-pills');
+
+  if (introViEl) introViEl.textContent = char.introVi || `Xin chào! Mình là ${char.name}!`;
+  if (introEnEl) introEnEl.textContent = char.introEn || "Hi! Let's learn English together!";
+  if (nameEl) nameEl.textContent = char.name;
+  if (petEl) petEl.textContent = `cùng ${char.petName}`;
+  if (ctaTxt) ctaTxt.textContent = `Học cùng ${char.name}!`;
+  if (mascotBtn) mascotBtn.setAttribute('aria-label', `Học cùng ${char.name} (${char.petName})`);
+
+  if (mascotSlot) {
+    mascotSlot.classList.remove('is-hop-from-right', 'is-hop-from-left');
+    mascotSlot.innerHTML = renderCharacterPortraitSvg(char, 'ready', `hero-${char.id}-`, 'wave');
+    if (direction === 'right' || direction === 'left') {
+      void mascotSlot.offsetWidth;
+      mascotSlot.classList.add(direction === 'right' ? 'is-hop-from-right' : 'is-hop-from-left');
+    }
+  }
+
+  if (bubbleEl && direction !== 'none') {
+    bubbleEl.classList.remove('is-bubble-pop');
+    void bubbleEl.offsetWidth;
+    bubbleEl.classList.add('is-bubble-pop');
+  }
+
+  if (pillsEl) {
+    pillsEl.innerHTML = CHARACTERS.map((c, idx) => `
       <button type="button"
-        role="listitem"
-        data-action="select-character"
-        data-char-id="${ch.id}"
-        class="char-card"
-        style="--char-bg:${ch.softBg};--char-accent:${ch.accent}"
-        aria-label="Chọn ${ch.name} (${ch.petName})">
-        <span class="char-card-tab">${ch.tab}</span>
-        <div class="char-card-avatar" aria-hidden="true">
-          ${renderCharacterPortraitSvg(ch, 'ready', `gate-${ch.id}-`, 'wave')}
-        </div>
-        <div class="flex flex-col items-center gap-0.5">
-          <span class="char-card-name">${ch.name}</span>
-          <span class="char-card-pet">${ch.petName}</span>
-        </div>
-        <span class="char-card-meta">${metaText}</span>
+        role="tab"
+        aria-selected="${idx === gateHeroIdx ? 'true' : 'false'}"
+        data-action="gate-jump"
+        data-gate-idx="${idx}"
+        class="char-pill-btn ${idx === gateHeroIdx ? 'is-active' : ''}">
+        ${c.name}
       </button>
-    `;
-  }).join('');
+    `).join('');
+  }
+
+  if (speakIntro && profile && profile.soundEnabled !== false) {
+    try {
+      stopAllSpeech();
+      if (char.introEn) speak(char.introEn, 'en');
+    } catch (_) {}
+  }
+}
+
+function stepCharacterGate(delta) {
+  if (!characterGateOpen) return;
+  unlockAudio();
+  sfxPop();
+  const len = CHARACTERS.length;
+  gateHeroIdx = (gateHeroIdx + delta + len) % len;
+  renderHeroCharacterStage(delta >= 0 ? 'right' : 'left', { speakIntro: true });
+}
+
+function jumpCharacterGate(nextIdx) {
+  if (!characterGateOpen) return;
+  const idx = Number(nextIdx);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= CHARACTERS.length) return;
+  if (idx === gateHeroIdx) return;
+  unlockAudio();
+  sfxPop();
+  const dir = idx > gateHeroIdx ? 'right' : 'left';
+  gateHeroIdx = idx;
+  renderHeroCharacterStage(dir, { speakIntro: true });
+}
+
+function confirmActiveGateCharacter() {
+  const char = CHARACTERS[gateHeroIdx] || CHARACTERS[0];
+  if (!char) return;
+  try { stopAllSpeech(); } catch (_) {}
+  selectCharacter(char.id, { playFlash: true });
+}
+
+function initCharacterGateInteractions() {
+  if (gateInteractionsBound) return;
+  gateInteractionsBound = true;
+
+  const gate = document.getElementById('character-gate');
+  if (gate) {
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeActive = false;
+
+    gate.addEventListener('touchstart', e => {
+      if (!characterGateOpen || !e.touches || e.touches.length !== 1) return;
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+      swipeActive = true;
+    }, { passive: true });
+
+    gate.addEventListener('touchend', e => {
+      if (!swipeActive || !characterGateOpen || !e.changedTouches || !e.changedTouches.length) return;
+      swipeActive = false;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        stepCharacterGate(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  window.addEventListener('keydown', e => {
+    if (!characterGateOpen || petFlashActive) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) {
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepCharacterGate(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepCharacterGate(-1);
+    } else if (e.key === 'Enter' || e.code === 'Space') {
+      if (t && t.closest && t.closest('button')) return;
+      e.preventDefault();
+      confirmActiveGateCharacter();
+    }
+  });
 }
 
 function clearPetFlashTimers() {
@@ -367,7 +473,12 @@ function openCharacterGate() {
 
   const gate = document.getElementById('character-gate');
   if (gate) {
-    renderCharacterGateGrid();
+    if (activeCharacter) {
+      const idx = CHARACTERS.findIndex(c => c.id === activeCharacter.id);
+      if (idx >= 0) gateHeroIdx = idx;
+    }
+    initCharacterGateInteractions();
+    renderHeroCharacterStage('none', { speakIntro: false });
     gate.classList.remove('is-hidden');
   }
 }
@@ -412,7 +523,7 @@ async function triggerCharacterSync(tab, { silent = true } = {}) {
     sheetsSyncStatus = 'local';
     updateSheetsSyncUI();
     if (!silent) {
-      showToast(`Đang dùng cache offline cho ${ch.name} (${ch.tab}). Hãy gắn SHEETS_WEBAPP_URL để đồng bộ Google Sheets.`);
+      showToast(`Kho từ của ${ch.name} đã sẵn sàng trên máy!`);
     }
     return;
   }
@@ -431,12 +542,12 @@ async function triggerCharacterSync(tab, { silent = true } = {}) {
         renderHomeHubUI();
       }
       if (!silent) {
-        showToast(`Đã đồng bộ tab ${ch.tab} (${vocab.length} từ).`);
+        showToast(`Đã cập nhật kho từ của ${ch.name} (${vocab.length} từ)!`);
       }
     } else {
       sheetsSyncStatus = res.offline ? 'offline' : 'error';
       if (!silent) {
-        showToast(res.offline ? 'Đang offline — dữ liệu đã lưu vào cache.' : `Đồng bộ ${ch.tab} thất bại, chạm để thử lại.`);
+        showToast(res.offline ? 'Đang lưu tạm trên máy, sẽ tự cập nhật khi có mạng nhé!' : 'Chưa cập nhật được, chạm lại sau nhé!');
       }
     }
   } finally {
@@ -5108,6 +5219,10 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'close-report') closeReport();
     else if (action === 'hide-mascot-bubble') hideMascotBubble(e);
     else if (action === 'open-character-gate') openCharacterGate();
+    else if (action === 'gate-prev') stepCharacterGate(-1);
+    else if (action === 'gate-next') stepCharacterGate(1);
+    else if (action === 'gate-jump') jumpCharacterGate(btn.dataset.gateIdx);
+    else if (action === 'gate-confirm') confirmActiveGateCharacter();
     else if (action === 'select-character') selectCharacter(btn.dataset.charId || 'boi', { playFlash: true });
     else if (action === 'sync-sheets-now') {
       if (activeCharacter) triggerCharacterSync(activeCharacter.tab, { silent: false });

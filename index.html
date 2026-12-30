@@ -201,7 +201,7 @@
     <div class="splash-skip-hint">Chạm màn hình để bỏ qua</div>
   </div>
 
-  <!-- MANDATORY CHARACTER SELECTION GATE (Always shown on app entry before any learning view) -->
+  <!-- MANDATORY HERO CHARACTER SELECTION GATE (Always shown on app entry before any learning view) -->
   <section id="character-gate" class="no-print char-gate-screen" role="dialog" aria-modal="true" aria-labelledby="char-gate-title">
     <div class="char-gate-bg" aria-hidden="true">
       <div class="char-gate-blob char-gate-blob-1"></div>
@@ -214,15 +214,58 @@
           <img src="/icon-192.png?v=4lingo" alt="4Lingo" class="w-6 h-6 rounded-lg object-cover shrink-0" />
           <span class="font-display font-extrabold text-[14px] tracking-tight">4Lingo</span>
         </div>
-        <h1 id="char-gate-title" class="char-gate-title font-display">Hãy chọn thú cưng của bạn!</h1>
-        <p class="char-gate-sub">Chọn bạn đồng hành để mở kho từ vựng riêng của bạn</p>
+        <h1 id="char-gate-title" class="char-gate-title font-display">WHO ARE YOU?</h1>
+        <p class="char-gate-sub-vi">BẠN LÀ?</p>
       </header>
 
-      <div id="char-gate-grid" class="char-gate-grid" role="list" aria-label="Danh sách thú cưng">
-        <!-- Populated dynamically with Bo (Ferb), Rio (Paimon), Suri (Luna), Bối (BiBi) SVG cards -->
+      <!-- Warm Self-Intro Speech Bubble -->
+      <div id="char-hero-bubble" class="char-hero-bubble" aria-live="polite">
+        <p id="char-hero-intro-vi" class="char-hero-intro-vi font-display">Xin chào! Mình là Bối!</p>
+        <p id="char-hero-intro-en" class="char-hero-intro-en">Hi buddy! Let's shine bright together with BiBi!</p>
       </div>
 
-      <p class="char-gate-foot">Mỗi thú cưng lưu riêng tiến độ học &amp; đồng bộ Google Sheets</p>
+      <!-- Large Hero Mascot Stage with Left / Right Arrows -->
+      <div id="char-hero-stage" class="char-hero-stage">
+        <button type="button" data-action="gate-prev" class="char-arrow-btn" aria-label="Bạn trước">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <button id="char-hero-mascot-btn" type="button" data-action="gate-confirm" class="char-hero-mascot-btn" aria-label="Chọn nhân vật này để bắt đầu học">
+          <span class="char-hero-halo" aria-hidden="true"></span>
+          <span class="char-hero-spark char-hero-spark-1" aria-hidden="true"></span>
+          <span class="char-hero-spark char-hero-spark-2" aria-hidden="true"></span>
+          <span id="char-hero-mascot-slot" class="char-hero-mascot-slot"></span>
+        </button>
+
+        <button type="button" data-action="gate-next" class="char-arrow-btn" aria-label="Bạn tiếp theo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Active Character Identity + Primary CTA -->
+      <div class="char-hero-identity">
+        <div class="flex items-baseline justify-center gap-2">
+          <span id="char-hero-name" class="char-hero-name font-display">Bối</span>
+          <span id="char-hero-pet" class="char-hero-pet">cùng BiBi</span>
+        </div>
+
+        <button id="char-hero-cta" type="button" data-action="gate-confirm" class="char-hero-cta font-display">
+          <span id="char-hero-cta-txt">Học cùng Bối!</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 4-Character Quick Picker Pills -->
+      <div id="char-gate-pills" class="char-gate-pills" role="tablist" aria-label="Chọn nhanh bạn đồng hành"></div>
+
+      <p class="char-gate-foot">Vuốt hoặc bấm mũi tên để chọn bạn đồng hành nhé!</p>
     </div>
   </section>
 
@@ -253,10 +296,10 @@
           </button>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="hub-sheets-sync-btn" type="button" data-action="sync-sheets-now" aria-label="Đồng bộ Google Sheets" title="Đồng bộ Google Sheets"
+            <button id="hub-sheets-sync-btn" type="button" data-action="sync-sheets-now" aria-label="Cập nhật kho từ" title="Cập nhật kho từ"
               class="finch-top-pill hub-sync-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer shrink-0">
               <span id="hub-sheets-sync-dot" class="hub-sync-dot is-local" aria-hidden="true"></span>
-              <span id="hub-sheets-sync-label">Cache</span>
+              <span id="hub-sheets-sync-label">Đã lưu</span>
             </button>
 
             <button id="hub-switch-pet-btn" type="button" data-action="open-character-gate" aria-label="Đổi thú cưng" title="Đổi thú cưng"

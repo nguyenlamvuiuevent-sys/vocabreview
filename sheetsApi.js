@@ -38,7 +38,9 @@ export const CHARACTERS = [
     softBg: '#EFF9E6',
     border: '#5E983C',
     greeting: 'HI BO!',
-    subtitle: 'Ếch xanh Ferb · Tab BO'
+    introVi: 'Xin chào! Mình là Bo cùng ếch xanh Ferb!',
+    introEn: "Hi there! Let's hop into English together!",
+    subtitle: 'Ếch xanh Ferb'
   },
   {
     id: 'rio',
@@ -50,7 +52,9 @@ export const CHARACTERS = [
     softBg: '#FFF3E4',
     border: '#D9772B',
     greeting: 'HI RIO!',
-    subtitle: 'Khỉ con Paimon · Tab RIO'
+    introVi: 'Xin chào! Mình là Rio cùng khỉ con Paimon!',
+    introEn: 'Hey friend! Ready for a fun word adventure?',
+    subtitle: 'Khỉ con Paimon'
   },
   {
     id: 'suri',
@@ -62,7 +66,9 @@ export const CHARACTERS = [
     softBg: '#FFF0F5',
     border: '#DB6B8B',
     greeting: 'HI SURI!',
-    subtitle: 'Mèo hồng Luna · Tab SURI'
+    introVi: 'Xin chào! Mình là Suri cùng mèo hồng Luna!',
+    introEn: "Hello sweetie! Let's learn cute new words!",
+    subtitle: 'Mèo hồng Luna'
   },
   {
     id: 'boi',
@@ -74,7 +80,9 @@ export const CHARACTERS = [
     softBg: '#EDF5FF',
     border: '#3C7CE0',
     greeting: 'HI BỐI!',
-    subtitle: 'Gà vàng BiBi · Tab BỐI'
+    introVi: 'Xin chào! Mình là Bối cùng gà vàng BiBi!',
+    introEn: "Hi buddy! Let's shine bright together!",
+    subtitle: 'Gà vàng BiBi'
   }
 ];
 
