@@ -380,19 +380,15 @@ input, textarea, .selectable-text {
     transition: transform 180ms var(--ease-neo), opacity 160ms ease;
     will-change: transform, opacity;
   }
-  /* Keyboard-active floating Check/Next dock flush with top of iOS/Android virtual keyboard */
+  /* Keep Check/Hint bar in clean normal vertical flow directly below #dict-inp (NEVER fixed over iOS caret!) */
   body.kb-active .kb-dock-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 36;
-    background: rgba(255, 255, 255, 0.98);
-    border-top: 2px solid var(--ink);
-    padding: 8px 14px;
+    position: static !important;
+    transform: none !important;
+    background: transparent !important;
+    border-top: none !important;
+    padding: 4px 0 0 !important;
     margin: 0 !important;
-    transform: translate3d(0, calc(-1 * var(--kb-offset, 0px)), 0);
-    will-change: transform;
+    z-index: auto !important;
   }
   body.kb-active #stage-bottom-bar {
     display: none !important;
@@ -4390,8 +4386,9 @@ body {
   }
   body.kb-active #stage-card {
     min-height: auto !important;
-    overflow-y: visible !important;
-    padding-bottom: 88px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 36px !important;
   }
   body.kb-active .q-prompt-box {
     min-height: 72px !important;
@@ -4399,17 +4396,33 @@ body {
     padding-bottom: 2px;
   }
   body.kb-active .kb-dock-bar {
-    position: fixed !important;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 42;
-    background: var(--surface, #FFFFFF) !important;
-    border-top: 2px solid var(--ink) !important;
-    padding: 8px 14px max(8px, env(safe-area-inset-bottom, 0px)) !important;
-    transform: translate3d(0, calc(-1 * var(--kb-offset, 0px)), 0);
-    will-change: transform;
+    position: static !important;
+    transform: none !important;
+    background: transparent !important;
+    border-top: none !important;
+    padding: 4px 0 0 !important;
+    z-index: auto !important;
   }
+}
+
+/* High-contrast iOS-safe Dictation Input (>=16px blocks auto-zoom, crisp visible text & caret) */
+.dict-typing-input,
+#dict-inp {
+  min-height: 50px !important;
+  font-size: 18px !important;
+  line-height: 1.4 !important;
+  background-color: #FFFFFF !important;
+  color: #1E293B !important;
+  -webkit-text-fill-color: #1E293B !important;
+  caret-color: #1E293B !important;
+  border: 2px solid var(--flat-ink, #2E3440) !important;
+  border-radius: 16px !important;
+}
+.dict-typing-input::placeholder,
+#dict-inp::placeholder {
+  color: #94A3B8 !important;
+  -webkit-text-fill-color: #94A3B8 !important;
+  opacity: 1 !important;
 }
 
 

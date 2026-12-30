@@ -3455,24 +3455,24 @@ function renderQ() {
         </div>`;
     } else if (mod === 9) {
       nextHtml = `
-        <div class="w-full max-w-md space-y-4 sm:space-y-5 text-center">
+        <div class="dict-stage-wrap w-full max-w-md flex flex-col gap-3.5 text-center">
           <div class="q-prompt-box gap-2.5">
-            <button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe (chạm 2 lần hoặc giữ để nghe chậm 0.75x)" title="Chạm: 1x · Chạm đúp/Giữ: 0.75x"
-              class="smart-audio-trigger neo-btn w-16 h-16 rounded-2xl bg-[#1C46F5] border-[2px] border-[#131313] text-[#D2FF52] flex items-center justify-center cursor-pointer">
-              ${SVG_ICONS.speaker(26)}
+            <button type="button" data-smart-audio="word" data-no-tap-next="true" aria-label="Nghe từ" title="Nghe từ"
+              class="smart-audio-trigger neo-btn w-16 h-16 rounded-2xl theme-btn-primary flex items-center justify-center cursor-pointer">
+              ${ICONS.speaker(26)}
             </button>
-            <div class="kid-meaning font-extrabold text-base sm:text-lg text-[#131313] word-wrap-safe">${escHtml(item.meaning)}</div>
+            <div class="kid-meaning font-extrabold text-base sm:text-lg theme-ink word-wrap-safe">${escHtml(item.meaning)}</div>
           </div>
-          <input id="dict-inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="..."
-            class="neo-input w-full px-4 py-3 text-center font-extrabold text-lg" />
-          <div class="kb-dock-bar flex items-center justify-center gap-2">
-            <button id="dict-hint-btn" type="button" data-action="hint-mod9" data-no-tap-next="true"
-              class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-white border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#1C46F5] hover:text-white text-xs font-extrabold cursor-pointer">
-              ${SVG_ICONS.spark}
+          <input id="dict-inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ từ tiếng Anh..."
+            class="neo-input dict-typing-input w-full px-4 py-3 text-center font-extrabold" />
+          <div class="kb-dock-bar flex items-center justify-center gap-2.5">
+            <button id="dict-hint-btn" type="button" data-action="hint-mod9" data-no-tap-next="true" aria-label="Gợi ý chữ cái" title="Gợi ý"
+              class="neo-btn theme-btn-soft min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 rounded-full text-xs font-extrabold cursor-pointer shrink-0">
+              ${ICONS.sparkle(16)}
               <span>Gợi ý</span>
             </button>
             <button id="dict-action-btn" type="button" data-action="dict-action" data-no-tap-next="true"
-              class="neo-btn flex-1 sm:flex-none px-6 rounded-full bg-[#131313] text-[#D2FF52] border-[1.5px] border-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer">
+              class="neo-btn theme-btn-primary min-h-[46px] flex-1 px-6 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">
               Kiểm tra
             </button>
           </div>
@@ -5119,9 +5119,7 @@ function initVisualViewportKeyboardHandler() {
 
     if (kbOpen && !inModal) {
       document.body.classList.add('kb-active');
-      const dockBar = document.querySelector('.kb-dock-bar');
-      const dockH = dockBar ? Math.round(dockBar.getBoundingClientRect().height) : 0;
-      document.documentElement.style.setProperty('--kb-fb-offset', `${Math.round(rawDrop) + dockH}px`);
+      document.documentElement.style.setProperty('--kb-fb-offset', `${Math.round(rawDrop)}px`);
       if (shouldScroll && isTypingField(activeEl)) {
         try { activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
       }
@@ -5139,12 +5137,11 @@ function initVisualViewportKeyboardHandler() {
       document.body.classList.add('kb-active');
     }
     syncKeyboardLayout(true);
-    setTimeout(() => syncKeyboardLayout(true), 140);
     setTimeout(() => {
       if (document.activeElement === e.target) {
-        try { e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+        try { e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
       }
-    }, 320);
+    }, 150);
   });
 
   document.addEventListener('focusout', () => {
