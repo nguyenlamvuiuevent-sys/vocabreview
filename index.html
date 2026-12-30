@@ -201,6 +201,45 @@
     <div class="splash-skip-hint">Chạm màn hình để bỏ qua</div>
   </div>
 
+  <!-- MANDATORY CHARACTER SELECTION GATE (Always shown on app entry before any learning view) -->
+  <section id="character-gate" class="no-print char-gate-screen" role="dialog" aria-modal="true" aria-labelledby="char-gate-title">
+    <div class="char-gate-bg" aria-hidden="true">
+      <div class="char-gate-blob char-gate-blob-1"></div>
+      <div class="char-gate-blob char-gate-blob-2"></div>
+      <div class="char-gate-dots"></div>
+    </div>
+    <div class="char-gate-inner">
+      <header class="char-gate-header">
+        <div class="char-gate-brand-pill">
+          <img src="/icon-192.png?v=4lingo" alt="4Lingo" class="w-6 h-6 rounded-lg object-cover shrink-0" />
+          <span class="font-display font-extrabold text-[14px] tracking-tight">4Lingo</span>
+        </div>
+        <h1 id="char-gate-title" class="char-gate-title font-display">Hãy chọn thú cưng của bạn!</h1>
+        <p class="char-gate-sub">Chọn bạn đồng hành để mở kho từ vựng riêng của bạn</p>
+      </header>
+
+      <div id="char-gate-grid" class="char-gate-grid" role="list" aria-label="Danh sách thú cưng">
+        <!-- Populated dynamically with Bo (Ferb), Rio (Paimon), Suri (Luna), Bối (BiBi) SVG cards -->
+      </div>
+
+      <p class="char-gate-foot">Mỗi thú cưng lưu riêng tiến độ học &amp; đồng bộ Google Sheets</p>
+    </div>
+  </section>
+
+  <!-- SHORT FLASH INTRO TRANSITION (~880ms GPU-composited transform/opacity · Tap anywhere to skip) -->
+  <div id="pet-flash-intro" class="no-print pet-flash-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Đang vào trang học">
+    <div class="pet-flash-backdrop" aria-hidden="true">
+      <div class="pet-flash-ring"></div>
+      <div class="pet-flash-glow"></div>
+    </div>
+    <div class="pet-flash-stage">
+      <div id="pet-flash-badge" class="pet-flash-badge font-display">HI BỐI!</div>
+      <div id="pet-flash-mascot" class="pet-flash-mascot"></div>
+      <div id="pet-flash-label" class="pet-flash-label font-display">Đang mở kho từ...</div>
+      <div class="pet-flash-skip">Chạm để bỏ qua</div>
+    </div>
+  </div>
+
   <!-- WELCOME / HOME HUB (Finch-Style Flat, Soft & Warm Tonal UI) -->
   <section id="home-hub" class="no-print home-hub-screen hidden" aria-label="Trang chào mừng và hồ sơ học tập">
     <div class="home-hub-inner max-w-md sm:max-w-lg w-full mx-auto space-y-4">
@@ -213,14 +252,33 @@
             <span id="hub-level-pill" class="finch-lv-chip px-2 py-0.5 rounded-full text-[10.5px] font-extrabold tabular-nums shrink-0">LV.01</span>
           </button>
 
-          <button type="button" data-action="open-guide" aria-label="Hướng dẫn" title="Hướng dẫn"
-            class="finch-icon-btn guide-trigger-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.5"/>
-              <path d="M9.4 9.3a2.7 2.7 0 0 1 5.1 1c0 1.6-2.5 2.2-2.5 3.4"/>
-              <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/>
-            </svg>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="hub-sheets-sync-btn" type="button" data-action="sync-sheets-now" aria-label="Đồng bộ Google Sheets" title="Đồng bộ Google Sheets"
+              class="finch-top-pill hub-sync-pill inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer shrink-0">
+              <span id="hub-sheets-sync-dot" class="hub-sync-dot is-local" aria-hidden="true"></span>
+              <span id="hub-sheets-sync-label">Cache</span>
+            </button>
+
+            <button id="hub-switch-pet-btn" type="button" data-action="open-character-gate" aria-label="Đổi thú cưng" title="Đổi thú cưng"
+              class="finch-top-pill inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer shrink-0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3l4 4-4 4"/>
+                <path d="M20 7H4"/>
+                <path d="M8 21l-4-4 4-4"/>
+                <path d="M4 17h16"/>
+              </svg>
+              <span>Đổi thú cưng</span>
+            </button>
+
+            <button type="button" data-action="open-guide" aria-label="Hướng dẫn" title="Hướng dẫn"
+              class="finch-icon-btn guide-trigger-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer shrink-0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M9.4 9.3a2.7 2.7 0 0 1 5.1 1c0 1.6-2.5 2.2-2.5 3.4"/>
+                <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="flex justify-center">

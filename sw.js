@@ -1,10 +1,11 @@
 // Minimalist Network-First Service Worker for 4Lingo Standalone PWA
-const CACHE_NAME = '4lingo-pwa-v3';
+const CACHE_NAME = '4lingo-pwa-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/style.css',
   '/app.js',
+  '/sheetsApi.js',
   '/icons.js',
   '/god-of-tower.js',
   '/photo-booth.js',

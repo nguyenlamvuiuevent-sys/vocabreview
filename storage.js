@@ -459,7 +459,7 @@ export function loadActiveSessionStorage() {
 
 // ---- Kids Rewards & Theme Persistence (lvup_rewards_v1) ----
 function normalizeThemeId(val) {
-  return ['default', 'bibi', 'luna'].includes(val) ? val : 'bibi';
+  return ['default', 'bibi', 'luna', 'paimon'].includes(val) ? val : 'bibi';
 }
 
 export function loadRewardsStorage() {

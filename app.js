@@ -98,6 +98,7 @@ import {
   formatBilingualLineHtml,
   getRestMascotState,
   renderFrogMascot,
+  _legacyRenderFrogMascot,
   clearMascotLipSyncTimers,
   triggerMascotLipSync,
   isMobileMascotDocked,
@@ -116,10 +117,30 @@ import {
 } from './mascot.js';
 
 import {
+  renderBibiMascot,
+  renderLunaMascot,
+  renderPaimonMascot,
   renderBrandIconSvg,
   renderGiftBoxSvg,
   renderMedalSvg
 } from './mascots-kids.js';
+
+import {
+  CHARACTERS,
+  getCharacterById,
+  getCharacterByTab,
+  getCharacterByTheme,
+  isSheetsSyncConfigured,
+  readTabCache,
+  writeTabCache,
+  getTabCachedCount,
+  readPendingQueue,
+  enqueueTabSync,
+  vocabItemToSheetPayload,
+  formatSheetProgress,
+  syncCharacterTab,
+  flushPendingSync
+} from './sheetsApi.js';
 
 import { launchFireworks } from './fireworks.js';
 
@@ -166,11 +187,347 @@ function clearAutoSpeakTimer() {
   }
 }
 
+let activeCharacter = null;
+let characterGateOpen = false;
+let petFlashActive = false;
+let petFlashTimers = [];
+let petFlashKeyHandler = null;
+let sheetsSyncInFlight = false;
+let sheetsSyncStatus = 'local'; // 'local' | 'syncing' | 'synced' | 'offline' | 'error'
+
+function renderCharacterPortraitSvg(char, state = 'ready', prefix = 'gate-', variant = 'idle') {
+  const th = char?.theme || 'bibi';
+  if (th === 'default') return _legacyRenderFrogMascot(state, prefix, variant);
+  if (th === 'paimon') return renderPaimonMascot(state, prefix, variant);
+  if (th === 'luna') return renderLunaMascot(state, prefix, variant);
+  return renderBibiMascot(state, prefix, variant);
+}
+
+function updateSheetsSyncUI() {
+  const dot = document.getElementById('hub-sheets-sync-dot');
+  const lbl = document.getElementById('hub-sheets-sync-label');
+  const btn = document.getElementById('hub-sheets-sync-btn');
+  if (!dot || !lbl) return;
+  const pending = activeCharacter ? readPendingQueue(activeCharacter.tab).length : 0;
+  dot.classList.remove('is-synced', 'is-syncing', 'is-offline', 'is-local');
+
+  if (sheetsSyncStatus === 'syncing') {
+    dot.classList.add('is-syncing');
+    lbl.textContent = 'Đang đồng bộ...';
+  } else if (sheetsSyncStatus === 'synced' && pending === 0) {
+    dot.classList.add('is-synced');
+    lbl.textContent = activeCharacter ? `Sheets · ${activeCharacter.tab}` : 'Đã đồng bộ';
+  } else if (sheetsSyncStatus === 'offline' || sheetsSyncStatus === 'error') {
+    dot.classList.add('is-offline');
+    lbl.textContent = pending > 0 ? `Chờ sync (${pending})` : 'Thử lại';
+  } else {
+    dot.classList.add('is-local');
+    lbl.textContent = pending > 0 ? `Cache (${pending})` : (activeCharacter ? `Cache · ${activeCharacter.tab}` : 'Cache');
+  }
+  if (btn) {
+    btn.title = isSheetsSyncConfigured()
+      ? `Google Sheets tab ${activeCharacter ? activeCharacter.tab : ''} · Chạm để đồng bộ lại`
+      : 'Chế độ Offline Cache (chưa cấu hình SHEETS_WEBAPP_URL)';
+  }
+}
+
+function renderCharacterGateGrid() {
+  const grid = document.getElementById('char-gate-grid');
+  if (!grid) return;
+  grid.innerHTML = CHARACTERS.map(ch => {
+    const cachedCount = getTabCachedCount(ch.tab);
+    const pendingCount = readPendingQueue(ch.tab).length;
+    const metaText = cachedCount !== null
+      ? `${cachedCount} từ${pendingCount > 0 ? ` · ${pendingCount} chờ sync` : ''}`
+      : 'Sẵn sàng học';
+    return `
+      <button type="button"
+        role="listitem"
+        data-action="select-character"
+        data-char-id="${ch.id}"
+        class="char-card"
+        style="--char-bg:${ch.softBg};--char-accent:${ch.accent}"
+        aria-label="Chọn ${ch.name} (${ch.petName})">
+        <span class="char-card-tab">${ch.tab}</span>
+        <div class="char-card-avatar" aria-hidden="true">
+          ${renderCharacterPortraitSvg(ch, 'ready', `gate-${ch.id}-`, 'wave')}
+        </div>
+        <div class="flex flex-col items-center gap-0.5">
+          <span class="char-card-name">${ch.name}</span>
+          <span class="char-card-pet">${ch.petName}</span>
+        </div>
+        <span class="char-card-meta">${metaText}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function clearPetFlashTimers() {
+  petFlashTimers.forEach(id => clearTimeout(id));
+  petFlashTimers = [];
+  if (petFlashKeyHandler) {
+    window.removeEventListener('keydown', petFlashKeyHandler, true);
+    petFlashKeyHandler = null;
+  }
+}
+
+function playPetFlashIntro(char, onComplete) {
+  const overlay = document.getElementById('pet-flash-intro');
+  const badge = document.getElementById('pet-flash-badge');
+  const mascotSlot = document.getElementById('pet-flash-mascot');
+  const label = document.getElementById('pet-flash-label');
+  let finished = false;
+
+  const done = () => {
+    if (finished) return;
+    finished = true;
+    petFlashActive = false;
+    clearPetFlashTimers();
+    if (overlay) {
+      overlay.classList.remove('is-enter', 'is-exit');
+      overlay.classList.add('is-hidden');
+      overlay.onclick = null;
+    }
+    if (typeof onComplete === 'function') onComplete();
+  };
+
+  if (!overlay || !char) {
+    done();
+    return;
+  }
+
+  clearPetFlashTimers();
+  petFlashActive = true;
+  overlay.style.setProperty('--flash-bg', char.softBg || '#EDF5FF');
+  overlay.style.setProperty('--flash-accent', char.accent || '#5F9EF4');
+  if (badge) badge.textContent = char.greeting || `HI ${char.name.toUpperCase()}!`;
+  if (mascotSlot) mascotSlot.innerHTML = renderCharacterPortraitSvg(char, 'combo', 'flash-', 'wink');
+  if (label) label.textContent = `Đang mở trang học của ${char.name}...`;
+
+  overlay.classList.remove('is-hidden', 'is-enter', 'is-exit');
+  void overlay.offsetWidth;
+  overlay.classList.add('is-enter');
+
+  const skipNow = () => {
+    if (!petFlashActive) return;
+    overlay.classList.add('is-exit');
+    petFlashTimers.push(setTimeout(done, 120));
+  };
+
+  overlay.onclick = skipNow;
+  petFlashKeyHandler = e => {
+    if (!petFlashActive) return;
+    if (e.key === 'Escape' || e.key === 'Enter' || e.code === 'Space') {
+      e.preventDefault();
+      e.stopPropagation();
+      skipNow();
+    }
+  };
+  window.addEventListener('keydown', petFlashKeyHandler, true);
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const exitAt = reducedMotion ? 220 : 720;
+  const doneAt = reducedMotion ? 320 : 900;
+
+  petFlashTimers.push(setTimeout(() => {
+    if (!petFlashActive) return;
+    overlay.classList.add('is-exit');
+  }, exitAt));
+  petFlashTimers.push(setTimeout(done, doneAt));
+  // Safety timeout so flash intro can NEVER block
+  petFlashTimers.push(setTimeout(done, 2200));
+}
+
+function openCharacterGate() {
+  clearAutoSpeakTimer();
+  cancelAutoNextTimer();
+  stopSplashAudio();
+  clearSplashTimers();
+  clearPetFlashTimers();
+  try { stopAllSpeech(); } catch (_) {}
+  stopRecordingCleanup();
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+
+  // Ensure legacy splash overlay is hidden while character gate is open
+  splashActive = false;
+  document.documentElement.classList.remove('splash-pending');
+  const legacySplash = document.getElementById('splash-intro');
+  if (legacySplash) {
+    legacySplash.classList.add('is-hidden');
+    legacySplash.style.display = 'none';
+    legacySplash.style.pointerEvents = 'none';
+  }
+
+  characterGateOpen = true;
+  document.body.classList.remove('is-study-active', 'home-drawer-open', 'kb-active');
+  document.body.classList.add('is-character-gate');
+
+  const gate = document.getElementById('character-gate');
+  if (gate) {
+    renderCharacterGateGrid();
+    gate.classList.remove('is-hidden');
+  }
+}
+
+function closeCharacterGate() {
+  characterGateOpen = false;
+  document.body.classList.remove('is-character-gate');
+  const gate = document.getElementById('character-gate');
+  if (gate) gate.classList.add('is-hidden');
+}
+
+function loadVocabForCharacter(char) {
+  if (!char) return loadVocabStorage();
+  const cached = readTabCache(char.tab);
+  if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+    return cached.items.map((raw, idx) => {
+      const norm = normalizeVocabItem(raw, idx);
+      if (!norm) return null;
+      return {
+        ...norm,
+        sheetNo: raw.sheetNo ?? '',
+        sheetRow: raw.sheetRow || null,
+        wordFamily: String(raw.wordFamily || ''),
+        dictionary: String(raw.dictionary || ''),
+        note: String(raw.note || ''),
+        originEvidence: String(raw.originEvidence || ''),
+        progressRaw: String(raw.progressRaw || '')
+      };
+    }).filter(Boolean);
+  }
+  const seedFallback = loadVocabStorage();
+  writeTabCache(char.tab, seedFallback);
+  return seedFallback;
+}
+
+async function triggerCharacterSync(tab, { silent = true } = {}) {
+  const ch = getCharacterByTab(tab);
+  if (!ch) return;
+  if (sheetsSyncInFlight) return;
+
+  if (!isSheetsSyncConfigured()) {
+    sheetsSyncStatus = 'local';
+    updateSheetsSyncUI();
+    if (!silent) {
+      showToast(`Đang dùng cache offline cho ${ch.name} (${ch.tab}). Hãy gắn SHEETS_WEBAPP_URL để đồng bộ Google Sheets.`);
+    }
+    return;
+  }
+
+  sheetsSyncInFlight = true;
+  sheetsSyncStatus = 'syncing';
+  updateSheetsSyncUI();
+
+  try {
+    const res = await syncCharacterTab(ch.tab, vocab);
+    if (res.ok) {
+      sheetsSyncStatus = 'synced';
+      if (activeCharacter && activeCharacter.tab === ch.tab && Array.isArray(res.items) && res.items.length > 0) {
+        vocab = res.items;
+        saveVocab(false);
+        renderHomeHubUI();
+      }
+      if (!silent) {
+        showToast(`Đã đồng bộ tab ${ch.tab} (${vocab.length} từ).`);
+      }
+    } else {
+      sheetsSyncStatus = res.offline ? 'offline' : 'error';
+      if (!silent) {
+        showToast(res.offline ? 'Đang offline — dữ liệu đã lưu vào cache.' : `Đồng bộ ${ch.tab} thất bại, chạm để thử lại.`);
+      }
+    }
+  } finally {
+    sheetsSyncInFlight = false;
+    updateSheetsSyncUI();
+  }
+}
+
+function queueWordUpsertForActivePet(items) {
+  if (!activeCharacter) return;
+  const list = Array.isArray(items) ? items : [items];
+  for (const it of list) {
+    const payload = vocabItemToSheetPayload(it);
+    if (payload) enqueueTabSync(activeCharacter.tab, 'upsertWord', payload);
+  }
+  updateSheetsSyncUI();
+  if (isSheetsSyncConfigured() && navigator.onLine !== false) {
+    flushPendingSync(activeCharacter.tab).then(r => {
+      if (r.ok && r.flushed > 0) sheetsSyncStatus = 'synced';
+      updateSheetsSyncUI();
+    }).catch(() => {});
+  }
+}
+
+function queueProgressForActivePet(item) {
+  if (!activeCharacter || !item || !item.word) return;
+  enqueueTabSync(activeCharacter.tab, 'updateProgress', {
+    keywords: item.word,
+    progress: formatSheetProgress(item),
+    note: item.note || ''
+  });
+  updateSheetsSyncUI();
+  if (isSheetsSyncConfigured() && navigator.onLine !== false) {
+    flushPendingSync(activeCharacter.tab).then(r => {
+      if (r.ok && r.flushed > 0) sheetsSyncStatus = 'synced';
+      updateSheetsSyncUI();
+    }).catch(() => {});
+  }
+}
+
+function selectCharacter(charIdOrTab, { playFlash = true } = {}) {
+  const char = getCharacterById(charIdOrTab) || getCharacterByTab(charIdOrTab) || CHARACTERS[3];
+  if (!char) return;
+
+  unlockAudio();
+  sfxPop();
+
+  activeCharacter = char;
+  try {
+    const nextHash = `#pet=${encodeURIComponent(char.tab)}`;
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash);
+    }
+  } catch (_) {}
+
+  // Reset mid-session questions so switching pets always starts cleanly with that pet's vocab
+  questions = [];
+  qIdx = 0;
+  clearActiveSessionStorage();
+
+  applyKidsTheme(char.theme, true, { skipSplash: true });
+  vocab = loadVocabForCharacter(char);
+  saveVocab(false);
+  sheetsSyncStatus = isSheetsSyncConfigured() ? 'syncing' : 'local';
+  updateSheetsSyncUI();
+
+  const enterPetHome = () => {
+    closeCharacterGate();
+    document.body.classList.remove('is-study-active', 'home-drawer-open', 'kb-active');
+    document.body.classList.add('is-home-hub');
+    renderHomeHubUI();
+    updateSheetsSyncUI();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  // Start background sync immediately for this pet's tab only
+  triggerCharacterSync(char.tab, { silent: true });
+
+  if (playFlash) {
+    closeCharacterGate();
+    playPetFlashIntro(char, enterPetHome);
+  } else {
+    enterPetHome();
+  }
+}
+
 // Wire runtime hooks into audio & mascot modules (zero circular imports)
 configureAudio({
   isSoundEnabled: () => !(profile && profile.soundEnabled === false),
   getPreferredAccent: () => (profile && profile.ttsAccent === 'UK' ? 'UK' : 'US'),
-  isIntroActive: () => splashActive
+  isIntroActive: () => splashActive || characterGateOpen || petFlashActive
 });
 
 configureMascot({
@@ -178,7 +535,7 @@ configureMascot({
     questions,
     combo,
     streakCount: Number(profile.streakCount) || 0,
-    splashActive,
+    splashActive: splashActive || characterGateOpen || petFlashActive,
     queueMode,
     hearts,
     heartsMode: Boolean(profile.heartsMode),
@@ -1406,7 +1763,7 @@ window.addEventListener('4lingo:speaking', e => {
 
 let hubTapReactionIdx = 0;
 
-function applyKidsTheme(theme = 'bibi', persist = true) {
+function applyKidsTheme(theme = 'bibi', persist = true, { skipSplash = false } = {}) {
   const prevTheme = rewards.selectedTheme;
   const safeTheme = ['default', 'bibi', 'luna', 'paimon'].includes(theme) ? theme : 'bibi';
   const changed = prevTheme !== safeTheme;
@@ -1468,9 +1825,9 @@ function applyKidsTheme(theme = 'bibi', persist = true) {
   }
   if (persist) {
     saveRewardsStorage(rewards);
-    if (changed) {
+    if (changed && !skipSplash) {
       playSplashIntro(true, { quickThemeSwitch: true });
-    } else {
+    } else if (!skipSplash) {
       sfxPop();
       showMascotBubble(pickMascotLine('ready'), 2600);
     }
@@ -1806,6 +2163,9 @@ function openLunaGiftBox() {
 
 function saveVocab(markDirty = true) {
   saveVocabStorage(vocab);
+  if (activeCharacter) {
+    writeTabCache(activeCharacter.tab, vocab);
+  }
   if (markDirty && !document.getElementById('vocab-modal').classList.contains('hidden')) {
     vocabDirtyInDrawer = true;
   }
@@ -2059,6 +2419,7 @@ async function addWordEntries(entries, onProgress = null, singleIpa = '') {
   let added = 0;
   let duplicates = 0;
 
+  const newlyAdded = [];
   for (let i = 0; i < entries.length; i++) {
     if (onProgress) onProgress(i + 1, entries.length);
     const entry = entries[i];
@@ -2069,11 +2430,13 @@ async function addWordEntries(entries, onProgress = null, singleIpa = '') {
     const item = await buildItem(entry, importLevel, tag, importLang, entries.length === 1 ? singleIpa : '');
     if (item && !vocab.some(v => v.word.toLowerCase() === item.word.toLowerCase())) {
       vocab.unshift(item);
+      newlyAdded.push(item);
       added++;
     }
   }
   if (added > 0) {
     saveVocab(true);
+    queueWordUpsertForActivePet(newlyAdded);
     sfxOk();
   }
   return { added, duplicates };
@@ -2223,6 +2586,7 @@ function saveEditWord(id) {
   };
   editingWordId = null;
   saveVocab(true);
+  queueWordUpsertForActivePet(vocab[idx]);
   sfxOk();
   showToast(`Đã lưu "${newWord}".`);
 }
@@ -4043,6 +4407,7 @@ function applyAnswerOutcome(q, ok, userVal, ansVal) {
   }
 
   saveVocab(false);
+  queueProgressForActivePet(q.item);
   answeredCurrentQ = true;
   saveActiveSession();
   const scoreEl = document.getElementById('score-txt');
@@ -4065,6 +4430,7 @@ function rateCurrentSm2(quality, advance = true) {
     scheduleRelearnCard(q);
   }
   saveVocab(false);
+  queueProgressForActivePet(q.item);
   saveActiveSession();
   showToast(`${res.label} · ${res.intervalText} · S${res.nextSrs}`);
   if (advance) nextQ();
@@ -4141,6 +4507,7 @@ function rateFlashcard(quality) {
   }
 
   saveVocab(false);
+  queueProgressForActivePet(q.item);
   saveActiveSession();
   const scoreEl = document.getElementById('score-txt');
   if (scoreEl) scoreEl.textContent = score;
@@ -4738,7 +5105,20 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'close-import-modal') closeImportModal();
     else if (action === 'close-report') closeReport();
     else if (action === 'hide-mascot-bubble') hideMascotBubble(e);
-    else if (action === 'set-theme') applyKidsTheme(btn.dataset.theme || 'bibi', true);
+    else if (action === 'open-character-gate') openCharacterGate();
+    else if (action === 'select-character') selectCharacter(btn.dataset.charId || 'boi', { playFlash: true });
+    else if (action === 'sync-sheets-now') {
+      if (activeCharacter) triggerCharacterSync(activeCharacter.tab, { silent: false });
+      else openCharacterGate();
+    }
+    else if (action === 'set-theme') {
+      const targetChar = getCharacterByTheme(btn.dataset.theme || 'bibi');
+      if (targetChar && (!activeCharacter || activeCharacter.id !== targetChar.id)) {
+        selectCharacter(targetChar.id, { playFlash: true });
+      } else {
+        applyKidsTheme(btn.dataset.theme || 'bibi', true);
+      }
+    }
     else if (action === 'open-rewards') openRewardsModal();
     else if (action === 'close-rewards') closeRewardsModal();
     else if (action === 'open-guide') openGuideModal();
@@ -5190,14 +5570,19 @@ try {
   });
   loadState();
 
-  // ALWAYS land cleanly on Home Hub (Welcome Screen) after Splash Intro — never auto-jump into quiz
-  document.body.classList.remove('is-study-active', 'home-drawer-open', 'kb-active');
-  document.body.classList.add('is-home-hub');
-  renderHomeHubUI();
-  playSplashIntro(false);
+  // Auto-retry pending Sheets sync when device reconnects
+  window.addEventListener('online', () => {
+    if (activeCharacter) {
+      triggerCharacterSync(activeCharacter.tab, { silent: true });
+    }
+  });
+
+  // MANDATORY CHARACTER SELECTION GATE: Always require choosing a pet before entering any learning view
+  openCharacterGate();
 } catch (bootErr) {
   console.error('[LVUP Boot Recovery]', bootErr);
   finishSplashOverlay(false, true);
+  try { openCharacterGate(); } catch (_) {}
 }
 
 // ---- Standalone PWA Network-First Service Worker Registration ----
