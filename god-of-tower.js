@@ -442,6 +442,11 @@ function triggerWeatherThunder(intensity = 0.6) {
     src.connect(lp);
     lp.connect(g);
     g.connect(ctx.destination);
+    src.onended = () => {
+      try { src.disconnect(); } catch (_) {}
+      try { lp.disconnect(); } catch (_) {}
+      try { g.disconnect(); } catch (_) {}
+    };
     src.start(now);
     src.stop(now + dur + 0.08);
 
@@ -768,7 +773,9 @@ function cacheDom() {
     btnClose: document.getElementById('got-btn-close')
   };
   canvas = dom.canvas;
-  ctx = canvas ? canvas.getContext('2d') : null;
+  ctx = canvas
+    ? (canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d'))
+    : null;
 }
 
 function renderBestAndHistoryUI(bestEl, listEl) {
@@ -848,17 +855,29 @@ function initAmbientEnvironment() {
   }
 }
 
+let skyGradCache = { key: '', grad: null };
+let groundGradCache = { key: '', grad: null };
+let feverGradCache = { key: '', grad: null };
+let hudCache = { floor: -1, pop: -1, combo: -1, lives: -1 };
+
+function invalidateGradientCaches() {
+  skyGradCache.key = '';
+  groundGradCache.key = '';
+  feverGradCache.key = '';
+}
+
 function resizeCanvas() {
   if (!canvas || !dom.overlay) return;
   const rect = canvas.getBoundingClientRect();
   viewW = Math.max(300, Math.round(rect.width || window.innerWidth));
   viewH = Math.max(460, Math.round(rect.height || window.innerHeight));
-  // Cap DPR at 1.5 on mobile for crisp yet buttery 60fps canvas rendering
-  dpr = Math.min(window.devicePixelRatio || 1, isCompactMobileView() ? 1.5 : 2);
+  // Cap DPR at 1.15 on mobile/touch devices to slash GPU fill-rate by 65-85% on iOS Safari
+  dpr = isCompactMobileView() ? Math.min(window.devicePixelRatio || 1, 1.15) : Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(viewW * dpr);
   canvas.height = Math.round(viewH * dpr);
   state.baseX = viewW * 0.5;
   state.groundY = viewH - Math.max(88, viewH * 0.14);
+  invalidateGradientCaches();
   initAmbientEnvironment();
   updateTargetCameraY();
 }
@@ -918,10 +937,17 @@ function getHangingBlockPos() {
 }
 
 function updateHud() {
-  if (dom.floorVal) dom.floorVal.textContent = String(state.floor);
-  if (dom.scoreVal) dom.scoreVal.textContent = String(state.population);
+  if (dom.floorVal && hudCache.floor !== state.floor) {
+    hudCache.floor = state.floor;
+    dom.floorVal.textContent = String(state.floor);
+  }
+  if (dom.scoreVal && hudCache.pop !== state.population) {
+    hudCache.pop = state.population;
+    dom.scoreVal.textContent = String(state.population);
+  }
 
-  if (dom.comboBadge) {
+  if (dom.comboBadge && hudCache.combo !== state.perfectCombo) {
+    hudCache.combo = state.perfectCombo;
     if (state.perfectCombo >= 2) {
       dom.comboBadge.classList.remove('hidden');
       dom.comboBadge.innerHTML = state.perfectCombo >= 3
@@ -934,7 +960,8 @@ function updateHud() {
     }
   }
 
-  if (dom.livesBar) {
+  if (dom.livesBar && hudCache.lives !== state.lives) {
+    hudCache.lives = state.lives;
     const hearts = dom.livesBar.querySelectorAll('.got-life-pip');
     hearts.forEach((pip, idx) => {
       pip.classList.toggle('is-lost', idx >= state.lives);
@@ -944,8 +971,8 @@ function updateHud() {
 
 function spawnParticles(x, y, color, count = 14, speed = 165) {
   const mobile = isCompactMobileView();
-  const maxParticles = mobile ? 42 : 80;
-  const actualCount = mobile ? Math.max(4, Math.round(count * 0.65)) : count;
+  const maxParticles = mobile ? 20 : 60;
+  const actualCount = mobile ? Math.max(4, Math.min(8, Math.round(count * 0.55))) : count;
   for (let i = 0; i < actualCount; i++) {
     if (state.particles.length >= maxParticles) break;
     const ang = (Math.PI * 2 * i) / actualCount + (Math.random() - 0.5) * 0.5;
@@ -1140,7 +1167,8 @@ function handleQuizAnswer(userSaysTrue) {
     });
     spawnParachuteMascot();
     triggerShake(6, 0.12);
-    updateHud();
+    hudCache = { floor: -1, pop: -1, combo: -1, lives: -1 };
+  updateHud();
 
     setTimeout(() => {
       if (!isOpen) return;
@@ -1262,7 +1290,8 @@ function handleBlockLanding(drop) {
 
     state.perfectCombo = 0;
     state.lives = Math.max(0, state.lives - 1);
-    updateHud();
+    hudCache = { floor: -1, pop: -1, combo: -1, lives: -1 };
+  updateHud();
 
     if (state.lives <= 0) {
       setTimeout(() => { if (isOpen) endGame('lives'); }, 650);
@@ -1425,6 +1454,7 @@ function handleBlockLanding(drop) {
   }
 
   updateTargetCameraY();
+  hudCache = { floor: -1, pop: -1, combo: -1, lives: -1 };
   updateHud();
   updateTowerSwayParams();
 
@@ -1689,30 +1719,33 @@ function drawRoundedRect(c, x, y, w, h, r) {
 // 3-Tier Altitude Sky: Floors 1-7 (City) -> 8-15 (Clouds & Rain) -> 16+ (Sunset -> Starry Night -> Space)
 function drawAltitudeSky(c, palette) {
   const alt = Math.max(0, state.floor);
-  let topCol, midCol, botCol;
-
-  if (alt <= 7) {
-    const t = clamp(alt / 7, 0, 1);
-    topCol = lerpColor(palette.citySky[0], palette.cloudSky[0], t * 0.45);
-    midCol = lerpColor(palette.citySky[1], palette.cloudSky[1], t * 0.45);
-    botCol = lerpColor(palette.citySky[2], palette.cloudSky[2], t * 0.45);
-  } else if (alt <= 15) {
-    const t = clamp((alt - 7) / 8, 0, 1);
-    topCol = lerpColor(palette.cloudSky[0], palette.sunsetSky[0], t);
-    midCol = lerpColor(palette.cloudSky[1], palette.sunsetSky[1], t);
-    botCol = lerpColor(palette.cloudSky[2], palette.sunsetSky[2], t);
-  } else {
-    const t = clamp((alt - 15) / 8, 0, 1);
-    topCol = lerpColor(palette.sunsetSky[0], palette.spaceSky[0], t);
-    midCol = lerpColor(palette.sunsetSky[1], palette.spaceSky[1], t);
-    botCol = lerpColor(palette.sunsetSky[2], palette.spaceSky[2], t);
+  const themeKey = getActiveTheme();
+  const skyKey = `${themeKey}:${viewH}:${Math.min(24, alt)}`;
+  if (skyGradCache.key !== skyKey || !skyGradCache.grad) {
+    let topCol, midCol, botCol;
+    if (alt <= 7) {
+      const t = clamp(alt / 7, 0, 1);
+      topCol = lerpColor(palette.citySky[0], palette.cloudSky[0], t * 0.45);
+      midCol = lerpColor(palette.citySky[1], palette.cloudSky[1], t * 0.45);
+      botCol = lerpColor(palette.citySky[2], palette.cloudSky[2], t * 0.45);
+    } else if (alt <= 15) {
+      const t = clamp((alt - 7) / 8, 0, 1);
+      topCol = lerpColor(palette.cloudSky[0], palette.sunsetSky[0], t);
+      midCol = lerpColor(palette.cloudSky[1], palette.sunsetSky[1], t);
+      botCol = lerpColor(palette.cloudSky[2], palette.sunsetSky[2], t);
+    } else {
+      const t = clamp((alt - 15) / 8, 0, 1);
+      topCol = lerpColor(palette.sunsetSky[0], palette.spaceSky[0], t);
+      midCol = lerpColor(palette.sunsetSky[1], palette.spaceSky[1], t);
+      botCol = lerpColor(palette.sunsetSky[2], palette.spaceSky[2], t);
+    }
+    const grad = c.createLinearGradient(0, 0, 0, viewH);
+    grad.addColorStop(0, topCol);
+    grad.addColorStop(0.55, midCol);
+    grad.addColorStop(1, botCol);
+    skyGradCache = { key: skyKey, grad };
   }
-
-  const grad = c.createLinearGradient(0, 0, 0, viewH);
-  grad.addColorStop(0, topCol);
-  grad.addColorStop(0.55, midCol);
-  grad.addColorStop(1, botCol);
-  c.fillStyle = grad;
+  c.fillStyle = skyGradCache.grad;
   c.fillRect(0, 0, viewW, viewH);
 
   // Twinkling stars fade in from floor 15+
@@ -1794,7 +1827,7 @@ function drawClouds(c) {
 }
 
 function drawDiagonalRain(c) {
-  // Floors 8-15: wind-driven diagonal rain streaks
+  // Floors 8-17: single batched stroke() call for all rain streaks (60fps iOS friendly!)
   if (state.floor < 8 || state.floor > 17) return;
   const fadeIn = clamp((state.floor - 7) / 2, 0, 1);
   const fadeOut = clamp((18 - state.floor) / 2, 0, 1);
@@ -1804,13 +1837,14 @@ function drawDiagonalRain(c) {
   c.save();
   c.lineCap = 'round';
   c.lineWidth = 1.4;
-  for (const r of rainDrops) {
-    c.strokeStyle = `rgba(255, 255, 255, ${(r.alpha * rainAlpha).toFixed(2)})`;
-    c.beginPath();
+  c.strokeStyle = `rgba(255, 255, 255, ${(0.36 * rainAlpha).toFixed(2)})`;
+  c.beginPath();
+  for (let i = 0; i < rainDrops.length; i++) {
+    const r = rainDrops[i];
     c.moveTo(r.x, r.y);
     c.lineTo(r.x + r.len * tiltX, r.y + r.len);
-    c.stroke();
   }
+  c.stroke();
   c.restore();
 }
 
@@ -1888,22 +1922,15 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
   const hh = h / 2;
 
   if (opts.fireBorder || (opts.glow && opts.glow > 0.05)) {
-    c.save();
-    if (!isCompactMobileView()) {
-      c.shadowColor = opts.fireBorder ? '#FF9500' : '#FFE066';
-      c.shadowBlur = opts.fireBorder ? 18 : 14 * (opts.glow || 1);
-    } else {
-      // Lightweight GPU-friendly outer halo on mobile (avoids heavy per-frame shadowBlur)
-      drawRoundedRect(c, -hw - 4, -hh - 4, w + 8, h + 8, 10);
-      c.strokeStyle = opts.fireBorder ? 'rgba(255, 149, 0, 0.38)' : 'rgba(255, 224, 102, 0.42)';
-      c.lineWidth = 4;
-      c.stroke();
-    }
+    // Zero shadowBlur in 60fps loop: crisp double-stroke glow halo on all devices
+    drawRoundedRect(c, -hw - 4, -hh - 4, w + 8, h + 8, 10);
+    c.strokeStyle = opts.fireBorder ? 'rgba(255, 149, 0, 0.38)' : 'rgba(255, 224, 102, 0.44)';
+    c.lineWidth = 4;
+    c.stroke();
     drawRoundedRect(c, -hw - 2, -hh - 2, w + 4, h + 4, 8);
     c.strokeStyle = opts.fireBorder ? '#FFA94D' : '#FFF3B0';
-    c.lineWidth = opts.fireBorder ? 3.5 : 2.6;
+    c.lineWidth = opts.fireBorder ? 3.2 : 2.5;
     c.stroke();
-    c.restore();
   }
 
   // Main vibrant facade
@@ -2155,26 +2182,35 @@ function drawScene() {
 
   drawRecordFlags(ctx, palette);
 
-  const groundGrad = ctx.createLinearGradient(0, state.groundY, 0, state.groundY + 160);
-  groundGrad.addColorStop(0, palette.groundTop);
-  groundGrad.addColorStop(1, palette.groundBot);
-  ctx.fillStyle = groundGrad;
-  ctx.fillRect(-40, state.groundY, viewW + 80, 280);
+  if (state.groundY - state.cameraY <= viewH + 20) {
+    const gKey = `${getActiveTheme()}:${state.groundY}`;
+    if (groundGradCache.key !== gKey || !groundGradCache.grad) {
+      const gg = ctx.createLinearGradient(0, state.groundY, 0, state.groundY + 160);
+      gg.addColorStop(0, palette.groundTop);
+      gg.addColorStop(1, palette.groundBot);
+      groundGradCache = { key: gKey, grad: gg };
+    }
+    ctx.fillStyle = groundGradCache.grad;
+    ctx.fillRect(-40, state.groundY, viewW + 80, 280);
 
-  drawRoundedRect(ctx, state.baseX - BLOCK_W * 0.65, state.groundY - 7, BLOCK_W * 1.3, 14, 6);
-  ctx.fillStyle = '#2B3A4A';
-  ctx.fill();
-  ctx.fillStyle = '#FFF9D6';
-  ctx.fillRect(state.baseX - BLOCK_W * 0.62, state.groundY - 7, BLOCK_W * 1.24, 2.8);
+    drawRoundedRect(ctx, state.baseX - BLOCK_W * 0.65, state.groundY - 7, BLOCK_W * 1.3, 14, 6);
+    ctx.fillStyle = '#2B3A4A';
+    ctx.fill();
+    ctx.fillStyle = '#FFF9D6';
+    ctx.fillRect(state.baseX - BLOCK_W * 0.62, state.groundY - 7, BLOCK_W * 1.24, 2.8);
+  }
 
+  // Strict Viewport Culling: only render blocks inside visible frame + 2-block safety buffer
+  const cullBottomY = state.cameraY + viewH + BLOCK_H * 2;
+  const cullTopY = state.cameraY - BLOCK_H * 2;
   for (let i = 0; i < state.blocks.length; i++) {
     const b = state.blocks[i];
     if (b.falling) {
-      if (b.y - BLOCK_H > state.cameraY + viewH + 60) continue;
+      if (b.y > cullBottomY || b.y < cullTopY) continue;
       drawHouseBlock(ctx, b.x, b.y, b.angle, b.colorIdx, palette, { floorNumber: i + 1, isMilestone: b.isMilestone });
     } else {
       const pos = getTowerBlockWorldPos(b.relX, b.yIndex);
-      if (pos.y - BLOCK_H > state.cameraY + viewH + 40) continue;
+      if (pos.y > cullBottomY || pos.y < cullTopY) continue;
       drawHouseBlock(ctx, pos.x, pos.y, state.swayAngle, b.colorIdx, palette, {
         squash: b.squash,
         glow: b.glow,
@@ -2239,17 +2275,14 @@ function drawScene() {
 
   for (const sf of state.seamFlashes) {
     const t = clamp(sf.life / sf.maxLife, 0, 1);
-    ctx.save();
-    ctx.globalAlpha = t;
     const hw = (sf.width * (1.28 - 0.28 * t)) / 2;
-    const flashGrad = ctx.createLinearGradient(sf.x - hw, sf.y, sf.x + hw, sf.y);
-    flashGrad.addColorStop(0, 'rgba(255, 243, 176, 0)');
-    flashGrad.addColorStop(0.25, 'rgba(255, 243, 176, 0.95)');
-    flashGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
-    flashGrad.addColorStop(0.75, 'rgba(255, 243, 176, 0.95)');
-    flashGrad.addColorStop(1, 'rgba(255, 243, 176, 0)');
-    ctx.fillStyle = flashGrad;
+    ctx.save();
+    ctx.globalAlpha = t * 0.85;
+    ctx.fillStyle = '#FFF3B0';
     ctx.fillRect(sf.x - hw, sf.y - 4.5, hw * 2, 9);
+    ctx.globalAlpha = t;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(sf.x - hw * 0.55, sf.y - 2.5, hw * 1.1, 5);
     ctx.restore();
   }
 
@@ -2291,15 +2324,19 @@ function drawScene() {
 
   ctx.restore();
 
-  // Screen-space Golden Fever Aura & Embers at Perfect x3+
+  // Screen-space Golden Fever Aura & Embers at Perfect x3+ (cached radial gradient!)
   if (state.perfectCombo >= 3 || state.feverEmbers.length > 0) {
     ctx.save();
     if (state.perfectCombo >= 3) {
-      const pulse = 0.14 + 0.06 * Math.sin(state.pendulumTime * 6);
-      const edgeGrad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, viewW * 0.34, viewW * 0.5, viewH * 0.5, viewH * 0.72);
-      edgeGrad.addColorStop(0, 'rgba(255, 224, 102, 0)');
-      edgeGrad.addColorStop(1, `rgba(255, 196, 54, ${pulse.toFixed(3)})`);
-      ctx.fillStyle = edgeGrad;
+      const fKey = `${viewW}:${viewH}`;
+      if (feverGradCache.key !== fKey || !feverGradCache.grad) {
+        const fg = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, viewW * 0.34, viewW * 0.5, viewH * 0.5, viewH * 0.72);
+        fg.addColorStop(0, 'rgba(255, 224, 102, 0)');
+        fg.addColorStop(1, 'rgba(255, 196, 54, 1)');
+        feverGradCache = { key: fKey, grad: fg };
+      }
+      ctx.globalAlpha = 0.14 + 0.06 * Math.sin(state.pendulumTime * 6);
+      ctx.fillStyle = feverGradCache.grad;
       ctx.fillRect(0, 0, viewW, viewH);
     }
     for (const em of state.feverEmbers) {
@@ -2415,6 +2452,7 @@ function resetGameState() {
   state.quiz = null;
   state.quizLocked = false;
 
+  hudCache = { floor: -1, pop: -1, combo: -1, lives: -1 };
   updateHud();
 }
 

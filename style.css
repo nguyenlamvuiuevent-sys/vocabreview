@@ -5208,8 +5208,20 @@ html[data-theme] #feedback.fb-is-wrong {
 body.is-god-of-tower {
   overflow: hidden !important;
 }
-body.is-god-of-tower #global-mascot-layer {
+body.is-god-of-tower #global-mascot-layer,
+body.is-god-of-tower #mascot-ambient-layer {
   display: none !important;
+}
+body.is-god-of-tower .home-hub-screen,
+body.is-god-of-tower .lvup-shell {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.is-god-of-tower .home-hub-screen *,
+body.is-god-of-tower .lvup-shell * {
+  animation-play-state: paused !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .got-hub-iconbox {
@@ -5235,6 +5247,8 @@ body.is-god-of-tower #global-mascot-layer {
   width: 100%;
   height: 100%;
   touch-action: none;
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 /* Top HUD Bar (Minimalist 2-Corner Layout — Clear Crane Trajectory) */
