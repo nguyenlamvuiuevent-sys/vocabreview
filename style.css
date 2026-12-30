@@ -7934,3 +7934,74 @@ body.is-character-gate #mobile-mascot-bar {
   line-height: 1.15;
   white-space: nowrap;
 }
+
+/* ---- Prominent Centerpiece PLAY Button in Bottom Navigation Bar ---- */
+.finch-nav-play {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: -22px;
+  padding: 0 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--flat-ink, #2E3440);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform, opacity;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+}
+
+.finch-nav-play-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--flat-accent, #5F9EF4);
+  color: var(--flat-ink, #2E3440);
+  border: 2.5px solid var(--flat-ink, #2E3440);
+  box-shadow: 0 4px 0 var(--flat-ink, #2E3440);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.finch-nav-play-circle svg {
+  margin-left: 2px;
+}
+
+.finch-nav-play-label {
+  font-family: "Baloo 2", "Quicksand", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .finch-nav-play:hover .finch-nav-play-circle {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 6px 0 var(--flat-ink, #2E3440);
+  }
+}
+
+.finch-nav-play:active {
+  transform: scale(0.95);
+  opacity: 0.94;
+}
+
+.finch-nav-play:active .finch-nav-play-circle {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--flat-ink, #2E3440);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finch-nav-play,
+  .finch-nav-play-circle {
+    transition-duration: 1ms !important;
+  }
+}

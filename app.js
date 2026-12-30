@@ -5199,10 +5199,17 @@ function bindStaticAndDelegatedEvents() {
     else if (action === 'hub-nav-home') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       sfxPop();
+    } else if (action === 'hub-play-now') {
+      // Clear any stale cross-character queue before launching vocabulary study for active character
+      questions = [];
+      qIdx = 0;
+      clearActiveSessionStorage();
+      queueMode = 'ALL';
+      updateQueuePills();
+      enterStudyFromHomeHub();
     } else if (action === 'cycle-theme') {
-      const order = ['default', 'bibi', 'luna', 'paimon'];
-      const cur = order.indexOf(rewards.selectedTheme || 'bibi');
-      applyKidsTheme(order[(cur + 1) % order.length], true);
+      // Route any legacy cycle-theme triggers through the character gate for full state reset
+      openCharacterGate();
     } else if (action === 'exit-to-home') exitToHomeHub();
     else if (action === 'hub-start-study') {
       queueMode = 'ALL';
