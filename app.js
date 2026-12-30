@@ -142,7 +142,9 @@ import {
   vocabItemToSheetPayload,
   formatSheetProgress,
   syncCharacterTab,
-  flushPendingSync
+  flushPendingSync,
+  getCharacterLevelInfo,
+  awardCharacterXp
 } from './sheetsApi.js';
 
 import { launchFireworks } from './fireworks.js';
@@ -200,6 +202,34 @@ let petFlashKeyHandler = null;
 let sheetsSyncInFlight = false;
 let sheetsSyncStatus = 'local'; // 'local' | 'syncing' | 'synced' | 'offline' | 'error'
 
+function getActiveLevelInfo() {
+  if (activeCharacter) {
+    return getCharacterLevelInfo(activeCharacter.tab);
+  }
+  return getLevelInfo(profile, vocab);
+}
+
+function grantActiveCharacterXp(deltaXp, { masteredBonus = false } = {}) {
+  const totalDelta = Math.max(0, Math.floor(Number(deltaXp) || 0)) + (masteredBonus ? 15 : 0);
+  if (totalDelta <= 0) {
+    const cur = getActiveLevelInfo();
+    return { leveledUp: false, level: cur.lv, xp: cur.totalPoints };
+  }
+  profile.xp = (Number(profile.xp) || 0) + totalDelta;
+  if (!activeCharacter) {
+    const info = getLevelInfo(profile, vocab);
+    return { leveledUp: false, level: info.lv, xp: info.totalPoints };
+  }
+  const res = awardCharacterXp(activeCharacter.tab, totalDelta);
+  if (res.leveledUp) {
+    showToast(`Tuyệt vời! ${activeCharacter.name} đã lên Lv. ${res.level}!`);
+  }
+  if (isSheetsSyncConfigured() && navigator.onLine !== false) {
+    flushPendingSync(activeCharacter.tab).catch(() => {});
+  }
+  return res;
+}
+
 function renderCharacterPortraitSvg(char, state = 'ready', prefix = 'gate-', variant = 'idle') {
   const th = char?.theme || 'bibi';
   if (th === 'default') return _legacyRenderFrogMascot(state, prefix, variant);
@@ -247,14 +277,17 @@ function renderHeroCharacterStage(direction = 'none', { speakIntro = false } = {
   const bubbleEl = document.getElementById('char-hero-bubble');
   const mascotSlot = document.getElementById('char-hero-mascot-slot');
   const nameEl = document.getElementById('char-hero-name');
+  const lvEl = document.getElementById('char-hero-level');
   const petEl = document.getElementById('char-hero-pet');
   const ctaTxt = document.getElementById('char-hero-cta-txt');
   const mascotBtn = document.getElementById('char-hero-mascot-btn');
   const pillsEl = document.getElementById('char-gate-pills');
 
+  const charLv = getCharacterLevelInfo(char.tab);
   if (introViEl) introViEl.textContent = char.introVi || `Xin chào! Mình là ${char.name}!`;
   if (introEnEl) introEnEl.textContent = char.introEn || "Hi! Let's learn English together!";
   if (nameEl) nameEl.textContent = char.name;
+  if (lvEl) lvEl.textContent = `Lv. ${charLv.level}`;
   if (petEl) petEl.textContent = `cùng ${char.petName}`;
   if (ctaTxt) ctaTxt.textContent = `Học cùng ${char.petName}`;
   if (mascotBtn) mascotBtn.setAttribute('aria-label', `Học cùng ${char.petName}`);
@@ -538,10 +571,12 @@ async function triggerCharacterSync(tab, { silent = true } = {}) {
     const res = await syncCharacterTab(ch.tab, vocab);
     if (res.ok) {
       sheetsSyncStatus = 'synced';
-      if (activeCharacter && activeCharacter.tab === ch.tab && Array.isArray(res.items) && res.items.length > 0) {
-        vocab = res.items;
-        saveVocab(false);
-        renderHomeHubUI();
+      if (activeCharacter && activeCharacter.tab === ch.tab) {
+        if (Array.isArray(res.items) && res.items.length > 0) {
+          vocab = res.items;
+          saveVocab(false);
+        }
+        renderProfile();
       }
       if (!silent) {
         showToast(`Đã cập nhật kho từ của ${ch.name} (${vocab.length} từ)!`);
@@ -1446,14 +1481,14 @@ function getDisplayStudentName() {
 function renderProfile() {
   ensureDailyRollover(profile);
   const name = getDisplayStudentName();
-  const { lv, label, totalPoints, pct, remaining } = getLevelInfo(profile, vocab);
+  const { lv, label, totalPoints, pct, remaining } = getActiveLevelInfo();
 
   const ftName = document.getElementById('ft-name');
   if (ftName) ftName.textContent = name.toUpperCase();
   const repName = document.getElementById('rep-name');
   if (repName) repName.textContent = name.toUpperCase();
   const lvBadge = document.getElementById('lv-rank-badge');
-  if (lvBadge) lvBadge.textContent = `LV.${String(lv).padStart(2, '0')}`;
+  if (lvBadge) lvBadge.textContent = `Lv. ${lv}`;
   const pfPopRank = document.getElementById('pf-pop-rank');
   if (pfPopRank) pfPopRank.textContent = label.toUpperCase();
   const repRank = document.getElementById('rep-rank');
@@ -1463,7 +1498,7 @@ function renderProfile() {
   const pfRankBar = document.getElementById('pf-rank-bar');
   if (pfRankBar) pfRankBar.style.transform = `scaleX(${Math.max(0, Math.min(1, pct / 100))})`;
   const pfNext = document.getElementById('pf-rank-next-txt');
-  if (pfNext) pfNext.textContent = lv >= 10 ? 'MAX RANK' : `${remaining} XP lên LV.${String(lv + 1).padStart(2, '0')}`;
+  if (pfNext) pfNext.textContent = lv >= 99 ? 'MAX LEVEL' : `${remaining} XP lên Lv. ${lv + 1}`;
   const pfStreak = document.getElementById('pf-streak-info');
   if (pfStreak) pfStreak.textContent = `${profile.streakCount || 0}D`;
 
@@ -1474,7 +1509,7 @@ function renderProfile() {
   const nbName = document.getElementById('nb-student-name');
   if (nbName) nbName.textContent = name;
   const nbRank = document.getElementById('nb-rank-pill');
-  if (nbRank) nbRank.textContent = `LV.${String(lv).padStart(2, '0')}`;
+  if (nbRank) nbRank.textContent = `Lv. ${lv}`;
   const nbStreak = document.getElementById('nb-streak-val');
   if (nbStreak) nbStreak.textContent = `${profile.streakCount || 0} ngày`;
 
@@ -1573,7 +1608,7 @@ function renderHomeHubUI() {
   if (!hub) return;
   const theme = rewards.selectedTheme || 'bibi';
   const name = getDisplayStudentName();
-  const { lv, totalPoints } = getLevelInfo(profile, vocab);
+  const { lv, totalPoints } = getActiveLevelInfo();
   const learnedCount = vocab.filter(v => (Number(v.srs) || 1) >= 2).length;
   const totalCount = vocab.length;
   const streakState = loadStreakStorage(profile);
@@ -1601,7 +1636,7 @@ function renderHomeHubUI() {
   const nameEl = document.getElementById('hub-student-name');
   if (nameEl) nameEl.textContent = name;
   const lvEl = document.getElementById('hub-level-pill');
-  if (lvEl) lvEl.textContent = `LV.${String(lv).padStart(2, '0')}`;
+  if (lvEl) lvEl.textContent = `Lv. ${lv}`;
   const wordsEl = document.getElementById('hub-words-stat');
   if (wordsEl) wordsEl.textContent = `${learnedCount} / ${totalCount} words`;
   const quoteEl = document.getElementById('hub-mascot-quote');
@@ -3490,7 +3525,7 @@ function tryRestoreActiveSession() {
     maxCombo = Math.max(combo, Number(data.maxCombo) || 0);
     hearts = Math.min(5, Math.max(1, Number(data.hearts) || 5));
     elapsed = Math.max(0, Number(data.elapsed) || 0);
-    sessionStartRankLv = Number(data.sessionStartRankLv) || getLevelInfo(profile, vocab).lv;
+    sessionStartRankLv = Number(data.sessionStartRankLv) || getActiveLevelInfo().lv;
     sessionXpAwardedIds = new Set(Array.isArray(data.xpAwardedIds) ? data.xpAwardedIds : []);
     sessionLeveledUpWordIds = new Set(Array.isArray(data.leveledUpWordIds) ? data.leveledUpWordIds : []);
     sessionRetryCounts = (data.retryCounts && typeof data.retryCounts === 'object') ? data.retryCounts : {};
@@ -3584,7 +3619,7 @@ function startSession(customItems = null, silentBoot = false) {
   sessionXpAwardedIds = new Set();
   sessionLeveledUpWordIds = new Set();
   sessionRetryCounts = {};
-  sessionStartRankLv = getLevelInfo(profile, vocab).lv;
+  sessionStartRankLv = getActiveLevelInfo().lv;
   updateComboUI(false);
   renderHearts();
   startSessionTimerFromElapsed();
@@ -4434,13 +4469,14 @@ function applyAnswerOutcome(q, ok, userVal, ansVal) {
     const comboBonus = (!usedHintThisQ && combo >= 5) ? 10 : (!usedHintThisQ && combo >= 3) ? 5 : 0;
     earnedXp = alreadyAwarded ? 0 : (10 + comboBonus);
     if (!alreadyAwarded) sessionXpAwardedIds.add(q.item.id);
-    const prevLvBeforeAns = getLevelInfo(profile, vocab).lv;
+    const prevLvBeforeAns = getActiveLevelInfo().lv;
     const prevDailyDone = Number(profile.dailyDone) || 0;
     const goalVal = Math.max(1, Number(profile.dailyGoal) || 20);
-    if (earnedXp > 0) profile.xp = (Number(profile.xp) || 0) + earnedXp;
+    const hitMastered = sm2Res && sm2Res.nextSrs === 5 && prevSrsLevel < 5;
+    if (earnedXp > 0 || hitMastered) grantActiveCharacterXp(earnedXp, { masteredBonus: hitMastered });
 
     recordStudyActivity(profile, earnedXp);
-    const nextLvAfterAns = getLevelInfo(profile, vocab).lv;
+    const nextLvAfterAns = getActiveLevelInfo().lv;
     const hitGoal = prevDailyDone < goalVal && (Number(profile.dailyDone) || 0) >= goalVal;
     if (nextLvAfterAns > prevLvBeforeAns || hitGoal) {
       sfxComplete();
@@ -4592,10 +4628,11 @@ function rateFlashcard(quality) {
     const alreadyAwarded = sessionXpAwardedIds.has(q.item.id);
     const earnedXp = alreadyAwarded ? 0 : (quality === 4 ? 15 : quality === 3 ? 10 : 5);
     if (!alreadyAwarded) sessionXpAwardedIds.add(q.item.id);
-    const prevLv = getLevelInfo(profile, vocab).lv;
-    if (earnedXp > 0) profile.xp = (Number(profile.xp) || 0) + earnedXp;
+    const prevLv = getActiveLevelInfo().lv;
+    const hitMastered = sm2Res && sm2Res.nextSrs === 5 && prevSrsLevel < 5;
+    if (earnedXp > 0 || hitMastered) grantActiveCharacterXp(earnedXp, { masteredBonus: hitMastered });
     recordStudyActivity(profile, earnedXp);
-    const nextLv = getLevelInfo(profile, vocab).lv;
+    const nextLv = getActiveLevelInfo().lv;
     if (nextLv > prevLv) {
       sfxComplete();
       if (profile.kidMode) launchKidStageConfetti();
@@ -4897,7 +4934,12 @@ function finishSession() {
   const total = Math.max(1, records.length || questions.length || 1);
   const acc = Math.round((score / total) * 100);
   const wrong = getWrongItems();
-  const endRankLv = getLevelInfo(profile, vocab).lv;
+  // Award session completion XP bonus for the active character
+  if (records.length > 0 && score > 0) {
+    grantActiveCharacterXp(20);
+    renderProfile();
+  }
+  const endRankLv = getActiveLevelInfo().lv;
   const leveledUp = endRankLv > sessionStartRankLv;
   const leveledWordsCount = sessionLeveledUpWordIds.size;
 
@@ -5689,7 +5731,7 @@ try {
     getStudentName: () => getDisplayStudentName(),
     awardXp: xp => {
       if (!xp || xp <= 0) return;
-      profile.xp = (Number(profile.xp) || 0) + xp;
+      grantActiveCharacterXp(xp);
       recordStudyActivity(profile, xp);
       saveProfileStorage(profile);
       renderProfile();

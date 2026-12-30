@@ -104,6 +104,11 @@ function doPost(e) {
       return syncJsonResponse_(progressRes);
     }
 
+    if (action === 'updateLevel') {
+      var levelRes = syncUpdateLevel_(tab, body);
+      return syncJsonResponse_(levelRes);
+    }
+
     return syncJsonResponse_({
       ok: false,
       error: 'Unsupported POST action: ' + action
@@ -187,7 +192,47 @@ function syncReadTab_(tab) {
     headers: headerVals,
     count: rows.length,
     rows: rows,
+    levelMeta: syncReadLevelMeta_(tab),
     fetchedAt: new Date().toISOString()
+  };
+}
+
+function syncReadLevelMeta_(tab) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var raw = props.getProperty('4lingo_level_' + tab);
+    if (!raw) return { level: 1, xp: 0, updatedAt: 0 };
+    var parsed = JSON.parse(raw);
+    return {
+      level: Math.max(1, Math.floor(Number(parsed.level) || 1)),
+      xp: Math.max(0, Math.floor(Number(parsed.xp) || 0)),
+      updatedAt: Number(parsed.updatedAt) || 0
+    };
+  } catch (_) {
+    return { level: 1, xp: 0, updatedAt: 0 };
+  }
+}
+
+function syncUpdateLevel_(tab, body) {
+  var prev = syncReadLevelMeta_(tab);
+  var incomingXp = Math.max(0, Math.floor(Number(body.xp) || 0));
+  var incomingLevel = Math.max(1, Math.floor(Number(body.level) || 1));
+  var nextXp = Math.max(prev.xp, incomingXp);
+  var nextLevel = nextXp > prev.xp ? incomingLevel : Math.max(prev.level, incomingLevel);
+  var payload = {
+    level: nextLevel,
+    xp: nextXp,
+    updatedAt: Number(body.updatedAt) || new Date().getTime()
+  };
+  try {
+    PropertiesService.getScriptProperties().setProperty('4lingo_level_' + tab, JSON.stringify(payload));
+  } catch (_) {}
+  return {
+    ok: true,
+    action: 'updateLevel',
+    tab: tab,
+    levelMeta: payload,
+    syncedAt: new Date().toISOString()
   };
 }
 

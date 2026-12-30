@@ -12,6 +12,12 @@ export const SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxuX28
 const CUSTOM_URL_STORAGE_KEY = '4lingo_sheets_webapp_url';
 const CACHE_PREFIX = '4lingo_cache_';
 const QUEUE_PREFIX = '4lingo_sync_queue_';
+const LEVEL_PREFIX = '4lingo_level_';
+
+const LEVEL_RANK_TITLES = [
+  'Rookie', 'Sprout', 'Explorer', 'Word Hopper', 'Vocab Builder',
+  'Lexicon Scout', 'Phrase Crafter', 'Fluent Runner', 'Syntax Ace', 'Word Master'
+];
 
 export const SHEET_COLUMNS = [
   'No.',
@@ -143,6 +149,118 @@ export function getTabCacheKey(tab) {
 export function getTabQueueKey(tab) {
   const ch = getCharacterByTab(tab);
   return `${QUEUE_PREFIX}${ch ? ch.tab : String(tab || 'BỐI').trim()}`;
+}
+
+export function getTabLevelKey(tab) {
+  const ch = getCharacterByTab(tab);
+  return `${LEVEL_PREFIX}${ch ? ch.tab : String(tab || 'BỐI').trim()}`;
+}
+
+// ---- Persistent Per-Character Level & XP Progression (Always starts at Lv. 1 / 0 XP) ----
+export function computeLevelFromXp(rawXp = 0) {
+  const xp = Math.max(0, Math.floor(Number(rawXp) || 0));
+  let lv = 1;
+  let remainingXp = xp;
+  // Smooth threshold curve: Lv.1->2: 50 XP, Lv.2->3: 75 XP, Lv.3->4: 100 XP (+25 XP per level)
+  while (lv < 99) {
+    const needed = 50 + (lv - 1) * 25;
+    if (remainingXp < needed) {
+      const pct = Math.min(100, Math.max(0, Math.round((remainingXp / needed) * 100)));
+      const rankTitle = LEVEL_RANK_TITLES[Math.min(LEVEL_RANK_TITLES.length - 1, lv - 1)];
+      return {
+        lv,
+        level: lv,
+        xp,
+        totalPoints: xp,
+        currentLevelXp: remainingXp,
+        nextLevelXp: needed,
+        pct,
+        remaining: Math.max(0, needed - remainingXp),
+        label: `Lv. ${lv} ${rankTitle}`
+      };
+    }
+    remainingXp -= needed;
+    lv += 1;
+  }
+  return {
+    lv: 99,
+    level: 99,
+    xp,
+    totalPoints: xp,
+    currentLevelXp: 0,
+    nextLevelXp: 0,
+    pct: 100,
+    remaining: 0,
+    label: `Lv. 99 ${LEVEL_RANK_TITLES[LEVEL_RANK_TITLES.length - 1]}`
+  };
+}
+
+export function readCharacterLevel(tab) {
+  const ch = getCharacterByTab(tab);
+  const safeTab = ch ? ch.tab : String(tab || 'BỐI').trim();
+  const fallback = { tab: safeTab, xp: 0, level: 1, updatedAt: 0, syncedAt: 0 };
+  try {
+    const raw = localStorage.getItem(getTabLevelKey(safeTab));
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    const xp = Math.max(0, Math.floor(Number(parsed.xp) || 0));
+    const info = computeLevelFromXp(xp);
+    return {
+      tab: safeTab,
+      xp,
+      level: info.level,
+      updatedAt: Number(parsed.updatedAt) || 0,
+      syncedAt: Number(parsed.syncedAt) || 0
+    };
+  } catch (_) {
+    return fallback;
+  }
+}
+
+export function writeCharacterLevel(tab, data = {}) {
+  const ch = getCharacterByTab(tab);
+  const safeTab = ch ? ch.tab : String(tab || 'BỐI').trim();
+  const prev = readCharacterLevel(safeTab);
+  const xp = Math.max(0, Math.floor(Number(data.xp !== undefined ? data.xp : prev.xp) || 0));
+  const info = computeLevelFromXp(xp);
+  const payload = {
+    tab: safeTab,
+    xp,
+    level: info.level,
+    updatedAt: data.updatedAt !== undefined ? Number(data.updatedAt) || Date.now() : Date.now(),
+    syncedAt: data.syncedAt !== undefined ? Number(data.syncedAt) || 0 : prev.syncedAt
+  };
+  try {
+    localStorage.setItem(getTabLevelKey(safeTab), JSON.stringify(payload));
+  } catch (_) {}
+  return { ...info, ...payload };
+}
+
+export function getCharacterLevelInfo(tab) {
+  const stored = readCharacterLevel(tab);
+  return { ...computeLevelFromXp(stored.xp), ...stored };
+}
+
+export function awardCharacterXp(tab, deltaXp = 0) {
+  const ch = getCharacterByTab(tab);
+  const safeTab = ch ? ch.tab : String(tab || 'BỐI').trim();
+  const add = Math.max(0, Math.floor(Number(deltaXp) || 0));
+  const prev = readCharacterLevel(safeTab);
+  if (add <= 0) {
+    return { ...computeLevelFromXp(prev.xp), ...prev, prevLevel: prev.level, leveledUp: false };
+  }
+  const next = writeCharacterLevel(safeTab, { xp: prev.xp + add, updatedAt: Date.now() });
+  enqueueTabSync(safeTab, 'updateLevel', {
+    level: next.level,
+    xp: next.xp,
+    updatedAt: next.updatedAt
+  });
+  return {
+    ...next,
+    prevLevel: prev.level,
+    leveledUp: next.level > prev.level
+  };
 }
 
 // ---- Progress Encoding / Decoding (Sheet "Progress" column <-> 4Lingo SRS) ----
@@ -304,13 +422,15 @@ export function enqueueTabSync(tab, action, payload) {
   const queue = readPendingQueue(safeTab);
   const kwKey = String(payload.keywords || payload.keyword || payload.word || '').trim().toLowerCase();
 
-  // Deduplicate same action + keyword so queue stays compact
-  const filtered = kwKey
-    ? queue.filter(entry => {
-        const ek = String(entry?.payload?.keywords || entry?.payload?.keyword || entry?.payload?.word || '').trim().toLowerCase();
-        return !(entry.action === action && ek === kwKey);
-      })
-    : queue;
+  // Deduplicate same action + keyword (or singleton updateLevel) so queue stays compact
+  const filtered = action === 'updateLevel'
+    ? queue.filter(entry => entry.action !== 'updateLevel')
+    : (kwKey
+        ? queue.filter(entry => {
+            const ek = String(entry?.payload?.keywords || entry?.payload?.keyword || entry?.payload?.word || '').trim().toLowerCase();
+            return !(entry.action === action && ek === kwKey);
+          })
+        : queue);
 
   filtered.push({
     id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -356,6 +476,7 @@ export async function fetchSheetTab(tab, { timeoutMs = 12000 } = {}) {
       ok: true,
       tab: safeTab,
       items,
+      levelMeta: data.levelMeta && typeof data.levelMeta === 'object' ? data.levelMeta : null,
       fetchedAt: Date.now()
     };
   } catch (err) {
@@ -412,11 +533,13 @@ export async function flushPendingSync(tab) {
 
   const upsertWords = [];
   const progressUpdates = [];
+  const levelUpdates = [];
   const otherEntries = [];
 
   for (const entry of queue) {
     if (entry.action === 'upsertWord' && entry.payload) upsertWords.push(entry);
     else if (entry.action === 'updateProgress' && entry.payload) progressUpdates.push(entry);
+    else if (entry.action === 'updateLevel' && entry.payload) levelUpdates.push(entry);
     else otherEntries.push(entry);
   }
 
@@ -437,6 +560,21 @@ export async function flushPendingSync(tab) {
     });
     if (res.ok) flushed += progressUpdates.length;
     else remaining.push(...progressUpdates);
+  }
+
+  if (levelUpdates.length > 0) {
+    const latest = levelUpdates[levelUpdates.length - 1];
+    const res = await postSheetAction(safeTab, 'updateLevel', {
+      level: latest.payload.level,
+      xp: latest.payload.xp,
+      updatedAt: latest.payload.updatedAt
+    });
+    if (res.ok) {
+      flushed += levelUpdates.length;
+      writeCharacterLevel(safeTab, { xp: latest.payload.xp, syncedAt: Date.now() });
+    } else {
+      remaining.push(latest);
+    }
   }
 
   writePendingQueue(safeTab, remaining);
@@ -540,11 +678,21 @@ export async function syncCharacterTab(tab, localItems = []) {
   const merged = mergeRemoteWithLocal(fetchRes.items, localItems, remainingQueue);
   writeTabCache(safeTab, merged, { syncedAt: Date.now() });
 
+  // Merge remote level metadata non-destructively (highest XP wins; never breaks sheet columns)
+  if (fetchRes.levelMeta) {
+    const localLv = readCharacterLevel(safeTab);
+    const remoteXp = Math.max(0, Math.floor(Number(fetchRes.levelMeta.xp) || 0));
+    if (remoteXp > localLv.xp) {
+      writeCharacterLevel(safeTab, { xp: remoteXp, syncedAt: Date.now() });
+    }
+  }
+
   return {
     ok: true,
     status: 'synced',
     tab: safeTab,
     items: merged,
+    levelInfo: getCharacterLevelInfo(safeTab),
     flushed: flushRes.flushed || 0,
     pendingCount: remainingQueue.length,
     syncedAt: Date.now()

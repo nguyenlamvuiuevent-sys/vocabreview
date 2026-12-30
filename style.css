@@ -7918,3 +7918,19 @@ body.is-character-gate #mobile-mascot-bar {
     animation: none !important;
   }
 }
+
+.char-hero-lv-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: #FFF789;
+  color: #1F2633;
+  border: 2px solid #2E3440;
+  box-shadow: 0 2px 0 #2E3440;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
