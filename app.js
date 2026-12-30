@@ -256,8 +256,8 @@ function renderHeroCharacterStage(direction = 'none', { speakIntro = false } = {
   if (introEnEl) introEnEl.textContent = char.introEn || "Hi! Let's learn English together!";
   if (nameEl) nameEl.textContent = char.name;
   if (petEl) petEl.textContent = `cùng ${char.petName}`;
-  if (ctaTxt) ctaTxt.textContent = `Học cùng ${char.name}!`;
-  if (mascotBtn) mascotBtn.setAttribute('aria-label', `Học cùng ${char.name} (${char.petName})`);
+  if (ctaTxt) ctaTxt.textContent = `Học cùng ${char.petName}`;
+  if (mascotBtn) mascotBtn.setAttribute('aria-label', `Học cùng ${char.petName}`);
 
   if (mascotSlot) {
     mascotSlot.classList.remove('is-hop-from-right', 'is-hop-from-left');
