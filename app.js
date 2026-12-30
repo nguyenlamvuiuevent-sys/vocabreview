@@ -510,6 +510,8 @@ function selectCharacter(charIdOrTab, { playFlash = true } = {}) {
     renderHomeHubUI();
     updateSheetsSyncUI();
     window.scrollTo({ top: 0, behavior: 'instant' });
+    // Restore original full greeting/welcome intro animation with speech/dialogue
+    playSplashIntro(true, { quickThemeSwitch: true });
   };
 
   // Start background sync immediately for this pet's tab only
