@@ -314,6 +314,192 @@ export function formatChickBadgeHtml() {
   return `<span class="inline-flex items-center gap-1">${ICONS.chick(15)}<span>${formatChickBadgeText()}</span></span>`;
 }
 
+// ---- Altitude-Scaled Pure WebAudio Weather Ambience (Rain, Wind, Thunder) ----
+let weatherNodes = null;
+let weatherNoiseBuffer = null;
+let thunderCooldown = 14;
+
+function getWeatherNoiseBuffer(ctx) {
+  if (weatherNoiseBuffer && weatherNoiseBuffer.sampleRate === ctx.sampleRate) return weatherNoiseBuffer;
+  const len = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  // Soft pink-ish noise (lightweight 3-pole approximation) for natural gentle rain/wind
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.997 * b0 + white * 0.029;
+    b1 = 0.985 * b1 + white * 0.032;
+    b2 = 0.950 * b2 + white * 0.048;
+    data[i] = clamp((b0 + b1 + b2 + white * 0.14) * 0.55, -1, 1);
+  }
+  weatherNoiseBuffer = buf;
+  return buf;
+}
+
+function startWeatherAmbience() {
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  if (weatherNodes && weatherNodes.ctx === ctx) return;
+  stopWeatherAmbience(true);
+  try {
+    const now = ctx.currentTime;
+    const noiseBuf = getWeatherNoiseBuffer(ctx);
+
+    // Master weather bus (strictly capped <= 0.32 so drop/combo SFX stay crisp)
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, now);
+    masterGain.gain.linearRampToValueAtTime(1.0, now + 0.5);
+    masterGain.connect(ctx.destination);
+
+    // 1. Rain Layer: Bandpass-filtered soft noise
+    const rainSrc = ctx.createBufferSource();
+    rainSrc.buffer = noiseBuf;
+    rainSrc.loop = true;
+    const rainFilter = ctx.createBiquadFilter();
+    rainFilter.type = 'bandpass';
+    rainFilter.frequency.setValueAtTime(1250, now);
+    rainFilter.Q.setValueAtTime(0.75, now);
+    const rainGain = ctx.createGain();
+    rainGain.gain.setValueAtTime(0.02, now);
+    rainSrc.connect(rainFilter);
+    rainFilter.connect(rainGain);
+    rainGain.connect(masterGain);
+
+    // 2. Wind Layer: Resonant bandpass swept slowly by a 0.18Hz LFO
+    const windSrc = ctx.createBufferSource();
+    windSrc.buffer = noiseBuf;
+    windSrc.loop = true;
+    const windFilter = ctx.createBiquadFilter();
+    windFilter.type = 'bandpass';
+    windFilter.frequency.setValueAtTime(340, now);
+    windFilter.Q.setValueAtTime(3.0, now);
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.18, now);
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(135, now);
+    lfo.connect(lfoGain);
+    lfoGain.connect(windFilter.frequency);
+    const windGain = ctx.createGain();
+    windGain.gain.setValueAtTime(0.015, now);
+    windSrc.connect(windFilter);
+    windFilter.connect(windGain);
+    windGain.connect(masterGain);
+
+    rainSrc.start(now);
+    windSrc.start(now);
+    lfo.start(now);
+
+    thunderCooldown = 12 + Math.random() * 6;
+    weatherNodes = { ctx, masterGain, rainSrc, rainFilter, rainGain, windSrc, windFilter, windGain, lfo, lfoGain };
+  } catch (_) {
+    weatherNodes = null;
+  }
+}
+
+function stopWeatherAmbience(immediate = false) {
+  if (!weatherNodes) return;
+  const n = weatherNodes;
+  weatherNodes = null;
+  try {
+    const now = n.ctx.currentTime;
+    const fadeSec = immediate ? 0.04 : 0.35;
+    n.masterGain.gain.cancelScheduledValues(now);
+    n.masterGain.gain.setValueAtTime(Math.max(0.0001, n.masterGain.gain.value || 0.001), now);
+    n.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+    setTimeout(() => {
+      try { n.rainSrc.stop(); } catch (_) {}
+      try { n.windSrc.stop(); } catch (_) {}
+      try { n.lfo.stop(); } catch (_) {}
+      try { n.masterGain.disconnect(); } catch (_) {}
+    }, Math.round((fadeSec + 0.08) * 1000));
+  } catch (_) {}
+}
+
+function triggerWeatherThunder(intensity = 0.6) {
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const dur = 1.9 + Math.random() * 1.0;
+    const src = ctx.createBufferSource();
+    src.buffer = getWeatherNoiseBuffer(ctx);
+    src.loop = true;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(210 + intensity * 70, now);
+    lp.frequency.exponentialRampToValueAtTime(58, now + dur);
+
+    const g = ctx.createGain();
+    const peak = Math.min(0.24, (0.11 + intensity * 0.13) * getGotSpeechDuck());
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.14);
+    g.gain.exponentialRampToValueAtTime(peak * 0.45, now + dur * 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    src.connect(lp);
+    lp.connect(g);
+    g.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + dur + 0.08);
+
+    // Subtle non-glaring sky lightning pulse
+    state.lightningFlash = Math.min(0.24, 0.12 + intensity * 0.11);
+  } catch (_) {}
+}
+
+function updateWeatherAmbience(dt) {
+  const isPlaying = isOpen && state.phase !== 'LOBBY' && state.phase !== 'GAMEOVER';
+  const ctx = isPlaying ? ensureAudioCtx() : null;
+  if (!ctx) {
+    if (weatherNodes) stopWeatherAmbience(false);
+    return;
+  }
+  if (!weatherNodes) return;
+
+  const fl = state.floor || 0;
+  let targetRain = 0.025;
+  let targetWind = 0.018;
+  let windCenter = 310;
+
+  if (fl <= 4) {
+    const t = fl / 4;
+    targetRain = lerp(0.02, 0.048, t);
+    targetWind = lerp(0.015, 0.038, t);
+    windCenter = lerp(280, 340, t);
+  } else if (fl <= 12) {
+    const t = (fl - 5) / 7;
+    targetRain = lerp(0.08, 0.16, t);
+    targetWind = lerp(0.055, 0.11, t);
+    windCenter = lerp(350, 460, t);
+  } else {
+    const t = clamp((fl - 13) / 14, 0, 1);
+    targetRain = lerp(0.17, 0.21, t);
+    targetWind = lerp(0.11, 0.11, t); // Rain + Wind combined stays <= 0.32
+    windCenter = lerp(470, 580, t);
+  }
+
+  const duck = getGotSpeechDuck();
+  const now = ctx.currentTime;
+  try {
+    weatherNodes.rainGain.gain.setTargetAtTime(targetRain * duck, now, 0.35);
+    weatherNodes.windGain.gain.setTargetAtTime(targetWind * duck, now, 0.35);
+    weatherNodes.windFilter.frequency.setTargetAtTime(windCenter, now, 0.5);
+  } catch (_) {}
+
+  // Occasional altitude-scaled thunder (floors 5+: distant; floors 13+: deeper & more frequent)
+  if (fl >= 5) {
+    thunderCooldown -= dt;
+    if (thunderCooldown <= 0) {
+      const intensity = fl >= 13 ? clamp(0.65 + (fl - 13) * 0.03, 0.65, 1) : 0.38;
+      triggerWeatherThunder(intensity);
+      thunderCooldown = fl >= 13 ? (8.5 + Math.random() * 6.5) : (14 + Math.random() * 9);
+    }
+  }
+}
+
 // ---- Gentle Cute WebAudio Synthesis SFX (Lowpass + Speech-Ducking, gain <= 0.18) ----
 function getGotSpeechDuck() {
   try {
@@ -535,6 +721,7 @@ let state = {
   passedRivals: new Set(),
   mascotMoodTimer: 0,
   mascotMood: 'idle', // 'idle' | 'cheer' | 'sweat' | 'record'
+  lightningFlash: 0,
 
   // Current Quiz
   quiz: null,
@@ -615,9 +802,17 @@ function renderBestAndHistoryUI(bestEl, listEl) {
   }
 }
 
+function isCompactMobileView() {
+  return viewW <= 768 || Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+}
+
 function initAmbientEnvironment() {
+  const mobile = isCompactMobileView();
+  const rainCount = mobile ? 22 : 38;
+  const starCount = mobile ? 28 : 48;
+
   rainDrops = [];
-  for (let i = 0; i < 38; i++) {
+  for (let i = 0; i < rainCount; i++) {
     rainDrops.push({
       x: Math.random() * viewW,
       y: Math.random() * viewH,
@@ -628,7 +823,7 @@ function initAmbientEnvironment() {
   }
 
   bgStars = [];
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < starCount; i++) {
     bgStars.push({
       x: Math.random() * viewW,
       y: Math.random() * viewH * 0.86,
@@ -658,7 +853,8 @@ function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
   viewW = Math.max(300, Math.round(rect.width || window.innerWidth));
   viewH = Math.max(460, Math.round(rect.height || window.innerHeight));
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Cap DPR at 1.5 on mobile for crisp yet buttery 60fps canvas rendering
+  dpr = Math.min(window.devicePixelRatio || 1, isCompactMobileView() ? 1.5 : 2);
   canvas.width = Math.round(viewW * dpr);
   canvas.height = Math.round(viewH * dpr);
   state.baseX = viewW * 0.5;
@@ -747,8 +943,12 @@ function updateHud() {
 }
 
 function spawnParticles(x, y, color, count = 14, speed = 165) {
-  for (let i = 0; i < count; i++) {
-    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+  const mobile = isCompactMobileView();
+  const maxParticles = mobile ? 42 : 80;
+  const actualCount = mobile ? Math.max(4, Math.round(count * 0.65)) : count;
+  for (let i = 0; i < actualCount; i++) {
+    if (state.particles.length >= maxParticles) break;
+    const ang = (Math.PI * 2 * i) / actualCount + (Math.random() - 0.5) * 0.5;
     const spd = speed * (0.45 + Math.random() * 0.75);
     state.particles.push({
       x,
@@ -1241,6 +1441,7 @@ function handleBlockLanding(drop) {
 function endGame(reason = 'lives') {
   if (state.phase === 'GAMEOVER') return;
   state.phase = 'GAMEOVER';
+  stopWeatherAmbience(false);
 
   if (dom.quizWrap) dom.quizWrap.classList.add('hidden');
   if (dom.dropHint) dom.dropHint.classList.add('hidden');
@@ -1380,14 +1581,15 @@ function updatePhysics(dt) {
     if (db.alpha <= 0 || db.y > state.groundY + 320) state.debris.splice(i, 1);
   }
 
-  // Particles & seam flashes
+  // Particles & seam flashes (cull off-screen immediately)
+  const particleFloorY = state.cameraY + viewH + 40;
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
     p.vy += 420 * dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.life -= dt;
-    if (p.life <= 0) state.particles.splice(i, 1);
+    if (p.life <= 0 || p.y > particleFloorY) state.particles.splice(i, 1);
   }
   for (let i = state.seamFlashes.length - 1; i >= 0; i--) {
     state.seamFlashes[i].life -= dt;
@@ -1426,8 +1628,15 @@ function updatePhysics(dt) {
     if (fr.life <= 0) state.fallingResidents.splice(i, 1);
   }
 
+  // Altitude-scaled weather ambience & subtle lightning flash decay
+  updateWeatherAmbience(dt);
+  if (state.lightningFlash > 0) {
+    state.lightningFlash = Math.max(0, state.lightningFlash - dt * 0.72);
+  }
+
   // Fever Embers rising along screen edges during Perfect x3+ streak
-  if (state.perfectCombo >= 3 && state.feverEmbers.length < 18 && Math.random() < dt * 16) {
+  const maxEmbers = isCompactMobileView() ? 10 : 18;
+  if (state.perfectCombo >= 3 && state.feverEmbers.length < maxEmbers && Math.random() < dt * 14) {
     const onLeft = Math.random() < 0.5;
     state.feverEmbers.push({
       x: onLeft ? 8 + Math.random() * (viewW * 0.22) : viewW - 8 - Math.random() * (viewW * 0.22),
@@ -1680,8 +1889,16 @@ function drawHouseBlock(c, x, y, angle, colorIdx, palette, opts = {}) {
 
   if (opts.fireBorder || (opts.glow && opts.glow > 0.05)) {
     c.save();
-    c.shadowColor = opts.fireBorder ? '#FF9500' : '#FFE066';
-    c.shadowBlur = opts.fireBorder ? 22 : 18 * (opts.glow || 1);
+    if (!isCompactMobileView()) {
+      c.shadowColor = opts.fireBorder ? '#FF9500' : '#FFE066';
+      c.shadowBlur = opts.fireBorder ? 18 : 14 * (opts.glow || 1);
+    } else {
+      // Lightweight GPU-friendly outer halo on mobile (avoids heavy per-frame shadowBlur)
+      drawRoundedRect(c, -hw - 4, -hh - 4, w + 8, h + 8, 10);
+      c.strokeStyle = opts.fireBorder ? 'rgba(255, 149, 0, 0.38)' : 'rgba(255, 224, 102, 0.42)';
+      c.lineWidth = 4;
+      c.stroke();
+    }
     drawRoundedRect(c, -hw - 2, -hh - 2, w + 4, h + 4, 8);
     c.strokeStyle = opts.fireBorder ? '#FFA94D' : '#FFF3B0';
     c.lineWidth = opts.fireBorder ? 3.5 : 2.6;
@@ -1917,6 +2134,10 @@ function drawScene() {
   ctx.scale(dpr, dpr);
 
   drawAltitudeSky(ctx, palette);
+  if (state.lightningFlash > 0.005) {
+    ctx.fillStyle = `rgba(255, 253, 240, ${state.lightningFlash.toFixed(3)})`;
+    ctx.fillRect(0, 0, viewW, viewH);
+  }
   drawCityAndTrees(ctx, palette);
   drawClouds(ctx);
   drawDiagonalRain(ctx);
@@ -1949,9 +2170,11 @@ function drawScene() {
   for (let i = 0; i < state.blocks.length; i++) {
     const b = state.blocks[i];
     if (b.falling) {
+      if (b.y - BLOCK_H > state.cameraY + viewH + 60) continue;
       drawHouseBlock(ctx, b.x, b.y, b.angle, b.colorIdx, palette, { floorNumber: i + 1, isMilestone: b.isMilestone });
     } else {
       const pos = getTowerBlockWorldPos(b.relX, b.yIndex);
+      if (pos.y - BLOCK_H > state.cameraY + viewH + 40) continue;
       drawHouseBlock(ctx, pos.x, pos.y, state.swayAngle, b.colorIdx, palette, {
         squash: b.squash,
         glow: b.glow,
@@ -2187,6 +2410,7 @@ function resetGameState() {
   state.passedRivals = new Set();
   state.mascotMoodTimer = 0;
   state.mascotMood = 'idle';
+  state.lightningFlash = 0;
   state.parachuteMascot = null;
   state.quiz = null;
   state.quizLocked = false;
@@ -2209,6 +2433,7 @@ function syncEnergyUI() {
 }
 
 function openLobbyScreen() {
+  stopWeatherAmbience(false);
   resetGameState();
   resizeCanvas();
   state.phase = 'LOBBY';
@@ -2231,6 +2456,7 @@ function startNewRun() {
   sfxChirp();
   resetGameState();
   resizeCanvas();
+  startWeatherAmbience();
   enterQuizPhase();
 }
 
@@ -2265,6 +2491,7 @@ export function openGodOfTower() {
 export function closeGodOfTower() {
   if (!isOpen) return;
   isOpen = false;
+  stopWeatherAmbience(true);
   clearAllGotTimers();
   if (rafId) {
     cancelAnimationFrame(rafId);
