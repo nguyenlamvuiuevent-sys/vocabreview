@@ -625,15 +625,21 @@ function selectCharacter(charIdOrTab, { playFlash = true } = {}) {
     playSplashIntro(true, { quickThemeSwitch: true });
   };
 
-  // Start background sync immediately for this pet's tab only
+  // Ensure any secondary flash overlay is completely dismissed so only ONE intro ever mounts
+  petFlashActive = false;
+  clearPetFlashTimers();
+  const flashEl = document.getElementById('pet-flash-intro');
+  if (flashEl) {
+    flashEl.classList.remove('is-enter', 'is-exit');
+    flashEl.classList.add('is-hidden');
+    flashEl.onclick = null;
+  }
+
+  // Start silent sync immediately for this pet's tab only
   triggerCharacterSync(char.tab, { silent: true });
 
-  if (playFlash) {
-    closeCharacterGate();
-    playPetFlashIntro(char, enterPetHome);
-  } else {
-    enterPetHome();
-  }
+  // Single unified intro flow: Character Gate -> Original Spoken Greeting Intro -> Pet Home Hub
+  enterPetHome();
 }
 
 // Wire runtime hooks into audio & mascot modules (zero circular imports)
@@ -1031,6 +1037,7 @@ function finishSplashOverlay(triggerReveal = false, stopAudio = false) {
     if (confLayer) confLayer.innerHTML = '';
   } finally {
     if (overlay) {
+      overlay.onclick = null;
       overlay.classList.remove(...SPLASH_STAGE_CLASSES);
       overlay.classList.add('is-hidden');
       overlay.style.opacity = '0';
@@ -1074,6 +1081,16 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
   }
 
   try {
+    // Enforce single active intro: never mount secondary flash overlay alongside greeting intro
+    petFlashActive = false;
+    clearPetFlashTimers();
+    const flashEl = document.getElementById('pet-flash-intro');
+    if (flashEl) {
+      flashEl.classList.remove('is-enter', 'is-exit');
+      flashEl.classList.add('is-hidden');
+      flashEl.onclick = null;
+    }
+
     clearAutoSpeakTimer();
     clearSplashTimers();
     stopSplashAudio();
@@ -1091,6 +1108,7 @@ function playSplashIntro(isReplay = false, { quickThemeSwitch = false } = {}) {
       dock.style.pointerEvents = 'none';
     }
 
+    overlay.onclick = () => skipSplashIntro();
     overlay.style.display = 'flex';
     overlay.style.visibility = 'visible';
     overlay.style.opacity = '1';
