@@ -6,8 +6,8 @@ import { normalizeVocabItem } from './storage.js';
 export const SPREADSHEET_ID = '1sXhJxPSfvyf963E7n10Zvey6_Uo9x0ko9qdRZNALoVs';
 
 // Configurable Apps Script Web App URL (paste deployed /exec URL here or set window.VITE_SHEETS_WEBAPP_URL / window.SHEETS_WEBAPP_URL)
-export const VITE_SHEETS_WEBAPP_URL = '';
-export const SHEETS_WEBAPP_URL = '';
+export const VITE_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxuX28-w6px_Ux0pVXhzAXOiSfOpvJW93yckjK-E9UZvuryJB3QBbAqqCe3W2l9wZtyxw/exec';
+export const SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxuX28-w6px_Ux0pVXhzAXOiSfOpvJW93yckjK-E9UZvuryJB3QBbAqqCe3W2l9wZtyxw/exec';
 
 const CUSTOM_URL_STORAGE_KEY = '4lingo_sheets_webapp_url';
 const CACHE_PREFIX = '4lingo_cache_';
