@@ -126,11 +126,14 @@ function doPost(e) {
 }
 
 function syncValidateTab_(rawTab) {
-  var tab = String(rawTab || '').trim();
+  var raw = String(rawTab || '').trim();
+  if (!raw) {
+    throw new Error('Missing tab parameter. Allowed tabs: ' + SYNC_ALLOWED_TABS.join(', '));
+  }
+  var tab = typeof raw.normalize === 'function' ? raw.normalize('NFC') : raw;
   for (var i = 0; i < SYNC_ALLOWED_TABS.length; i++) {
     if (SYNC_ALLOWED_TABS[i] === tab) return tab;
   }
-  // Case-insensitive fallback for ASCII tabs (bo -> BO, rio -> RIO, suri -> SURI, boi -> BỐI)
   var upper = tab.toUpperCase();
   if (upper === 'BO') return 'BO';
   if (upper === 'RIO') return 'RIO';

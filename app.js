@@ -200,6 +200,7 @@ let petFlashActive = false;
 let petFlashTimers = [];
 let petFlashKeyHandler = null;
 let sheetsSyncInFlight = false;
+let sheetsSyncSeq = 0;
 let sheetsSyncStatus = 'local'; // 'local' | 'syncing' | 'synced' | 'offline' | 'error'
 
 function getActiveLevelInfo() {
@@ -503,6 +504,13 @@ function openCharacterGate() {
   }
 
   characterGateOpen = true;
+  // Clear transient quiz/SRS session state on gate entry so switching characters never bleeds state
+  questions = [];
+  qIdx = 0;
+  records = [];
+  sessionXpAwardedIds.clear();
+  sessionLeveledUpWordIds.clear();
+  clearActiveSessionStorage();
   document.body.classList.remove('is-study-active', 'home-drawer-open', 'kb-active');
   document.body.classList.add('is-character-gate');
 
@@ -526,9 +534,9 @@ function closeCharacterGate() {
 }
 
 function loadVocabForCharacter(char) {
-  if (!char) return loadVocabStorage();
+  if (!char) return [];
   const cached = readTabCache(char.tab);
-  if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+  if (cached && Array.isArray(cached.items)) {
     return cached.items.map((raw, idx) => {
       const norm = normalizeVocabItem(raw, idx);
       if (!norm) return null;
@@ -544,15 +552,14 @@ function loadVocabForCharacter(char) {
       };
     }).filter(Boolean);
   }
-  const seedFallback = loadVocabStorage();
-  writeTabCache(char.tab, seedFallback);
-  return seedFallback;
+  // Never copy another character's legacy mochinook_vocab_v2 into a fresh pet tab;
+  // start cleanly empty until this character's own tab finishes loading
+  return [];
 }
 
 async function triggerCharacterSync(tab, { silent = true } = {}) {
   const ch = getCharacterByTab(tab);
   if (!ch) return;
-  if (sheetsSyncInFlight) return;
 
   if (!isSheetsSyncConfigured()) {
     sheetsSyncStatus = 'local';
@@ -563,19 +570,22 @@ async function triggerCharacterSync(tab, { silent = true } = {}) {
     return;
   }
 
+  const reqSeq = ++sheetsSyncSeq;
   sheetsSyncInFlight = true;
   sheetsSyncStatus = 'syncing';
   updateSheetsSyncUI();
 
   try {
-    const res = await syncCharacterTab(ch.tab, vocab);
+    const localForTab = activeCharacter && activeCharacter.tab === ch.tab ? vocab : loadVocabForCharacter(ch);
+    const res = await syncCharacterTab(ch.tab, localForTab);
+    // Ignore stale responses if the user switched to another character while this request was in flight
+    if (reqSeq !== sheetsSyncSeq) return;
+
     if (res.ok) {
       sheetsSyncStatus = 'synced';
       if (activeCharacter && activeCharacter.tab === ch.tab) {
-        if (Array.isArray(res.items) && res.items.length > 0) {
-          vocab = res.items;
-          saveVocab(false);
-        }
+        vocab = Array.isArray(res.items) ? res.items : [];
+        saveVocab(false);
         renderProfile();
       }
       if (!silent) {
@@ -588,8 +598,10 @@ async function triggerCharacterSync(tab, { silent = true } = {}) {
       }
     }
   } finally {
-    sheetsSyncInFlight = false;
-    updateSheetsSyncUI();
+    if (reqSeq === sheetsSyncSeq) {
+      sheetsSyncInFlight = false;
+      updateSheetsSyncUI();
+    }
   }
 }
 
@@ -640,9 +652,14 @@ function selectCharacter(charIdOrTab, { playFlash = true } = {}) {
     }
   } catch (_) {}
 
-  // Reset mid-session questions so switching pets always starts cleanly with that pet's vocab
+  // Clear active vocabulary, quiz, and SRS session state BEFORE loading the selected character's tab
+  vocab = [];
   questions = [];
   qIdx = 0;
+  records = [];
+  editingWordId = null;
+  sessionXpAwardedIds.clear();
+  sessionLeveledUpWordIds.clear();
   clearActiveSessionStorage();
 
   applyKidsTheme(char.theme, true, { skipSplash: true });
@@ -2330,9 +2347,10 @@ function openLunaGiftBox() {
 }
 
 function saveVocab(markDirty = true) {
-  saveVocabStorage(vocab);
   if (activeCharacter) {
     writeTabCache(activeCharacter.tab, vocab);
+  } else {
+    saveVocabStorage(vocab);
   }
   if (markDirty && !document.getElementById('vocab-modal').classList.contains('hidden')) {
     vocabDirtyInDrawer = true;

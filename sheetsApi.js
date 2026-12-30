@@ -96,12 +96,14 @@ export const ALLOWED_TABS = CHARACTERS.map(c => c.tab);
 
 export function getCharacterByTab(tab) {
   const raw = String(tab || '').trim();
-  const upper = raw.toUpperCase();
-  return CHARACTERS.find(c =>
-    c.tab === raw ||
-    c.tab.toUpperCase() === upper ||
-    (upper === 'BOI' && c.tab === 'BỐI')
-  ) || null;
+  if (!raw) return null;
+  const nfc = typeof raw.normalize === 'function' ? raw.normalize('NFC') : raw;
+  const upper = nfc.toUpperCase();
+  if (upper === 'BO') return CHARACTERS[0];
+  if (upper === 'RIO') return CHARACTERS[1];
+  if (upper === 'SURI') return CHARACTERS[2];
+  if (upper === 'BỐI' || upper === 'BOI') return CHARACTERS[3];
+  return null;
 }
 
 export function getCharacterByTheme(theme) {
@@ -143,17 +145,20 @@ export function isSheetsSyncConfigured() {
 
 export function getTabCacheKey(tab) {
   const ch = getCharacterByTab(tab);
-  return `${CACHE_PREFIX}${ch ? ch.tab : String(tab || 'BỐI').trim()}`;
+  if (!ch) throw new Error(`Invalid character tab for cache key: "${tab}"`);
+  return `${CACHE_PREFIX}${ch.tab}`;
 }
 
 export function getTabQueueKey(tab) {
   const ch = getCharacterByTab(tab);
-  return `${QUEUE_PREFIX}${ch ? ch.tab : String(tab || 'BỐI').trim()}`;
+  if (!ch) throw new Error(`Invalid character tab for queue key: "${tab}"`);
+  return `${QUEUE_PREFIX}${ch.tab}`;
 }
 
 export function getTabLevelKey(tab) {
   const ch = getCharacterByTab(tab);
-  return `${LEVEL_PREFIX}${ch ? ch.tab : String(tab || 'BỐI').trim()}`;
+  if (!ch) throw new Error(`Invalid character tab for level key: "${tab}"`);
+  return `${LEVEL_PREFIX}${ch.tab}`;
 }
 
 // ---- Persistent Per-Character Level & XP Progression (Always starts at Lv. 1 / 0 XP) ----
@@ -355,14 +360,18 @@ export function vocabItemToSheetPayload(item) {
 
 // ---- Per-Character LocalStorage Cache (4lingo_cache_<TAB>) ----
 export function readTabCache(tab) {
-  const key = getTabCacheKey(tab);
+  const ch = getCharacterByTab(tab);
+  if (!ch) return null;
+  const key = getTabCacheKey(ch.tab);
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !Array.isArray(parsed.items)) return null;
+    // Reject any cache payload whose stored tab tag mismatches the requested tab
+    if (parsed.tab && getCharacterByTab(parsed.tab)?.tab !== ch.tab) return null;
     return {
-      tab: parsed.tab || tab,
+      tab: ch.tab,
       updatedAt: Number(parsed.updatedAt) || 0,
       syncedAt: Number(parsed.syncedAt) || 0,
       items: parsed.items
@@ -374,7 +383,8 @@ export function readTabCache(tab) {
 
 export function writeTabCache(tab, items, { syncedAt } = {}) {
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || 'BỐI').trim();
+  if (!ch) return null;
+  const safeTab = ch.tab;
   const prev = readTabCache(safeTab);
   const payload = {
     tab: safeTab,
