@@ -144,7 +144,8 @@ import {
   syncCharacterTab,
   flushPendingSync,
   getCharacterLevelInfo,
-  awardCharacterXp
+  awardCharacterXp,
+  parseSmartVocabInput
 } from './sheetsApi.js';
 
 import { launchFireworks } from './fireworks.js';
@@ -603,6 +604,66 @@ async function triggerCharacterSync(tab, { silent = true } = {}) {
       updateSheetsSyncUI();
     }
   }
+}
+
+function queueWordAppendForActivePet(items) {
+  if (!activeCharacter) return;
+  const list = Array.isArray(items) ? items : [items];
+  for (const it of list) {
+    const payload = vocabItemToSheetPayload(it);
+    if (payload) enqueueTabSync(activeCharacter.tab, 'append', payload);
+  }
+  updateSheetsSyncUI();
+  if (!isSheetsSyncConfigured()) return;
+  if (navigator.onLine === false) {
+    sheetsSyncStatus = 'offline';
+    updateSheetsSyncUI();
+    showToast('Đã lưu trên máy — sẽ tự cập nhật khi có mạng nhé!');
+    return;
+  }
+  flushPendingSync(activeCharacter.tab).then(r => {
+    if (r.ok && r.flushed > 0) {
+      sheetsSyncStatus = 'synced';
+    } else if (!r.ok) {
+      sheetsSyncStatus = r.offline ? 'offline' : 'error';
+      showToast('Chưa gửi được ngay — đã lưu tạm, chạm thử lại khi có mạng nhé!');
+    }
+    updateSheetsSyncUI();
+  }).catch(() => {
+    sheetsSyncStatus = 'offline';
+    updateSheetsSyncUI();
+  });
+}
+
+function queueWordDeleteForActivePet(words) {
+  if (!activeCharacter) return;
+  const list = (Array.isArray(words) ? words : [words])
+    .map(w => (typeof w === 'string' ? w.trim() : String(w?.word || w?.keywords || '').trim()))
+    .filter(Boolean);
+  if (!list.length) return;
+  for (const word of list) {
+    enqueueTabSync(activeCharacter.tab, 'delete', { word, keywords: word });
+  }
+  updateSheetsSyncUI();
+  if (!isSheetsSyncConfigured()) return;
+  if (navigator.onLine === false) {
+    sheetsSyncStatus = 'offline';
+    updateSheetsSyncUI();
+    showToast('Đã xóa trên máy — sẽ cập nhật khi có mạng nhé!');
+    return;
+  }
+  flushPendingSync(activeCharacter.tab).then(r => {
+    if (r.ok && r.flushed > 0) {
+      sheetsSyncStatus = 'synced';
+    } else if (!r.ok) {
+      sheetsSyncStatus = r.offline ? 'offline' : 'error';
+      showToast('Chưa xóa được ngay — sẽ tự thử lại khi có mạng nhé!');
+    }
+    updateSheetsSyncUI();
+  }).catch(() => {
+    sheetsSyncStatus = 'offline';
+    updateSheetsSyncUI();
+  });
 }
 
 function queueWordUpsertForActivePet(items) {
@@ -2622,37 +2683,14 @@ async function addWordEntries(entries, onProgress = null, singleIpa = '') {
   }
   if (added > 0) {
     saveVocab(true);
-    queueWordUpsertForActivePet(newlyAdded);
+    queueWordAppendForActivePet(newlyAdded);
     sfxOk();
   }
   return { added, duplicates };
 }
 
 function splitBulkInput(rawText) {
-  const lines = String(rawText || '').split(/\r?\n/);
-  const rawTokens = [];
-  for (const line of lines) {
-    const t = line.trim();
-    if (!t) continue;
-    if (t.includes(':') || t.includes('：') || t.includes('|') || /\s+[–—-]\s+/.test(t)) {
-      rawTokens.push(t);
-    } else {
-      t.split(/[,，]/).forEach(part => {
-        if (part.trim()) rawTokens.push(part.trim());
-      });
-    }
-  }
-  const parsed = [];
-  const seenInBatch = new Set();
-  for (const tok of rawTokens) {
-    const entry = parseRawEntry(tok, importLang);
-    if (!entry) continue;
-    const key = entry.word.toLowerCase();
-    if (seenInBatch.has(key)) continue;
-    seenInBatch.add(key);
-    parsed.push(entry);
-  }
-  return parsed;
+  return parseSmartVocabInput(rawText, importLang);
 }
 
 async function bulkAdd() {
@@ -2694,14 +2732,14 @@ async function quickAdd() {
   if (isAddingWords) return;
   const inp = document.getElementById('quick-word');
   const ipaInp = document.getElementById('quick-ipa');
-  const entry = parseRawEntry(inp.value, importLang);
-  if (!entry) {
-    showToast('Nhập từ hợp lệ.');
+  const entries = parseSmartVocabInput(inp.value, importLang);
+  if (!entries.length) {
+    showToast('Nhập từ hoặc câu hợp lệ.');
     return;
   }
-  if (vocab.some(v => v.word.toLowerCase() === entry.word.toLowerCase())) {
+  if (entries.length === 1 && vocab.some(v => v.word.toLowerCase() === entries[0].word.toLowerCase())) {
     sfxErr();
-    showToast(`"${entry.word}" đã có trong kho.`);
+    showToast(`"${entries[0].word}" đã có trong kho.`);
     return;
   }
   sfxPop();
@@ -2712,11 +2750,14 @@ async function quickAdd() {
   if (qBtn) { qBtn.disabled = true; qBtn.textContent = '...'; }
   if (genBtn) genBtn.disabled = true;
   try {
-    const manualIpa = (ipaInp?.value || '').trim();
-    const { added } = await addWordEntries([entry], null, manualIpa);
+    const manualIpa = entries.length === 1 ? (ipaInp?.value || '').trim() : '';
+    const { added, duplicates } = await addWordEntries(entries, null, manualIpa);
     inp.value = '';
     if (ipaInp) ipaInp.value = '';
-    if (added > 0) showToast(`Đã thêm "${entry.word}".`);
+    if (added === 1 && entries.length === 1) showToast(`Đã thêm "${entries[0].word}".`);
+    else if (added > 0 && duplicates > 0) showToast(`+${added} mục · Bỏ qua ${duplicates} trùng.`);
+    else if (added > 0) showToast(`Đã thêm +${added} mục mới!`);
+    else if (duplicates > 0) showToast(`Trùng ${duplicates} mục.`);
   } finally {
     isAddingWords = false;
     inp.disabled = false;
@@ -2779,17 +2820,25 @@ function saveEditWord(id) {
 
 function deleteWord(id) {
   sfxPop();
+  const target = vocab.find(v => v.id === id);
   vocab = vocab.filter(v => v.id !== id);
   if (editingWordId === id) editingWordId = null;
   saveVocab(true);
+  if (target && target.word) {
+    queueWordDeleteForActivePet(target.word);
+  }
 }
 
 function clearVocab() {
   sfxPop();
   if (!confirm('Bạn có chắc muốn xóa tất cả từ vựng không?')) return;
+  const removedWords = vocab.map(v => v.word).filter(Boolean);
   vocab = [];
   editingWordId = null;
   saveVocab(true);
+  if (removedWords.length) {
+    queueWordDeleteForActivePet(removedWords);
+  }
   sfxErr();
   showToast('Đã xóa tất cả từ vựng.');
 }

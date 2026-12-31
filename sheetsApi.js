@@ -106,6 +106,156 @@ export function getCharacterByTab(tab) {
   return null;
 }
 
+// ---- Smart Multi-Format Vocab Parser (Words, Phrases & Full Sentences) ----
+function stripLeadingListMarker(text) {
+  return String(text || '')
+    .replace(/^\s*(?:\d+[\.\)]\s*|[-*•–—]+\s+)/, '')
+    .trim();
+}
+
+function looksLikeIpaSegment(text) {
+  const s = String(text || '').trim();
+  return /^\/[^/]+\/$/.test(s) || /^\[[^\]]+\]$/.test(s) || /[əɪʊɔɑæʃʒθðŋˈˌ]/.test(s);
+}
+
+function looksLikeVietnameseOrNonAscii(text) {
+  return /[^\x00-\x7F]/.test(String(text || ''));
+}
+
+function looksLikeSentenceSegment(text) {
+  const s = String(text || '').trim();
+  if (!s) return false;
+  if (/[.?!…]$/.test(s)) return true;
+  const clauses = s.split(/[,，]/).map(c => c.trim()).filter(Boolean);
+  if (clauses.some(c => c.split(/\s+/).filter(Boolean).length > 4)) return true;
+  return false;
+}
+
+function parseSingleSegment(rawSegment, fallbackLang = 'en') {
+  const cleaned = stripLeadingListMarker(rawSegment);
+  if (!cleaned) return null;
+
+  let wordPart = cleaned;
+  let manualMeaning = '';
+  let manualIpa = '';
+
+  // Support "word: meaning" or "word - meaning" when not a plain sentence
+  const colonIdx = cleaned.indexOf(':') > 0 ? cleaned.indexOf(':') : cleaned.indexOf('：');
+  const dashMatch = cleaned.match(/\s+[–—-]\s+/);
+  if (colonIdx > 0 && !looksLikeSentenceSegment(cleaned.slice(0, colonIdx))) {
+    wordPart = cleaned.slice(0, colonIdx);
+    manualMeaning = cleaned.slice(colonIdx + 1).trim();
+  } else if (dashMatch && dashMatch.index > 0 && !looksLikeSentenceSegment(cleaned.slice(0, dashMatch.index))) {
+    wordPart = cleaned.slice(0, dashMatch.index);
+    manualMeaning = cleaned.slice(dashMatch.index + dashMatch[0].length).trim();
+  }
+
+  // Optional inline IPA in parentheses or brackets
+  const parenMatch = wordPart.match(/[\(\[]([^\)\]]+)[\)\]]/);
+  if (parenMatch) {
+    manualIpa = parenMatch[1].trim();
+    wordPart = wordPart.replace(parenMatch[0], '').trim();
+  }
+
+  const word = stripLeadingListMarker(wordPart)
+    .replace(/[’‘`]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!word) return null;
+  return {
+    word,
+    manualIpa: manualIpa.trim(),
+    manualMeaning: manualMeaning.trim(),
+    lang: fallbackLang || 'en'
+  };
+}
+
+/**
+ * Smart Multi-Format Parser for 4Lingo mobile input:
+ * - Always splits by newlines (\r?\n), semicolons (;), tabs (\t), and pipes (|)
+ * - Preserves pipe-delimited metadata (e.g. "word | /ipa/ | meaning" or "word | meaning")
+ * - Smart comma handling: keeps sentences intact (ending with . ? ! or any clause > 4 words),
+ *   otherwise splits short comma-separated lists ("apple, banana, ice cream")
+ * - Strips leading list markers (-, *, •, 1., 1)) without stripping sentence punctuation
+ * - Trims whitespace, ignores empty entries, deduplicates case-insensitively within batch
+ */
+export function parseSmartVocabInput(rawText, fallbackLang = 'en') {
+  const lines = String(rawText || '').split(/\r?\n/);
+  const parsed = [];
+  const seen = new Set();
+
+  const pushEntry = (entry) => {
+    if (!entry || !entry.word) return;
+    const key = entry.word.trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    parsed.push({
+      word: entry.word.trim(),
+      manualIpa: String(entry.manualIpa || '').trim(),
+      manualMeaning: String(entry.manualMeaning || '').trim(),
+      lang: entry.lang || fallbackLang || 'en'
+    });
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    // Split by semicolons and tabs first
+    const primaryParts = line.split(/[;\t]+/).map(p => p.trim()).filter(Boolean);
+
+    for (const part of primaryParts) {
+      if (part.includes('|')) {
+        const pipeParts = part.split('|').map(p => p.trim()).filter(Boolean);
+        if (!pipeParts.length) continue;
+
+        // Detect pipe-delimited metadata: "word | ipa | meaning" or "word | meaning/ipa"
+        const hasIpaAt1 = pipeParts.length >= 2 && looksLikeIpaSegment(pipeParts[1]);
+        const hasMeaningAt1 = pipeParts.length === 2 && looksLikeVietnameseOrNonAscii(pipeParts[1]);
+        const hasMeta3 = pipeParts.length === 3 && (hasIpaAt1 || looksLikeVietnameseOrNonAscii(pipeParts[2]));
+
+        if (hasMeta3) {
+          const head = parseSingleSegment(pipeParts[0], fallbackLang);
+          if (head) {
+            head.manualIpa = head.manualIpa || pipeParts[1];
+            head.manualMeaning = head.manualMeaning || pipeParts[2];
+            pushEntry(head);
+          }
+          continue;
+        }
+        if (hasIpaAt1 || hasMeaningAt1) {
+          const head = parseSingleSegment(pipeParts[0], fallbackLang);
+          if (head) {
+            if (hasIpaAt1) head.manualIpa = head.manualIpa || pipeParts[1];
+            else head.manualMeaning = head.manualMeaning || pipeParts[1];
+            pushEntry(head);
+          }
+          continue;
+        }
+
+        // Otherwise treat pipes as horizontal list separators
+        for (const pSeg of pipeParts) {
+          if (looksLikeSentenceSegment(pSeg)) {
+            pushEntry(parseSingleSegment(pSeg, fallbackLang));
+          } else {
+            pSeg.split(/[,，]/).forEach(sub => pushEntry(parseSingleSegment(sub, fallbackLang)));
+          }
+        }
+        continue;
+      }
+
+      // Smart comma handling on non-pipe segments
+      if (looksLikeSentenceSegment(part)) {
+        pushEntry(parseSingleSegment(part, fallbackLang));
+      } else {
+        part.split(/[,，]/).forEach(sub => pushEntry(parseSingleSegment(sub, fallbackLang)));
+      }
+    }
+  }
+
+  return parsed;
+}
+
 export function getCharacterByTheme(theme) {
   return CHARACTERS.find(c => c.theme === theme) || CHARACTERS[3];
 }
@@ -426,21 +576,35 @@ function writePendingQueue(tab, queue) {
 
 export function enqueueTabSync(tab, action, payload) {
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || '').trim();
-  if (!safeTab || !payload) return [];
+  if (!ch || !payload) return [];
+  const safeTab = ch.tab;
 
   const queue = readPendingQueue(safeTab);
   const kwKey = String(payload.keywords || payload.keyword || payload.word || '').trim().toLowerCase();
 
-  // Deduplicate same action + keyword (or singleton updateLevel) so queue stays compact
-  const filtered = action === 'updateLevel'
-    ? queue.filter(entry => entry.action !== 'updateLevel')
-    : (kwKey
-        ? queue.filter(entry => {
-            const ek = String(entry?.payload?.keywords || entry?.payload?.keyword || entry?.payload?.word || '').trim().toLowerCase();
-            return !(entry.action === action && ek === kwKey);
-          })
-        : queue);
+  let filtered;
+  if (action === 'updateLevel') {
+    filtered = queue.filter(entry => entry.action !== 'updateLevel');
+  } else if (action === 'delete' && kwKey) {
+    // Deleting a word supersedes any queued append/upsert/progress/delete for that exact word
+    filtered = queue.filter(entry => {
+      const ek = String(entry?.payload?.keywords || entry?.payload?.keyword || entry?.payload?.word || '').trim().toLowerCase();
+      return ek !== kwKey;
+    });
+  } else if ((action === 'append' || action === 'upsertWord') && kwKey) {
+    // Adding/upserting supersedes any prior queued delete/append/upsert for that exact word
+    filtered = queue.filter(entry => {
+      const ek = String(entry?.payload?.keywords || entry?.payload?.keyword || entry?.payload?.word || '').trim().toLowerCase();
+      return !(ek === kwKey && (entry.action === action || entry.action === 'delete'));
+    });
+  } else if (kwKey) {
+    filtered = queue.filter(entry => {
+      const ek = String(entry?.payload?.keywords || entry?.payload?.keyword || entry?.payload?.word || '').trim().toLowerCase();
+      return !(entry.action === action && ek === kwKey);
+    });
+  } else {
+    filtered = queue;
+  }
 
   filtered.push({
     id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -501,6 +665,10 @@ async function postSheetAction(tab, action, bodyExtra, { timeoutMs = 12000 } = {
   if (!isSheetsSyncConfigured()) {
     return { ok: false, unconfigured: true, error: 'SHEETS_WEBAPP_URL not configured' };
   }
+  const ch = getCharacterByTab(tab);
+  if (!ch) {
+    return { ok: false, error: `Invalid tab: ${tab}` };
+  }
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
@@ -509,7 +677,7 @@ async function postSheetAction(tab, action, bodyExtra, { timeoutMs = 12000 } = {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, tab, ...bodyExtra }),
+      body: JSON.stringify({ action, tab: ch.tab, ...bodyExtra }),
       signal: ctrl ? ctrl.signal : undefined
     });
     if (!res.ok) {
@@ -527,9 +695,24 @@ async function postSheetAction(tab, action, bodyExtra, { timeoutMs = 12000 } = {
   }
 }
 
+export async function appendTabVocab(tab, items) {
+  const list = (Array.isArray(items) ? items : [items]).filter(Boolean);
+  if (!list.length) return { ok: true, inserted: 0 };
+  return postSheetAction(tab, 'append', { items: list });
+}
+
+export async function deleteTabVocab(tab, words) {
+  const list = (Array.isArray(words) ? words : [words])
+    .map(w => (typeof w === 'string' ? w.trim() : String(w?.keywords || w?.word || '').trim()))
+    .filter(Boolean);
+  if (!list.length) return { ok: true, deleted: 0 };
+  return postSheetAction(tab, 'delete', { words: list });
+}
+
 export async function flushPendingSync(tab) {
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || '').trim();
+  if (!ch) return { ok: false, flushed: 0, remaining: 0 };
+  const safeTab = ch.tab;
   const queue = readPendingQueue(safeTab);
   if (!queue.length) {
     return { ok: true, flushed: 0, remaining: 0 };
@@ -541,13 +724,17 @@ export async function flushPendingSync(tab) {
     return { ok: false, offline: true, flushed: 0, remaining: queue.length };
   }
 
+  const appendEntries = [];
+  const deleteEntries = [];
   const upsertWords = [];
   const progressUpdates = [];
   const levelUpdates = [];
   const otherEntries = [];
 
   for (const entry of queue) {
-    if (entry.action === 'upsertWord' && entry.payload) upsertWords.push(entry);
+    if (entry.action === 'append' && entry.payload) appendEntries.push(entry);
+    else if (entry.action === 'delete' && entry.payload) deleteEntries.push(entry);
+    else if (entry.action === 'upsertWord' && entry.payload) upsertWords.push(entry);
     else if (entry.action === 'updateProgress' && entry.payload) progressUpdates.push(entry);
     else if (entry.action === 'updateLevel' && entry.payload) levelUpdates.push(entry);
     else otherEntries.push(entry);
@@ -555,6 +742,18 @@ export async function flushPendingSync(tab) {
 
   let flushed = 0;
   const remaining = [...otherEntries];
+
+  if (deleteEntries.length > 0) {
+    const res = await deleteTabVocab(safeTab, deleteEntries.map(e => e.payload));
+    if (res.ok) flushed += deleteEntries.length;
+    else remaining.push(...deleteEntries);
+  }
+
+  if (appendEntries.length > 0) {
+    const res = await appendTabVocab(safeTab, appendEntries.map(e => e.payload));
+    if (res.ok) flushed += appendEntries.length;
+    else remaining.push(...appendEntries);
+  }
 
   if (upsertWords.length > 0) {
     const res = await postSheetAction(safeTab, 'upsertWord', {
@@ -595,23 +794,27 @@ export async function flushPendingSync(tab) {
   };
 }
 
-// Merge remote sheet items with local items without losing unsynced local words or higher local progress
+// Merge remote sheet items with local items without losing unsynced local words or reviving deleted words
 export function mergeRemoteWithLocal(remoteItems, localItems, pendingQueue = []) {
   const localMap = new Map();
   for (const it of (localItems || [])) {
     if (it && it.word) localMap.set(it.word.toLowerCase(), it);
   }
-  const pendingKeywords = new Set(
-    (pendingQueue || [])
-      .map(e => String(e?.payload?.keywords || e?.payload?.keyword || e?.payload?.word || '').trim().toLowerCase())
-      .filter(Boolean)
-  );
+  const pendingKeywords = new Set();
+  const pendingDeletes = new Set();
+  for (const e of (pendingQueue || [])) {
+    const k = String(e?.payload?.keywords || e?.payload?.keyword || e?.payload?.word || '').trim().toLowerCase();
+    if (!k) continue;
+    if (e.action === 'delete') pendingDeletes.add(k);
+    else pendingKeywords.add(k);
+  }
 
   const merged = [];
   const seen = new Set();
 
   for (const remote of (remoteItems || [])) {
     const key = remote.word.toLowerCase();
+    if (pendingDeletes.has(key)) continue;
     seen.add(key);
     const local = localMap.get(key);
     if (!local) {
@@ -642,7 +845,7 @@ export function mergeRemoteWithLocal(remoteItems, localItems, pendingQueue = [])
   // Keep any locally-added words that are still pending upload
   for (const local of (localItems || [])) {
     const key = local?.word?.toLowerCase();
-    if (key && !seen.has(key) && pendingKeywords.has(key)) {
+    if (key && !seen.has(key) && pendingKeywords.has(key) && !pendingDeletes.has(key)) {
       merged.unshift(local);
       seen.add(key);
     }

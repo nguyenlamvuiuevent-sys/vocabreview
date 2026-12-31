@@ -9,18 +9,18 @@ export function getLocalDateKey(offsetDays = 0) {
 
 export function cleanRawWord(raw, lang = 'en') {
   const base = String(raw || '')
-    .replace(/^\s*(?:\d+[\.\)\-:\s]+|[-•*–—]+\s+)/, '')
+    .replace(/^\s*(?:\d+[\.\)]\s*|[-*•–—]+\s+)/, '')
     .replace(/[’‘`]/g, "'");
   if (lang === 'zh' || isCjk(base)) {
     return base
-      .replace(/^[^\u3400-\u9fff\uf900-\ufaffA-Za-z0-9]+|[^\u3400-\u9fff\uf900-\ufaffA-Za-z0-9]+$/g, '')
-      .replace(/[^\u3400-\u9fff\uf900-\ufaffA-Za-z0-9\s'-]/g, '')
+      .replace(/^[^\u3400-\u9fff\uf900-\ufaffA-Za-z0-9]+/, '')
+      .replace(/[^\u3400-\u9fff\uf900-\ufaffA-Za-z0-9\s',.?!-]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
   }
   return base
-    .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '')
-    .replace(/[^A-Za-z0-9\s'-]/g, '')
+    .replace(/^[^A-Za-z0-9]+/, '')
+    .replace(/[^A-Za-z0-9\s',.?!-]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
