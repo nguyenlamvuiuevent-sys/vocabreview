@@ -143,6 +143,8 @@ import {
   formatSheetProgress,
   syncCharacterTab,
   flushPendingSync,
+  appendTabVocab,
+  deleteTabVocab,
   getCharacterLevelInfo,
   awardCharacterXp,
   parseSmartVocabInput
@@ -250,19 +252,19 @@ function updateSheetsSyncUI() {
 
   if (sheetsSyncStatus === 'syncing') {
     dot.classList.add('is-syncing');
-    lbl.textContent = 'Đang lưu...';
+    lbl.textContent = 'Đang đồng bộ...';
   } else if (sheetsSyncStatus === 'synced' && pending === 0) {
     dot.classList.add('is-synced');
     lbl.textContent = 'Đã lưu';
   } else if (sheetsSyncStatus === 'offline' || sheetsSyncStatus === 'error') {
     dot.classList.add('is-offline');
-    lbl.textContent = pending > 0 ? 'Chạm để lưu' : 'Cập nhật';
+    lbl.textContent = pending > 0 ? 'Chờ mạng...' : 'Đã lưu';
   } else {
     dot.classList.add('is-local');
     lbl.textContent = 'Đã lưu';
   }
   if (btn) {
-    btn.title = 'Chạm để cập nhật kho từ của bạn';
+    btn.title = 'Cập nhật kho từ';
   }
 }
 
@@ -606,63 +608,94 @@ async function triggerCharacterSync(tab, { silent = true } = {}) {
   }
 }
 
+function flushAllPendingSyncs() {
+  if (!isSheetsSyncConfigured() || navigator.onLine === false) return;
+  for (const ch of CHARACTERS) {
+    if (readPendingQueue(ch.tab).length > 0) {
+      flushPendingSync(ch.tab).then(r => {
+        if (activeCharacter && activeCharacter.tab === ch.tab) {
+          if (r.ok && r.flushed > 0) sheetsSyncStatus = 'synced';
+          updateSheetsSyncUI();
+        }
+      }).catch(() => {});
+    }
+  }
+}
+
 function queueWordAppendForActivePet(items) {
   if (!activeCharacter) return;
+  const activeTab = activeCharacter.tab;
   const list = Array.isArray(items) ? items : [items];
-  for (const it of list) {
-    const payload = vocabItemToSheetPayload(it);
-    if (payload) enqueueTabSync(activeCharacter.tab, 'append', payload);
-  }
-  updateSheetsSyncUI();
+  const payloads = list.map(it => vocabItemToSheetPayload(it)).filter(Boolean);
+  if (!payloads.length) return;
+
   if (!isSheetsSyncConfigured()) return;
-  if (navigator.onLine === false) {
+
+  const enqueueAll = () => {
+    for (const payload of payloads) {
+      enqueueTabSync(activeTab, 'append', payload);
+    }
     sheetsSyncStatus = 'offline';
     updateSheetsSyncUI();
-    showToast('Đã lưu trên máy — sẽ tự cập nhật khi có mạng nhé!');
+    showToast('Đang chờ mạng — tự đồng bộ');
+  };
+
+  if (navigator.onLine === false) {
+    enqueueAll();
     return;
   }
-  flushPendingSync(activeCharacter.tab).then(r => {
-    if (r.ok && r.flushed > 0) {
+
+  sheetsSyncStatus = 'syncing';
+  updateSheetsSyncUI();
+  appendTabVocab(activeTab, payloads).then(res => {
+    if (res && res.ok) {
       sheetsSyncStatus = 'synced';
-    } else if (!r.ok) {
-      sheetsSyncStatus = r.offline ? 'offline' : 'error';
-      showToast('Chưa gửi được ngay — đã lưu tạm, chạm thử lại khi có mạng nhé!');
+      updateSheetsSyncUI();
+      showToast(`Đã thêm vào ${activeTab}`);
+    } else {
+      enqueueAll();
     }
-    updateSheetsSyncUI();
   }).catch(() => {
-    sheetsSyncStatus = 'offline';
-    updateSheetsSyncUI();
+    enqueueAll();
   });
 }
 
 function queueWordDeleteForActivePet(words) {
   if (!activeCharacter) return;
+  const activeTab = activeCharacter.tab;
   const list = (Array.isArray(words) ? words : [words])
     .map(w => (typeof w === 'string' ? w.trim() : String(w?.word || w?.keywords || '').trim()))
     .filter(Boolean);
   if (!list.length) return;
-  for (const word of list) {
-    enqueueTabSync(activeCharacter.tab, 'delete', { word, keywords: word });
-  }
-  updateSheetsSyncUI();
+
   if (!isSheetsSyncConfigured()) return;
-  if (navigator.onLine === false) {
+
+  const enqueueAll = () => {
+    for (const word of list) {
+      enqueueTabSync(activeTab, 'delete', { word, keywords: word });
+    }
     sheetsSyncStatus = 'offline';
     updateSheetsSyncUI();
-    showToast('Đã xóa trên máy — sẽ cập nhật khi có mạng nhé!');
+    showToast('Đang chờ mạng — tự đồng bộ');
+  };
+
+  if (navigator.onLine === false) {
+    enqueueAll();
     return;
   }
-  flushPendingSync(activeCharacter.tab).then(r => {
-    if (r.ok && r.flushed > 0) {
+
+  sheetsSyncStatus = 'syncing';
+  updateSheetsSyncUI();
+  deleteTabVocab(activeTab, list).then(res => {
+    if (res && res.ok) {
       sheetsSyncStatus = 'synced';
-    } else if (!r.ok) {
-      sheetsSyncStatus = r.offline ? 'offline' : 'error';
-      showToast('Chưa xóa được ngay — sẽ tự thử lại khi có mạng nhé!');
+      updateSheetsSyncUI();
+      showToast(`Đã xóa khỏi ${activeTab}`);
+    } else {
+      enqueueAll();
     }
-    updateSheetsSyncUI();
   }).catch(() => {
-    sheetsSyncStatus = 'offline';
-    updateSheetsSyncUI();
+    enqueueAll();
   });
 }
 
@@ -5705,11 +5738,13 @@ function initMobileStudyGestures() {
   });
 }
 
-// ---- Lifecycle Persistence & Mic Cleanup ----
+// ---- Lifecycle Persistence, Mic Cleanup & Auto-Flush ----
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     stopRecordingCleanup();
     saveActiveSession();
+  } else if (document.visibilityState === 'visible') {
+    flushAllPendingSyncs();
   }
 });
 
@@ -5823,8 +5858,10 @@ try {
   });
   loadState();
 
-  // Auto-retry pending Sheets sync when device reconnects
+  // Auto-flush any queued offline syncs on startup and reconnect
+  flushAllPendingSyncs();
   window.addEventListener('online', () => {
+    flushAllPendingSyncs();
     if (activeCharacter) {
       triggerCharacterSync(activeCharacter.tab, { silent: true });
     }
