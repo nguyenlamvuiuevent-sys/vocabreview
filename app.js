@@ -900,7 +900,7 @@ function showToast(msg) {
   const region = document.getElementById('toast-region');
   if (!region) return;
   const el = document.createElement('div');
-  el.className = 'pointer-events-auto rounded-2xl bg-[#131313] text-white border-[1.5px] border-[#D2FF52] px-3.5 py-2 text-xs font-bold leading-snug shadow-lg stage-swap';
+  el.className = 'toast-item pointer-events-auto rounded-2xl bg-[#131313] text-white border-[1.5px] border-[#D2FF52] px-3.5 py-2 text-xs font-bold leading-snug shadow-lg stage-swap';
   el.textContent = msg;
   region.appendChild(el);
   setTimeout(() => {

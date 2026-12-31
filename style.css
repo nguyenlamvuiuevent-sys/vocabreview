@@ -7039,7 +7039,27 @@ html[data-theme="default"] .splash-wm-cute-fill { fill: #F4FBE8; }
   z-index: 9200 !important;
 }
 #toast-region {
-  z-index: 9300 !important;
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 99999 !important;
+  width: max-content;
+  max-width: calc(100vw - 24px) !important;
+  pointer-events: none !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#toast-region .toast-item {
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 /* Enforce 100% SOLID opaque card background across ALL 4 themes (Ferb, BiBi, Luna, Paimon) */

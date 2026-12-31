@@ -1790,8 +1790,8 @@
     </div>
   </div>
 
-  <!-- Toast Container (top-right, clear of global mascot) -->
-  <div id="toast-region" aria-live="polite" class="no-print fixed top-3 right-3 sm:top-4 sm:right-4 z-[70] flex flex-col gap-2 max-w-[calc(100vw-24px)] sm:max-w-xs pointer-events-none"></div>
+  <!-- Toast Container (top-centered inside safe-area, strictly above all modals/drawers/overlays) -->
+  <div id="toast-region" aria-live="polite" class="no-print fixed z-[99999] flex flex-col items-center gap-2 pointer-events-none"></div>
 
   <!-- Dedicated A4 Print Container -->
   <section id="print-sheet" aria-hidden="true"></section>
