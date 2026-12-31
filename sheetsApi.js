@@ -261,8 +261,10 @@ export function getCharacterByTheme(theme) {
 }
 
 export function getCharacterById(id) {
-  const key = String(id || '').trim().toLowerCase();
-  return CHARACTERS.find(c => c.id === key || c.tab.toLowerCase() === key) || null;
+  const raw = String(id || '').trim();
+  if (!raw) return null;
+  const key = (typeof raw.normalize === 'function' ? raw.normalize('NFC') : raw).toLowerCase();
+  return CHARACTERS.find(c => c.id === key || c.tab.normalize('NFC').toLowerCase() === key) || null;
 }
 
 export function getSheetsWebAppUrl() {
@@ -352,7 +354,8 @@ export function computeLevelFromXp(rawXp = 0) {
 
 export function readCharacterLevel(tab) {
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || 'BỐI').trim();
+  if (!ch) return { tab: '', xp: 0, level: 1, updatedAt: 0, syncedAt: 0 };
+  const safeTab = ch.tab;
   const fallback = { tab: safeTab, xp: 0, level: 1, updatedAt: 0, syncedAt: 0 };
   try {
     const raw = localStorage.getItem(getTabLevelKey(safeTab));
@@ -375,7 +378,8 @@ export function readCharacterLevel(tab) {
 
 export function writeCharacterLevel(tab, data = {}) {
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || 'BỐI').trim();
+  if (!ch) return { ...computeLevelFromXp(0), tab: '', xp: 0, level: 1, updatedAt: 0, syncedAt: 0 };
+  const safeTab = ch.tab;
   const prev = readCharacterLevel(safeTab);
   const xp = Math.max(0, Math.floor(Number(data.xp !== undefined ? data.xp : prev.xp) || 0));
   const info = computeLevelFromXp(xp);
@@ -399,7 +403,8 @@ export function getCharacterLevelInfo(tab) {
 
 export function awardCharacterXp(tab, deltaXp = 0) {
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || 'BỐI').trim();
+  if (!ch) return { ...computeLevelFromXp(0), tab: '', xp: 0, level: 1, prevLevel: 1, leveledUp: false };
+  const safeTab = ch.tab;
   const add = Math.max(0, Math.floor(Number(deltaXp) || 0));
   const prev = readCharacterLevel(safeTab);
   if (add <= 0) {
@@ -625,7 +630,10 @@ export async function fetchSheetTab(tab, { timeoutMs = 12000 } = {}) {
     return { ok: false, unconfigured: true, error: 'SHEETS_WEBAPP_URL not configured' };
   }
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || '').trim();
+  if (!ch) {
+    return { ok: false, error: `Invalid tab: ${tab}` };
+  }
+  const safeTab = ch.tab;
   const sep = url.includes('?') ? '&' : '?';
   const endpoint = `${url}${sep}action=getTab&tab=${encodeURIComponent(safeTab)}`;
 
@@ -856,8 +864,8 @@ export function mergeRemoteWithLocal(remoteItems, localItems, pendingQueue = [])
 
 export async function syncCharacterTab(tab, localItems = []) {
   const ch = getCharacterByTab(tab);
-  const safeTab = ch ? ch.tab : String(tab || '').trim();
-  if (!safeTab) return { ok: false, status: 'invalid-tab' };
+  if (!ch) return { ok: false, status: 'invalid-tab' };
+  const safeTab = ch.tab;
 
   if (!isSheetsSyncConfigured()) {
     return {

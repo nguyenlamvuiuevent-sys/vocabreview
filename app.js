@@ -623,8 +623,9 @@ function flushAllPendingSyncs() {
 }
 
 function queueWordAppendForActivePet(items) {
-  if (!activeCharacter) return;
-  const activeTab = activeCharacter.tab;
+  const activeCh = activeCharacter ? getCharacterByTab(activeCharacter.tab) : null;
+  if (!activeCh) return;
+  const activeTab = activeCh.tab;
   const list = Array.isArray(items) ? items : [items];
   const payloads = list.map(it => vocabItemToSheetPayload(it)).filter(Boolean);
   if (!payloads.length) return;
@@ -661,8 +662,9 @@ function queueWordAppendForActivePet(items) {
 }
 
 function queueWordDeleteForActivePet(words) {
-  if (!activeCharacter) return;
-  const activeTab = activeCharacter.tab;
+  const activeCh = activeCharacter ? getCharacterByTab(activeCharacter.tab) : null;
+  if (!activeCh) return;
+  const activeTab = activeCh.tab;
   const list = (Array.isArray(words) ? words : [words])
     .map(w => (typeof w === 'string' ? w.trim() : String(w?.word || w?.keywords || '').trim()))
     .filter(Boolean);
@@ -732,7 +734,7 @@ function queueProgressForActivePet(item) {
 }
 
 function selectCharacter(charIdOrTab, { playFlash = true } = {}) {
-  const char = getCharacterById(charIdOrTab) || getCharacterByTab(charIdOrTab) || CHARACTERS[3];
+  const char = getCharacterByTab(charIdOrTab) || getCharacterById(charIdOrTab);
   if (!char) return;
 
   unlockAudio();
@@ -783,7 +785,8 @@ function selectCharacter(charIdOrTab, { playFlash = true } = {}) {
     flashEl.onclick = null;
   }
 
-  // Start silent sync immediately for this pet's tab only
+  // Flush any queued offline syncs across profiles on profile switch and sync this pet's tab only
+  flushAllPendingSyncs();
   triggerCharacterSync(char.tab, { silent: true });
 
   // Single unified intro flow: Character Gate -> Original Spoken Greeting Intro -> Pet Home Hub
